@@ -1,6 +1,7 @@
 "use client";
 import { useEffect } from "react";
 import { detectRenderer } from "./renderers/types";
+import { CONFIGURATOR_3D } from "./flags";
 import { initialLook, lookFiles, warm } from "./models";
 
 /**
@@ -10,7 +11,7 @@ import { initialLook, lookFiles, warm } from "./models";
  */
 export default function ModelPreload() {
   useEffect(() => {
-    if (detectRenderer() !== "three") return;
+    if (!CONFIGURATOR_3D || detectRenderer() !== "three") return;
     for (const u of lookFiles(initialLook(window.location.search))) void warm(u, "high");
   }, []);
   return null;

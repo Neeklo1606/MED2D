@@ -1,0 +1,196 @@
+#!/usr/bin/env node
+// Примерочная на фото образов: проверка демо на 375 и 1440.
+//   node tests/e2e/looks.mjs [baseUrl] [--out=artifacts/looks-demo]
+// Шаги: 6 цветов (брюки = верх), вид сзади, халат (ближайший кадр + плашка), Ж/М, зум + / −,
+// перетаскивание, щипок (375), двойной тап, «Скоро» у вещей без фото, нет ошибок в консоли, нет пустого кадра при смене.
+import { mkdirSync, writeFileSync } from "node:fs";
+import path from "node:path";
+import { createRequire } from "node:module";
+
+const require = createRequire(import.meta.url);
+const { chromium } = require("playwright");
+const args = process.argv.slice(2);
+const base = (args.find((a) => !a.startsWith("--")) ?? "http://localhost:3400").replace(/\/$/, "");
+const out = path.resolve(args.find((a) => a.startsWith("--out="))?.slice(6) ?? "artifacts/looks-demo");
+mkdirSync(out, { recursive: true });
+
+const COLORS = [["navy", "тёмно-синий"], ["blue", "синий"], ["emerald", "изумрудный"], ["green", "тёмно-зелёный"], ["lightblue", "голубой"], ["pink", "розовый"]];
+const VPS = [
+  { label: "375", opts: { viewport: { width: 375, height: 812 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true } },
+  { label: "1440", opts: { viewport: { width: 1440, height: 900 }, deviceScaleFactor: 2 } },
+];
+
+const results = [];
+const check = (vp, name, ok, info = "") => { results.push({ vp, name, ok: !!ok, info }); console.log(`${ok ? "PASS" : "FAIL"} [${vp}] ${name}${info ? ` (${info})` : ""}`); };
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+async function waitFor(fn, timeout = 5000) {
+  const t0 = Date.now();
+  let v;
+  while (Date.now() - t0 < timeout) { v = await fn(); if (v) return v; await sleep(50); }
+  return v;
+}
+
+const browser = await chromium.launch();
+for (const vp of VPS) {
+  const ctx = await browser.newContext({ ...vp.opts, locale: "ru-RU" });
+  await ctx.addInitScript(() => { try { localStorage.setItem("medform-cookie", "1"); localStorage.setItem("medform-cookies", "accepted"); } catch {} });
+  const page = await ctx.newPage();
+  const errors = [];
+  page.on("console", (m) => { if (m.type() === "error") errors.push(m.text()); });
+  page.on("pageerror", (e) => errors.push(String(e)));
+  page.on("requestfailed", (r) => { if (!r.url().includes("mc.yandex")) errors.push(`requestfailed ${r.url()}`); });
+  const shot = (name) => page.screenshot({ path: path.join(out, `${vp.label}-${name}.png`) });
+
+  await page.goto(`${base}/catalog`, { waitUntil: "networkidle" });
+  const stage = page.locator("[data-look-photo]:visible");
+  const frame = () => stage.getAttribute("data-frame");
+  const exact = async () => (await stage.getAttribute("data-exact")) === "1";
+  const zoom = async () => Number(await stage.getAttribute("data-zoom"));
+  const shown = () => stage.evaluate((el) => [...el.querySelectorAll("img")].filter((i) => i.style.opacity === "1" && i.complete).map((i) => i.getAttribute("src")));
+  const card = (slug) => page.locator(`article[data-card="${slug}"]:visible`);
+  const banner = page.locator("[data-look-soon]:visible");
+  const cookieBtn = page.getByRole("button", { name: /Принять|Понятно|Хорошо/ });
+  if (await cookieBtn.count()) await cookieBtn.first().click().catch(() => {});
+
+  // 0. стартовый кадр, нет переключателя 3D
+  await waitFor(async () => (await frame()) === "f_front_pink_nocoat" && (await shown()).length > 0);
+  check(vp.label, "старт: Ж, спереди, розовый, без халата", (await frame()) === "f_front_pink_nocoat" && (await exact()));
+  check(vp.label, "нет переключателя 3D / Фото и canvas", (await page.getByRole("button", { name: "3D" }).count()) === 0 && (await page.locator("canvas").count()) === 0);
+  check(vp.label, "плашки нет на точном кадре", (await banner.count()) === 0);
+  await shot("01-start-pink");
+
+  // 1. 6 цветов: клик по цвету верха, брюки меняют цвет, кадр меняется без пустого кадра
+  for (const [key, name] of COLORS) {
+    const blankFrames = page.evaluate(() => new Promise((res) => {
+      const el = [...document.querySelectorAll("[data-look-photo]")].find((e) => e.offsetParent !== null);
+      let blank = 0, n = 0;
+      const t0 = performance.now();
+      const tick = () => {
+        const vis = [...el.querySelectorAll("img")].some((i) => Number(getComputedStyle(i).opacity) > 0.99);
+        if (!vis) blank++;
+        n++;
+        if (performance.now() - t0 < 700) requestAnimationFrame(tick); else res({ blank, n });
+      };
+      tick();
+    }));
+    await card("anorak").getByRole("radio", { name, exact: true }).click();
+    const ok = await waitFor(async () => (await frame()) === `f_front_${key}_nocoat` && (await shown()).some((s) => s.includes(`f_front_${key}_nocoat`)));
+    const pantsChecked = await card("joggers").getByRole("radio", { name, exact: true }).getAttribute("aria-checked");
+    const bf = await blankFrames;
+    check(vp.label, `цвет ${key}: кадр f_front_${key}_nocoat, брюки ${name}, без пустых кадров`, ok && pantsChecked === "true" && bf.blank === 0, `blank ${bf.blank}/${bf.n}`);
+    await sleep(260);
+    await shot(`02-color-${key}`);
+  }
+  // смена цвета через брюки тоже меняет верх
+  await card("joggers").getByRole("radio", { name: "изумрудный", exact: true }).click();
+  await waitFor(async () => (await frame()) === "f_front_emerald_nocoat");
+  check(vp.label, "цвет брюк меняет и верх", (await card("anorak").getByRole("radio", { name: "изумрудный", exact: true }).getAttribute("aria-checked")) === "true" && (await frame()) === "f_front_emerald_nocoat");
+  const totalText = await page.locator("div.bg-accent:visible").first().innerText();
+  check(vp.label, "в ИТОГО верх и брюки", /Медицинский верх/.test(totalText) && /Медицинские брюки/.test(totalText));
+
+  // 2. вид сзади
+  await page.getByRole("button", { name: "Вид сзади" }).locator("visible=true").click();
+  await waitFor(async () => (await frame()) === "f_back_emerald_nocoat");
+  check(vp.label, "вид сзади", (await frame()) === "f_back_emerald_nocoat" && (await exact()));
+  await sleep(260);
+  await shot("03-back-emerald");
+  await page.getByRole("button", { name: "Вид спереди" }).locator("visible=true").click();
+  await waitFor(async () => (await frame()) === "f_front_emerald_nocoat");
+  await sleep(300);
+
+  // 3. халат: точного кадра нет -> ближайший (цвет сохранён) + плашка
+  await card("halat").getByRole("button", { name: "Примерить" }).click();
+  await waitFor(async () => (await stage.getAttribute("data-exact")) === "0");
+  check(vp.label, "халат: ближайший кадр того же цвета и плашка", (await frame()) === "f_front_emerald_nocoat" && !(await exact()) && (await banner.innerText()).includes("Это сочетание скоро будет в примерочной"));
+  check(vp.label, "халат: кадр не пустой", (await shown()).length > 0);
+  await sleep(260);
+  await shot("04-coat-fallback");
+  await card("halat").getByRole("button", { name: "Снять" }).click();
+  await waitFor(async () => exact());
+  check(vp.label, "халат снят: плашка ушла", (await exact()) && (await banner.count()) === 0);
+
+  // 4. М: кадров нет -> ближайший, плашка; назад Ж
+  await page.getByRole("button", { name: "Мужская модель" }).click();
+  await waitFor(async () => (await stage.getAttribute("data-exact")) === "0");
+  check(vp.label, "М: ничего не пустеет, плашка", (await shown()).length > 0 && (await banner.count()) === 1, await frame());
+  await sleep(260);
+  await shot("05-male-fallback");
+  await page.getByRole("button", { name: "Женская модель" }).click();
+  await waitFor(async () => exact());
+  check(vp.label, "Ж снова точный кадр", (await exact()) && (await frame()) === "f_front_emerald_nocoat");
+
+  // 5. зум + / −, перетаскивание, двойной тап
+  await page.getByRole("button", { name: "Приблизить" }).click();
+  await page.getByRole("button", { name: "Приблизить" }).click();
+  await waitFor(async () => (await zoom()) > 1.7);
+  check(vp.label, "зум +", (await zoom()) > 1.7, String(await zoom()));
+  await page.getByRole("button", { name: "Отдалить" }).click();
+  await waitFor(async () => (await zoom()) < 1.5);
+  check(vp.label, "зум −", (await zoom()) > 1 && (await zoom()) < 1.5, String(await zoom()));
+  await page.getByRole("button", { name: "Приблизить" }).click();
+  const before = await stage.locator('[role="img"]').evaluate((e) => e.style.transform);
+  const b = await stage.boundingBox();
+  const cx = b.x + b.width / 2, cy = b.y + b.height / 2;
+  if (vp.opts.hasTouch) {
+    const cdp = await ctx.newCDPSession(page);
+    const touch = (type, pts) => cdp.send("Input.dispatchTouchEvent", { type, touchPoints: pts.map(([x, y], id) => ({ x, y, id })) });
+    await touch("touchStart", [[cx, cy]]);
+    for (let i = 1; i <= 6; i++) await touch("touchMove", [[cx + i * 6, cy + i * 6]]);
+    await touch("touchEnd", []);
+  } else {
+    await page.mouse.move(cx, cy); await page.mouse.down();
+    for (let i = 1; i <= 6; i++) await page.mouse.move(cx + i * 6, cy + i * 6);
+    await page.mouse.up();
+  }
+  const after = await stage.locator('[role="img"]').evaluate((e) => e.style.transform);
+  check(vp.label, "перетаскивание при зуме", before !== after, after);
+  await sleep(250);
+  await shot("06-zoomed-panned");
+  // двойной тап / двойной клик: сброс
+  if (vp.opts.hasTouch) { await page.touchscreen.tap(cx, cy); await sleep(80); await page.touchscreen.tap(cx, cy); }
+  else await page.mouse.dblclick(cx, cy);
+  await waitFor(async () => (await zoom()) === 1);
+  check(vp.label, "двойной тап сбрасывает зум", (await zoom()) === 1);
+  // щипок (два пальца, CDP) только на телефоне; на десктопе ctrl + колесо (щипок тачпада)
+  if (vp.opts.hasTouch) {
+    const cdp = await ctx.newCDPSession(page);
+    const touch = (type, pts) => cdp.send("Input.dispatchTouchEvent", { type, touchPoints: pts.map(([x, y], id) => ({ x, y, id })) });
+    await touch("touchStart", [[cx - 20, cy], [cx + 20, cy]]);
+    for (let i = 1; i <= 8; i++) await touch("touchMove", [[cx - 20 - i * 8, cy], [cx + 20 + i * 8, cy]]);
+    await touch("touchEnd", []);
+    await waitFor(async () => (await zoom()) > 1.5);
+    check(vp.label, "щипок приближает", (await zoom()) > 1.5, String(await zoom()));
+  } else {
+    await page.mouse.move(cx, cy);
+    await page.keyboard.down("Control");
+    for (let i = 0; i < 4; i++) await page.mouse.wheel(0, -60);
+    await page.keyboard.up("Control");
+    await waitFor(async () => (await zoom()) > 1.5);
+    check(vp.label, "щипок тачпада (ctrl + колесо) приближает", (await zoom()) > 1.5, String(await zoom()));
+  }
+  if (vp.opts.hasTouch) { await page.touchscreen.tap(cx, cy); await sleep(80); await page.touchscreen.tap(cx, cy); }
+  else await page.mouse.dblclick(cx, cy);
+  await waitFor(async () => (await zoom()) === 1);
+
+  // 6. вещи без фото: «Скоро», неактивна
+  for (const slug of ["sabo", "cap", "tshirt"]) {
+    const btn = card(slug).locator("button[data-soon]");
+    check(vp.label, `${slug}: кнопка «Скоро» неактивна`, (await btn.count()) === 1 && (await btn.isDisabled()) && (await btn.innerText()).trim() === "Скоро");
+  }
+  // предзагрузка кадров пола
+  const preloaded = await page.evaluate(() => performance.getEntriesByType("resource").filter((r) => r.name.includes("/looks/f_")).length);
+  check(vp.label, "кадры Ж предзагружены", preloaded >= 12, `${preloaded} файлов`);
+  await page.getByRole("button", { name: "Вид спереди" }).locator("visible=true").click().catch(() => {});
+  await sleep(300);
+  await shot("07-final");
+
+  check(vp.label, "нет ошибок в консоли", errors.length === 0, errors.slice(0, 3).join(" | "));
+  await ctx.close();
+}
+await browser.close();
+
+const fails = results.filter((r) => !r.ok);
+writeFileSync(path.join(out, "results.json"), JSON.stringify({ base, date: new Date().toISOString(), pass: results.length - fails.length, fail: fails.length, results }, null, 2));
+console.log(`\n${results.length - fails.length}/${results.length} PASS, скриншоты: ${path.relative(process.cwd(), out)}`);
+process.exit(fails.length ? 1 : 0);

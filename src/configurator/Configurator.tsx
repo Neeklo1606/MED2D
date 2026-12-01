@@ -9,7 +9,10 @@ import { DEFAULT_LOOK, useCart, useLook, useToast } from "./store";
 import ProductGallery from "@/shop/ProductGallery";
 import ProductImage from "@/shop/ProductImage";
 import PhotoRenderer from "./renderers/PhotoRenderer";
+import LookPhoto from "./renderers/LookPhoto";
 import { detectRenderer, type LookRendererHandle, type RendererKind } from "./renderers/types";
+import { CONFIGURATOR_3D } from "./flags";
+import { canTryOn, type View } from "./looks";
 
 /** Заглушка на время загрузки 3D-модуля: занимает ровно место сцены, без сдвига вёрстки. */
 function StageLoading() {
@@ -211,11 +214,28 @@ function ViewToggle({ kind, setKind, webgl }: { kind: RendererKind; setKind: (k:
   );
 }
 
+/** Вид фото образа: спереди / сзади (стоит на месте переключателя «3D / Фото», вёрстка та же). */
+function ViewFlip({ view, setView }: { view: View; setView: (v: View) => void }) {
+  return (
+    <div role="group" aria-label={t("catalog.stage.view")} className={`${pill} gap-0.5 !px-[3px]`}>
+      {(["front", "back"] as const).map((v) => (
+        <button key={v} type="button" aria-pressed={view === v} onClick={() => setView(v)}
+          aria-label={v === "front" ? t("catalog.looks.front") : t("catalog.looks.back")}
+          className={`relative h-[25px] rounded-full px-2.5 text-[12px] font-medium transition-colors after:absolute after:-inset-y-[9px] after:inset-x-0 ${view === v ? "bg-ink text-white" : "text-ink"}`}>
+          {v === "front" ? t("catalog.looks.showFront") : t("catalog.looks.showBack")}
+        </button>
+      ))}
+    </div>
+  );
+}
+
 function Stage({ kind, setKind, webgl, stage, desktop }: { kind: RendererKind; setKind: (k: RendererKind) => void; webgl: boolean; stage: React.RefObject<LookRendererHandle | null>; desktop: boolean }) {
+  const [view, setView] = useState<View>("front");
   const look = useLook((s) => s.look);
   const clear = useLook((s) => s.clear);
   const label = wornList(look).map((x) => `${x.product.title}, ${COLORS[x.worn.color]?.name}`).join("; ") || t("catalog.total.empty");
   const empty = !Object.keys(look.slots).length;
+  const toggle = CONFIGURATOR_3D ? <ViewToggle kind={kind} setKind={setKind} webgl={webgl} /> : <ViewFlip view={view} setView={setView} />;
   const removeAll = (
     <button type="button" onClick={clear} disabled={empty} className={`${pill} relative after:absolute after:-inset-y-[7px] after:inset-x-0 disabled:text-[#c9c9c9]`}>{t("catalog.stage.removeAll")}</button>
   );
@@ -223,18 +243,20 @@ function Stage({ kind, setKind, webgl, stage, desktop }: { kind: RendererKind; s
     <div className="relative h-full">
       <BrandMark />
       <div className="absolute inset-0">
-        {kind === "three" ? <ThreeRenderer ref={stage} look={look} label={label} /> : <PhotoRenderer ref={stage} look={look} label={label} />}
+        {!CONFIGURATOR_3D
+          ? <LookPhoto ref={stage} look={look} label={label} view={view} onFlip={() => setView((v) => (v === "front" ? "back" : "front"))} />
+          : kind === "three" ? <ThreeRenderer ref={stage} look={look} label={label} /> : <PhotoRenderer ref={stage} look={look} label={label} />}
       </div>
-      {kind === "three" && <GestureHint />}
+      {CONFIGURATOR_3D && kind === "three" && <GestureHint />}
       {desktop ? (
         <>
           <div className="absolute right-0 top-[21px]">{removeAll}</div>
-          <div className="absolute left-0 top-[21px]"><ViewToggle kind={kind} setKind={setKind} webgl={webgl} /></div>
+          <div className="absolute left-0 top-[21px]">{toggle}</div>
         </>
       ) : (
         <>
           <div className="absolute bottom-[2px] left-0">{removeAll}</div>
-          <div className="absolute bottom-[2px] right-0"><ViewToggle kind={kind} setKind={setKind} webgl={webgl} /></div>
+          <div className="absolute bottom-[2px] right-0">{toggle}</div>
         </>
       )}
     </div>
@@ -289,9 +311,11 @@ function ProductDialog({ p, onClose, onAddItem }: { p: Product; onClose: () => v
             </>
           )}
           <div className="mt-6 flex gap-2">
-            {p.model !== null && (
+            {canTryOn(p) ? (
               <button type="button" onClick={() => { toggle(p.slug); ref.current?.close(); }} aria-pressed={worn}
                 className={`h-12 flex-1 rounded-full text-[14px] font-medium ${worn ? "border border-[#e2e2e2]" : "border border-ink"}`}>{worn ? t("catalog.card.takeOff") : t("catalog.card.tryOn")}</button>
+            ) : (
+              <button type="button" disabled aria-label={t("catalog.card.soonLabel")} className="h-12 flex-1 rounded-full border border-[#e2e2e2] text-[14px] font-medium text-[#a9a9a9]">{t("catalog.card.soon")}</button>
             )}
             <button type="button" onClick={() => setNeedSize(!onAddItem(p.slug))} className="h-12 flex-1 rounded-full bg-ink text-[14px] font-medium text-white">{t("product.buy.add")}</button>
           </div>
@@ -309,7 +333,7 @@ const ProductCard = memo(function ProductCard({ p, onAddItem, mobile }: { p: Pro
   const [needSize, setNeedSize] = useState(false);
   const invalid = flagged || (needSize && !pick.size);
   const { toggle, setColor, setSize } = useLook.getState();
-  const canWear = p.model !== null;
+  const canWear = canTryOn(p);
   const titleId = `card-${p.slug}-${mobile ? "m" : "d"}`;
   const [details, setDetails] = useState(false);
   const btn = "relative h-[31px] shrink-0 rounded-full px-[15px] text-[13px] font-medium leading-none after:absolute after:-inset-y-[7px] after:inset-x-0";
@@ -365,7 +389,8 @@ const ProductCard = memo(function ProductCard({ p, onAddItem, mobile }: { p: Pro
             {worn ? t("catalog.card.takeOff") : t("catalog.card.tryOn")}
           </button>
         ) : (
-          <button type="button" onClick={() => setNeedSize(!onAddItem(p.slug))} aria-label={`${t("catalog.total.addOne")}: ${p.title}`} className={`${btn} bg-ink text-white`}>{t("product.buy.add")}</button>
+          // вещи без фото образа: примерка позже, купить можно из «Подробнее»
+          <button type="button" disabled data-soon aria-label={`${t("catalog.card.soonLabel")}: ${p.title}`} className={`${btn} cursor-default border-[1.5px] border-[#e9e9e9] bg-surface text-[#a9a9a9]`}>{t("catalog.card.soon")}</button>
         )}
       </div>
       {details && <ProductDialog p={p} onClose={() => setDetails(false)} onAddItem={onAddItem} />}
@@ -445,7 +470,7 @@ const mq = () => window.matchMedia("(min-width: 1024px)");
 const subscribeMq = (cb: () => void) => { const m = mq(); m.addEventListener("change", cb); return () => m.removeEventListener("change", cb); };
 
 export default function Configurator() {
-  const webgl = useSyncExternalStore(noop, detectRenderer, () => "photo" as RendererKind) === "three";
+  const webgl = useSyncExternalStore(noop, () => CONFIGURATOR_3D && detectRenderer() === "three", () => false);
   // реалистичная 3D-модель по умолчанию, если устройство тянет WebGL; фото-модель — переключателем
   const [choice, setKind] = useState<RendererKind | null>(null);
   const kind: RendererKind = choice ?? (webgl ? "three" : "photo");

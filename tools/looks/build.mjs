@@ -1,0 +1,51 @@
+#!/usr/bin/env node
+/**
+ * Сборка фото образов для примерочной.
+ *   assets/looks/raw/{f|m}_{front|back}_{navy|blue|emerald|green|lightblue|pink}_{coat|nocoat}.jpg
+ *   -> public/looks/{key}.webp (1600x2133, q82), public/looks/{key}-m.webp (800x1067, q82),
+ *      LQIP 24 px (data: URI) и public/looks/manifest.json.
+ * Файлы с другим именем пропускаются с предупреждением. Устаревшие webp в public/looks удаляются.
+ *
+ *   node tools/looks/build.mjs
+ */
+import { mkdirSync, readdirSync, rmSync, writeFileSync } from "node:fs";
+import path from "node:path";
+import sharp from "sharp";
+
+const ROOT = path.resolve(import.meta.dirname, "../..");
+const RAW = path.join(ROOT, "assets/looks/raw");
+const OUT = path.join(ROOT, "public/looks");
+const KEY = /^(f|m)_(front|back)_(navy|blue|emerald|green|lightblue|pink)_(coat|nocoat)$/;
+const SIZES = { full: [1600, 2133], mobile: [800, 1067] };
+const QUALITY = 82;
+const BG = { r: 255, g: 255, b: 255 };
+
+const t0 = Date.now();
+mkdirSync(OUT, { recursive: true });
+const files = readdirSync(RAW).filter((f) => /\.jpe?g$/i.test(f)).sort();
+const manifest = [];
+const keep = new Set(["manifest.json"]);
+
+for (const file of files) {
+  const key = file.replace(/\.jpe?g$/i, "");
+  const m = KEY.exec(key);
+  if (!m) { console.warn(`пропуск: ${file} (имя не по схеме {f|m}_{front|back}_{цвет}_{coat|nocoat})`); continue; }
+  const [, gender, view, suitColor, coat] = m;
+  const src = path.join(RAW, file);
+  // contain: кадр не обрезается, поля добиваются белым (фон съёмки)
+  const fit = (w, h) => sharp(src).rotate().resize(w, h, { fit: "contain", background: BG }).flatten({ background: BG });
+  await fit(...SIZES.full).webp({ quality: QUALITY }).toFile(path.join(OUT, `${key}.webp`));
+  await fit(...SIZES.mobile).webp({ quality: QUALITY }).toFile(path.join(OUT, `${key}-m.webp`));
+  const lqip = await sharp(src).rotate().resize(24, 32, { fit: "contain", background: BG }).flatten({ background: BG }).webp({ quality: 40 }).toBuffer();
+  keep.add(`${key}.webp`).add(`${key}-m.webp`);
+  manifest.push({
+    key, gender, view, suitColor, coat: coat === "coat",
+    src: `/looks/${key}.webp`, srcMobile: `/looks/${key}-m.webp`,
+    lqip: `data:image/webp;base64,${lqip.toString("base64")}`,
+  });
+  console.log("ok", key);
+}
+
+for (const f of readdirSync(OUT)) if (!keep.has(f)) { rmSync(path.join(OUT, f)); console.log("удалён устаревший", f); }
+writeFileSync(path.join(OUT, "manifest.json"), JSON.stringify(manifest, null, 2) + "\n");
+console.log(`кадров: ${manifest.length}, ${((Date.now() - t0) / 1000).toFixed(1)} с -> public/looks/manifest.json`);

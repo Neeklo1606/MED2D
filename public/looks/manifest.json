@@ -1,0 +1,122 @@
+[
+  {
+    "key": "f_back_blue_nocoat",
+    "gender": "f",
+    "view": "back",
+    "suitColor": "blue",
+    "coat": false,
+    "src": "/looks/f_back_blue_nocoat.webp",
+    "srcMobile": "/looks/f_back_blue_nocoat-m.webp",
+    "lqip": "data:image/webp;base64,UklGRpwAAABXRUJQVlA4IJAAAAAQBACdASoYACAAPu1gq02ppaQiMBgMATAdiWIAAC5CFw/Lse8GpXaxAAD+83SsYvu6N1MUnAXsJ0ypj56jU6kzJZlFdesyBIkqevfA56JA61AkgJW6j/k45eXgGpzi10jqlDKDJfZjuVtM6eJaoHwz1KqetH3hbQLSvnoUywfLQMKXN0Q2aCkjdUDog+ttwAA="
+  },
+  {
+    "key": "f_back_emerald_nocoat",
+    "gender": "f",
+    "view": "back",
+    "suitColor": "emerald",
+    "coat": false,
+    "src": "/looks/f_back_emerald_nocoat.webp",
+    "srcMobile": "/looks/f_back_emerald_nocoat-m.webp",
+    "lqip": "data:image/webp;base64,UklGRpIAAABXRUJQVlA4IIYAAAAwBACdASoYACAAPulkqk2pJaQiMBgMASAdCWMAzUgQ3dPkI1jg4TIYR8AA/vN0rGL7ujdTFJwCK2x0CkcmCV1ENfMop40q973+nAwmKm5vDl9Sr+Zho4xSO71YsapQydJ+0mGmUMe8WClRTLY77jzD1BVdAvHohey8WZXwzUju5nr9GiAAAA=="
+  },
+  {
+    "key": "f_back_green_nocoat",
+    "gender": "f",
+    "view": "back",
+    "suitColor": "green",
+    "coat": false,
+    "src": "/looks/f_back_green_nocoat.webp",
+    "srcMobile": "/looks/f_back_green_nocoat-m.webp",
+    "lqip": "data:image/webp;base64,UklGRpAAAABXRUJQVlA4IIQAAAAQBACdASoYACAAPulkq02pJiQiMBgMASAdCWcAAC5CTR1agiw4qHfTeAD+83SsYvu6N1MUnAXsJ0//1OL4DIK5A7qsnjSr9/eJuzBdvFBvFnWtUkSRPVVWeYCCT3NgbB0QU3hCZ6eJa7VV6k56S2czYbhF/0YoRqcPwE4XVBSMEIwgAAA="
+  },
+  {
+    "key": "f_back_lightblue_nocoat",
+    "gender": "f",
+    "view": "back",
+    "suitColor": "lightblue",
+    "coat": false,
+    "src": "/looks/f_back_lightblue_nocoat.webp",
+    "srcMobile": "/looks/f_back_lightblue_nocoat-m.webp",
+    "lqip": "data:image/webp;base64,UklGRoQAAABXRUJQVlA4IHgAAACQBACdASoYACAAPu1iqU2ppaQiMBgMATAdiWMAzFssANkQjydecVRMudnBtAAA/vN0rES2GMZd/h0Mej3m2qE0wiZ6fk8NoMGelvLBXomG4Ov10Vu7SJvl9FDb4VjtoMl2k2X5RrFWR3+j5wQA42ljqUIM+MMRFAA="
+  },
+  {
+    "key": "f_back_navy_nocoat",
+    "gender": "f",
+    "view": "back",
+    "suitColor": "navy",
+    "coat": false,
+    "src": "/looks/f_back_navy_nocoat.webp",
+    "srcMobile": "/looks/f_back_navy_nocoat-m.webp",
+    "lqip": "data:image/webp;base64,UklGRpgAAABXRUJQVlA4IIwAAAAwBACdASoYACAAPu1kqk2ppaQiMBgMATAdiWMAyJgQ3eazeYRYKnRQLHAA/vN0rGL7ujdTFJwF7CdMqzjb2mDS0eVYqpQGhaPUg1EKEA1NyMIjvu8IEeH3KulsMYVOtiC27ewrS6AgTeEPQ2x/nzFeAH+YFwMfQWHPepGKU4fgJwIDIkLIrSSacAQAAA=="
+  },
+  {
+    "key": "f_back_pink_nocoat",
+    "gender": "f",
+    "view": "back",
+    "suitColor": "pink",
+    "coat": false,
+    "src": "/looks/f_back_pink_nocoat.webp",
+    "srcMobile": "/looks/f_back_pink_nocoat-m.webp",
+    "lqip": "data:image/webp;base64,UklGRngAAABXRUJQVlA4IGwAAAAwBACdASoYACAAPu1mqE2ppaOiMBgMATAdiWMAAC5CLbgX+ogYcC3GwmgA/vN0rGL7ujdTFJv4P/JgCk7dwAzDquJtprljPvvDOGX8G7XXIPnB7uKaTb0RSbafPgx2Up3DgOcLUkjINi8pbAA="
+  },
+  {
+    "key": "f_front_blue_nocoat",
+    "gender": "f",
+    "view": "front",
+    "suitColor": "blue",
+    "coat": false,
+    "src": "/looks/f_front_blue_nocoat.webp",
+    "srcMobile": "/looks/f_front_blue_nocoat-m.webp",
+    "lqip": "data:image/webp;base64,UklGRpgAAABXRUJQVlA4IIwAAADQBACdASoYACAAPulep02pJSOiN/VYASAdCWYADnAtDE3gGjKd/7OcnkAW9QSTgAD+83KapINFe5Q4IcKa5GwGPLxY3yXPw50GcP4rb2dsLsHWufqb/mvCufIBEEJi/NTVKxznwPBmSF8jeT4fv+g5vWNNSylJ8irTWrtj70A3WHJE9CoCg947iY4AAA=="
+  },
+  {
+    "key": "f_front_emerald_nocoat",
+    "gender": "f",
+    "view": "front",
+    "suitColor": "emerald",
+    "coat": false,
+    "src": "/looks/f_front_emerald_nocoat.webp",
+    "srcMobile": "/looks/f_front_emerald_nocoat-m.webp",
+    "lqip": "data:image/webp;base64,UklGRpIAAABXRUJQVlA4IIYAAADQBACdASoYACAAPulcqE2pJKQiN/VYASAdCWMADnBbgBloXNC0wXJ7TW00e5ewgAD+83KZ+7dptWQFdYbC/1Og+RC47l9J56a3vah8StnEXDe5junFe58AEi32qmDI5jFXgvbokL04lHcrDAPp0KwwZ0wr+KMMlR4m0jvR5A7/LitkxLAAAA=="
+  },
+  {
+    "key": "f_front_green_nocoat",
+    "gender": "f",
+    "view": "front",
+    "suitColor": "green",
+    "coat": false,
+    "src": "/looks/f_front_green_nocoat.webp",
+    "srcMobile": "/looks/f_front_green_nocoat-m.webp",
+    "lqip": "data:image/webp;base64,UklGRo4AAABXRUJQVlA4IIIAAABwBACdASoYACAAPuFeqk2opSQiMAwBEBwJZw2wADhAHWM7kV73oTMCPBovAAD+9NNaQjK1JQY5x8vMPXv2LOMFpbobG/vRIj86ujuAA/XyyiPmqfeCN9WLgkMMOubuHhmOMZdHhYgLqg0LEUl3OmgCIPL7COcYjIO0J1Ngw+Yh7AgA"
+  },
+  {
+    "key": "f_front_lightblue_nocoat",
+    "gender": "f",
+    "view": "front",
+    "suitColor": "lightblue",
+    "coat": false,
+    "src": "/looks/f_front_lightblue_nocoat.webp",
+    "srcMobile": "/looks/f_front_lightblue_nocoat-m.webp",
+    "lqip": "data:image/webp;base64,UklGRoAAAABXRUJQVlA4IHQAAAAQBACdASoYACAAPtlapU2oJSOiN/qoAQAbCUAAC3a6fqn0b1wFSnEKAAD+9NGFeL7VbqyAr9Z9waTf5c+HbaMd+BfJGXQ4S+EZLHq/B3p9z96i/1yuiBEfAj+Axx8J3LUyrPaQljYu+QXwsEoYCHfbTNHAAA=="
+  },
+  {
+    "key": "f_front_navy_nocoat",
+    "gender": "f",
+    "view": "front",
+    "suitColor": "navy",
+    "coat": false,
+    "src": "/looks/f_front_navy_nocoat.webp",
+    "srcMobile": "/looks/f_front_navy_nocoat-m.webp",
+    "lqip": "data:image/webp;base64,UklGRpYAAABXRUJQVlA4IIoAAAAQBQCdASoYACAAPulep02pJSOjN/VYASAdCUAZKeWCc/C/14dxG8c7PVAmmmKlvGbAAP7zcpn68x0zBQfwbdlRrBpdKFV4SZlkDHfvq3QlbOQnBHXa/z+C4gxikwATG+KnyyfHj0HFiiIRm1vImUSFbusk5ecir0MHbOuP9cDiLn9drQlYudeMQAA="
+  },
+  {
+    "key": "f_front_pink_nocoat",
+    "gender": "f",
+    "view": "front",
+    "suitColor": "pink",
+    "coat": false,
+    "src": "/looks/f_front_pink_nocoat.webp",
+    "srcMobile": "/looks/f_front_pink_nocoat-m.webp",
+    "lqip": "data:image/webp;base64,UklGRnIAAABXRUJQVlA4IGYAAAAQBACdASoYACAAPuVepk2pJSOiN/VYASAciUAABb63WzXZFeEGWKpvgAD+83KapNkr6BlxjLJ5j4rn5eXDYPJQkRKyL52UD72q9c0M3+XGfF/cTzc/vc9SV6Ou+VxqRj9Q5S2AAAA="
+  }
+]

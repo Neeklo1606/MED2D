@@ -1,0 +1,77 @@
+import { describe, expect, it } from "vitest";
+import manifest from "../../public/looks/manifest.json";
+import { canTryOn, frameKey, lookTarget, normalizeForPhotos, pickFrame, syncSuit, type LookFrame } from "./looks";
+import { bySlug } from "@/catalog/data";
+import type { Look } from "./look";
+
+const F = (gender: "f" | "m", view: "front" | "back", suitColor: LookFrame["suitColor"], coat: boolean): LookFrame => {
+  const key = frameKey({ gender, view, suitColor, coat });
+  return { key, gender, view, suitColor, coat, src: `/looks/${key}.webp`, srcMobile: `/looks/${key}-m.webp`, lqip: "" };
+};
+const suit = (color: string, extra: Look["slots"] = {}): Look => ({
+  gender: "f",
+  slots: { top: { slug: "anorak", color, size: null }, bottom: { slug: "joggers", color, size: null }, ...extra },
+});
+
+describe("looks", () => {
+  it("ключ кадра по схеме имени файла; тёмно-зелёный = green", () => {
+    const t = lookTarget(suit("darkgreen", { coat: { slug: "halat", color: "white", size: null } }), "back");
+    expect(t).toEqual({ gender: "f", view: "back", suitColor: "green", coat: true });
+    expect(frameKey({ ...t, suitColor: "green" })).toBe("f_back_green_coat");
+  });
+
+  it("точный кадр", () => {
+    const frames = [F("f", "front", "pink", false), F("f", "front", "navy", false)];
+    expect(pickFrame(frames, lookTarget(suit("navy"), "front"))).toEqual({ frame: frames[1], exact: true });
+  });
+
+  it("нет кадра: цвет важнее халата, пол и вид сохраняются", () => {
+    const frames = [F("f", "front", "pink", true), F("f", "front", "navy", false), F("f", "back", "navy", true), F("m", "front", "navy", true)];
+    const r = pickFrame(frames, lookTarget(suit("navy", { coat: { slug: "halat", color: "white", size: null } }), "front"));
+    expect(r).toEqual({ frame: frames[1], exact: false });
+  });
+
+  it("нет кадров пола: тот же вид другого пола, не пусто", () => {
+    const frames = [F("f", "back", "pink", false), F("f", "front", "blue", false)];
+    const r = pickFrame(frames, lookTarget({ ...suit("blue"), gender: "m" }, "front"));
+    expect(r.frame?.key).toBe("f_front_blue_nocoat");
+    expect(r.exact).toBe(false);
+  });
+
+  it("без костюма: кадр есть, но приблизительный", () => {
+    const r = pickFrame([F("f", "front", "pink", false)], lookTarget({ gender: "f", slots: {} }, "front"));
+    expect(r.frame?.key).toBe("f_front_pink_nocoat");
+    expect(r.exact).toBe(false);
+  });
+
+  it("брюки в цвет верха", () => {
+    const l = syncSuit(suit("pink"), "navy");
+    expect(l.slots.top?.color).toBe("navy");
+    expect(l.slots.bottom?.color).toBe("navy");
+  });
+
+  it("ссылка: вещи без фото убираются, брюки берут цвет верха", () => {
+    const l = normalizeForPhotos({ gender: "f", slots: { top: { slug: "anorak", color: "blue", size: "M" }, bottom: { slug: "joggers", color: "pink", size: null }, feet: { slug: "sabo", color: "white", size: null } } });
+    expect(Object.keys(l.slots).sort()).toEqual(["bottom", "top"]);
+    expect(l.slots.bottom?.color).toBe("blue");
+  });
+
+  it("примерить можно только вещи с фото", () => {
+    expect(canTryOn(bySlug.get("anorak"))).toBe(true);
+    expect(canTryOn(bySlug.get("halat"))).toBe(true);
+    expect(canTryOn(bySlug.get("sabo"))).toBe(false);
+    expect(canTryOn(bySlug.get("tshirt"))).toBe(false);
+    expect(canTryOn(bySlug.get("cap"))).toBe(false);
+  });
+
+  it("manifest.json по схеме и с файлами для каждого цвета Ж спереди", () => {
+    const m = manifest as LookFrame[];
+    for (const f of m) {
+      expect(f.key).toBe(frameKey(f));
+      expect(f.src).toBe(`/looks/${f.key}.webp`);
+      expect(f.srcMobile).toBe(`/looks/${f.key}-m.webp`);
+      expect(f.lqip.startsWith("data:image/webp;base64,")).toBe(true);
+    }
+    for (const c of ["navy", "blue", "emerald", "green", "lightblue", "pink"]) expect(m.some((f) => f.key === `f_front_${c}_nocoat`)).toBe(true);
+  });
+});
