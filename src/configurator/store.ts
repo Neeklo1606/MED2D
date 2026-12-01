@@ -4,7 +4,7 @@ import { persist, createJSONStorage } from "zustand/middleware";
 import { bySlug, PRODUCTS, type Gender, type Slot } from "@/catalog/data";
 import { clearLook, emptyLook, takeOff, wear, type Look } from "./look";
 import { CONFIGURATOR_3D } from "./flags";
-import { canTryOn, normalizeForPhotos, SUIT_PAIR, syncSuit } from "./looks";
+import { canTryOn, normalizeForPhotos } from "./looks";
 
 interface Pick { color: string; size: string | null }
 
@@ -30,14 +30,12 @@ const initialPicks = Object.fromEntries(PRODUCTS.map((p) => [p.slug, { color: p.
 export const DEFAULT_LOOK: Look = {
   gender: "f",
   slots: {
-    // образ из макета: розовые верх и брюки, белые сабо (сабо только в 3D: на фото образов их пока нельзя примерить)
-    top: { slug: "anorak", color: "pink", size: null },
+    // образ по умолчанию: тёмно-синий верх, пудровые брюки (сабо только в 3D: в фото-примерочной их пока нет)
+    top: { slug: "anorak", color: "navy", size: null },
     bottom: { slug: "joggers", color: "pink", size: null },
     ...(CONFIGURATOR_3D ? { feet: { slug: "sabo", color: "white", size: null } } : {}),
   },
 };
-
-const isSuit = (slug: string) => !CONFIGURATOR_3D && (SUIT_PAIR as readonly string[]).includes(slug);
 
 export const useLook = create<LookState>()((set, get) => ({
   look: emptyLook(),
@@ -49,8 +47,6 @@ export const useLook = create<LookState>()((set, get) => ({
     const look = normalizeForPhotos(raw);
     const picks = { ...get().picks };
     for (const w of Object.values(look.slots)) if (w) picks[w.slug] = { color: w.color, size: w.size };
-    const lead = Object.values(look.slots).find((w) => w && isSuit(w.slug));
-    if (lead) for (const s of SUIT_PAIR) picks[s] = { ...picks[s], color: lead.color };
     set({ look, picks });
   },
   setGender: (gender) => set({ look: { ...get().look, gender } }),
@@ -71,14 +67,7 @@ export const useLook = create<LookState>()((set, get) => ({
     const worn = look.slots[p.slot]?.slug === slug;
     // Выбор цвета у вещи, которую можно примерить, сразу надевает её: изменение видно на модели.
     const show = worn || canTryOn(p);
-    const nextPicks = { ...picks, [slug]: next };
-    let nextLook = show ? wear(look, { slug, ...next }) : look;
-    // демо-правило фото образов: брюки в цвет верха (и наоборот), второй карточке тоже меняется цвет
-    if (isSuit(slug)) {
-      for (const s of SUIT_PAIR) nextPicks[s] = { ...nextPicks[s], color };
-      nextLook = syncSuit(nextLook, color);
-    }
-    set({ picks: nextPicks, look: nextLook });
+    set({ picks: { ...picks, [slug]: next }, look: show ? wear(look, { slug, ...next }) : look });
   },
   setSize: (slug, size) => {
     const p = bySlug.get(slug);

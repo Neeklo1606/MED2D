@@ -48,6 +48,13 @@ export function toQuery(look: Look): string {
   return q.toString();
 }
 
+/** "anorak_green" -> ["anorak", "darkgreen"]: имена цветов слоёв примерочной. */
+function shortForm(raw: string): string[] {
+  const i = raw.indexOf("_");
+  const color = raw.slice(i + 1);
+  return [raw.slice(0, i), color === "green" ? "darkgreen" : color];
+}
+
 /** Неверные части молча отбрасываются. */
 export function fromQuery(search: string): Look {
   const q = new URLSearchParams(search);
@@ -55,7 +62,9 @@ export function fromQuery(search: string): Look {
   for (const slot of SLOT_ORDER) {
     const raw = q.get(slot);
     if (!raw) continue;
-    const [slug, color, size] = raw.split(".");
+    // короткая ссылка примерочной: ?top=anorak_navy&bottom=joggers_pink&coat=1
+    if (slot === "coat" && raw === "1") { look = wear(look, { slug: "halat", color: "white", size: null }); continue; }
+    const [slug, color, size] = raw.includes(".") || !raw.includes("_") ? raw.split(".") : shortForm(raw);
     const p = bySlug.get(slug);
     if (!p || p.slot !== slot || !p.colors.includes(color)) continue;
     look = wear(look, { slug, color, size: size && p.sizes.includes(size) ? size : null });

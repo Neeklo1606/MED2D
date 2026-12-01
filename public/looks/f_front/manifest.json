@@ -1,0 +1,98 @@
+{
+  "width": 896,
+  "height": 1200,
+  "base": "/looks/f_front/",
+  "layers": [
+    {
+      "id": "base",
+      "slot": "base",
+      "z": 0,
+      "src": "base.webp"
+    },
+    {
+      "id": "joggers_navy",
+      "slot": "bottom",
+      "z": 10,
+      "src": "bottom_joggers_navy.webp"
+    },
+    {
+      "id": "joggers_pink",
+      "slot": "bottom",
+      "z": 10,
+      "src": "bottom_joggers_pink.webp"
+    },
+    {
+      "id": "joggers_blue",
+      "slot": "bottom",
+      "z": 10,
+      "src": "bottom_joggers_blue.webp"
+    },
+    {
+      "id": "joggers_emerald",
+      "slot": "bottom",
+      "z": 10,
+      "src": "bottom_joggers_emerald.webp"
+    },
+    {
+      "id": "joggers_green",
+      "slot": "bottom",
+      "z": 10,
+      "src": "bottom_joggers_green.webp"
+    },
+    {
+      "id": "anorak_navy",
+      "slot": "top",
+      "z": 20,
+      "src": "top_anorak_navy.webp",
+      "src_under_coat": "top_anorak_navy__coat.webp"
+    },
+    {
+      "id": "anorak_pink",
+      "slot": "top",
+      "z": 20,
+      "src": "top_anorak_pink.webp",
+      "src_under_coat": "top_anorak_pink__coat.webp"
+    },
+    {
+      "id": "anorak_blue",
+      "slot": "top",
+      "z": 20,
+      "src": "top_anorak_blue.webp",
+      "src_under_coat": "top_anorak_blue__coat.webp"
+    },
+    {
+      "id": "anorak_emerald",
+      "slot": "top",
+      "z": 20,
+      "src": "top_anorak_emerald.webp",
+      "src_under_coat": "top_anorak_emerald__coat.webp"
+    },
+    {
+      "id": "anorak_green",
+      "slot": "top",
+      "z": 20,
+      "src": "top_anorak_green.webp",
+      "src_under_coat": "top_anorak_green__coat.webp"
+    },
+    {
+      "id": "anorak_lightblue",
+      "slot": "top",
+      "z": 20,
+      "src": "top_anorak_lightblue.webp",
+      "src_under_coat": "top_anorak_lightblue__coat.webp"
+    },
+    {
+      "id": "tshirt_white",
+      "slot": "top",
+      "z": 20,
+      "src": "top_tshirt_white.webp",
+      "src_under_coat": "top_tshirt_white__coat.webp"
+    },
+    {
+      "id": "halat_white",
+      "slot": "coat",
+      "z": 30,
+      "src": "coat_halat_white.webp"
+    }
+  ]
+}

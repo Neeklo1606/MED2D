@@ -9,10 +9,10 @@ import { DEFAULT_LOOK, useCart, useLook, useToast } from "./store";
 import ProductGallery from "@/shop/ProductGallery";
 import ProductImage from "@/shop/ProductImage";
 import PhotoRenderer from "./renderers/PhotoRenderer";
-import LookPhoto from "./renderers/LookPhoto";
+import LookCanvas from "./renderers/LookCanvas";
 import { detectRenderer, type LookRendererHandle, type RendererKind } from "./renderers/types";
 import { CONFIGURATOR_3D } from "./flags";
-import { canTryOn, type View } from "./looks";
+import { canTryOn } from "./looks";
 
 /** Заглушка на время загрузки 3D-модуля: занимает ровно место сцены, без сдвига вёрстки. */
 function StageLoading() {
@@ -214,37 +214,22 @@ function ViewToggle({ kind, setKind, webgl }: { kind: RendererKind; setKind: (k:
   );
 }
 
-/** Вид фото образа: спереди / сзади (стоит на месте переключателя «3D / Фото», вёрстка та же). */
-function ViewFlip({ view, setView }: { view: View; setView: (v: View) => void }) {
-  return (
-    <div role="group" aria-label={t("catalog.stage.view")} className={`${pill} gap-0.5 !px-[3px]`}>
-      {(["front", "back"] as const).map((v) => (
-        <button key={v} type="button" aria-pressed={view === v} onClick={() => setView(v)}
-          aria-label={v === "front" ? t("catalog.looks.front") : t("catalog.looks.back")}
-          className={`relative h-[25px] rounded-full px-2.5 text-[12px] font-medium transition-colors after:absolute after:-inset-y-[9px] after:inset-x-0 ${view === v ? "bg-ink text-white" : "text-ink"}`}>
-          {v === "front" ? t("catalog.looks.showFront") : t("catalog.looks.showBack")}
-        </button>
-      ))}
-    </div>
-  );
-}
-
 function Stage({ kind, setKind, webgl, stage, desktop }: { kind: RendererKind; setKind: (k: RendererKind) => void; webgl: boolean; stage: React.RefObject<LookRendererHandle | null>; desktop: boolean }) {
-  const [view, setView] = useState<View>("front");
   const look = useLook((s) => s.look);
   const clear = useLook((s) => s.clear);
   const label = wornList(look).map((x) => `${x.product.title}, ${COLORS[x.worn.color]?.name}`).join("; ") || t("catalog.total.empty");
   const empty = !Object.keys(look.slots).length;
-  const toggle = CONFIGURATOR_3D ? <ViewToggle kind={kind} setKind={setKind} webgl={webgl} /> : <ViewFlip view={view} setView={setView} />;
+  const toggle = CONFIGURATOR_3D ? <ViewToggle kind={kind} setKind={setKind} webgl={webgl} /> : null;
   const removeAll = (
     <button type="button" onClick={clear} disabled={empty} className={`${pill} relative after:absolute after:-inset-y-[7px] after:inset-x-0 disabled:text-[#c9c9c9]`}>{t("catalog.stage.removeAll")}</button>
   );
   return (
     <div className="relative h-full">
-      <BrandMark />
-      <div className="absolute inset-0">
+      {CONFIGURATOR_3D && <BrandMark />}
+      {/* фото-примерочная: на десктопе место сверху под «Снять всё», снизу под подписи и кнопки модели */}
+      <div className={CONFIGURATOR_3D ? "absolute inset-0" : "absolute inset-x-0 bottom-[44px] top-0 flex items-center [container-type:size] lg:bottom-[118px] lg:top-[66px]"}>
         {!CONFIGURATOR_3D
-          ? <LookPhoto ref={stage} look={look} label={label} view={view} onFlip={() => setView((v) => (v === "front" ? "back" : "front"))} />
+          ? <LookCanvas ref={stage} look={look} label={label} />
           : kind === "three" ? <ThreeRenderer ref={stage} look={look} label={label} /> : <PhotoRenderer ref={stage} look={look} label={label} />}
       </div>
       {CONFIGURATOR_3D && kind === "three" && <GestureHint />}
@@ -259,6 +244,17 @@ function Stage({ kind, setKind, webgl, stage, desktop }: { kind: RendererKind; s
           <div className="absolute bottom-[2px] right-0">{toggle}</div>
         </>
       )}
+    </div>
+  );
+}
+
+/** Подписи под фото-моделью: что скоро появится и что фото сгенерированы. */
+function TryOnNotes({ className = "" }: { className?: string }) {
+  if (CONFIGURATOR_3D) return null;
+  return (
+    <div data-tryon-notes className={`text-center text-[11.5px] leading-[1.3] text-muted-soft ${className}`}>
+      <p>{t("catalog.looks.soonList")}</p>
+      <p className="mt-0.5 text-[10.5px]">{t("catalog.looks.disclaimer")}</p>
     </div>
   );
 }
@@ -497,6 +493,7 @@ export default function Configurator() {
           {!desktop && stageEl}
           <div className="absolute inset-x-0 top-0 z-10"><Controls stage={stage} /></div>
         </section>
+        <TryOnNotes className="mx-5 mt-2 md:mx-10" />
         <section aria-label={t("catalog.card.list")} className="mt-[26px]">
           <CardRail onAddItem={addItem} />
         </section>
@@ -518,6 +515,7 @@ export default function Configurator() {
         </section>
         <section aria-label={t("catalog.stage.gender")} onPointerDownCapture={dismissHint} onWheelCapture={dismissHint} className="relative mt-[5px]">
           {desktop && stageEl}
+          <TryOnNotes className="absolute inset-x-0 bottom-[62px]" />
           <div className="absolute inset-x-0 bottom-0 z-10"><Controls stage={stage} /></div>
         </section>
         <section aria-label={t("catalog.card.list")} className="flex min-h-0 justify-end">

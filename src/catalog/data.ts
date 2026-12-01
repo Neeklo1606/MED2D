@@ -12,7 +12,7 @@ export const COLORS: Record<string, { name: string; hex: string }> = {
   emerald: { name: "изумрудный", hex: "#244F56" },
   darkgreen: { name: "тёмно-зелёный", hex: "#28382E" },
   blue: { name: "синий", hex: "#2738A2" },
-  pink: { name: "розовый", hex: "#E5B2BB" },
+  pink: { name: "пудровый", hex: "#E5B2BB" },
   grey: { name: "серый", hex: "#9A9DA3" },
   black: { name: "чёрный", hex: "#1B1B1D" },
   silver: { name: "серебристый", hex: "#C9CCD1" },

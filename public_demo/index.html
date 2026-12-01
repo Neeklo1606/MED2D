@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MEDFORM: соберите капсулу</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: чистый, медицинский, спокойный, как витрина хорошего магазина формы
+   IDEA: примерочная: модель в полный рост, под ней вешалка с вещами
+   PICTURE: сама модель, собранная из слоёв, крупно, на светлом студийном фоне
+   COLOUR and TYPE: белый, графит, акцент кобальт как в принте MEDFORM; Onest
+   LAYOUT: телефон: модель, затем выбор; от 860px: модель слева, выбор справа */
+:root{color-scheme:light dark;--bg:light-dark(#f4f4f2,#121417);--card:light-dark(#fff,#1b1e22);--ink:light-dark(#17191c,#eceef0);--mute:light-dark(#62666c,#9aa0a6);--line:light-dark(#e3e3df,#2a2e33);--acc:#1f4fd6;--stage:#e9e9e7}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Onest,system-ui,sans-serif;overflow-x:clip}
+header{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding:16px max(4vw,16px) 8px;max-width:1240px;margin:auto}
+.logo{font-weight:600;letter-spacing:.02em;font-size:18px}
+.logo b{color:var(--acc)}
+.tag{color:var(--mute);font-size:14px}
+main{max-width:1240px;margin:auto;padding:0 max(4vw,16px) 40px;display:grid;gap:20px}
+@media(min-width:860px){main{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start;gap:40px}.stage{position:sticky;top:16px}}
+.stage{background:var(--stage);border-radius:20px;overflow:hidden;position:relative;aspect-ratio:3/4;max-height:82vh;margin-inline:auto;width:100%;max-width:620px}
+.stage img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:opacity .22s ease}
+.stage img.off{opacity:0}
+.badge{position:absolute;left:12px;bottom:12px;background:rgba(255,255,255,.9);color:#17191c;border-radius:999px;padding:6px 12px;font-size:13px}
+h1{font-size:clamp(28px,4vw,40px);line-height:1.05;margin:4px 0 6px;font-weight:600;text-wrap:balance}
+.lead{color:var(--mute);margin:0 0 18px;max-width:60ch}
+.grp{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:12px}
+.grp h2{font-size:17px;margin:0 0 4px;font-weight:600;display:flex;justify-content:space-between;gap:8px}
+.grp h2 span{color:var(--mute);font-weight:400;font-size:15px}
+.kinds,.sw{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.kind{min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--ink);font:inherit;font-size:15px;cursor:pointer}
+.kind[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.dot{width:44px;height:44px;border-radius:50%;border:2px solid var(--card);box-shadow:0 0 0 1px var(--line);cursor:pointer;padding:0}
+.dot[aria-pressed=true]{box-shadow:0 0 0 2px var(--acc)}
+button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.tog{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.sw-t{width:52px;height:30px;border-radius:999px;background:var(--line);border:0;position:relative;cursor:pointer;flex:none}
+.sw-t::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:transform .2s}
+.sw-t[aria-pressed=true]{background:var(--acc)}.sw-t[aria-pressed=true]::after{transform:translateX(22px)}
+.sum{font-size:15px;color:var(--mute);margin:14px 2px 0}
+.sum b{color:var(--ink);font-weight:500}
+.soon{font-size:14px;color:var(--mute);border-top:1px solid var(--line);padding-top:12px;margin-top:8px}
+.note{font-size:13px;color:var(--mute);margin-top:12px}
+@media(prefers-reduced-motion:reduce){.stage img,.sw-t::after{transition:none}}
+</style>
+</head>
+<body>
+<header><div class="logo">MED<b>FORM</b></div><div class="tag">Примерочная</div></header>
+<main>
+  <div class="stage" id="stage" aria-live="polite">
+    <img id="l-base" alt="">
+    <img id="l-bottom" alt="">
+    <img id="l-top" alt="">
+    <img id="l-coat" alt="">
+    <div class="badge" id="badge">Загрузка…</div>
+  </div>
+  <section>
+    <h1>Соберите свою капсулу</h1>
+    <p class="lead">Выберите верх, низ и цвет. Образ сразу собирается на модели.</p>
+    <div class="grp"><h2>Верх <span id="t-name"></span></h2><div class="kinds" id="t-kind"></div><div class="sw" id="t-sw"></div></div>
+    <div class="grp"><h2>Низ <span id="b-name"></span></h2><div class="kinds" id="b-kind"></div><div class="sw" id="b-sw"></div></div>
+    <div class="grp tog"><div><h2 style="margin:0">Халат</h2><span class="tag">Белый, поверх костюма</span></div><button class="sw-t" id="coat" aria-pressed="false" aria-label="Халат"></button></div>
+    <p class="sum" id="sum"></p>
+    <p class="soon">Скоро в примерочной: сабо, шапочки, докерки, шнурок для бейджа, мужская модель и вид сзади.</p>
+    <p class="note">Демо-версия. Фото модели сгенерированы, оттенок на экране может немного отличаться от ткани.</p>
+  </section>
+</main>
+<script>
+{
+const P='looks/f_front/';
+const COLORS={pink:['Пудровый','#d8c5cf'],navy:['Тёмно-синий','#2a3966'],blue:['Синий','#2a48ac'],emerald:['Изумрудный','#138a6c'],green:['Тёмно-зелёный','#204d37'],lightblue:['Голубой','#33a3d9'],white:['Белый','#f6f6f4']};
+const TOPS={anorak:{n:'Анорак',c:['navy','pink','blue','emerald','green','lightblue']},tshirt:{n:'Футболка',c:['white']}};
+const BOTS={joggers:{n:'Джоггеры',c:['navy','pink','blue','emerald','green']},none:{n:'Без брюк',c:[]}};
+const st={tk:'anorak',tc:'navy',bk:'joggers',bc:'navy',coat:false};
+const $=id=>document.getElementById(id);
+const L={base:$('l-base'),bottom:$('l-bottom'),top:$('l-top'),coat:$('l-coat')};
+const all=[];
+for(const k in TOPS)for(const c of TOPS[k].c){all.push(`top_${k}_${c}.webp`,`top_${k}_${c}__coat.webp`)}
+for(const c of BOTS.joggers.c)all.push(`bottom_joggers_${c}.webp`);
+all.push('base.webp','coat_halat_white.webp');
+let loaded=0;
+const pre=all.map(f=>{const i=new Image();i.onload=i.onerror=()=>{loaded++;if(loaded===all.length)$('badge').textContent='Свет студийный · вид спереди'};i.src=P+f;return i});
+function set(img,src){if(!src){img.classList.add('off');return}
+  if(img.dataset.src===src){img.classList.remove('off');return}
+  img.dataset.src=src;img.src=P+src;img.classList.remove('off')}
+function kinds(el,map,cur,onPick){el.innerHTML=Object.keys(map).map(k=>`<button class="kind" data-k="${k}" aria-pressed="${k===cur}">${map[k].n}</button>`).join('');
+  el.onclick=e=>{const b=e.target.closest('button');if(b)onPick(b.dataset.k)}}
+function sw(el,list,cur,onPick){el.innerHTML=list.map(c=>`<button class="dot" data-c="${c}" style="background:${COLORS[c][1]}" aria-label="${COLORS[c][0]}" title="${COLORS[c][0]}" aria-pressed="${c===cur}"></button>`).join('');
+  el.style.display=list.length>1?'flex':'none';
+  el.onclick=e=>{const b=e.target.closest('button');if(b)onPick(b.dataset.c)}}
+function render(){
+  const tl=TOPS[st.tk].c;if(!tl.includes(st.tc))st.tc=tl[0];
+  const bl=BOTS[st.bk].c;if(bl.length&&!bl.includes(st.bc))st.bc=bl[0];
+  kinds($('t-kind'),TOPS,st.tk,k=>{st.tk=k;render()});
+  sw($('t-sw'),tl,st.tc,c=>{st.tc=c;render()});
+  kinds($('b-kind'),BOTS,st.bk,k=>{st.bk=k;render()});
+  sw($('b-sw'),bl,st.bc,c=>{st.bc=c;render()});
+  $('t-name').textContent=COLORS[st.tc][0];
+  $('b-name').textContent=bl.length?COLORS[st.bc][0]:'Леггинсы';
+  $('coat').setAttribute('aria-pressed',st.coat);
+  set(L.base,'base.webp');
+  set(L.bottom,bl.length?`bottom_${st.bk}_${st.bc}.webp`:null);
+  set(L.top,`top_${st.tk}_${st.tc}${st.coat?'__coat':''}.webp`);
+  set(L.coat,st.coat?'coat_halat_white.webp':null);
+  const parts=[`<b>${TOPS[st.tk].n}</b> ${COLORS[st.tc][0].toLowerCase()}`];
+  if(bl.length)parts.push(`<b>${BOTS[st.bk].n}</b> ${COLORS[st.bc][0].toLowerCase()}`);
+  if(st.coat)parts.push('<b>Халат</b> белый');
+  $('sum').innerHTML='Ваш образ: '+parts.join(' · ');
+}
+$('coat').onclick=()=>{st.coat=!st.coat;render()};
+render();
+}
+</script>
+</body>
+</html>
