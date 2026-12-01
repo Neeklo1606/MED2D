@@ -2,7 +2,7 @@
 import { forwardRef, useCallback, useEffect, useImperativeHandle, useRef, useState } from "react";
 import { getField as t } from "@/content/registry";
 import type { Look } from "../look";
-import { ALL_LAYER_URLS, BASE_SRC, layerStack } from "../looks";
+import { ALL_LAYER_URLS, BASE_SRC, BASE_SRCSET, layerStack } from "../looks";
 import type { LookRendererHandle } from "./types";
 
 /**
@@ -176,7 +176,7 @@ const LookCanvas = forwardRef<LookRendererHandle, LookCanvasProps>(function Look
         className={`absolute inset-0 ${dragging ? "" : "transition-transform duration-200 ease-out motion-reduce:transition-none"}`}
         style={{ transform: `scale(${zoom}) translate(${pan.x}px, ${pan.y}px)` }}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={BASE_SRC} alt="" aria-hidden draggable={false} fetchPriority="high" width={896} height={1200} className={img} />
+        <img src={BASE_SRC} srcSet={BASE_SRCSET} sizes="(min-width: 1024px) 448px, 260px" alt="" aria-hidden draggable={false} fetchPriority="high" width={896} height={1200} className={img} />
         {SLOTS.map((slot) => {
           const l = layers[slot];
           return (

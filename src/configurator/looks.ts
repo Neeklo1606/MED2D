@@ -16,6 +16,8 @@ const byId = new Map(MANIFEST.layers.map((l) => [l.id, l]));
 const url = (f: string) => MANIFEST.base + f;
 
 export const BASE_SRC = url(byId.get("base")!.src);
+/** База (картинка LCP) в половинном размере для телефонов: модель там шириной ~220 px. */
+export const BASE_SRCSET = `${url("base-m.webp")} 448w, ${BASE_SRC} 896w`;
 
 /** Вещи, которые есть в слоях. Остальные (сабо, шапочки, докерка, шнурок, шопер) — «Скоро». */
 export const PHOTO_SLUGS = new Set(Object.values(LAYER_TO_SKU).map((s) => s.slug));
