@@ -3,18 +3,19 @@ import dynamic from "next/dynamic";
 import Link from "next/link";
 import { memo, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { bySlug, COLORS, formatRub, PRODUCTS, type Product, type Slot } from "@/catalog/data";
-import { getField as t } from "@/content/registry";
-import { fromQuery, missingSizes, takeOff, toQuery, total, wear, wornList } from "./look";
+import { getField as t } from "@/content/texts";
+import { fromQuery, missingSizes, toQuery, total, wornList } from "./look";
 import { DEFAULT_LOOK, useCart, useLook, useToast } from "./store";
 import ProductGallery from "@/shop/ProductGallery";
 import ProductImage from "@/shop/ProductImage";
 import SizeChart from "@/shop/SizeChart";
 import type { SizeAdvice } from "@/catalog/sizes";
 import LookCanvas from "./renderers/LookCanvas";
+import BrandMark from "@/site/BrandMark";
 import { detectRenderer, type LookRendererHandle } from "./renderers/types";
 import { CONFIGURATOR_3D } from "./flags";
 import { canTryOn } from "./looks";
-import { frameUrl, SPIN_LOOKS, spinFor, spinKey, type SpinLook } from "./spin";
+import { spinFor } from "./spin";
 
 /** Заглушка на время загрузки 3D-модуля: занимает ровно место сцены, без сдвига вёрстки. */
 function StageLoading() {
@@ -161,24 +162,6 @@ function IconCart({ className = "size-[18px]" }: { className?: string }) {
     </svg>
   );
 }
-/**
- * Фирменный знак за моделью (из макета): две сцепленные дуги «n» и «u», вторая = первая, повёрнутая на 180°.
- * Пропорции 690 × 395, мягкий серый градиент.
- */
-function BrandMark() {
-  const piece = "M0,395V190A190,190 0 0 1 190,0H495V190H195V100H190A85,85 0 0 0 105,185V395Z";
-  return (
-    <svg viewBox="0 0 690 395" aria-hidden className="pointer-events-none absolute left-1/2 top-1/2 w-[71%] -translate-x-1/2 -translate-y-1/2 lg:w-[111%]">
-      <defs>
-        <linearGradient id="bm-a" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stopColor="#000" stopOpacity="0.075" /><stop offset="1" stopColor="#000" stopOpacity="0.035" /></linearGradient>
-        <linearGradient id="bm-b" x1="1" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#000" stopOpacity="0.02" /><stop offset="1" stopColor="#000" stopOpacity="0.065" /></linearGradient>
-      </defs>
-      <path d={piece} fill="url(#bm-a)" />
-      <path d={piece} fill="url(#bm-b)" transform="rotate(180 345 197.5)" />
-    </svg>
-  );
-}
-
 /* ---------- управление моделью ---------- */
 
 /** Квадратная кнопка модели и приближения: 34 px на телефоне, 38 px на десктопе; зона нажатия шире видимой. */
@@ -253,25 +236,27 @@ function Stage({ webgl, stage, desktop }: { webgl: boolean; stage: React.RefObje
   const removeAll = (
     <button type="button" onClick={clear} disabled={empty} className={`${pill} relative after:absolute after:-inset-y-[7px] after:inset-x-0 disabled:text-[#c9c9c9]`}>{t("catalog.stage.removeAll")}</button>
   );
+  const [spinSlot, setSpinSlot] = useState<HTMLElement | null>(null);
+  const spinEl = <div ref={setSpinSlot} data-spin-slot />;
   return (
     <div className="relative h-full" data-stage-mode={three ? "three" : "photo"}>
-      {three && <BrandMark />}
-      {/* фото: на десктопе место сверху под кнопки, снизу под подписи и кнопки модели */}
-      <div className={three ? "absolute inset-0 bottom-[40px] lg:bottom-[88px] lg:top-[56px]" : "absolute inset-x-0 bottom-[44px] top-0 flex items-center [container-type:size] lg:bottom-[118px] lg:top-[66px]"}>
+      <BrandMark className="w-[92%] lg:w-[111%]" />
+      {/* фото на фоне страницы (как в макете): кадр шире колонки, модель почти во всю высоту, кнопки поверх по краям */}
+      <div className={three ? "absolute inset-0 bottom-[40px] lg:bottom-[88px] lg:top-[56px]" : "stage-in absolute -inset-x-5 bottom-0 top-0 flex items-center [container-type:size] md:-inset-x-10 lg:-inset-x-[40px] lg:bottom-[4px] lg:top-[10px] xl:-inset-x-[90px]"}>
         {three
           ? <ReliefRenderer ref={stage} look={look} label={label} />
-          : <LookCanvas ref={stage} look={look} label={label} />}
+          : <LookCanvas ref={stage} look={look} label={label} spinSlot={spinSlot} />}
       </div>
       {three && <GestureHint />}
       {desktop ? (
         <>
-          <div className="absolute right-0 top-[21px]">{removeAll}</div>
-          <div className="absolute left-0 top-[21px]">{toggle}</div>
+          <div className="absolute right-0 top-[21px] z-10">{removeAll}</div>
+          <div className="absolute left-0 top-[21px] z-10 flex gap-2">{toggle}{spinEl}</div>
         </>
       ) : (
         <>
-          <div className="absolute bottom-[2px] left-0">{removeAll}</div>
-          <div className="absolute bottom-[2px] right-0">{toggle}</div>
+          <div className="absolute bottom-[2px] left-0 z-10">{removeAll}</div>
+          <div className="absolute bottom-[2px] right-0 z-10 flex gap-2">{toggle}{spinEl}</div>
         </>
       )}
     </div>
@@ -282,56 +267,12 @@ function Stage({ webgl, stage, desktop }: { webgl: boolean; stage: React.RefObje
 function TryOnNotes({ className = "" }: { className?: string }) {
   const three = useLook((s) => CONFIGURATOR_3D && s.mode === "three");
   const hasSpin = useLook((s) => !!spinFor(s.look));
+  if (!three) return null; // в фото подписей нет (макет)
   return (
     <div data-tryon-notes className={`text-center text-[11.5px] leading-[1.3] text-muted-soft ${className}`}>
       {hasSpin && !three && <p className="mb-0.5 font-medium text-muted">{t("catalog.spin.hint")}</p>}
       <p>{three ? t("catalog.looks.how3d") : t("catalog.looks.soonList")}</p>
       <p className="mt-0.5 text-[10.5px]">{three ? t("catalog.looks.disclaimer3d") : t("catalog.looks.disclaimer")}</p>
-    </div>
-  );
-}
-
-/* ---------- образы с 360° ---------- */
-
-const spinName = (l: SpinLook) =>
-  [l.top, l.bottom].filter(Boolean).map((w) => COLORS[w!.color]?.name ?? w!.color).join(" + ") + (l.coat ? " + халат" : "");
-
-/** Надеть образ с 360°: верх, брюки и халат из образа (размеры из выбора), остальное (обувь, шапочка) остаётся. */
-function wearSpinLook(l: SpinLook) {
-  const { look, picks, setLook } = useLook.getState();
-  let next = takeOff(takeOff(takeOff(look, "top"), "bottom"), "coat");
-  for (const w of [l.bottom, l.top, l.coat]) {
-    if (!w) continue;
-    next = wear(next, { slug: w.slug, color: w.color, size: picks[w.slug]?.size ?? null });
-  }
-  setLook(next);
-}
-
-/**
- * Быстрый выбор образов, у которых есть 360° (видео поворота есть не для всех сочетаний).
- * Миниатюра — кадр 0 поворота (то же фото, что в примерочной).
- */
-function SpinLooks({ className = "" }: { className?: string }) {
-  const current = useLook((s) => spinKey(s.look));
-  if (!SPIN_LOOKS.length) return null;
-  return (
-    <div data-spin-looks className={`rounded-[14px] ${className}`}>
-      <p className="text-[12.5px] font-semibold">{t("catalog.spin.looks")} <span className="font-normal text-muted-soft">· {SPIN_LOOKS.length}</span></p>
-      <p className="mt-0.5 text-[11.5px] leading-tight text-muted-soft">{t("catalog.spin.looksLead")}</p>
-      <div className="no-scrollbar -mx-1 mt-2 flex gap-2 overflow-x-auto px-1 pb-1">
-        {SPIN_LOOKS.map((l) => {
-          const on = current === l.key;
-          return (
-            <button key={l.key} type="button" onClick={() => wearSpinLook(l)} aria-pressed={on} data-spin-look={l.key}
-              aria-label={`${t("catalog.spin.play")}: ${spinName(l)}`}
-              className={`press w-[64px] shrink-0 overflow-hidden rounded-[10px] border-[1.5px] bg-bg text-left ${on ? "border-accent" : "border-transparent"}`}>
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={frameUrl(l.key, 0, l.v)} alt="" width={672} height={900} loading="lazy" decoding="async" className="aspect-[3/4] w-full object-cover object-top" />
-              <span className="block bg-surface px-1 py-1 text-[9.5px] leading-[1.15] text-muted">{spinName(l)}</span>
-            </button>
-          );
-        })}
-      </div>
     </div>
   );
 }
@@ -489,7 +430,7 @@ function CardRail({ onAddItem }: { onAddItem: (slug: string) => boolean }) {
     return () => clearTimeout(id);
   }, []);
   return (
-    <div ref={rail} data-scroller className="no-scrollbar flex snap-x snap-mandatory items-start gap-[7px] overflow-x-auto px-5 md:px-10">
+    <div ref={rail} data-scroller className="stagger no-scrollbar flex snap-x snap-mandatory items-start gap-[7px] overflow-x-auto px-5 md:px-10">
       {PRODUCTS.map((p) => <ProductCard key={p.slug} p={p} mobile onAddItem={onAddItem} />)}
     </div>
   );
@@ -570,18 +511,17 @@ export default function Configurator() {
       {/* телефон и планшет: мобильный макет */}
       <div className="pb-8 lg:hidden">
         <section className="px-5 pt-[30px] md:px-10">
-          <h1 className="font-display text-[33px] font-bold uppercase leading-[35px] tracking-[-0.06em] [text-wrap:initial] md:text-5xl md:leading-[1.02]">
+          <h1 className="rise font-display text-[33px] font-bold uppercase leading-[35px] tracking-[-0.06em] [text-wrap:initial] md:text-5xl md:leading-[1.02]">
             {title}<span className="text-accent">{t("catalog.hero.titleAccent")}</span>
           </h1>
-          <p className="mt-[19px] max-w-[300px] text-[13.65px] leading-[17px] text-muted-soft md:max-w-xl md:text-[16px] md:leading-snug">{t("catalog.hero.subtitle")}</p>
+          <p className="rise rise-2 mt-[19px] max-w-[300px] text-[13.65px] leading-[17px] text-muted-soft md:max-w-xl md:text-[16px] md:leading-snug">{t("catalog.hero.subtitle")}</p>
         </section>
         <section aria-label={t("catalog.stage.gender")} onPointerDownCapture={dismissHint} onWheelCapture={dismissHint}
-          className="relative mx-5 mt-[25px] h-[333px] md:mx-10 md:h-[560px]">
+          className="relative mx-5 mt-[25px] h-[420px] md:mx-10 md:h-[600px]">
           {!desktop && stageEl}
           <div className="pointer-events-none absolute inset-x-0 top-0 z-10 [&_button]:pointer-events-auto"><Controls stage={stage} /></div>
         </section>
         <TryOnNotes className="mx-5 mt-2 md:mx-10" />
-        <SpinLooks className="mx-5 mt-4 md:mx-10" />
         <section aria-label={t("catalog.card.list")} className="mt-[26px]">
           <CardRail onAddItem={addItem} />
         </section>
@@ -592,16 +532,15 @@ export default function Configurator() {
 
       {/* десктоп: макет 1440 × 720 — слева заголовок и ИТОГО, по центру модель, справа карточки */}
       <div className="relative mx-auto hidden h-[calc(100svh-68px)] max-h-[900px] min-h-[652px] max-w-[1440px] grid-cols-[minmax(0,1fr)_448px_minmax(0,1fr)] px-6 pb-[26px] lg:grid">
-        <section className="flex min-h-0 flex-col justify-between">
+        <section className="relative z-10 flex min-h-0 flex-col justify-between [&>*]:pointer-events-auto pointer-events-none">
           <div className="pt-[50px]">
-            <h1 className="font-display text-[43px] font-bold uppercase leading-[51px] tracking-[-0.04em] [text-wrap:initial]">
+            <h1 className="rise font-display text-[43px] font-bold uppercase leading-[51px] tracking-[-0.04em] [text-wrap:initial]">
               {title}<span className="text-accent">{t("catalog.hero.titleAccent")}</span>
             </h1>
-            <p className="mt-[27px] max-w-[380px] text-[13.6px] leading-[18px] text-muted-soft">{t("catalog.hero.subtitle")}</p>
+            <p className="rise rise-2 mt-[27px] max-w-[380px] text-[13.6px] leading-[18px] text-muted-soft">{t("catalog.hero.subtitle")}</p>
           </div>
           <div className="w-[331px]">
-            <SpinLooks className="mb-4" />
-            <div aria-label={t("catalog.total.label")} role="region"><TotalBlock onAdd={addOne} onAddAll={addAll} /></div>
+            <div aria-label={t("catalog.total.label")} role="region" className="rise rise-3"><TotalBlock onAdd={addOne} onAddAll={addAll} /></div>
           </div>
         </section>
         <section aria-label={t("catalog.stage.gender")} onPointerDownCapture={dismissHint} onWheelCapture={dismissHint} className="relative mt-[5px]">
@@ -609,8 +548,8 @@ export default function Configurator() {
           <TryOnNotes className="absolute inset-x-0 bottom-[62px]" />
           <div className="absolute inset-x-0 bottom-0 z-10"><Controls stage={stage} /></div>
         </section>
-        <section aria-label={t("catalog.card.list")} className="flex min-h-0 justify-end">
-          <div className="no-scrollbar -mb-[26px] flex min-h-0 flex-col gap-[6px] overflow-y-auto overscroll-contain pb-10 pt-[26px] [mask-image:linear-gradient(to_bottom,#000_calc(100%-90px),transparent)]">
+        <section aria-label={t("catalog.card.list")} className="relative z-10 flex min-h-0 justify-end">
+          <div className="no-scrollbar -mb-[26px] flex min-h-0 flex-col gap-[6px] overflow-y-auto overscroll-contain stagger pb-10 pt-[26px] [mask-image:linear-gradient(to_bottom,#000_calc(100%-90px),transparent)]">
             {PRODUCTS.map((p) => <ProductCard key={p.slug} p={p} onAddItem={addItem} />)}
           </div>
         </section>

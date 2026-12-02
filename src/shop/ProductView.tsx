@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { COLORS, formatRub, type Product } from "@/catalog/data";
-import { getField as t } from "@/content/registry";
+import { getField as t } from "@/content/texts";
 import { emptyLook, toQuery, wear } from "@/configurator/look";
 import { useCart, useToast } from "@/configurator/store";
 import { Stepper } from "./CartView";

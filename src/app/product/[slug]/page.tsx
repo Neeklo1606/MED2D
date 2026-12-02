@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { bySlug, PRODUCTS } from "@/catalog/data";
-import { getField } from "@/content/registry";
+import { getField } from "@/content/texts";
 import ProductView from "@/shop/ProductView";
 
 export function generateStaticParams() { return PRODUCTS.map((p) => ({ slug: p.slug })); }

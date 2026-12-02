@@ -7,7 +7,7 @@ import type React from "react";
 import relief from "../../../public/looks/f_front/relief/relief.json";
 import { ALL_LAYER_URLS, BASE_SRC, layerStack } from "../looks";
 import type { LookRendererHandle, LookRendererProps } from "./types";
-import { getField as t } from "@/content/registry";
+import { getField as t } from "@/content/texts";
 
 type OrbitControlsImpl = React.ComponentRef<typeof OrbitControls>;
 

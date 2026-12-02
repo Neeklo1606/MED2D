@@ -1,4 +1,4 @@
-import { getField } from "@/content/registry";
+import { getField } from "@/content/texts";
 
 export const NAV = () => [
   { href: "/catalog", label: getField("global.nav.catalog") },

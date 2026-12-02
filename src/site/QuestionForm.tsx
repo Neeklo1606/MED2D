@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useState } from "react";
-import { getField as t } from "@/content/registry";
+import { getField as t } from "@/content/texts";
 
 export default function QuestionForm() {
   const [f, setF] = useState({ name: "", contact: "", message: "", consentPd: false, website: "" });

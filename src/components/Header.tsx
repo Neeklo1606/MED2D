@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { getField } from "@/content/registry";
+import { getField } from "@/content/texts";
 import CartButton from "./CartButton";
 import Logo from "./Logo";
 

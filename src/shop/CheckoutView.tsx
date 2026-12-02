@@ -3,7 +3,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { bySlug, COLORS } from "@/catalog/data";
-import { getField as t } from "@/content/registry";
+import { getField as t } from "@/content/texts";
 import { checkoutSchema, fieldErrors, rub } from "@/lib/checkout";
 import { useCart, useLook } from "@/configurator/store";
 import { toQuery } from "@/configurator/look";

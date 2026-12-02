@@ -240,9 +240,10 @@ export async function runConfigurator({ browser, base, vpKey, vpDef, results, db
     if (!q) throw Object.assign(new Error("видео поворота ещё нет (public/looks/spin/index.json пуст)"), { skip: true });
     const p2 = await ctx.newPage();
     try {
+      await p2.addInitScript(() => { try { sessionStorage.setItem("medform:spin-intro", "1"); } catch { /* */ } });
       await p2.goto(`${base}/catalog?g=f&${q}`, { waitUntil: "domcontentloaded" });
       const stage = p2.locator("[data-look-canvas]:visible").first();
-      await stage.locator("[data-spin-play]").waitFor({ timeout: 10000 });
+      await p2.locator("[data-spin-play]:visible").waitFor({ timeout: 10000 });
       assert((await stage.getAttribute("data-frame")) === "0", "starts not from the front");
       await stage.evaluate((el) => el.scrollIntoView({ block: "center" }));
       const box = await stage.boundingBox();
@@ -257,7 +258,7 @@ export async function runConfigurator({ browser, base, vpKey, vpDef, results, db
       }, null, { timeout: 15000 });
       const ok = await p2.locator("[data-spin-frame]").evaluate((el) => el.naturalWidth > 0);
       assert(ok, "360° frame image not loaded");
-      const btn = stage.locator("[data-spin-play]");
+      const btn = p2.locator("[data-spin-play]:visible");
       await btn.evaluate((el) => el.scrollIntoView({ block: "center" })); // не под закреплённой шапкой
       await btn.click();
       await p2.waitForTimeout(3200);
@@ -267,22 +268,34 @@ export async function runConfigurator({ browser, base, vpKey, vpDef, results, db
     }
   }, { shot: false });
 
-  await step("360°: look without a turn offers «выбрать образ», picking one brings 360° back", async () => {
+  await step("360°: on first visit the model makes one turn by itself", async () => {
+    const q = spinQuery();
+    if (!q) throw Object.assign(new Error("видео поворота ещё нет"), { skip: true });
+    const p2 = await ctx.newPage();
+    try {
+      await p2.addInitScript(() => { try { sessionStorage.removeItem("medform:spin-intro"); } catch { /* */ } });
+      await p2.emulateMedia({ reducedMotion: "no-preference" }); // в остальных тестах анимации выключены
+      await p2.goto(`${base}/catalog?g=f&${q}`, { waitUntil: "domcontentloaded" });
+      await p2.waitForFunction(() => [...document.querySelectorAll("[data-look-canvas]")].some((el) => el.getAttribute("data-frame") !== "0"), null, { timeout: 20000 });
+    } finally {
+      await p2.close();
+    }
+  }, { shot: false });
+
+  await step("360°: look without a turn has a dimmed «360°» that explains «скоро»", async () => {
     if (!spinQuery()) throw Object.assign(new Error("видео поворота ещё нет"), { skip: true });
     await page.waitForTimeout(500); // URL текущего образа (футболка + халат: поворота нет)
     const p2 = await ctx.newPage();
     try {
+      await p2.addInitScript(() => { try { sessionStorage.setItem("medform:spin-intro", "1"); } catch { /* */ } });
       const u = new URL(page.url());
       u.searchParams.set("g", "f"); // у мужской модели вместо кнопки плашка «скоро»
       await p2.goto(u.toString(), { waitUntil: "networkidle" });
-      const stage = p2.locator("[data-look-canvas]:visible").first();
-      await stage.locator("[data-spin-none]").waitFor({ timeout: 10000 });
-      await stage.locator("[data-spin-none]").click();
-      const pick = p2.locator("[data-spin-looks]:visible [data-spin-look]").first();
-      const key = await pick.getAttribute("data-spin-look");
-      await pick.click();
-      await p2.waitForFunction((k) => document.querySelector("[data-look-canvas]")?.getAttribute("data-spin") === k, key, { timeout: 10000 });
-      await stage.locator("[data-spin-play]").waitFor({ timeout: 10000 });
+      const none = p2.locator("[data-spin-none]:visible");
+      await none.waitFor({ timeout: 10000 });
+      assert((await p2.locator("[data-spin-play]:visible").count()) === 0, "play button on a look without a turn");
+      await none.click();
+      await p2.locator("[data-look-canvas]:visible [role=status]").filter({ hasText: /скоро/i }).waitFor({ timeout: 3000 });
     } finally {
       await p2.close();
     }

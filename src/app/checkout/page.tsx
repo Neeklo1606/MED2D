@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { getField } from "@/content/registry";
+import { getField } from "@/content/texts";
 import CheckoutView from "@/shop/CheckoutView";
 
 export const metadata: Metadata = { title: getField("checkout.seo.title"), robots: { index: false } };

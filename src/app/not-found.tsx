@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { getField as t } from "@/content/registry";
+import { getField as t } from "@/content/texts";
 
 export default function NotFound() {
   return (

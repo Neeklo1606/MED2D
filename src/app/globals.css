@@ -37,6 +37,22 @@ p { text-wrap: pretty; }
 .hint-sway { animation: hint-sway 1.6s ease-in-out infinite; transform-origin: 50% 90%; }
 @keyframes fade-up { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
 .fade-up { animation: fade-up 220ms ease-out backwards; }
+/* вход примерочной: заголовок, модель, знак за ней и карточки появляются по очереди (один раз, CSS) */
+@keyframes rise { from { opacity: 0; transform: translateY(16px); filter: blur(6px); } to { opacity: 1; transform: none; filter: none; } }
+@keyframes stage-in { from { opacity: 0; transform: scale(1.03); } to { opacity: 1; transform: none; } }
+@keyframes mark-in { from { opacity: 0; transform: translateY(3%) scale(0.96); } to { opacity: 1; transform: none; } }
+.rise { animation: rise 700ms cubic-bezier(0.2, 0.7, 0, 1) backwards; }
+.rise-2 { animation-delay: 90ms; }
+.rise-3 { animation-delay: 180ms; }
+.stage-in { animation: stage-in 900ms cubic-bezier(0.2, 0.7, 0, 1) 120ms backwards; }
+.mark-in { animation: mark-in 1100ms cubic-bezier(0.2, 0.7, 0, 1) 200ms backwards; }
+.stagger > * { animation: rise 650ms cubic-bezier(0.2, 0.7, 0, 1) backwards; }
+.stagger > :nth-child(1) { animation-delay: 160ms; }
+.stagger > :nth-child(2) { animation-delay: 220ms; }
+.stagger > :nth-child(3) { animation-delay: 280ms; }
+.stagger > :nth-child(4) { animation-delay: 340ms; }
+.stagger > :nth-child(5) { animation-delay: 400ms; }
+.stagger > :nth-child(n + 6) { animation-delay: 460ms; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; }
 }

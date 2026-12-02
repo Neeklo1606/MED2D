@@ -11,4 +11,4 @@ python3 -I tools/photo-model/segment.py tools/photo-model/source-f.webp public/p
 ```
 
 На сайте слой тени кладётся поверх фото, а цвет вещи накладывается через `mask-image` + `mix-blend-mode: multiply`
-(`src/configurator/renderers/PhotoRenderer.tsx`). Для мужской модели нужен такой же лист `source-m.webp`.
+(раньше `PhotoRenderer.tsx`; сейчас сайт показывает модель из слоёв `public/looks/f_front`). Для мужской модели нужен такой же лист `source-m.webp`.

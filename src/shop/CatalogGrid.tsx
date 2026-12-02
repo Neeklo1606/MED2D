@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import { COLORS, formatRub, PRODUCTS, type Product } from "@/catalog/data";
-import { getField as t } from "@/content/registry";
+import { getField as t } from "@/content/texts";
 import ProductImage, { hasProductPhoto } from "./ProductImage";
 
 const FILTERS: { id: string; label: string; match: (p: Product) => boolean }[] = [

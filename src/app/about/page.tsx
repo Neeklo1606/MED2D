@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
-import { getField as t } from "@/content/registry";
+import { getField as t } from "@/content/texts";
 import HeroModel from "@/site/HeroModel";
+import BrandMark from "@/site/BrandMark";
 import { ButtonLink, PageTitle, Section } from "@/site/ui";
 
 export const metadata: Metadata = { title: t("about.seo.title"), alternates: { canonical: "/about" } };
@@ -19,7 +20,7 @@ export default function About() {
               </li>
             ))}
           </ul>
-          <div className="relative h-[60svh] min-h-[400px] overflow-hidden rounded-[var(--radius-lg)] bg-surface lg:h-auto"><HeroModel /></div>
+          <div className="stage-in relative h-[60svh] min-h-[400px] lg:h-auto"><BrandMark className="w-[92%] max-w-[500px]" /><div className="absolute inset-0"><HeroModel /></div></div>
         </div>
       </Section>
       <Section title={t("about.production.title")}>

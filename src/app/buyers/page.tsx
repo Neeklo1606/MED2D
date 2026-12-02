@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { getField as t } from "@/content/registry";
+import { getField as t } from "@/content/texts";
 import { PageTitle, Section } from "@/site/ui";
 
 export const metadata: Metadata = { title: t("buyers.seo.title"), alternates: { canonical: "/buyers" } };

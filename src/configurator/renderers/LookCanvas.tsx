@@ -1,10 +1,12 @@
 "use client";
 import { forwardRef, useCallback, useEffect, useImperativeHandle, useMemo, useRef, useState } from "react";
-import { getField as t } from "@/content/registry";
+import { createPortal } from "react-dom";
+import { getField as t } from "@/content/texts";
 import type { Look } from "../look";
 import { ALL_LAYER_URLS, BASE_SRC, BASE_SRCSET, layerStack } from "../looks";
 import { cleanPhoto } from "../clean";
 import { frameUrl, SPIN_LOOKS, spinFor } from "../spin";
+import { IconSpin } from "./IconSpin";
 import type { LookRendererHandle } from "./types";
 
 /**
@@ -13,6 +15,7 @@ import type { LookRendererHandle } from "./types";
  * prefers-reduced-motion), поэтому нет пустых кадров и просвечивающих друг через друга вещей.
  */
 const FADE_MS = 200;
+const OUT_MS = 180;
 const MAX_ZOOM = 3;
 const STEP = 0.4;
 
@@ -82,7 +85,7 @@ function useComposite(srcs: string[], srcSet: string) {
   return { comps, markReady, settle };
 }
 
-function CompFrame({ comp, top, onReady, onShown, imgClass }: { comp: Comp; top: boolean; onReady: (k: string) => void; onShown: (k: string) => void; imgClass: string }) {
+function CompFrame({ comp, top, fading, onReady, onShown, imgClass }: { comp: Comp; top: boolean; fading: boolean; onReady: (k: string) => void; onShown: (k: string) => void; imgClass: string }) {
   const els = useRef(new Map<string, HTMLImageElement>());
   useEffect(() => {
     if (comp.ready) return;
@@ -96,12 +99,14 @@ function CompFrame({ comp, top, onReady, onShown, imgClass }: { comp: Comp; top:
   const reduce = typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
   useEffect(() => {
     if (!comp.ready || !top) return;
-    const id = setTimeout(() => onShown(comp.key), reduce ? 0 : FADE_MS + 30);
+    const id = setTimeout(() => onShown(comp.key), reduce ? 0 : FADE_MS + OUT_MS + 30);
     return () => clearTimeout(id);
   }, [comp.ready, comp.key, top, onShown, reduce]);
   return (
     <div data-comp={comp.key} className="absolute inset-0 transition-opacity ease-out motion-reduce:transition-none"
-      style={{ opacity: comp.ready ? 1 : 0, transitionDuration: `${FADE_MS}ms` }}>
+      // новый кадр проявляется поверх старого; затем старый растворяется (виден только там, где у нового пусто:
+      // снятый халат, пустой фон), так контур снятой вещи уходит плавно
+      style={fading ? { opacity: 0, transitionDuration: `${OUT_MS}ms`, transitionDelay: `${FADE_MS}ms` } : { opacity: comp.ready ? 1 : 0, transitionDuration: `${FADE_MS}ms` }}>
       {comp.srcs.map((src, i) => (
         // eslint-disable-next-line @next/next/no-img-element
         <img key={src} src={src} srcSet={i === 0 ? comp.srcSet : undefined} sizes={i === 0 ? "(min-width: 1024px) 448px, 260px" : undefined}
@@ -112,18 +117,20 @@ function CompFrame({ comp, top, onReady, onShown, imgClass }: { comp: Comp; top:
   );
 }
 
-/** Прокрутить к блоку «Образы с 360°» (видимому: на телефоне и компьютере он в разных местах) и подсветить его. */
-function showSpinLooks() {
-  const el = [...document.querySelectorAll<HTMLElement>("[data-spin-looks]")].find((e) => e.offsetParent !== null);
-  if (!el) return;
-  el.scrollIntoView({ block: "center", behavior: "smooth" });
-  el.animate?.([{ boxShadow: "0 0 0 0 rgb(17 64 196 / 0)" }, { boxShadow: "0 0 0 4px rgb(17 64 196 / 0.35)" }, { boxShadow: "0 0 0 0 rgb(17 64 196 / 0)" }], { duration: 1200, delay: 250 });
-  el.querySelector<HTMLElement>("button")?.focus({ preventScroll: true });
-}
+/**
+ * look, label — образ и подпись для экранного диктора.
+ * spinSlot — элемент, куда ставится кнопка «360°» (рядом с «Снять всё», вне кадра модели).
+ */
+export interface LookCanvasProps { look: Look; label: string; spinSlot?: HTMLElement | null }
 
-export interface LookCanvasProps { look: Look; label: string }
+/** Один показ поворота за сессию: модель сама делает оборот, когда кадры готовы (видно, что её можно крутить). */
+const INTRO_KEY = "medform:spin-intro";
+const introDone = () => { try { return sessionStorage.getItem(INTRO_KEY) === "1"; } catch { return true; } };
+const markIntro = () => { try { sessionStorage.setItem(INTRO_KEY, "1"); } catch { /* приватный режим */ } };
 
-const LookCanvas = forwardRef<LookRendererHandle, LookCanvasProps>(function LookCanvas({ look, label }, ref) {
+const SPIN_PILL = "relative inline-flex h-[31px] items-center gap-1.5 rounded-full border border-[#e2e2e2] bg-surface pl-3 pr-4 text-[13px] font-medium leading-none shadow-[0_1px_2px_rgb(0_0_0/0.04)] after:absolute after:-inset-y-[7px] after:inset-x-0";
+
+const LookCanvas = forwardRef<LookRendererHandle, LookCanvasProps>(function LookCanvas({ look, label, spinSlot }, ref) {
   const stack = layerStack(look);
   // чистое фото образа (если есть) вместо стопки слоёв: без стыков и просвечивающих леггинсов
   const clean = cleanPhoto(look);
@@ -180,6 +187,23 @@ const LookCanvas = forwardRef<LookRendererHandle, LookCanvasProps>(function Look
     playing.current = requestAnimationFrame(step);
   };
   useEffect(() => () => cancelAnimationFrame(playing.current), []);
+  const touched = useRef(false);
+  const playRef = useRef(play);
+  useEffect(() => { playRef.current = play; });
+  useEffect(() => {
+    if (!spin || progress < 1 || touched.current || introDone()) return;
+    if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
+    const el = box.current;
+    if (!el || document.visibilityState !== "visible") return;
+    const r = el.getBoundingClientRect();
+    if (r.bottom < 0 || r.top > window.innerHeight) return;
+    markIntro();
+    const id = setTimeout(() => { if (!touched.current) playRef.current(); }, 400);
+    return () => clearTimeout(id);
+  }, [spin, progress]);
+  // нет 360° у образа: по нажатию на тусклую кнопку коротко объясняем
+  const [soon, setSoon] = useState(false);
+  useEffect(() => { if (!soon) return; const id = setTimeout(() => setSoon(false), 2400); return () => clearTimeout(id); }, [soon]);
 
   /* ---------- приближение и перетаскивание ---------- */
   const box = useRef<HTMLDivElement>(null);
@@ -221,6 +245,7 @@ const LookCanvas = forwardRef<LookRendererHandle, LookCanvasProps>(function Look
   };
   const onDown = (e: React.PointerEvent) => {
     // без приближения не перехватываем касание: страница прокручивается пальцем как обычно
+    touched.current = true;
     if (spin) { setWant(true); cancelAnimationFrame(playing.current); }
     if (zoomRef.current === 1 && e.pointerType !== "touch" && pointers.current.size === 0 && !spin) { lastTapCheck(e); return; }
     (e.currentTarget as Element).setPointerCapture?.(e.pointerId);
@@ -279,43 +304,44 @@ const LookCanvas = forwardRef<LookRendererHandle, LookCanvasProps>(function Look
   return (
     <div ref={box} data-look-canvas data-zoom={zoom.toFixed(2)} data-spin={spinKeyStr} data-frame={shownFrame}
       data-bottom={stack.bottom ?? ""} data-top={stack.top ?? ""} data-coat={stack.coat ?? ""} data-clean={clean?.src ?? ""} data-busy={comps.length > 1 ? "" : undefined}
-      className={`relative mx-auto aspect-[3/4] h-[min(100cqh,calc(100cqw*4/3))] select-none overflow-hidden bg-bg ${zoom > 1 ? `touch-none ${dragging ? "cursor-grabbing" : "cursor-grab"}` : `touch-pan-y ${spin ? (dragging ? "cursor-grabbing" : "cursor-grab") : ""}`}`}
+      className={`relative mx-auto aspect-[3/4] h-[min(100cqh,calc(100cqw*4/3))] select-none overflow-hidden ${zoom > 1 ? `touch-none ${dragging ? "cursor-grabbing" : "cursor-grab"}` : `touch-pan-y ${spin ? (dragging ? "cursor-grabbing" : "cursor-grab") : ""}`}`}
       onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp}>
       <div role="img" aria-label={label}
         className={`absolute inset-0 ${dragging ? "" : "transition-transform duration-200 ease-out motion-reduce:transition-none"}`}
         style={{ transform: `scale(${zoom}) translate(${pan.x}px, ${pan.y}px)` }}>
-        {comps.map((c, i) => <CompFrame key={c.key} comp={c} top={i === comps.length - 1} onReady={markReady} onShown={settle} imgClass={img} />)}
+        {/* фон прозрачный: пока виден кадр поворота, фото под ним скрыто */}
+        <div className="absolute inset-0" style={{ visibility: spin && shownFrame > 0 ? "hidden" : undefined }}>
+          {comps.map((c, i) => <CompFrame key={c.key} comp={c} top={i === comps.length - 1} fading={i < comps.length - 1 && !!comps.at(-1)?.ready} onReady={markReady} onShown={settle} imgClass={img} />)}
+        </div>
         {spin && shownFrame > 0 && (
           // eslint-disable-next-line @next/next/no-img-element
-          <img src={frameUrl(spin.key, shownFrame, spin.v)} alt="" aria-hidden draggable={false} width={spin.w} height={spin.h} data-spin-frame className={`${img} bg-bg`} />
+          <img src={frameUrl(spin.key, shownFrame, spin.v)} alt="" aria-hidden draggable={false} width={spin.w} height={spin.h} data-spin-frame className={img} />
         )}
       </div>
-      {spin && (
-        <button type="button" data-spin-play onClick={play} onPointerDown={(e) => e.stopPropagation()}
-          onKeyDown={(e) => { if (e.key === "ArrowLeft" || e.key === "ArrowRight") { e.preventDefault(); setWant(true); setFrame((frameRef.current + (e.key === "ArrowRight" ? 1 : -1) + spin.frames) % spin.frames); } }}
-          aria-label={t("catalog.spin.play")}
-          className="absolute bottom-2 right-2 flex h-8 items-center gap-1.5 rounded-full bg-white/92 pl-2 pr-3 text-[12px] font-semibold text-ink shadow-[0_1px_3px_rgb(0_0_0/0.1)]">
-          <svg viewBox="0 0 24 24" className="size-4" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden>
-            <path d="M20 12c0 2.2-3.6 4-8 4s-8-1.8-8-4 3.6-4 8-4c1.6 0 3 .2 4.2.6" /><path d="M14 6.5l2.6 2.1-2.1 2.6" />
-          </svg>
-          360°
-          {want && progress < 1 && <span className="ml-0.5 tabular-nums text-muted">{Math.round(progress * 100)}%</span>}
-        </button>
+      {spinSlot && !note && SPIN_LOOKS.length > 0 && createPortal(
+        spin ? (
+          <button type="button" data-spin-play onClick={() => { touched.current = true; play(); }}
+            onKeyDown={(e) => { if (e.key === "ArrowLeft" || e.key === "ArrowRight") { e.preventDefault(); touched.current = true; setWant(true); setFrame((frameRef.current + (e.key === "ArrowRight" ? 1 : -1) + spin.frames) % spin.frames); } }}
+            aria-label={t("catalog.spin.play")} className={`${SPIN_PILL} text-ink`}>
+            <IconSpin />360°
+            {want && progress < 1 && <span className="tabular-nums text-muted-soft">{Math.round(progress * 100)}%</span>}
+          </button>
+        ) : (
+          <button type="button" data-spin-none onClick={() => setSoon(true)}
+            aria-label={t("catalog.spin.noneLabel")} className={`${SPIN_PILL} text-[#b9b9b9]`}>
+            <IconSpin />360°
+          </button>
+        ),
+        spinSlot,
       )}
-      {!spin && !note && SPIN_LOOKS.length > 0 && (
-        // у этого сочетания 360° пока нет: объясняем и ведём к образам, которые крутятся
-        <button type="button" data-spin-none onClick={showSpinLooks} onPointerDown={(e) => e.stopPropagation()}
-          aria-label={t("catalog.spin.noneLabel")} title={t("catalog.spin.noneLabel")}
-          className="absolute bottom-2 right-2 flex h-8 items-center gap-1.5 whitespace-nowrap rounded-full bg-white/80 pl-2 pr-3 text-[12px] font-medium text-muted shadow-[0_1px_3px_rgb(0_0_0/0.08)]">
-          <svg viewBox="0 0 24 24" className="size-4" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden>
-            <path d="M20 12c0 2.2-3.6 4-8 4s-8-1.8-8-4 3.6-4 8-4c1.6 0 3 .2 4.2.6" /><path d="M14 6.5l2.6 2.1-2.1 2.6" />
-          </svg>
-          {t("catalog.spin.none")}
-        </button>
+      {soon && !spin && (
+        <p role="status" className="fade-up pointer-events-none absolute inset-x-0 bottom-3 z-10 mx-auto w-fit max-w-[calc(100%-24px)] rounded-full bg-ink/85 px-3 py-1.5 text-center text-[12px] leading-tight text-white">
+          {t("catalog.spin.soon")}
+        </p>
       )}
       {note && (
         <p role="status" data-look-soon
-          className={`pointer-events-none absolute inset-x-0 ${spin ? "bottom-12" : "bottom-3"} mx-auto w-fit max-w-[calc(100%-24px)] rounded-full bg-white/92 px-3 py-1.5 text-center text-[11.5px] leading-tight text-[#5c5c5c] shadow-[0_1px_3px_rgb(0_0_0/0.08)]`}>
+          className={`pointer-events-none absolute inset-x-0 bottom-3 mx-auto w-fit max-w-[calc(100%-24px)] rounded-full bg-white/92 px-3 py-1.5 text-center text-[11.5px] leading-tight text-[#5c5c5c] shadow-[0_1px_3px_rgb(0_0_0/0.08)]`}>
           {note}
         </p>
       )}

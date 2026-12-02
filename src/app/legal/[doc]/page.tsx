@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { getField } from "@/content/registry";
+import { getField } from "@/content/texts";
 import { LEGAL } from "@/components/nav";
 import { PageTitle, Section } from "@/site/ui";
 

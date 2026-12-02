@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { getField } from "@/content/registry";
+import { getField } from "@/content/texts";
 import CartView from "@/shop/CartView";
 
 export const metadata: Metadata = { title: getField("cart.seo.title"), robots: { index: false } };

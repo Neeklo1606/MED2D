@@ -1,6 +1,6 @@
 "use client";
 import Link from "next/link";
-import { getField as t } from "@/content/registry";
+import { getField as t } from "@/content/texts";
 
 export default function Error({ reset }: { error: Error; reset: () => void }) {
   return (

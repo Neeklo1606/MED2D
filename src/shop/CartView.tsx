@@ -1,8 +1,8 @@
 "use client";
 import Link from "next/link";
 import { COLORS, bySlug } from "@/catalog/data";
-import { getField as t } from "@/content/registry";
-import { rub } from "@/lib/checkout";
+import { getField as t } from "@/content/texts";
+import { rub } from "@/lib/money";
 import { useCart } from "@/configurator/store";
 import { emptyLook, toQuery, wear } from "@/configurator/look";
 import { useCartHydrated, useQuote } from "./hooks";

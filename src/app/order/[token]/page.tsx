@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { getField as t } from "@/content/registry";
-import { rub } from "@/lib/checkout";
+import { getField as t } from "@/content/texts";
+import { rub } from "@/lib/money";
 import { getOrderByToken } from "@/server/orders";
 
 export const dynamic = "force-dynamic";

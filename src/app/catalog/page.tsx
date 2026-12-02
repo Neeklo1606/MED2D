@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { getField } from "@/content/registry";
+import { getField } from "@/content/texts";
 import Configurator from "@/configurator/Configurator";
 import CatalogGrid from "@/shop/CatalogGrid";
 

@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { CLOTH_CHART, recommend, SHOE_CHART, SIZE_CHART_NOTE, type SizeAdvice } from "@/catalog/sizes";
-import { getField as t } from "@/content/registry";
+import { getField as t } from "@/content/texts";
 
 const KEY = "medform-body";
 interface Form { gender: "f" | "m"; height: string; weight: string; chest: string; waist: string; hips: string; foot: string }

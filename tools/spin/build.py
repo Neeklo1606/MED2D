@@ -9,7 +9,7 @@
     python tools/spin/build.py video.mp4 --top anorak_navy --bottom joggers_pink
     python tools/spin/build.py video.mp4 --top tshirt_white --bottom joggers_navy --coat
 Флаги: --frames 36, --reverse (если модель крутится против часовой), --full (видео ровно один оборот),
---start/--end (секунды), --keep-bg (не менять студийный фон на цвет страницы), --dry (только отчёт и превью кадров, без записи в public).
+--start/--end (секунды), --keep-bg (оставить студийный фон, без вырезания), --dry (только отчёт и превью кадров, без записи в public).
 """
 import argparse
 import json
@@ -33,6 +33,18 @@ W, H = 896, 1200          # кадр фото примерочной
 OW, OH = 672, 900         # кадр 360° (на экране модель до ~450 px шириной: хватает и для ретины)
 
 
+def save_frame(im: Image.Image, path: str):
+    """Кадр 360° в webp. У прозрачного кадра почти прозрачные и почти непрозрачные пиксели прижаты к 0/255,
+    канал прозрачности сжат проще: кадр ~12 КБ вместо ~22 при том же виде."""
+    if im.mode != "RGBA":
+        im.save(path, quality=74, method=6)
+        return
+    a = np.asarray(im).copy()
+    a[a[..., 3] < 10] = 0
+    a[a[..., 3] > 245, 3] = 255
+    Image.fromarray(a, "RGBA").save(path, quality=74, alpha_quality=50, method=6)
+
+
 def rgb(path: str) -> np.ndarray:
     return np.asarray(Image.open(path).convert("RGB")).astype(np.float32) / 255
 
@@ -45,7 +57,8 @@ def compose(top: str | None, bottom: str | None, coat: bool) -> np.ndarray:
     """Фото образа как в примерочной: база + брюки + верх (под халатом обрезанный) + халат."""
     man = json.load(open(os.path.join(LOOKS, "manifest.json")))
     by = {l["id"]: l for l in man["layers"]}
-    img = rgb(os.path.join(LOOKS, by["base"]["src"]))
+    base = rgba(os.path.join(LOOKS, by["base"]["src"]))  # база прозрачная: кладём на фон страницы
+    img = base[..., :3] * base[..., 3:] + np.array([0xF3, 0xF3, 0xF3], np.float32) / 255 * (1 - base[..., 3:])
     order = []
     if bottom:
         order.append(by[bottom]["src"])
@@ -231,10 +244,10 @@ def main():
         order = idx if not args.reverse else [idx[0]] + idx[1:][::-1]
         for n, i in enumerate(order):
             fr = warp(rgb(paths[i])) * gain
-            if not args.keep_bg:  # модель на фон страницы, как фото примерочной (tools/looks/matte.py)
+            if not args.keep_bg:  # модель на прозрачном фоне, как фото примерочной (tools/looks/matte.py)
                 fr = matte_frame(np.clip(fr, 0, 1))
             im = Image.fromarray((np.clip(fr, 0, 1) * 255).round().astype(np.uint8)).resize((OW, OH), Image.LANCZOS)
-            im.save(os.path.join(dst, f"{n:02d}.webp"), quality=74, method=6)
+            save_frame(im, os.path.join(dst, f"{n:02d}.webp"))
         size = sum(os.path.getsize(os.path.join(dst, f)) for f in os.listdir(dst))
         print(f"  {args.frames} кадров, {size / 1024:.0f} КБ -> {dst}", file=sys.stderr)
         if args.dry:

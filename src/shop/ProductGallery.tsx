@@ -1,7 +1,7 @@
 "use client";
 import { useRef, useState } from "react";
 import { COLORS, type Product } from "@/catalog/data";
-import { getField as t } from "@/content/registry";
+import { getField as t } from "@/content/texts";
 import type { Look } from "@/configurator/look";
 import { cleanPhoto } from "@/configurator/clean";
 import { BASE_SRC, BASE_SRCSET, layerStack } from "@/configurator/looks";

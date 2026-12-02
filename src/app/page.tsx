@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { COLORS, formatRub, PRODUCTS } from "@/catalog/data";
-import { getField as t } from "@/content/registry";
+import { getField as t } from "@/content/texts";
 import HeroModel from "@/site/HeroModel";
+import BrandMark from "@/site/BrandMark";
 import { ButtonLink, Section } from "@/site/ui";
 import ProductImage, { hasProductPhoto } from "@/shop/ProductImage";
 
@@ -16,18 +17,18 @@ export default function Home() {
       {/* первый экран */}
       <section className="mx-auto grid max-w-[1440px] items-center gap-6 px-5 md:px-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,560px)] lg:gap-10">
         <div className="pt-5 lg:py-10">
-          <p className="text-xs font-semibold uppercase tracking-[0.25em] text-accent">{t("home.hero.eyebrow")}</p>
-          <h1 className="mt-3 font-display text-[28px] font-black uppercase leading-[1.02] min-[390px]:text-[30px] md:text-6xl">
+          <p className="rise text-xs font-semibold uppercase tracking-[0.25em] text-accent">{t("home.hero.eyebrow")}</p>
+          <h1 className="rise rise-2 mt-3 font-display text-[28px] font-black uppercase leading-[1.02] min-[390px]:text-[30px] md:text-6xl">
             {t("home.hero.h1Start")} <span className="text-accent">{t("home.hero.h1Accent")}</span>
           </h1>
-          <p className="mt-4 max-w-xl text-base text-muted md:text-lg">{t("home.hero.lead")}</p>
+          <p className="rise rise-3 mt-4 max-w-xl text-base text-muted md:text-lg">{t("home.hero.lead")}</p>
           <div className="mt-6 flex flex-col gap-2.5 min-[400px]:flex-row min-[400px]:flex-wrap">
             <ButtonLink href="/catalog" variant="accent" className="min-[400px]:flex-1 sm:flex-none">{t("home.hero.cta")}</ButtonLink>
             <ButtonLink href="/catalog#all-products" variant="outline" className="min-[400px]:flex-1 sm:flex-none">{t("home.hero.secondary")}</ButtonLink>
           </div>
         </div>
-        <div className="relative h-[62svh] min-h-[420px] overflow-hidden rounded-[var(--radius-lg)] lg:h-[720px]">
-          <span aria-hidden className="pointer-events-none absolute inset-0 grid select-none place-items-center font-display text-[46vw] font-black leading-none text-brandmark lg:text-[300px]">MF</span>
+        <div className="stage-in relative h-[62svh] min-h-[420px] lg:h-[720px]">
+          <BrandMark className="w-[92%] max-w-[500px]" />
           <div className="absolute inset-0"><HeroModel /></div>
         </div>
       </section>

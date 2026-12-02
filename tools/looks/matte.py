@@ -1,10 +1,10 @@
-"""Фон фото модели в цвет страницы: модель вырезается нейросетью (BiRefNet) и ставится на ровный #f3f3f3.
+"""Модель без студийного фона: вырезается нейросетью (BiRefNet), фон прозрачный, тень у ступней полупрозрачная.
 
-На сайте у примерочной нет «карточки»: модель стоит прямо на фоне страницы. Студийный серый фон с
-градиентом заменяется цветом страницы, кромка очищается от серого (цвет переднего плана
-восстанавливается), мягкая тень под ступнями сохраняется.
+На сайте у примерочной нет «карточки»: модель стоит прямо на фоне страницы, за ней фирменный знак
+(макет). Кромка очищается от серого (цвет переднего плана восстанавливается), мягкая тень под
+ступнями сохраняется.
 
-    python tools/looks/matte.py --layers base_orig.webp --base   # слои вещей и база public/looks/f_front/
+    python tools/looks/matte.py --layers base_orig.webp --base base_orig.webp   # слои и база public/looks/f_front/
     python tools/looks/matte.py --spin             # кадры 360° всех образов (public/looks/spin/*)
     python tools/looks/matte.py --spin --key anorak_navy.joggers_pink
     python tools/looks/matte.py --file in.png out.png
@@ -53,8 +53,9 @@ def _blur_masked(img: np.ndarray, m: np.ndarray, sigma: float) -> np.ndarray:
     return num / np.maximum(den, 1e-4)
 
 
-def onto_page(img: np.ndarray, a: np.ndarray) -> np.ndarray:
-    """img (HxWx3, 0..1) и маска -> модель на фоне страницы, с тенью под ступнями."""
+def cutout(img: np.ndarray, a: np.ndarray) -> np.ndarray:
+    """img (HxWx3, 0..1) и маска -> RGBA: модель на прозрачном фоне, тень под ступнями полупрозрачная.
+    На сайте за моделью виден фон страницы и фирменный знак (макет)."""
     h, w = a.shape
     hard = ndimage.binary_dilation(a > 0.04, iterations=6)
     bg_old = _blur_masked(img, (~hard).astype(np.float32), 24)  # студийный фон под моделью (оценка)
@@ -73,8 +74,16 @@ def onto_page(img: np.ndarray, a: np.ndarray) -> np.ndarray:
         yy, xx = np.mgrid[0:h, 0:w]
         floor = np.clip((yy - y0) / (0.03 * h), 0, 1) ** 2 * np.clip(np.minimum(xx - x0, x1 - xx) / (0.05 * w), 0, 1)
     shade = ndimage.gaussian_filter(np.minimum(shade, 0.22) * floor, 6)
-    back = BG[None, None] * (1 - shade[..., None])
-    return (fg * am + back * (1 - am)).clip(0, 1)
+    # модель поверх тени: тень = чёрный с прозрачностью shade
+    alpha = a + shade * (1 - a)
+    rgb = fg * am / np.maximum(alpha[..., None], 1e-4)
+    return np.dstack([rgb.clip(0, 1), alpha.clip(0, 1)])
+
+
+def onto_page(img: np.ndarray, a: np.ndarray) -> np.ndarray:
+    """То же на ровном фоне страницы (RGB)."""
+    c = cutout(img, a)
+    return c[..., :3] * c[..., 3:] + BG[None, None] * (1 - c[..., 3:])
 
 
 def load(path: str) -> np.ndarray:
@@ -82,18 +91,27 @@ def load(path: str) -> np.ndarray:
 
 
 def save(img: np.ndarray, path: str, quality: int = 88):
-    Image.fromarray((img * 255).round().astype(np.uint8)).save(path, quality=quality, method=6)
+    """RGB или RGBA (4 канала) в webp; у RGBA прозрачные пиксели без мусора в цвете (меньше файл)."""
+    a = (img * 255).round().astype(np.uint8)
+    if a.shape[-1] == 4:
+        a[a[..., 3] < 10] = 0
+        a[a[..., 3] > 245, 3] = 255
+        Image.fromarray(a, "RGBA").save(path, quality=quality, alpha_quality=70, method=6)
+    else:
+        Image.fromarray(a).save(path, quality=quality, method=6)
 
 
 def matte_frame(img: np.ndarray) -> np.ndarray:
-    return onto_page(img, alpha_of(img))
+    """Кадр -> RGBA, модель на прозрачном фоне."""
+    return cutout(img, alpha_of(img))
 
 
-def do_base():
-    src = os.path.join(LOOKS, "base.webp")
+def do_base(src: str):
+    """src — база со студийным фоном (исходник)."""
     out = matte_frame(load(src))
-    save(out, src, 90)
-    Image.open(src).resize((448, 600), Image.LANCZOS).save(os.path.join(LOOKS, "base-m.webp"), quality=86, method=6)
+    dst = os.path.join(LOOKS, "base.webp")
+    save(out, dst, 90)
+    Image.open(dst).resize((448, 600), Image.LANCZOS).save(os.path.join(LOOKS, "base-m.webp"), quality=86, alpha_quality=90, method=6)
     print("base.webp, base-m.webp", file=sys.stderr)
 
 
@@ -138,7 +156,7 @@ def do_spin(keys: list[str]):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--base", action="store_true")
+    ap.add_argument("--base", metavar="BASE_ORIG", help="база со студийным фоном")
     ap.add_argument("--spin", action="store_true")
     ap.add_argument("--layers", metavar="BASE_ORIG", help="слои вещей; база со студийным фоном (до --base)")
     ap.add_argument("--key", action="append", default=[])
@@ -149,7 +167,7 @@ def main():
     if args.layers:
         do_layers(args.layers)
     if args.base:
-        do_base()
+        do_base(args.base)
     if args.spin:
         do_spin(args.key)
 

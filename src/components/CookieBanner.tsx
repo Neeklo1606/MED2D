@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useEffect, useState, useSyncExternalStore } from "react";
-import { getField as t } from "@/content/registry";
+import { getField as t } from "@/content/texts";
 
 type Consent = { analytics: boolean; at: string };
 const KEY = "medform-consent";
