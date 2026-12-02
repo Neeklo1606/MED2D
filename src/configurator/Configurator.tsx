@@ -4,7 +4,7 @@ import Link from "next/link";
 import { memo, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { bySlug, COLORS, formatRub, PRODUCTS, type Product, type Slot } from "@/catalog/data";
 import { getField as t } from "@/content/registry";
-import { fromQuery, missingSizes, toQuery, total, wornList } from "./look";
+import { fromQuery, missingSizes, takeOff, toQuery, total, wear, wornList } from "./look";
 import { DEFAULT_LOOK, useCart, useLook, useToast } from "./store";
 import ProductGallery from "@/shop/ProductGallery";
 import ProductImage from "@/shop/ProductImage";
@@ -14,7 +14,7 @@ import LookCanvas from "./renderers/LookCanvas";
 import { detectRenderer, type LookRendererHandle } from "./renderers/types";
 import { CONFIGURATOR_3D } from "./flags";
 import { canTryOn } from "./looks";
-import { spinFor } from "./spin";
+import { frameUrl, SPIN_LOOKS, spinFor, spinKey, type SpinLook } from "./spin";
 
 /** Заглушка на время загрузки 3D-модуля: занимает ровно место сцены, без сдвига вёрстки. */
 function StageLoading() {
@@ -291,6 +291,51 @@ function TryOnNotes({ className = "" }: { className?: string }) {
   );
 }
 
+/* ---------- образы с 360° ---------- */
+
+const spinName = (l: SpinLook) =>
+  [l.top, l.bottom].filter(Boolean).map((w) => COLORS[w!.color]?.name ?? w!.color).join(" + ") + (l.coat ? " + халат" : "");
+
+/** Надеть образ с 360°: верх, брюки и халат из образа (размеры из выбора), остальное (обувь, шапочка) остаётся. */
+function wearSpinLook(l: SpinLook) {
+  const { look, picks, setLook } = useLook.getState();
+  let next = takeOff(takeOff(takeOff(look, "top"), "bottom"), "coat");
+  for (const w of [l.bottom, l.top, l.coat]) {
+    if (!w) continue;
+    next = wear(next, { slug: w.slug, color: w.color, size: picks[w.slug]?.size ?? null });
+  }
+  setLook(next);
+}
+
+/**
+ * Быстрый выбор образов, у которых есть 360° (видео поворота есть не для всех сочетаний).
+ * Миниатюра — кадр 0 поворота (то же фото, что в примерочной).
+ */
+function SpinLooks({ className = "" }: { className?: string }) {
+  const current = useLook((s) => spinKey(s.look));
+  if (!SPIN_LOOKS.length) return null;
+  return (
+    <div data-spin-looks className={`rounded-[14px] ${className}`}>
+      <p className="text-[12.5px] font-semibold">{t("catalog.spin.looks")} <span className="font-normal text-muted-soft">· {SPIN_LOOKS.length}</span></p>
+      <p className="mt-0.5 text-[11.5px] leading-tight text-muted-soft">{t("catalog.spin.looksLead")}</p>
+      <div className="no-scrollbar -mx-1 mt-2 flex gap-2 overflow-x-auto px-1 pb-1">
+        {SPIN_LOOKS.map((l) => {
+          const on = current === l.key;
+          return (
+            <button key={l.key} type="button" onClick={() => wearSpinLook(l)} aria-pressed={on} data-spin-look={l.key}
+              aria-label={`${t("catalog.spin.play")}: ${spinName(l)}`}
+              className={`press w-[64px] shrink-0 overflow-hidden rounded-[10px] border-[1.5px] bg-[#e9e9e7] text-left ${on ? "border-accent" : "border-transparent"}`}>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={frameUrl(l.key, 0, l.v)} alt="" width={672} height={900} loading="lazy" decoding="async" className="aspect-[3/4] w-full object-cover object-top" />
+              <span className="block bg-surface px-1 py-1 text-[9.5px] leading-[1.15] text-muted">{spinName(l)}</span>
+            </button>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
 /* ---------- карточка ---------- */
 
 /** Попап карточки товара: обычные фото (без 3D), описание, цвет, размер, примерка и корзина. */
@@ -536,6 +581,7 @@ export default function Configurator() {
           <div className="pointer-events-none absolute inset-x-0 top-0 z-10 [&_button]:pointer-events-auto"><Controls stage={stage} /></div>
         </section>
         <TryOnNotes className="mx-5 mt-2 md:mx-10" />
+        <SpinLooks className="mx-5 mt-4 md:mx-10" />
         <section aria-label={t("catalog.card.list")} className="mt-[26px]">
           <CardRail onAddItem={addItem} />
         </section>
@@ -553,7 +599,10 @@ export default function Configurator() {
             </h1>
             <p className="mt-[27px] max-w-[380px] text-[13.6px] leading-[18px] text-muted-soft">{t("catalog.hero.subtitle")}</p>
           </div>
-          <div aria-label={t("catalog.total.label")} role="region" className="w-[331px]"><TotalBlock onAdd={addOne} onAddAll={addAll} /></div>
+          <div className="w-[331px]">
+            <SpinLooks className="mb-4" />
+            <div aria-label={t("catalog.total.label")} role="region"><TotalBlock onAdd={addOne} onAddAll={addAll} /></div>
+          </div>
         </section>
         <section aria-label={t("catalog.stage.gender")} onPointerDownCapture={dismissHint} onWheelCapture={dismissHint} className="relative mt-[5px]">
           {desktop && stageEl}

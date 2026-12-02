@@ -4,7 +4,7 @@ import { getField as t } from "@/content/registry";
 import type { Look } from "../look";
 import { ALL_LAYER_URLS, BASE_SRC, BASE_SRCSET, layerStack } from "../looks";
 import { cleanPhoto } from "../clean";
-import { frameUrl, spinFor } from "../spin";
+import { frameUrl, SPIN_LOOKS, spinFor } from "../spin";
 import type { LookRendererHandle } from "./types";
 
 /**
@@ -110,6 +110,15 @@ function CompFrame({ comp, top, onReady, onShown, imgClass }: { comp: Comp; top:
       ))}
     </div>
   );
+}
+
+/** Прокрутить к блоку «Образы с 360°» (видимому: на телефоне и компьютере он в разных местах) и подсветить его. */
+function showSpinLooks() {
+  const el = [...document.querySelectorAll<HTMLElement>("[data-spin-looks]")].find((e) => e.offsetParent !== null);
+  if (!el) return;
+  el.scrollIntoView({ block: "center", behavior: "smooth" });
+  el.animate?.([{ boxShadow: "0 0 0 0 rgb(17 64 196 / 0)" }, { boxShadow: "0 0 0 4px rgb(17 64 196 / 0.35)" }, { boxShadow: "0 0 0 0 rgb(17 64 196 / 0)" }], { duration: 1200, delay: 250 });
+  el.querySelector<HTMLElement>("button")?.focus({ preventScroll: true });
 }
 
 export interface LookCanvasProps { look: Look; label: string }
@@ -293,9 +302,20 @@ const LookCanvas = forwardRef<LookRendererHandle, LookCanvasProps>(function Look
           {want && progress < 1 && <span className="ml-0.5 tabular-nums text-muted">{Math.round(progress * 100)}%</span>}
         </button>
       )}
+      {!spin && !note && SPIN_LOOKS.length > 0 && (
+        // у этого сочетания 360° пока нет: объясняем и ведём к образам, которые крутятся
+        <button type="button" data-spin-none onClick={showSpinLooks} onPointerDown={(e) => e.stopPropagation()}
+          aria-label={t("catalog.spin.noneLabel")} title={t("catalog.spin.noneLabel")}
+          className="absolute bottom-2 left-1/2 flex h-8 -translate-x-1/2 items-center gap-1.5 whitespace-nowrap rounded-full bg-white/80 pl-2 pr-3 text-[12px] font-medium text-muted shadow-[0_1px_3px_rgb(0_0_0/0.08)]">
+          <svg viewBox="0 0 24 24" className="size-4" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden>
+            <path d="M20 12c0 2.2-3.6 4-8 4s-8-1.8-8-4 3.6-4 8-4c1.6 0 3 .2 4.2.6" /><path d="M14 6.5l2.6 2.1-2.1 2.6" />
+          </svg>
+          {t("catalog.spin.none")}
+        </button>
+      )}
       {note && (
         <p role="status" data-look-soon
-          className="pointer-events-none absolute inset-x-0 bottom-3 mx-auto w-fit max-w-[calc(100%-24px)] rounded-full bg-white/92 px-3 py-1.5 text-center text-[11.5px] leading-tight text-[#5c5c5c] shadow-[0_1px_3px_rgb(0_0_0/0.08)]">
+          className={`pointer-events-none absolute inset-x-0 ${spin ? "bottom-12" : "bottom-3"} mx-auto w-fit max-w-[calc(100%-24px)] rounded-full bg-white/92 px-3 py-1.5 text-center text-[11.5px] leading-tight text-[#5c5c5c] shadow-[0_1px_3px_rgb(0_0_0/0.08)]`}>
           {note}
         </p>
       )}

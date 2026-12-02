@@ -267,6 +267,27 @@ export async function runConfigurator({ browser, base, vpKey, vpDef, results, db
     }
   }, { shot: false });
 
+  await step("360°: look without a turn offers «выбрать образ», picking one brings 360° back", async () => {
+    if (!spinQuery()) throw Object.assign(new Error("видео поворота ещё нет"), { skip: true });
+    await page.waitForTimeout(500); // URL текущего образа (футболка + халат: поворота нет)
+    const p2 = await ctx.newPage();
+    try {
+      const u = new URL(page.url());
+      u.searchParams.set("g", "f"); // у мужской модели вместо кнопки плашка «скоро»
+      await p2.goto(u.toString(), { waitUntil: "networkidle" });
+      const stage = p2.locator("[data-look-canvas]:visible").first();
+      await stage.locator("[data-spin-none]").waitFor({ timeout: 10000 });
+      await stage.locator("[data-spin-none]").click();
+      const pick = p2.locator("[data-spin-looks]:visible [data-spin-look]").first();
+      const key = await pick.getAttribute("data-spin-look");
+      await pick.click();
+      await p2.waitForFunction((k) => document.querySelector("[data-look-canvas]")?.getAttribute("data-spin") === k, key, { timeout: 10000 });
+      await stage.locator("[data-spin-play]").waitFor({ timeout: 10000 });
+    } finally {
+      await p2.close();
+    }
+  }, { shot: false });
+
   let shareUrl = "";
   await step("share URL encodes the outfit", async () => {
     await page.waitForTimeout(500); // replaceState debounce 300 ms

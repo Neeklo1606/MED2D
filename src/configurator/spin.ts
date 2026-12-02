@@ -1,4 +1,4 @@
-import { SKU_TO_LAYER } from "@/lib/looks/map";
+import { LAYER_TO_SKU, SKU_TO_LAYER } from "@/lib/looks/map";
 import index from "../../public/looks/spin/index.json";
 import type { Look } from "./look";
 
@@ -29,3 +29,12 @@ export const frameUrl = (key: string, i: number, v: number) => `/looks/spin/${ke
 
 /** Сколько образов уже с 360°: для подписи «360° скоро». */
 export const SPIN_COUNT = Object.keys(SPINS).length;
+
+/** Образ с 360° как набор вещей каталога (для быстрого выбора «Образы с 360°»). */
+export interface SpinLook { key: string; top: { slug: string; color: string } | null; bottom: { slug: string; color: string } | null; coat: { slug: string; color: string } | null; v: number }
+
+export const SPIN_LOOKS: SpinLook[] = Object.entries(SPINS).map(([key, def]) => {
+  const [t, b, c] = key.split(".");
+  const sku = (id: string | undefined) => (id && id !== "none" ? LAYER_TO_SKU[id] ?? null : null);
+  return { key, top: sku(t), bottom: sku(b), coat: c ? LAYER_TO_SKU.halat_white : null, v: def.v };
+});
