@@ -8,11 +8,11 @@ import { fromQuery, missingSizes, toQuery, total, wornList } from "./look";
 import { DEFAULT_LOOK, useCart, useLook, useToast } from "./store";
 import ProductGallery from "@/shop/ProductGallery";
 import ProductImage from "@/shop/ProductImage";
-import PhotoRenderer from "./renderers/PhotoRenderer";
 import LookCanvas from "./renderers/LookCanvas";
-import { detectRenderer, type LookRendererHandle, type RendererKind } from "./renderers/types";
+import { detectRenderer, type LookRendererHandle } from "./renderers/types";
 import { CONFIGURATOR_3D } from "./flags";
-import { canTryOn } from "./looks";
+import { canTryOn, only3d } from "./looks";
+import { lookFiles, warm } from "./models";
 
 /** Заглушка на время загрузки 3D-модуля: занимает ровно место сцены, без сдвига вёрстки. */
 function StageLoading() {
@@ -35,9 +35,12 @@ const ThreeRenderer = dynamic(() => import("./renderers/ThreeRenderer"), { ssr: 
 function UrlSync() {
   const setLook = useLook((s) => s.setLook);
   const look = useLook((s) => s.look);
+  const mode = useLook((s) => s.mode);
   const ready = useRef(false);
   useEffect(() => {
     const parsed = fromQuery(window.location.search);
+    // ?v=3d: ссылка на образ в 3D
+    if (new URLSearchParams(window.location.search).get("v") === "3d" && webglOk()) useLook.getState().setMode("three");
     // ссылка с ?g= — это сохранённый образ (в том числе пустой после «Снять всё»); без неё показываем образ по умолчанию
     const saved = new URLSearchParams(window.location.search).has("g");
     setLook(saved || Object.keys(parsed.slots).length ? parsed : { ...DEFAULT_LOOK, gender: parsed.gender });
@@ -45,9 +48,9 @@ function UrlSync() {
   }, [setLook]);
   useEffect(() => {
     if (!ready.current) return;
-    const id = setTimeout(() => window.history.replaceState(window.history.state, "", `?${toQuery(look)}${window.location.hash}`), 300);
+    const id = setTimeout(() => window.history.replaceState(window.history.state, "", `?${toQuery(look)}${mode === "three" ? "&v=3d" : ""}${window.location.hash}`), 300);
     return () => clearTimeout(id);
-  }, [look]);
+  }, [look, mode]);
   return null;
 }
 
@@ -199,14 +202,27 @@ function Controls({ stage }: { stage: React.RefObject<LookRendererHandle | null>
 
 const pill = "inline-flex h-[31px] items-center rounded-full border border-[#e2e2e2] bg-surface px-4 text-[13px] leading-none shadow-[0_1px_2px_rgb(0_0_0/0.04)]";
 
-/** Переключатель 3D / фото-модель (в макете фото; 3D — наш режим по умолчанию). */
-function ViewToggle({ kind, setKind, webgl }: { kind: RendererKind; setKind: (k: RendererKind) => void; webgl: boolean }) {
+/** Заранее скачать 3D (код и модели образа), когда пользователь тянется к кнопке «3D». */
+let warmed3d = false;
+function prefetch3d() {
+  if (warmed3d || !CONFIGURATOR_3D) return;
+  warmed3d = true;
+  void import("./renderers/ThreeRenderer");
+  for (const u of lookFiles(useLook.getState().look)) void warm(u, "low");
+}
+
+/** Переключатель «Фото / 3D». Фото по умолчанию; 3D недоступно без WebGL. */
+function ModeToggle({ webgl }: { webgl: boolean }) {
+  const mode = useLook((s) => s.mode);
+  const setMode = useLook((s) => s.setMode);
   return (
     <div role="group" aria-label={t("catalog.stage.view")} className={`${pill} gap-0.5 !px-[3px]`}>
-      {(["three", "photo"] as const).map((k) => (
-        <button key={k} type="button" aria-pressed={kind === k} onClick={() => setKind(k)} disabled={k === "three" && !webgl}
+      {(["photo", "three"] as const).map((k) => (
+        <button key={k} type="button" aria-pressed={mode === k} data-mode={k} onClick={() => setMode(k)} disabled={k === "three" && !webgl}
+          onPointerEnter={k === "three" ? prefetch3d : undefined} onFocus={k === "three" ? prefetch3d : undefined} onTouchStart={k === "three" ? prefetch3d : undefined}
           aria-label={k === "three" ? t("catalog.stage.mode3dLabel") : t("catalog.stage.mode2dLabel")}
-          className={`relative h-[25px] rounded-full px-2.5 text-[12px] font-medium transition-colors after:absolute after:-inset-y-[9px] after:inset-x-0 disabled:opacity-40 ${kind === k ? "bg-ink text-white" : "text-ink"}`}>
+          title={k === "three" && !webgl ? t("catalog.stage.no3d") : undefined}
+          className={`relative h-[25px] rounded-full px-3 text-[12px] font-medium transition-colors after:absolute after:-inset-y-[9px] after:inset-x-0 disabled:opacity-40 ${mode === k ? "bg-ink text-white" : "text-ink"}`}>
           {k === "three" ? t("catalog.stage.mode3d") : t("catalog.stage.mode2d")}
         </button>
       ))}
@@ -214,25 +230,28 @@ function ViewToggle({ kind, setKind, webgl }: { kind: RendererKind; setKind: (k:
   );
 }
 
-function Stage({ kind, setKind, webgl, stage, desktop }: { kind: RendererKind; setKind: (k: RendererKind) => void; webgl: boolean; stage: React.RefObject<LookRendererHandle | null>; desktop: boolean }) {
+function Stage({ webgl, stage, desktop }: { webgl: boolean; stage: React.RefObject<LookRendererHandle | null>; desktop: boolean }) {
   const look = useLook((s) => s.look);
   const clear = useLook((s) => s.clear);
+  const mode = useLook((s) => s.mode);
+  const setMode = useLook((s) => s.setMode);
   const label = wornList(look).map((x) => `${x.product.title}, ${COLORS[x.worn.color]?.name}`).join("; ") || t("catalog.total.empty");
   const empty = !Object.keys(look.slots).length;
-  const toggle = CONFIGURATOR_3D ? <ViewToggle kind={kind} setKind={setKind} webgl={webgl} /> : null;
+  const three = CONFIGURATOR_3D && mode === "three";
+  const toggle = CONFIGURATOR_3D ? <ModeToggle webgl={webgl} /> : null;
   const removeAll = (
     <button type="button" onClick={clear} disabled={empty} className={`${pill} relative after:absolute after:-inset-y-[7px] after:inset-x-0 disabled:text-[#c9c9c9]`}>{t("catalog.stage.removeAll")}</button>
   );
   return (
-    <div className="relative h-full">
-      {CONFIGURATOR_3D && <BrandMark />}
-      {/* фото-примерочная: на десктопе место сверху под «Снять всё», снизу под подписи и кнопки модели */}
-      <div className={CONFIGURATOR_3D ? "absolute inset-0" : "absolute inset-x-0 bottom-[44px] top-0 flex items-center [container-type:size] lg:bottom-[118px] lg:top-[66px]"}>
-        {!CONFIGURATOR_3D
-          ? <LookCanvas ref={stage} look={look} label={label} />
-          : kind === "three" ? <ThreeRenderer ref={stage} look={look} label={label} /> : <PhotoRenderer ref={stage} look={look} label={label} />}
+    <div className="relative h-full" data-stage-mode={three ? "three" : "photo"}>
+      {three && <BrandMark />}
+      {/* фото: на десктопе место сверху под кнопки, снизу под подписи и кнопки модели */}
+      <div className={three ? "absolute inset-0 bottom-[40px] lg:bottom-[88px] lg:top-[56px]" : "absolute inset-x-0 bottom-[44px] top-0 flex items-center [container-type:size] lg:bottom-[118px] lg:top-[66px]"}>
+        {three
+          ? <ThreeRenderer ref={stage} look={look} label={label} />
+          : <LookCanvas ref={stage} look={look} label={label} onShow3d={CONFIGURATOR_3D && webgl ? () => setMode("three") : undefined} />}
       </div>
-      {CONFIGURATOR_3D && kind === "three" && <GestureHint />}
+      {three && <GestureHint />}
       {desktop ? (
         <>
           <div className="absolute right-0 top-[21px]">{removeAll}</div>
@@ -248,13 +267,13 @@ function Stage({ kind, setKind, webgl, stage, desktop }: { kind: RendererKind; s
   );
 }
 
-/** Подписи под фото-моделью: что скоро появится и что фото сгенерированы. */
+/** Подписи под моделью: в фото — что есть только в 3D и что фото сгенерированы; в 3D — как управлять. */
 function TryOnNotes({ className = "" }: { className?: string }) {
-  if (CONFIGURATOR_3D) return null;
+  const three = useLook((s) => CONFIGURATOR_3D && s.mode === "three");
   return (
     <div data-tryon-notes className={`text-center text-[11.5px] leading-[1.3] text-muted-soft ${className}`}>
-      <p>{t("catalog.looks.soonList")}</p>
-      <p className="mt-0.5 text-[10.5px]">{t("catalog.looks.disclaimer")}</p>
+      <p>{three ? t("catalog.looks.how3d") : CONFIGURATOR_3D ? t("catalog.looks.in3d") : t("catalog.looks.soonList")}</p>
+      <p className="mt-0.5 text-[10.5px]">{three ? t("catalog.looks.disclaimer3d") : t("catalog.looks.disclaimer")}</p>
     </div>
   );
 }
@@ -266,7 +285,9 @@ function ProductDialog({ p, onClose, onAddItem }: { p: Product; onClose: () => v
   const ref = useRef<HTMLDialogElement>(null);
   const pick = useLook((s) => s.picks[p.slug]);
   const worn = useLook((s) => s.look.slots[p.slot]?.slug === p.slug);
-  const { toggle, setColor, setSize } = useLook.getState();
+  const mode = useLook((s) => s.mode);
+  const webgl = useWebgl();
+  const { toggle, setColor, setSize, tryIn3d } = useLook.getState();
   const [needSize, setNeedSize] = useState(false);
   useEffect(() => { ref.current?.showModal(); }, []);
   const titleId = `dlg-${p.slug}`;
@@ -307,9 +328,12 @@ function ProductDialog({ p, onClose, onAddItem }: { p: Product; onClose: () => v
             </>
           )}
           <div className="mt-6 flex gap-2">
-            {canTryOn(p) ? (
+            {canTryOn(p, mode) || worn ? (
               <button type="button" onClick={() => { toggle(p.slug); ref.current?.close(); }} aria-pressed={worn}
                 className={`h-12 flex-1 rounded-full text-[14px] font-medium ${worn ? "border border-[#e2e2e2]" : "border border-ink"}`}>{worn ? t("catalog.card.takeOff") : t("catalog.card.tryOn")}</button>
+            ) : only3d(p) && webgl ? (
+              <button type="button" onClick={() => { tryIn3d(p.slug); ref.current?.close(); }} onPointerEnter={prefetch3d}
+                className="h-12 flex-1 rounded-full border border-ink text-[14px] font-medium">{t("catalog.card.tryIn3d")}</button>
             ) : (
               <button type="button" disabled aria-label={t("catalog.card.soonLabel")} className="h-12 flex-1 rounded-full border border-[#e2e2e2] text-[14px] font-medium text-[#a9a9a9]">{t("catalog.card.soon")}</button>
             )}
@@ -328,8 +352,10 @@ const ProductCard = memo(function ProductCard({ p, onAddItem, mobile }: { p: Pro
   const flagged = useLook((s) => s.invalid.includes(p.slot) && s.look.slots[p.slot]?.slug === p.slug);
   const [needSize, setNeedSize] = useState(false);
   const invalid = flagged || (needSize && !pick.size);
-  const { toggle, setColor, setSize } = useLook.getState();
-  const canWear = canTryOn(p);
+  const mode = useLook((s) => s.mode);
+  const webgl = useWebgl();
+  const { toggle, setColor, setSize, tryIn3d } = useLook.getState();
+  const canWear = canTryOn(p, mode) || worn;
   const titleId = `card-${p.slug}-${mobile ? "m" : "d"}`;
   const [details, setDetails] = useState(false);
   const btn = "relative h-[31px] shrink-0 rounded-full px-[15px] text-[13px] font-medium leading-none after:absolute after:-inset-y-[7px] after:inset-x-0";
@@ -384,8 +410,12 @@ const ProductCard = memo(function ProductCard({ p, onAddItem, mobile }: { p: Pro
             className={`${btn} ${worn ? "border-[1.5px] border-[#e2e2e2] bg-surface text-ink shadow-[0_1px_2px_rgb(0_0_0/0.05)]" : "bg-ink text-white"}`}>
             {worn ? t("catalog.card.takeOff") : t("catalog.card.tryOn")}
           </button>
+        ) : only3d(p) && webgl ? (
+          // вещи, которых нет в фото: примерка в 3D (переключает режим и надевает)
+          <button type="button" onClick={() => tryIn3d(p.slug)} onPointerEnter={prefetch3d} aria-describedby={titleId} data-try3d
+            className={`${btn} border-[1.5px] border-ink bg-surface text-ink`}>{t("catalog.card.tryIn3d")}</button>
         ) : (
-          // вещи без фото образа: примерка позже, купить можно из «Подробнее»
+          // без WebGL: примерка позже, купить можно из «Подробнее»
           <button type="button" disabled data-soon aria-label={`${t("catalog.card.soonLabel")}: ${p.title}`} className={`${btn} cursor-default border-[1.5px] border-[#e9e9e9] bg-surface text-[#a9a9a9]`}>{t("catalog.card.soon")}</button>
         )}
       </div>
@@ -462,18 +492,19 @@ function TotalBlock({ onAdd, onAddAll }: { onAdd: (s: Slot) => void; onAddAll: (
 /* ---------- страница ---------- */
 
 const noop = () => () => {};
+/** 3D доступно: включено сборкой и устройство тянет WebGL. */
+function webglOk() { return CONFIGURATOR_3D && typeof window !== "undefined" && detectRenderer() === "three"; }
+/** То же как хук: на сервере и при гидрации false, затем реальное значение (без расхождения разметки). */
+const useWebgl = () => useSyncExternalStore(noop, webglOk, () => false);
 const mq = () => window.matchMedia("(min-width: 1024px)");
 const subscribeMq = (cb: () => void) => { const m = mq(); m.addEventListener("change", cb); return () => m.removeEventListener("change", cb); };
 
 export default function Configurator() {
-  const webgl = useSyncExternalStore(noop, () => CONFIGURATOR_3D && detectRenderer() === "three", () => false);
-  // реалистичная 3D-модель по умолчанию, если устройство тянет WebGL; фото-модель — переключателем
-  const [choice, setKind] = useState<RendererKind | null>(null);
-  const kind: RendererKind = choice ?? (webgl ? "three" : "photo");
+  const webgl = useWebgl();
   const stage = useRef<LookRendererHandle>(null);
   // сцену монтируем только в видимой раскладке (3D тяжёлое)
   const desktop = useSyncExternalStore(subscribeMq, () => mq().matches, () => false);
-  const stageEl = <Stage kind={kind} setKind={setKind} webgl={webgl} stage={stage} desktop={desktop} />;
+  const stageEl = <Stage webgl={webgl} stage={stage} desktop={desktop} />;
 
   const title = (() => { const [first, ...rest] = t("catalog.hero.titleStart").split(" "); return <>{first}<br />{rest.join(" ")} </>; })();
 
@@ -483,7 +514,7 @@ export default function Configurator() {
       {/* телефон и планшет: мобильный макет */}
       <div className="pb-8 lg:hidden">
         <section className="px-5 pt-[30px] md:px-10">
-          <h1 className="font-display text-[33px] font-bold uppercase leading-[35px] tracking-[-0.06em] [text-wrap:initial] md:text-5xl">
+          <h1 className="font-display text-[33px] font-bold uppercase leading-[35px] tracking-[-0.06em] [text-wrap:initial] md:text-5xl md:leading-[1.02]">
             {title}<span className="text-accent">{t("catalog.hero.titleAccent")}</span>
           </h1>
           <p className="mt-[19px] max-w-[300px] text-[13.65px] leading-[17px] text-muted-soft md:max-w-xl md:text-[16px] md:leading-snug">{t("catalog.hero.subtitle")}</p>

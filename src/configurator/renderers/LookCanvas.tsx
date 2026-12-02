@@ -1,6 +1,7 @@
 "use client";
 import { forwardRef, useCallback, useEffect, useImperativeHandle, useRef, useState } from "react";
 import { getField as t } from "@/content/registry";
+import { bySlug } from "@/catalog/data";
 import type { Look } from "../look";
 import { ALL_LAYER_URLS, BASE_SRC, BASE_SRCSET, layerStack } from "../looks";
 import type { LookRendererHandle } from "./types";
@@ -62,9 +63,14 @@ function useLayer(target: string | null, delay: number): Shown {
   return { srcs, on: !!target, loaded };
 }
 
-export interface LookCanvasProps { look: Look; label: string }
+export interface LookCanvasProps {
+  look: Look;
+  label: string;
+  /** Переключить в 3D (кнопка на плашке, когда надето то, чего нет в фото). Нет: 3D недоступно. */
+  onShow3d?: () => void;
+}
 
-const LookCanvas = forwardRef<LookRendererHandle, LookCanvasProps>(function LookCanvas({ look, label }, ref) {
+const LookCanvas = forwardRef<LookRendererHandle, LookCanvasProps>(function LookCanvas({ look, label, onShow3d }, ref) {
   const stack = layerStack(look);
   // Халат надевается: обрезанный верх меняем, когда халат уже проявился, иначе на миг виден срез.
   const [coatOn, setCoatOn] = useState(!!stack.coat);
@@ -117,6 +123,8 @@ const LookCanvas = forwardRef<LookRendererHandle, LookCanvasProps>(function Look
       : null;
   };
   const onDown = (e: React.PointerEvent) => {
+    // кнопки на модели (плашка «→ 3D») не перехватываем, иначе захват указателя съест нажатие
+    if ((e.target as Element).closest("button")) return;
     // без приближения не перехватываем касание: страница прокручивается пальцем как обычно
     if (zoomRef.current === 1 && e.pointerType !== "touch" && pointers.current.size === 0) { lastTapCheck(e); return; }
     (e.currentTarget as Element).setPointerCapture?.(e.pointerId);
@@ -166,7 +174,15 @@ const LookCanvas = forwardRef<LookRendererHandle, LookCanvasProps>(function Look
   }, []);
 
   const img = "absolute inset-0 h-full w-full object-contain";
-  const soon = stack.missing.length > 0 || stack.genderFallback;
+  // плашка: что надето, но не видно на фото (и кнопка в 3D, если оно доступно)
+  const hiddenNote = stack.hidden.length === 1
+    ? `${bySlug.get(stack.hidden[0])?.title}: ${t("catalog.looks.hidden")}`
+    : `${t("catalog.looks.hiddenMany")}: ${stack.hidden.length}`;
+  const note = stack.hidden.length && onShow3d
+    ? hiddenNote
+    : stack.genderFallback ? (onShow3d ? t("catalog.looks.maleIn3d") : t("catalog.looks.maleSoon"))
+      : stack.missing.length ? t("catalog.looks.colorSoon") : null;
+  const noteAction = !!onShow3d && (stack.hidden.length > 0 || stack.genderFallback);
   return (
     <div ref={box} data-look-canvas data-zoom={zoom.toFixed(2)}
       data-bottom={layers.bottom.on ? layers.bottom.srcs.at(-1) : ""} data-top={layers.top.on ? layers.top.srcs.at(-1) : ""} data-coat={layers.coat.on ? layers.coat.srcs.at(-1) : ""}
@@ -191,12 +207,17 @@ const LookCanvas = forwardRef<LookRendererHandle, LookCanvasProps>(function Look
           );
         })}
       </div>
-      {soon && (
+      {note && (noteAction ? (
+        <button type="button" data-look-soon data-to3d onClick={onShow3d}
+          className="absolute inset-x-0 bottom-3 mx-auto flex w-fit max-w-[calc(100%-24px)] items-center gap-1.5 rounded-full bg-white/95 px-3 py-1.5 text-center text-[11.5px] font-medium leading-tight text-ink shadow-[0_1px_3px_rgb(0_0_0/0.1)] after:absolute after:-inset-1">
+          {note}<span aria-hidden className="shrink-0 text-accent">→ 3D</span>
+        </button>
+      ) : (
         <p role="status" data-look-soon
           className="pointer-events-none absolute inset-x-0 bottom-3 mx-auto w-fit max-w-[calc(100%-24px)] rounded-full bg-white/92 px-3 py-1.5 text-center text-[11.5px] leading-tight text-[#5c5c5c] shadow-[0_1px_3px_rgb(0_0_0/0.08)]">
-          {stack.genderFallback ? t("catalog.looks.maleSoon") : t("catalog.looks.colorSoon")}
+          {note}
         </p>
-      )}
+      ))}
     </div>
   );
 });

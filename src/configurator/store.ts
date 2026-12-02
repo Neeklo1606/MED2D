@@ -4,7 +4,7 @@ import { persist, createJSONStorage } from "zustand/middleware";
 import { bySlug, PRODUCTS, type Gender, type Slot } from "@/catalog/data";
 import { clearLook, emptyLook, takeOff, wear, type Look } from "./look";
 import { CONFIGURATOR_3D } from "./flags";
-import { canTryOn, normalizeForPhotos } from "./looks";
+import { canTryOn, normalizeForPhotos, type Mode } from "./looks";
 
 interface Pick { color: string; size: string | null }
 
@@ -23,6 +23,11 @@ interface LookState {
   /** Куда навести камеру: меняется счётчик, чтобы повторный фокус тоже срабатывал. */
   focus: { slot: Slot | "full"; n: number };
   focusOn: (slot: Slot | "full") => void;
+  /** Фото или 3D. */
+  mode: Mode;
+  setMode: (m: Mode) => void;
+  /** Примерить вещь, которой нет в фото: переключить в 3D и надеть. */
+  tryIn3d: (slug: string) => void;
 }
 
 const initialPicks = Object.fromEntries(PRODUCTS.map((p) => [p.slug, { color: p.colors[0], size: null }]));
@@ -30,10 +35,9 @@ const initialPicks = Object.fromEntries(PRODUCTS.map((p) => [p.slug, { color: p.
 export const DEFAULT_LOOK: Look = {
   gender: "f",
   slots: {
-    // образ по умолчанию: тёмно-синий верх, пудровые брюки (сабо только в 3D: в фото-примерочной их пока нет)
+    // образ по умолчанию: тёмно-синий верх, пудровые брюки (сабо есть только в 3D, поэтому не надеты)
     top: { slug: "anorak", color: "navy", size: null },
     bottom: { slug: "joggers", color: "pink", size: null },
-    ...(CONFIGURATOR_3D ? { feet: { slug: "sabo", color: "white", size: null } } : {}),
   },
 };
 
@@ -43,6 +47,14 @@ export const useLook = create<LookState>()((set, get) => ({
   invalid: [],
   focus: { slot: "full", n: 0 },
   focusOn: (slot) => set({ focus: { slot, n: get().focus.n + 1 } }),
+  mode: "photo",
+  setMode: (mode) => set({ mode: CONFIGURATOR_3D ? mode : "photo" }),
+  tryIn3d: (slug) => {
+    const p = bySlug.get(slug);
+    if (!p || !CONFIGURATOR_3D || !canTryOn(p, "three")) return;
+    const { look, picks, invalid } = get();
+    set({ mode: "three", look: wear(look, { slug, ...picks[slug] }), invalid: invalid.filter((s) => s !== p.slot) });
+  },
   setLook: (raw) => {
     const look = normalizeForPhotos(raw);
     const picks = { ...get().picks };
@@ -56,7 +68,7 @@ export const useLook = create<LookState>()((set, get) => ({
     const { look, picks } = get();
     // камера не двигается сама: ракурс и приближение меняет только пользователь
     if (look.slots[p.slot]?.slug === slug) set({ look: takeOff(look, p.slot) });
-    else if (!canTryOn(p)) return;
+    else if (!canTryOn(p, get().mode)) return;
     else set({ look: wear(look, { slug, ...picks[slug] }), invalid: get().invalid.filter((s) => s !== p.slot) });
   },
   setColor: (slug, color) => {
@@ -66,7 +78,7 @@ export const useLook = create<LookState>()((set, get) => ({
     const next = { ...picks[slug], color };
     const worn = look.slots[p.slot]?.slug === slug;
     // Выбор цвета у вещи, которую можно примерить, сразу надевает её: изменение видно на модели.
-    const show = worn || canTryOn(p);
+    const show = worn || canTryOn(p, get().mode);
     set({ picks: { ...picks, [slug]: next }, look: show ? wear(look, { slug, ...next }) : look });
   },
   setSize: (slug, size) => {

@@ -263,7 +263,7 @@ const ThreeRenderer = forwardRef<LookRendererHandle, LookRendererProps>(function
     rotate: (deg) => rig.current?.rotate(deg),
   }));
   return (
-    <div className="relative h-full w-full">
+    <div className="relative h-full w-full" data-three-ready={ready ? "1" : "0"}>
     <Canvas
       role="img"
       aria-label={label}

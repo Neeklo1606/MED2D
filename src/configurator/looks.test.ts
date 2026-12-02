@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { existsSync } from "node:fs";
 import { bySlug } from "@/catalog/data";
 import { LAYER_TO_SKU } from "@/lib/looks/map";
-import { ALL_LAYER_URLS, canTryOn, layerStack, MANIFEST, normalizeForPhotos } from "./looks";
+import { ALL_LAYER_URLS, canTryOn, layerStack, MANIFEST, normalizeForPhotos, only3d } from "./looks";
 import { fromQuery, type Look } from "./look";
 
 const P = "/looks/f_front/";
@@ -12,7 +12,7 @@ const w = (slug: string, color: string) => ({ slug, color, size: null });
 describe("фото-примерочная из слоёв", () => {
   it("анорак + джоггеры", () => {
     const s = layerStack(look({ top: w("anorak", "navy"), bottom: w("joggers", "pink") }));
-    expect(s).toEqual({ bottom: `${P}bottom_joggers_pink.webp`, top: `${P}top_anorak_navy.webp`, coat: null, missing: [], genderFallback: false });
+    expect(s).toEqual({ bottom: `${P}bottom_joggers_pink.webp`, top: `${P}top_anorak_navy.webp`, coat: null, missing: [], genderFallback: false, hidden: [] });
   });
 
   it("с халатом верх обрезанный; тёмно-зелёный = green", () => {
@@ -55,9 +55,16 @@ describe("фото-примерочная из слоёв", () => {
     expect(l.slots.coat).toEqual(w("halat", "white"));
   });
 
-  it("ссылка: вещи без слоёв убираются с модели", () => {
-    const l = normalizeForPhotos(look({ top: w("anorak", "blue"), feet: w("sabo", "white") }));
-    expect(Object.keys(l.slots)).toEqual(["top"]);
+  it("ссылка: при включённом 3D вещи без слоёв остаются в образе, на фото — в списке «видно в 3D»", () => {
+    const l = normalizeForPhotos(look({ top: w("anorak", "blue"), feet: w("sabo", "white"), head: w("cap", "navy") }));
+    expect(Object.keys(l.slots).sort()).toEqual(["feet", "head", "top"]);
+    expect(layerStack(l).hidden.sort()).toEqual(["cap", "sabo"]);
+  });
+
+  it("в 3D примеряется всё, в фото — только вещи со слоями", () => {
+    for (const p of ["sabo", "cap", "dokerka", "lanyard", "shopper", "anorak"]) expect(canTryOn(bySlug.get(p), "three")).toBe(true);
+    expect(only3d(bySlug.get("sabo"))).toBe(true);
+    expect(only3d(bySlug.get("anorak"))).toBe(false);
   });
 
   it("примерить можно вещи со слоями", () => {

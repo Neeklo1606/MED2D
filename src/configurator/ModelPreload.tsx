@@ -11,7 +11,8 @@ import { initialLook, lookFiles, warm } from "./models";
  */
 export default function ModelPreload() {
   useEffect(() => {
-    if (!CONFIGURATOR_3D || detectRenderer() !== "three") return;
+    // по умолчанию примерочная на фото: GLB качаем заранее только для ссылки сразу в 3D (?v=3d)
+    if (!CONFIGURATOR_3D || detectRenderer() !== "three" || new URLSearchParams(window.location.search).get("v") !== "3d") return;
     for (const u of lookFiles(initialLook(window.location.search))) void warm(u, "high");
   }, []);
   return null;

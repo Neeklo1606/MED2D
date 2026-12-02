@@ -87,7 +87,8 @@ export async function runConfigurator({ browser, base, vpKey, vpDef, results, db
   let before;
 
   await step("open /catalog and accept cookies", async () => {
-    const r = await page.goto(`${base}/catalog`, { waitUntil: "domcontentloaded" });
+    // примерочная по умолчанию на фото; этот сценарий проверяет 3D-режим (ссылка ?v=3d, образ из макета)
+    const r = await page.goto(`${base}/catalog?g=f&top=anorak.pink&bottom=joggers.pink&feet=sabo.white&v=3d`, { waitUntil: "domcontentloaded" });
     assert(r.status() === 200, `status ${r.status()}`);
     await acceptCookies(page);
   }, { fatal: true });
@@ -309,11 +310,11 @@ export async function runConfigurator({ browser, base, vpKey, vpDef, results, db
 
   await step("cart: change colour", async () => {
     const l = line("Медицинский верх");
-    await radio(l, "розовый").click();
+    await radio(l, "пудровый").click();
     await page.waitForTimeout(200);
     const it = (await cartItems(page)).find((i) => i.slug === "anorak");
     assert(it?.color === "pink", `anorak colour ${it?.color}`);
-    await waitAttr(radio(line("Медицинский верх"), "розовый"), "aria-checked", "true");
+    await waitAttr(radio(line("Медицинский верх"), "пудровый"), "aria-checked", "true");
   });
 
   await step("cart: change size", async () => {
