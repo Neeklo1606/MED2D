@@ -141,6 +141,30 @@ export async function runConfigurator({ browser, base, vpKey, vpDef, results, db
     assert((await imageDiff(browser, before, after)) > 0.5, "canvas did not change after wearing coat");
   }, { shot: true });
 
+  await step("fast switching settles on one whole frame", async () => {
+    // быстрые клики без ожидания: в итоге один кадр (база + вещи), совпадающий с образом, без «застрявших» слоёв
+    for (const c of ["пудровый", "изумрудный", "синий", "тёмно-синий"]) await radio(card(page, "joggers"), c).first().click().catch(() => {});
+    await wearBtn(page, "halat").click();
+    await wearBtn(page, "halat").click();
+    await waitAttr(wearBtn(page, "halat"), "aria-pressed", "true");
+    const t0 = Date.now();
+    let st;
+    while (Date.now() - t0 < 6000) {
+      st = await page.evaluate(() => {
+        const c = document.querySelector("[data-look-canvas]");
+        const comps = [...c.querySelectorAll("[data-comp]")];
+        const want = ["bottom", "top", "coat"].map((k) => c.dataset[k]).filter(Boolean);
+        return { busy: c.hasAttribute("data-busy"), n: comps.length, key: comps.at(-1)?.dataset.comp ?? "", want, op: comps.at(-1) ? getComputedStyle(comps.at(-1)).opacity : "" };
+      });
+      if (!st.busy && st.n === 1 && st.op === "1") break;
+      await new Promise((r) => setTimeout(r, 100));
+    }
+    assert(st.n === 1 && !st.busy && st.op === "1", `frame did not settle: ${JSON.stringify(st)}`);
+    const parts = st.key.split("|");
+    assert(parts.length === st.want.length + 1 && st.want.every((w, i) => parts[i + 1] === w), `frame ${st.key} != look ${st.want.join(",")}`);
+    await waitUrl(page, /bottom=joggers\.navy\.L/);
+  });
+
   await step("items without photo layers are «Скоро»", async () => {
     for (const slug of ["sabo", "cap", "lanyard"]) {
       const b = card(page, slug).locator("button[data-soon]");

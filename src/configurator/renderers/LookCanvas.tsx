@@ -8,14 +8,12 @@ import type { LookRendererHandle } from "./types";
 
 /**
  * Фото-примерочная из прозрачных слоёв: база, брюки, верх, халат (все 896x1200, inset:0).
- * Слой меняет картинку только после того, как новый файл декодирован, поэтому пустых кадров нет.
- * Появление и уход вещи: opacity 0.2 с (без анимации при prefers-reduced-motion).
+ * Образ меняется целым кадром: новый собирается поверх старого и проявляется за 0.2 с (без анимации при
+ * prefers-reduced-motion), поэтому нет пустых кадров и просвечивающих друг через друга вещей.
  */
 const FADE_MS = 200;
 const MAX_ZOOM = 3;
 const STEP = 0.4;
-const SLOTS = ["bottom", "top", "coat"] as const;
-type LayerSlot = (typeof SLOTS)[number];
 
 const decoded = new Map<string, Promise<void>>();
 function decode(src: string): Promise<void> {
@@ -58,44 +56,66 @@ function useSpinFrames(spin: { key: string; frames: number; v: number } | null, 
   return { ready, progress: spin ? ready.size / spin.frames : 0 };
 }
 
-/**
- * Что показывает слой. srcs: старый и новый файл; новый лежит поверх старого, старый убирается,
- * когда новый загрузился в свой <img> (так между ними нет ни одного пустого кадра). on: виден ли слой.
- */
-interface Shown { srcs: string[]; on: boolean; loaded: (src: string) => void }
+/** Кадр образа: база и вещи снизу вверх. Каждый образ собирается целиком и проявляется поверх прошлого. */
+interface Comp { key: string; srcs: string[]; ready: boolean }
 
-function useLayer(target: string | null, delay: number): Shown {
-  const [srcs, setSrcs] = useState<string[]>(target ? [target] : []);
+/**
+ * Смена образа без «полупрозрачных» промежутков и пустых кадров: новый кадр (база + все вещи) кладётся
+ * поверх старого, ждёт, пока все его картинки декодированы в своих <img>, проявляется за FADE_MS и
+ * только потом убирает старый. Быстрые клики: в очереди не больше двух кадров (текущий и последний).
+ */
+function useComposite(srcs: string[]) {
+  const key = srcs.join("|");
+  const [comps, setComps] = useState<Comp[]>([{ key, srcs, ready: true }]);
+  const [prevKey, setPrevKey] = useState(key);
+  if (prevKey !== key) {
+    setPrevKey(key);
+    setComps((c) => {
+      // готовые кадры (до двух: проявляющийся и тот, что под ним) остаются, недоделанный заменяем новым
+      const ready = c.filter((x) => x.ready).slice(-2);
+      return ready.at(-1)?.key === key ? ready : [...ready, { key, srcs, ready: false }];
+    });
+  }
+  const markReady = useCallback((k: string) => setComps((c) => c.map((x) => (x.key === k ? { ...x, ready: true } : x))), []);
+  const settle = useCallback((k: string) => setComps((c) => (c.at(-1)?.key === k && c.at(-1)?.ready ? [c.at(-1)!] : c)), []);
+  return { comps, markReady, settle };
+}
+
+function CompFrame({ comp, top, onReady, onShown, imgClass }: { comp: Comp; top: boolean; onReady: (k: string) => void; onShown: (k: string) => void; imgClass: string }) {
+  const els = useRef(new Map<string, HTMLImageElement>());
   useEffect(() => {
+    if (comp.ready) return;
     let alive = true;
-    let timer: ReturnType<typeof setTimeout> | undefined;
-    if (target) {
-      decode(target).then(() => {
-        if (!alive) return;
-        const apply = () => setSrcs((l) => (l.at(-1) === target ? l : [...l.filter((x) => x !== target).slice(-1), target]));
-        if (delay) timer = setTimeout(apply, delay); else apply();
-      });
-    }
-    return () => { alive = false; clearTimeout(timer); };
-  }, [target, delay]);
-  const loaded = useCallback((src: string) => setSrcs((l) => (l.length > 1 && l.at(-1) === src ? [src] : l)), []);
-  // уход вещи: картинка остаётся на месте, пока гаснет
-  return { srcs, on: !!target, loaded };
+    // ждём декодирования именно этих <img> (не только кеша) и пару кадров отрисовки
+    Promise.all([...els.current.values()].map((el) => el.decode().catch(() => undefined))).then(() => {
+      requestAnimationFrame(() => requestAnimationFrame(() => { if (alive) onReady(comp.key); }));
+    });
+    return () => { alive = false; };
+  }, [comp.key, comp.ready, onReady]);
+  const reduce = typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+  useEffect(() => {
+    if (!comp.ready || !top) return;
+    const id = setTimeout(() => onShown(comp.key), reduce ? 0 : FADE_MS + 30);
+    return () => clearTimeout(id);
+  }, [comp.ready, comp.key, top, onShown, reduce]);
+  return (
+    <div data-comp={comp.key} className="absolute inset-0 transition-opacity ease-out motion-reduce:transition-none"
+      style={{ opacity: comp.ready ? 1 : 0, transitionDuration: `${FADE_MS}ms` }}>
+      {comp.srcs.map((src, i) => (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img key={src} src={src} srcSet={i === 0 ? BASE_SRCSET : undefined} sizes={i === 0 ? "(min-width: 1024px) 448px, 260px" : undefined}
+          alt="" aria-hidden draggable={false} decoding="async" fetchPriority={i === 0 ? "high" : undefined} width={896} height={1200}
+          className={imgClass} ref={(el) => { if (el) els.current.set(src, el); else els.current.delete(src); }} />
+      ))}
+    </div>
+  );
 }
 
 export interface LookCanvasProps { look: Look; label: string }
 
 const LookCanvas = forwardRef<LookRendererHandle, LookCanvasProps>(function LookCanvas({ look, label }, ref) {
   const stack = layerStack(look);
-  // Халат надевается: обрезанный верх меняем, когда халат уже проявился, иначе на миг виден срез.
-  const [coatOn, setCoatOn] = useState(!!stack.coat);
-  const coatTurningOn = !!stack.coat && !coatOn;
-  useEffect(() => { const id = setTimeout(() => setCoatOn(!!stack.coat), FADE_MS); return () => clearTimeout(id); }, [stack.coat]);
-  const layers: Record<LayerSlot, Shown> = {
-    bottom: useLayer(stack.bottom, 0),
-    top: useLayer(stack.top, coatTurningOn ? FADE_MS : 0),
-    coat: useLayer(stack.coat, 0),
-  };
+  const { comps, markReady, settle } = useComposite([BASE_SRC, stack.bottom, stack.top, stack.coat].filter((x): x is string => !!x));
 
   useEffect(() => { preloadAll(); }, []);
 
@@ -243,27 +263,13 @@ const LookCanvas = forwardRef<LookRendererHandle, LookCanvasProps>(function Look
   const note = stack.genderFallback ? t("catalog.looks.maleSoon") : stack.missing.length ? t("catalog.looks.colorSoon") : null;
   return (
     <div ref={box} data-look-canvas data-zoom={zoom.toFixed(2)} data-spin={spinKeyStr} data-frame={shownFrame}
-      data-bottom={layers.bottom.on ? layers.bottom.srcs.at(-1) : ""} data-top={layers.top.on ? layers.top.srcs.at(-1) : ""} data-coat={layers.coat.on ? layers.coat.srcs.at(-1) : ""}
+      data-bottom={stack.bottom ?? ""} data-top={stack.top ?? ""} data-coat={stack.coat ?? ""} data-busy={comps.length > 1 ? "" : undefined}
       className={`relative mx-auto aspect-[3/4] h-[min(100cqh,calc(100cqw*4/3))] select-none overflow-hidden rounded-[16px] bg-[#e9e9e7] ${zoom > 1 ? `touch-none ${dragging ? "cursor-grabbing" : "cursor-grab"}` : `touch-pan-y ${spin ? (dragging ? "cursor-grabbing" : "cursor-grab") : ""}`}`}
       onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp}>
       <div role="img" aria-label={label}
         className={`absolute inset-0 ${dragging ? "" : "transition-transform duration-200 ease-out motion-reduce:transition-none"}`}
         style={{ transform: `scale(${zoom}) translate(${pan.x}px, ${pan.y}px)` }}>
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={BASE_SRC} srcSet={BASE_SRCSET} sizes="(min-width: 1024px) 448px, 260px" alt="" aria-hidden draggable={false} fetchPriority="high" width={896} height={1200} className={img} />
-        {SLOTS.map((slot) => {
-          const l = layers[slot];
-          return (
-            <div key={slot} data-layer={slot} className="absolute inset-0 transition-opacity ease-linear motion-reduce:transition-none"
-              style={{ opacity: l.on ? 1 : 0, transitionDuration: `${FADE_MS}ms` }}>
-              {l.srcs.map((src) => (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img key={src} src={src} alt="" aria-hidden draggable={false} loading="lazy" decoding="async" width={896} height={1200}
-                  className={img} onLoad={() => l.loaded(src)} ref={(el) => { if (el?.complete && el.naturalWidth) l.loaded(src); }} />
-              ))}
-            </div>
-          );
-        })}
+        {comps.map((c, i) => <CompFrame key={c.key} comp={c} top={i === comps.length - 1} onReady={markReady} onShown={settle} imgClass={img} />)}
         {spin && shownFrame > 0 && (
           // eslint-disable-next-line @next/next/no-img-element
           <img src={frameUrl(spin.key, shownFrame, spin.v)} alt="" aria-hidden draggable={false} width={spin.w} height={spin.h} data-spin-frame className={`${img} bg-[#e9e9e7]`} />
