@@ -279,7 +279,7 @@ const LookCanvas = forwardRef<LookRendererHandle, LookCanvasProps>(function Look
   return (
     <div ref={box} data-look-canvas data-zoom={zoom.toFixed(2)} data-spin={spinKeyStr} data-frame={shownFrame}
       data-bottom={stack.bottom ?? ""} data-top={stack.top ?? ""} data-coat={stack.coat ?? ""} data-clean={clean?.src ?? ""} data-busy={comps.length > 1 ? "" : undefined}
-      className={`relative mx-auto aspect-[3/4] h-[min(100cqh,calc(100cqw*4/3))] select-none overflow-hidden rounded-[16px] bg-[#e9e9e7] ${zoom > 1 ? `touch-none ${dragging ? "cursor-grabbing" : "cursor-grab"}` : `touch-pan-y ${spin ? (dragging ? "cursor-grabbing" : "cursor-grab") : ""}`}`}
+      className={`relative mx-auto aspect-[3/4] h-[min(100cqh,calc(100cqw*4/3))] select-none overflow-hidden bg-bg ${zoom > 1 ? `touch-none ${dragging ? "cursor-grabbing" : "cursor-grab"}` : `touch-pan-y ${spin ? (dragging ? "cursor-grabbing" : "cursor-grab") : ""}`}`}
       onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp}>
       <div role="img" aria-label={label}
         className={`absolute inset-0 ${dragging ? "" : "transition-transform duration-200 ease-out motion-reduce:transition-none"}`}
@@ -287,14 +287,14 @@ const LookCanvas = forwardRef<LookRendererHandle, LookCanvasProps>(function Look
         {comps.map((c, i) => <CompFrame key={c.key} comp={c} top={i === comps.length - 1} onReady={markReady} onShown={settle} imgClass={img} />)}
         {spin && shownFrame > 0 && (
           // eslint-disable-next-line @next/next/no-img-element
-          <img src={frameUrl(spin.key, shownFrame, spin.v)} alt="" aria-hidden draggable={false} width={spin.w} height={spin.h} data-spin-frame className={`${img} bg-[#e9e9e7]`} />
+          <img src={frameUrl(spin.key, shownFrame, spin.v)} alt="" aria-hidden draggable={false} width={spin.w} height={spin.h} data-spin-frame className={`${img} bg-bg`} />
         )}
       </div>
       {spin && (
         <button type="button" data-spin-play onClick={play} onPointerDown={(e) => e.stopPropagation()}
           onKeyDown={(e) => { if (e.key === "ArrowLeft" || e.key === "ArrowRight") { e.preventDefault(); setWant(true); setFrame((frameRef.current + (e.key === "ArrowRight" ? 1 : -1) + spin.frames) % spin.frames); } }}
           aria-label={t("catalog.spin.play")}
-          className="absolute bottom-2 left-1/2 flex h-8 -translate-x-1/2 items-center gap-1.5 rounded-full bg-white/92 pl-2 pr-3 text-[12px] font-semibold text-ink shadow-[0_1px_3px_rgb(0_0_0/0.1)]">
+          className="absolute bottom-2 right-2 flex h-8 items-center gap-1.5 rounded-full bg-white/92 pl-2 pr-3 text-[12px] font-semibold text-ink shadow-[0_1px_3px_rgb(0_0_0/0.1)]">
           <svg viewBox="0 0 24 24" className="size-4" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden>
             <path d="M20 12c0 2.2-3.6 4-8 4s-8-1.8-8-4 3.6-4 8-4c1.6 0 3 .2 4.2.6" /><path d="M14 6.5l2.6 2.1-2.1 2.6" />
           </svg>
@@ -306,7 +306,7 @@ const LookCanvas = forwardRef<LookRendererHandle, LookCanvasProps>(function Look
         // у этого сочетания 360° пока нет: объясняем и ведём к образам, которые крутятся
         <button type="button" data-spin-none onClick={showSpinLooks} onPointerDown={(e) => e.stopPropagation()}
           aria-label={t("catalog.spin.noneLabel")} title={t("catalog.spin.noneLabel")}
-          className="absolute bottom-2 left-1/2 flex h-8 -translate-x-1/2 items-center gap-1.5 whitespace-nowrap rounded-full bg-white/80 pl-2 pr-3 text-[12px] font-medium text-muted shadow-[0_1px_3px_rgb(0_0_0/0.08)]">
+          className="absolute bottom-2 right-2 flex h-8 items-center gap-1.5 whitespace-nowrap rounded-full bg-white/80 pl-2 pr-3 text-[12px] font-medium text-muted shadow-[0_1px_3px_rgb(0_0_0/0.08)]">
           <svg viewBox="0 0 24 24" className="size-4" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden>
             <path d="M20 12c0 2.2-3.6 4-8 4s-8-1.8-8-4 3.6-4 8-4c1.6 0 3 .2 4.2.6" /><path d="M14 6.5l2.6 2.1-2.1 2.6" />
           </svg>

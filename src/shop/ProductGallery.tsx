@@ -19,14 +19,14 @@ function OnModel({ slug, color, slot }: { slug: string; color: string; slot: Pro
   const clean = cleanPhoto(look);
   if (clean) {
     return (
-      <div className="absolute inset-0 bg-[#e9e9e7]">
+      <div className="absolute inset-0 bg-bg">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src={clean.src} srcSet={clean.srcSet} sizes="(min-width: 1024px) 560px, 100vw" alt="" draggable={false} loading="lazy" className={img} />
       </div>
     );
   }
   return (
-    <div className="absolute inset-0 bg-[#e9e9e7]">
+    <div className="absolute inset-0 bg-bg">
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img src={BASE_SRC} srcSet={BASE_SRCSET} sizes="(min-width: 1024px) 560px, 100vw" alt="" draggable={false} className={img} />
       {/* eslint-disable-next-line @next/next/no-img-element */}

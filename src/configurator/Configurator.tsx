@@ -324,7 +324,7 @@ function SpinLooks({ className = "" }: { className?: string }) {
           return (
             <button key={l.key} type="button" onClick={() => wearSpinLook(l)} aria-pressed={on} data-spin-look={l.key}
               aria-label={`${t("catalog.spin.play")}: ${spinName(l)}`}
-              className={`press w-[64px] shrink-0 overflow-hidden rounded-[10px] border-[1.5px] bg-[#e9e9e7] text-left ${on ? "border-accent" : "border-transparent"}`}>
+              className={`press w-[64px] shrink-0 overflow-hidden rounded-[10px] border-[1.5px] bg-bg text-left ${on ? "border-accent" : "border-transparent"}`}>
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={frameUrl(l.key, 0, l.v)} alt="" width={672} height={900} loading="lazy" decoding="async" className="aspect-[3/4] w-full object-cover object-top" />
               <span className="block bg-surface px-1 py-1 text-[9.5px] leading-[1.15] text-muted">{spinName(l)}</span>

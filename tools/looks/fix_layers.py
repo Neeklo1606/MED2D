@@ -95,10 +95,35 @@ def fix_tee_shoulders(src_dir: str):
         print(f, "плечи:", int(add.sum()), "px")
 
 
+def cover_coat_shoulders():
+    """Плечи базы (кожа) шире халата: по верхнему краю плеч халата видна бежевая полоска. Халат
+    дорисовывается на эти пиксели цветом ближайшей ткани (только плечи, не шея)."""
+    p = os.path.join(L, "coat_halat_white.webp")
+    coat = np.asarray(Image.open(p).convert("RGBA")).astype(np.float32) / 255
+    base = np.asarray(Image.open(os.path.join(L, "base.webp")).convert("RGB")).astype(np.float32)
+    a = coat[..., 3]
+    solid = a > 0.92
+    near = ndimage.binary_dilation(a > 0.5, iterations=7) & ~solid
+    skin = (base[..., 0] - base[..., 2] > 8) & (base[..., 0] > 120)
+    yy, xx = np.mgrid[0:a.shape[0], 0:a.shape[1]]
+    zone = (yy > 200) & (yy < 420) & ((xx < 380) | (xx > 518))
+    fill = ndimage.binary_dilation(near & skin & zone, iterations=1) & ~solid
+    _, (iy, ix) = ndimage.distance_transform_edt(~solid, return_indices=True)
+    out = coat.copy()
+    out[fill, :3] = coat[iy[fill], ix[fill], :3]
+    out[fill, 3] = 1
+    Image.fromarray((out * 255).round().astype(np.uint8), "RGBA").save(p, quality=90, method=6)
+    print("плечи халата:", int(fill.sum()), "px")
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--src-dir", default=L, help="папка с исходными слоями (халат и футболка)")
+    ap.add_argument("--coat-shoulders", action="store_true", help="только закрыть кожу по краю плеч халата")
     args = ap.parse_args()
+    if args.coat_shoulders:
+        cover_coat_shoulders()
+        return
     fix_tee_shoulders(args.src_dir)
     coat = np.asarray(Image.open(os.path.join(args.src_dir, "coat_halat_white.webp")).convert("RGBA")).astype(np.float32) / 255
     coat = close_notches(coat)

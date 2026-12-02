@@ -9,7 +9,7 @@
     python tools/spin/build.py video.mp4 --top anorak_navy --bottom joggers_pink
     python tools/spin/build.py video.mp4 --top tshirt_white --bottom joggers_navy --coat
 Флаги: --frames 36, --reverse (если модель крутится против часовой), --full (видео ровно один оборот),
---start/--end (секунды), --dry (только отчёт и превью кадров, без записи в public).
+--start/--end (секунды), --keep-bg (не менять студийный фон на цвет страницы), --dry (только отчёт и превью кадров, без записи в public).
 """
 import argparse
 import json
@@ -22,6 +22,9 @@ import tempfile
 import numpy as np
 from PIL import Image
 from scipy import ndimage
+
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "looks"))
+from matte import matte_frame  # noqa: E402
 
 ROOT = os.path.join(os.path.dirname(__file__), "..", "..")
 LOOKS = os.path.join(ROOT, "public", "looks", "f_front")
@@ -167,6 +170,7 @@ def main():
     ap.add_argument("--end", type=float)
     ap.add_argument("--fps", type=int, default=24)
     ap.add_argument("--dry", action="store_true")
+    ap.add_argument("--keep-bg", action="store_true")
     args = ap.parse_args()
     if not args.top and not args.bottom:
         sys.exit("нужен хотя бы --top или --bottom")
@@ -210,7 +214,9 @@ def main():
             return np.asarray(out).astype(np.float32) / 255
 
         warp0 = warp(v0)
-        gain = np.clip(np.median(ref.reshape(-1, 3), 0) / np.maximum(np.median(warp0.reshape(-1, 3), 0), 1e-3), 0.9, 1.1)
+        # тон по модели (фон фото — ровный цвет страницы, у видео свой)
+        body = np.abs(ref - ref[5, 5]).max(-1) > 0.05
+        gain = np.clip(np.median(ref[body], 0) / np.maximum(np.median(warp0[body], 0), 1e-3), 0.9, 1.1)
         err = float(np.abs(warp0 * gain - ref).mean())
         print(f"  масштаб {s:.3f}, сдвиг ({tx:.0f}, {ty:.0f}), цвет x{np.round(gain, 3)}, "
               f"совпадение с фото {score0:.2f}, средняя разница {err * 255:.1f}/255", file=sys.stderr)
@@ -225,6 +231,8 @@ def main():
         order = idx if not args.reverse else [idx[0]] + idx[1:][::-1]
         for n, i in enumerate(order):
             fr = warp(rgb(paths[i])) * gain
+            if not args.keep_bg:  # модель на фон страницы, как фото примерочной (tools/looks/matte.py)
+                fr = matte_frame(np.clip(fr, 0, 1))
             im = Image.fromarray((np.clip(fr, 0, 1) * 255).round().astype(np.uint8)).resize((OW, OH), Image.LANCZOS)
             im.save(os.path.join(dst, f"{n:02d}.webp"), quality=74, method=6)
         size = sum(os.path.getsize(os.path.join(dst, f)) for f in os.listdir(dst))
