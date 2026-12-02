@@ -2,7 +2,9 @@ import { describe, expect, it } from "vitest";
 import { existsSync } from "node:fs";
 import { bySlug } from "@/catalog/data";
 import { LAYER_TO_SKU } from "@/lib/looks/map";
-import { ALL_LAYER_URLS, canTryOn, layerStack, MANIFEST, normalizeForPhotos, only3d } from "./looks";
+import { existsSync as exists } from "node:fs";
+import relief from "../../public/looks/f_front/relief/relief.json";
+import { ALL_LAYER_URLS, canTryOn, layerStack, MANIFEST, normalizeForPhotos } from "./looks";
 import { fromQuery, type Look } from "./look";
 
 const P = "/looks/f_front/";
@@ -55,16 +57,17 @@ describe("фото-примерочная из слоёв", () => {
     expect(l.slots.coat).toEqual(w("halat", "white"));
   });
 
-  it("ссылка: при включённом 3D вещи без слоёв остаются в образе, на фото — в списке «видно в 3D»", () => {
+  it("ссылка: вещи без слоёв убираются из образа", () => {
     const l = normalizeForPhotos(look({ top: w("anorak", "blue"), feet: w("sabo", "white"), head: w("cap", "navy") }));
-    expect(Object.keys(l.slots).sort()).toEqual(["feet", "head", "top"]);
-    expect(layerStack(l).hidden.sort()).toEqual(["cap", "sabo"]);
+    expect(Object.keys(l.slots)).toEqual(["top"]);
   });
 
-  it("в 3D примеряется всё, в фото — только вещи со слоями", () => {
-    for (const p of ["sabo", "cap", "dokerka", "lanyard", "shopper", "anorak"]) expect(canTryOn(bySlug.get(p), "three")).toBe(true);
-    expect(only3d(bySlug.get("sabo"))).toBe(true);
-    expect(only3d(bySlug.get("anorak"))).toBe(false);
+  it("3D из фото: тот же набор вещей; у каждого слоя есть карта высот", () => {
+    for (const p of ["anorak", "joggers", "tshirt", "halat"]) expect(canTryOn(bySlug.get(p), "three")).toBe(true);
+    for (const p of ["sabo", "cap", "lanyard"]) expect(canTryOn(bySlug.get(p), "three")).toBe(false);
+    for (const u of ALL_LAYER_URLS) expect(exists(`public${u.replace("/looks/f_front/", "/looks/f_front/relief/")}`)).toBe(true);
+    expect(exists("public/looks/f_front/relief/base-alpha.webp")).toBe(true);
+    for (const f of relief.fixed_color) expect(exists(`public/looks/f_front/relief/color/${f}`)).toBe(true);
   });
 
   it("примерить можно вещи со слоями", () => {

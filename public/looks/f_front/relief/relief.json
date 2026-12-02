@@ -1,0 +1,15 @@
+{
+  "width": 896,
+  "height": 1200,
+  "zmax_px": 180,
+  "map_scale": 2,
+  "fixed_color": [
+    "top_tshirt_white.webp",
+    "top_tshirt_white__coat.webp"
+  ],
+  "model": "depth-anything/Depth-Anything-V2-Small-hf",
+  "R": 70,
+  "thick": 95,
+  "relief": 55,
+  "off": 5
+}

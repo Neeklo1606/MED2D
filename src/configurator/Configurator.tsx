@@ -11,8 +11,7 @@ import ProductImage from "@/shop/ProductImage";
 import LookCanvas from "./renderers/LookCanvas";
 import { detectRenderer, type LookRendererHandle } from "./renderers/types";
 import { CONFIGURATOR_3D } from "./flags";
-import { canTryOn, only3d } from "./looks";
-import { lookFiles, warm } from "./models";
+import { canTryOn } from "./looks";
 
 /** Заглушка на время загрузки 3D-модуля: занимает ровно место сцены, без сдвига вёрстки. */
 function StageLoading() {
@@ -27,7 +26,7 @@ function StageLoading() {
   );
 }
 
-const ThreeRenderer = dynamic(() => import("./renderers/ThreeRenderer"), { ssr: false, loading: StageLoading });
+const ReliefRenderer = dynamic(() => import("./renderers/ReliefRenderer"), { ssr: false, loading: StageLoading });
 
 /* ---------- состояние страницы ---------- */
 
@@ -207,8 +206,7 @@ let warmed3d = false;
 function prefetch3d() {
   if (warmed3d || !CONFIGURATOR_3D) return;
   warmed3d = true;
-  void import("./renderers/ThreeRenderer");
-  for (const u of lookFiles(useLook.getState().look)) void warm(u, "low");
+  void import("./renderers/ReliefRenderer");
 }
 
 /** Переключатель «Фото / 3D». Фото по умолчанию; 3D недоступно без WebGL. */
@@ -234,7 +232,6 @@ function Stage({ webgl, stage, desktop }: { webgl: boolean; stage: React.RefObje
   const look = useLook((s) => s.look);
   const clear = useLook((s) => s.clear);
   const mode = useLook((s) => s.mode);
-  const setMode = useLook((s) => s.setMode);
   const label = wornList(look).map((x) => `${x.product.title}, ${COLORS[x.worn.color]?.name}`).join("; ") || t("catalog.total.empty");
   const empty = !Object.keys(look.slots).length;
   const three = CONFIGURATOR_3D && mode === "three";
@@ -248,8 +245,8 @@ function Stage({ webgl, stage, desktop }: { webgl: boolean; stage: React.RefObje
       {/* фото: на десктопе место сверху под кнопки, снизу под подписи и кнопки модели */}
       <div className={three ? "absolute inset-0 bottom-[40px] lg:bottom-[88px] lg:top-[56px]" : "absolute inset-x-0 bottom-[44px] top-0 flex items-center [container-type:size] lg:bottom-[118px] lg:top-[66px]"}>
         {three
-          ? <ThreeRenderer ref={stage} look={look} label={label} />
-          : <LookCanvas ref={stage} look={look} label={label} onShow3d={CONFIGURATOR_3D && webgl ? () => setMode("three") : undefined} />}
+          ? <ReliefRenderer ref={stage} look={look} label={label} />
+          : <LookCanvas ref={stage} look={look} label={label} />}
       </div>
       {three && <GestureHint />}
       {desktop ? (
@@ -272,7 +269,7 @@ function TryOnNotes({ className = "" }: { className?: string }) {
   const three = useLook((s) => CONFIGURATOR_3D && s.mode === "three");
   return (
     <div data-tryon-notes className={`text-center text-[11.5px] leading-[1.3] text-muted-soft ${className}`}>
-      <p>{three ? t("catalog.looks.how3d") : CONFIGURATOR_3D ? t("catalog.looks.in3d") : t("catalog.looks.soonList")}</p>
+      <p>{three ? t("catalog.looks.how3d") : t("catalog.looks.soonList")}</p>
       <p className="mt-0.5 text-[10.5px]">{three ? t("catalog.looks.disclaimer3d") : t("catalog.looks.disclaimer")}</p>
     </div>
   );
@@ -286,8 +283,7 @@ function ProductDialog({ p, onClose, onAddItem }: { p: Product; onClose: () => v
   const pick = useLook((s) => s.picks[p.slug]);
   const worn = useLook((s) => s.look.slots[p.slot]?.slug === p.slug);
   const mode = useLook((s) => s.mode);
-  const webgl = useWebgl();
-  const { toggle, setColor, setSize, tryIn3d } = useLook.getState();
+  const { toggle, setColor, setSize } = useLook.getState();
   const [needSize, setNeedSize] = useState(false);
   useEffect(() => { ref.current?.showModal(); }, []);
   const titleId = `dlg-${p.slug}`;
@@ -331,9 +327,6 @@ function ProductDialog({ p, onClose, onAddItem }: { p: Product; onClose: () => v
             {canTryOn(p, mode) || worn ? (
               <button type="button" onClick={() => { toggle(p.slug); ref.current?.close(); }} aria-pressed={worn}
                 className={`h-12 flex-1 rounded-full text-[14px] font-medium ${worn ? "border border-[#e2e2e2]" : "border border-ink"}`}>{worn ? t("catalog.card.takeOff") : t("catalog.card.tryOn")}</button>
-            ) : only3d(p) && webgl ? (
-              <button type="button" onClick={() => { tryIn3d(p.slug); ref.current?.close(); }} onPointerEnter={prefetch3d}
-                className="h-12 flex-1 rounded-full border border-ink text-[14px] font-medium">{t("catalog.card.tryIn3d")}</button>
             ) : (
               <button type="button" disabled aria-label={t("catalog.card.soonLabel")} className="h-12 flex-1 rounded-full border border-[#e2e2e2] text-[14px] font-medium text-[#a9a9a9]">{t("catalog.card.soon")}</button>
             )}
@@ -353,8 +346,7 @@ const ProductCard = memo(function ProductCard({ p, onAddItem, mobile }: { p: Pro
   const [needSize, setNeedSize] = useState(false);
   const invalid = flagged || (needSize && !pick.size);
   const mode = useLook((s) => s.mode);
-  const webgl = useWebgl();
-  const { toggle, setColor, setSize, tryIn3d } = useLook.getState();
+  const { toggle, setColor, setSize } = useLook.getState();
   const canWear = canTryOn(p, mode) || worn;
   const titleId = `card-${p.slug}-${mobile ? "m" : "d"}`;
   const [details, setDetails] = useState(false);
@@ -410,12 +402,8 @@ const ProductCard = memo(function ProductCard({ p, onAddItem, mobile }: { p: Pro
             className={`${btn} ${worn ? "border-[1.5px] border-[#e2e2e2] bg-surface text-ink shadow-[0_1px_2px_rgb(0_0_0/0.05)]" : "bg-ink text-white"}`}>
             {worn ? t("catalog.card.takeOff") : t("catalog.card.tryOn")}
           </button>
-        ) : only3d(p) && webgl ? (
-          // вещи, которых нет в фото: примерка в 3D (переключает режим и надевает)
-          <button type="button" onClick={() => tryIn3d(p.slug)} onPointerEnter={prefetch3d} aria-describedby={titleId} data-try3d
-            className={`${btn} border-[1.5px] border-ink bg-surface text-ink`}>{t("catalog.card.tryIn3d")}</button>
         ) : (
-          // без WebGL: примерка позже, купить можно из «Подробнее»
+          // вещи без фото: примерка позже, купить можно из «Подробнее»
           <button type="button" disabled data-soon aria-label={`${t("catalog.card.soonLabel")}: ${p.title}`} className={`${btn} cursor-default border-[1.5px] border-[#e9e9e9] bg-surface text-[#a9a9a9]`}>{t("catalog.card.soon")}</button>
         )}
       </div>

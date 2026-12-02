@@ -1,4 +1,4 @@
-// Critical path: 3D configurator -> share link -> add look -> cart -> checkout.
+// Critical path: configurator (3D from photos) -> share link -> add look -> cart -> checkout.
 import { acceptCookies, assert, canvasShot, imageDiff, newContext, norm, scenario, waitScene, waitToast, watchPage } from "./lib.mjs";
 
 const card = (page, slug) => page.locator(`article[data-card="${slug}"]:visible`);
@@ -42,25 +42,19 @@ async function cartItems(page) {
     try { return JSON.parse(localStorage.getItem("medform-cart") ?? "null")?.state?.items ?? []; } catch { return []; }
   });
 }
-function glbOk(log, files) {
-  const bad = files.filter((f) => log.glb.get(f) !== 200);
-  assert(!bad.length, `GLB not loaded (status): ${bad.map((f) => `${f}=${log.glb.get(f) ?? "not requested"}`).join(", ")}`);
-}
 async function inViewport(page, loc) {
   const box = await loc.boundingBox();
   const vp = page.viewportSize();
   return !!box && box.x < vp.width && box.x + box.width > 0 && box.y < vp.height && box.y + box.height > 0;
 }
 
-/** Outfit built by the scenario; also what the share URL must restore. */
+/** Outfit built by the scenario; also what the share URL must restore. Только вещи, у которых есть фото-слои. */
 const OUTFIT = [
-  { slug: "tshirt", color: "чёрный", size: "M", q: "top=tshirt.black.M" },
+  { slug: "tshirt", color: "белый", size: "M", q: "top=tshirt.white.M" },
   { slug: "joggers", color: "тёмно-синий", size: "L", q: "bottom=joggers.navy.L" },
-  { slug: "sabo", color: "серый", size: "40", q: "feet=sabo.grey.40" },
-  { slug: "cap", color: "тёмно-синий", size: null, q: "head=cap.navy" },
-  { slug: "lanyard", color: "чёрный", size: null, q: "accessory=lanyard.black" },
+  { slug: "halat", color: "белый", size: "M", q: "coat=halat.white.M" },
 ];
-const MODELS = ["mannequin", "top_tshirt", "bottom_joggers", "feet_sabo", "head_cap", "acc_lanyard"];
+const reliefReady = (page) => page.locator("[data-three-ready='1']:visible").first().waitFor({ timeout: 45000 });
 
 async function verifyOutfit(page) {
   for (const o of OUTFIT) {
@@ -87,40 +81,38 @@ export async function runConfigurator({ browser, base, vpKey, vpDef, results, db
   let before;
 
   await step("open /catalog and accept cookies", async () => {
-    // примерочная по умолчанию на фото; этот сценарий проверяет 3D-режим (ссылка ?v=3d, образ из макета)
-    const r = await page.goto(`${base}/catalog?g=f&top=anorak.pink&bottom=joggers.pink&feet=sabo.white&v=3d`, { waitUntil: "domcontentloaded" });
+    // примерочная по умолчанию на фото; этот сценарий проверяет 3D-режим из тех же фото (ссылка ?v=3d)
+    const r = await page.goto(`${base}/catalog?g=f&top=anorak.pink&bottom=joggers.pink&v=3d`, { waitUntil: "domcontentloaded" });
     assert(r.status() === 200, `status ${r.status()}`);
     await acceptCookies(page);
   }, { fatal: true });
 
   await step("3D canvas renders (non-blank pixels)", async () => {
-    await waitScene(page, browser);
+    await reliefReady(page);
+    before = await waitScene(page, browser);
     const st = await canvasShot(page, browser);
     assert(st.nonBlank > 0.03, `canvas looks blank: ${(st.nonBlank * 100).toFixed(2)}% non-background pixels`);
-    glbOk(log, ["mannequin_f.glb", "top_anorak_f.glb", "bottom_joggers_f.glb", "feet_sabo_f.glb"]);
   }, { fatal: true, shot: true });
 
-  await step("wear top (t-shirt replaces default top)", async () => {
+  await step("change top colour (model recoloured)", async () => {
+    await pick(page, "anorak", "тёмно-синий");
+    const after = await waitScene(page, browser);
+    const d = await imageDiff(browser, before, after);
+    assert(d > 0.5, `canvas did not change after colour switch (diff ${d.toFixed(2)})`);
+    await waitUrl(page, /top=anorak\.navy/);
+    before = after;
+  });
+
+  await step("wear top (t-shirt replaces anorak)", async () => {
     await wearBtn(page, "tshirt").click();
     await waitAttr(wearBtn(page, "tshirt"), "aria-pressed", "true");
     await waitAttr(wearBtn(page, "anorak"), "aria-pressed", "false");
     const rows = await totalRows(page);
     assert(rows.some((r) => r.includes("Футболка")) && !rows.some((r) => r.includes("Медицинский верх")), `ИТОГО: ${rows.join(" | ")}`);
-    before = await waitScene(page, browser);
-    glbOk(log, ["top_tshirt_f.glb"]);
-  }, { fatal: true });
-
-  await step("change top colour (model recoloured)", async () => {
-    await pick(page, "tshirt", "чёрный");
     const after = await waitScene(page, browser);
-    const d = await imageDiff(browser, before, after);
-    assert(d > 0.5, `canvas did not change after colour switch (diff ${d.toFixed(2)})`);
-    await waitUrl(page, /top=tshirt\.black/);
-  });
-
-  await step("choose top size", async () => {
+    assert((await imageDiff(browser, before, after)) > 0.5, "canvas did not change after wearing t-shirt");
     await pick(page, "tshirt", "M");
-    await waitUrl(page, /top=tshirt\.black\.M/);
+    await waitUrl(page, /top=tshirt\.white\.M/);
   });
 
   await step("wear trousers, colour + size", async () => {
@@ -128,32 +120,28 @@ export async function runConfigurator({ browser, base, vpKey, vpDef, results, db
     await pick(page, "joggers", "тёмно-синий");
     await pick(page, "joggers", "L");
     await waitUrl(page, /bottom=joggers\.navy\.L/);
+    before = await waitScene(page, browser);
   });
 
-  await step("wear shoes + size", async () => {
-    await ensureWorn(page, "sabo");
-    await pick(page, "sabo", "серый");
-    await pick(page, "sabo", "40");
-    await waitUrl(page, /feet=sabo\.grey\.40/);
-  });
-
-  await step("wear cap", async () => {
-    await ensureWorn(page, "cap");
-    await pick(page, "cap", "тёмно-синий");
-    await waitUrl(page, /head=cap\.navy/);
-  });
-
-  await step("wear lanyard", async () => {
-    await ensureWorn(page, "lanyard");
-    await waitUrl(page, /accessory=lanyard\.black/);
-    await waitScene(page, browser);
-    glbOk(log, ["head_cap_f.glb", "acc_lanyard_f.glb"]);
+  await step("wear coat + size (coat drawn over the top)", async () => {
+    await ensureWorn(page, "halat");
+    await pick(page, "halat", "M");
+    await waitUrl(page, /coat=halat\.white\.M/);
+    const after = await waitScene(page, browser);
+    assert((await imageDiff(browser, before, after)) > 0.5, "canvas did not change after wearing coat");
   }, { shot: true });
 
-  await step("ИТОГО lists the outfit and sums prices (8 200 ₽)", async () => {
+  await step("items without photo layers are «Скоро»", async () => {
+    for (const slug of ["sabo", "cap", "lanyard"]) {
+      const b = card(page, slug).locator("button[data-soon]");
+      assert(await b.isDisabled(), `${slug}: «Скоро» button is not disabled`);
+    }
+  });
+
+  await step("ИТОГО lists the outfit and sums prices (5 200 ₽)", async () => {
     await verifyOutfit(page);
     const txt = norm(await totalBlock(page).innerText());
-    assert(/Итого\s*8 200 ₽/i.test(txt), `ИТОГО header: ${txt.slice(0, 80)}`);
+    assert(/Итого\s*5 200 ₽/i.test(txt), `ИТОГО header: ${txt.slice(0, 80)}`);
   });
 
   const genderBtn = (g) => page.locator(`button[aria-label="${g === "m" ? "Мужская модель" : "Женская модель"}"]:visible`);
@@ -162,9 +150,10 @@ export async function runConfigurator({ browser, base, vpKey, vpDef, results, db
     await waitAttr(genderBtn("m"), "aria-pressed", "true");
     await waitUrl(page, /g=m/);
     await verifyOutfit(page);
+    await reliefReady(page);
     const st = await waitScene(page, browser).then(() => canvasShot(page, browser));
     assert(st.nonBlank > 0.03, `canvas blank after gender switch (${(st.nonBlank * 100).toFixed(2)}%)`);
-    glbOk(log, MODELS.map((m) => `${m}_m.glb`));
+    await page.locator("[data-look-soon]:visible").filter({ hasText: /мужск/i }).waitFor({ timeout: 5000 });
     before = st.buf;
   }, { shot: true });
 
@@ -244,7 +233,7 @@ export async function runConfigurator({ browser, base, vpKey, vpDef, results, db
     const g = page.locator(`button[aria-label="${gender === "m" ? "Мужская модель" : "Женская модель"}"]:visible`);
     await waitAttr(g, "aria-pressed", "true");
     const st = await waitScene(page, browser).then(() => canvasShot(page, browser));
-    assert(st.nonBlank > 0.01, "mannequin vanished after «Снять всё»");
+    assert(st.nonBlank > 0.01, "model vanished after «Снять всё»");
   }, { shot: true });
 
   await step("reload after «Снять всё» keeps the empty look", async () => {
@@ -257,7 +246,7 @@ export async function runConfigurator({ browser, base, vpKey, vpDef, results, db
 
   /* ---- add whole look with a missing size ---- */
   await step("«Добавить весь образ» with missing size: error on card", async () => {
-    await page.goto(`${base}/catalog?g=f&top=anorak.navy.M&bottom=joggers.navy&feet=sabo.grey.40`, { waitUntil: "domcontentloaded" });
+    await page.goto(`${base}/catalog?g=f&top=anorak.navy.M&bottom=joggers.navy`, { waitUntil: "domcontentloaded" });
     await waitAttr(wearBtn(page, "joggers"), "aria-pressed", "true");
     await totalBlock(page).getByRole("button", { name: "Добавить весь образ в корзину" }).click();
     await waitToast(page, /Выберите размер у отмеченных вещей/);
@@ -282,14 +271,14 @@ export async function runConfigurator({ browser, base, vpKey, vpDef, results, db
     await waitToast(page, /Образ добавлен в корзину/);
     const items = await cartItems(page);
     const keys = items.map((i) => `${i.slug}.${i.color}.${i.size}`).sort();
-    assert(JSON.stringify(keys) === JSON.stringify(["anorak.navy.M", "joggers.navy.L", "sabo.grey.40"]), `cart: ${keys.join(", ")}`);
+    assert(JSON.stringify(keys) === JSON.stringify(["anorak.navy.M", "joggers.navy.L"]), `cart: ${keys.join(", ")}`);
   });
 
-  await step("header cart counter shows 3", async () => {
+  await step("header cart counter shows 2", async () => {
     const btn = page.locator("a[data-cart-button]:visible");
     await page.waitForFunction(() => {
       const a = [...document.querySelectorAll("a[data-cart-button]")].find((x) => x.offsetParent !== null);
-      return a && /3/.test(a.textContent + (a.getAttribute("aria-label") ?? ""));
+      return a && /2/.test(a.textContent + (a.getAttribute("aria-label") ?? ""));
     }, null, { timeout: 3000 });
     await btn.click();
     await page.waitForURL(/\/cart$/, { timeout: 20000 });
@@ -297,9 +286,9 @@ export async function runConfigurator({ browser, base, vpKey, vpDef, results, db
 
   /* ---- cart ---- */
   const line = (title) => page.locator("main li").filter({ has: page.locator("h3", { hasText: title }) });
-  await step("cart shows 3 lines with product images", async () => {
+  await step("cart shows 2 lines with product images", async () => {
     await page.locator("main li h3").first().waitFor({ timeout: 10000 });
-    assert((await page.locator("main ul > li").count()) === 3, `lines: ${await page.locator("main ul > li").count()}`);
+    assert((await page.locator("main ul > li").count()) === 2, `lines: ${await page.locator("main ul > li").count()}`);
     for (const img of await page.locator("main li img").all()) {
       await img.scrollIntoViewIfNeeded();
       await page.waitForFunction((el) => el.complete, await img.elementHandle(), { timeout: 5000 });
@@ -334,8 +323,8 @@ export async function runConfigurator({ browser, base, vpKey, vpDef, results, db
 
   await step(db === "ok" ? "cart: server prices and checkout enabled" : "cart: no DB -> graceful price error", async () => {
     if (db === "ok") {
-      // anorak 3200×2 + joggers 3000 + sabo 3000 = 12 400 ₽
-      await page.waitForFunction(() => /12\s?400\s?₽/.test(document.querySelector("aside")?.textContent?.replace(/[  ]/g, " ") ?? ""), null, { timeout: 10000 });
+      // anorak 3200×2 + joggers 3000 = 9 400 ₽
+      await page.waitForFunction(() => /9\s?400\s?₽/.test(document.querySelector("aside")?.textContent?.replace(/[  ]/g, " ") ?? ""), null, { timeout: 10000 });
       const link = page.locator('a[href="/checkout"]:visible');
       await waitAttr(link, "aria-disabled", "false");
     } else {
@@ -347,7 +336,7 @@ export async function runConfigurator({ browser, base, vpKey, vpDef, results, db
   await step("cart survives reload", async () => {
     await page.reload({ waitUntil: "domcontentloaded" });
     await page.locator("main li h3").first().waitFor({ timeout: 10000 });
-    assert((await page.locator("main ul > li").count()) === 3, "lines lost after reload");
+    assert((await page.locator("main ul > li").count()) === 2, "lines lost after reload");
   });
 
   /* ---- checkout ---- */

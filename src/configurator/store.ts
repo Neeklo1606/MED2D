@@ -26,8 +26,6 @@ interface LookState {
   /** Фото или 3D. */
   mode: Mode;
   setMode: (m: Mode) => void;
-  /** Примерить вещь, которой нет в фото: переключить в 3D и надеть. */
-  tryIn3d: (slug: string) => void;
 }
 
 const initialPicks = Object.fromEntries(PRODUCTS.map((p) => [p.slug, { color: p.colors[0], size: null }]));
@@ -49,12 +47,6 @@ export const useLook = create<LookState>()((set, get) => ({
   focusOn: (slot) => set({ focus: { slot, n: get().focus.n + 1 } }),
   mode: "photo",
   setMode: (mode) => set({ mode: CONFIGURATOR_3D ? mode : "photo" }),
-  tryIn3d: (slug) => {
-    const p = bySlug.get(slug);
-    if (!p || !CONFIGURATOR_3D || !canTryOn(p, "three")) return;
-    const { look, picks, invalid } = get();
-    set({ mode: "three", look: wear(look, { slug, ...picks[slug] }), invalid: invalid.filter((s) => s !== p.slot) });
-  },
   setLook: (raw) => {
     const look = normalizeForPhotos(raw);
     const picks = { ...get().picks };

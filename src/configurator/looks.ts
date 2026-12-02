@@ -28,11 +28,10 @@ export type Mode = "photo" | "three";
 /** Можно ли примерить вещь в режиме. */
 export function canTryOn(p: Product | undefined, mode: Mode = "photo"): boolean {
   if (!p) return false;
-  return mode === "three" ? CONFIGURATOR_3D && p.model !== null : PHOTO_SLUGS.has(p.slug);
+  // 3D строится из тех же фото-слоёв, поэтому набор вещей в обоих режимах одинаковый
+  return (mode === "photo" || CONFIGURATOR_3D) && PHOTO_SLUGS.has(p.slug);
 }
 
-/** Вещь есть только в 3D: в фото-режиме её можно примерить, переключившись в 3D. */
-export const only3d = (p: Product | undefined) => !!p && CONFIGURATOR_3D && p.model !== null && !PHOTO_SLUGS.has(p.slug);
 
 export interface LayerStack {
   bottom: string | null;
@@ -71,9 +70,8 @@ export function layerStack(look: Look): LayerStack {
 /** Все файлы слоёв: для предзагрузки. */
 export const ALL_LAYER_URLS: string[] = MANIFEST.layers.flatMap((l) => [l.src, ...(l.src_under_coat ? [l.src_under_coat] : [])]).map(url);
 
-/** Образ из ссылки: без 3D остаются только вещи, которые есть в фото. */
+/** Образ из ссылки: только вещи, которые есть в примерочной (фото и 3D из фото). */
 export function normalizeForPhotos(look: Look): Look {
-  if (CONFIGURATOR_3D) return look;
   const slots = Object.fromEntries(Object.entries(look.slots).filter(([, w]) => w && PHOTO_SLUGS.has(w.slug)));
   return { ...look, slots };
 }

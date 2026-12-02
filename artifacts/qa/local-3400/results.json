@@ -2,100 +2,86 @@
   "base": "http://localhost:3400",
   "readonly": false,
   "db": "not-configured",
-  "at": "2026-11-26T15:59:39.332Z",
+  "at": "2026-12-02T03:27:34.133Z",
   "rows": [
     {
       "vp": "api",
       "group": "health",
       "name": "/api/health 200 + JSON",
       "status": "pass",
-      "ms": 12
+      "ms": 7
     },
     {
       "vp": "api",
       "group": "health",
       "name": "security headers present",
       "status": "pass",
-      "ms": 40
+      "ms": 7
     },
     {
       "vp": "375",
       "group": "configurator",
       "name": "open /catalog and accept cookies",
       "status": "pass",
-      "ms": 475
+      "ms": 328
     },
     {
       "vp": "375",
       "group": "configurator",
       "name": "3D canvas renders (non-blank pixels)",
       "status": "pass",
-      "ms": 3977,
+      "ms": 3972,
       "screenshot": "/home/user/MED2D/artifacts/qa/local-3400/375-configurator-3d-canvas-renders-non-blank-pixels.png"
-    },
-    {
-      "vp": "375",
-      "group": "configurator",
-      "name": "wear top (t-shirt replaces default top)",
-      "status": "pass",
-      "ms": 1358
     },
     {
       "vp": "375",
       "group": "configurator",
       "name": "change top colour (model recoloured)",
       "status": "pass",
-      "ms": 1041
+      "ms": 1238
     },
     {
       "vp": "375",
       "group": "configurator",
-      "name": "choose top size",
+      "name": "wear top (t-shirt replaces anorak)",
       "status": "pass",
-      "ms": 355
+      "ms": 2346
     },
     {
       "vp": "375",
       "group": "configurator",
       "name": "wear trousers, colour + size",
       "status": "pass",
-      "ms": 712
+      "ms": 1537
     },
     {
       "vp": "375",
       "group": "configurator",
-      "name": "wear shoes + size",
+      "name": "wear coat + size (coat drawn over the top)",
       "status": "pass",
-      "ms": 650
+      "ms": 1814,
+      "screenshot": "/home/user/MED2D/artifacts/qa/local-3400/375-configurator-wear-coat-size-coat-drawn-over-the-top.png"
     },
     {
       "vp": "375",
       "group": "configurator",
-      "name": "wear cap",
+      "name": "items without photo layers are «Скоро»",
       "status": "pass",
-      "ms": 500
+      "ms": 8
     },
     {
       "vp": "375",
       "group": "configurator",
-      "name": "wear lanyard",
+      "name": "ИТОГО lists the outfit and sums prices (5 200 ₽)",
       "status": "pass",
-      "ms": 1539,
-      "screenshot": "/home/user/MED2D/artifacts/qa/local-3400/375-configurator-wear-lanyard.png"
-    },
-    {
-      "vp": "375",
-      "group": "configurator",
-      "name": "ИТОГО lists the outfit and sums prices (8 200 ₽)",
-      "status": "pass",
-      "ms": 66
+      "ms": 21
     },
     {
       "vp": "375",
       "group": "configurator",
       "name": "switch Ж -> М keeps the outfit",
       "status": "pass",
-      "ms": 2368,
+      "ms": 1231,
       "screenshot": "/home/user/MED2D/artifacts/qa/local-3400/375-configurator-switch-ж-м-keeps-the-outfit.png"
     },
     {
@@ -103,21 +89,21 @@
       "group": "configurator",
       "name": "zoom + changes the view",
       "status": "pass",
-      "ms": 1185
+      "ms": 2157
     },
     {
       "vp": "375",
       "group": "configurator",
       "name": "zoom − changes the view",
       "status": "pass",
-      "ms": 1497
+      "ms": 3598
     },
     {
       "vp": "375",
       "group": "configurator",
       "name": "drag rotates the view",
       "status": "pass",
-      "ms": 39622,
+      "ms": 11664,
       "screenshot": "/home/user/MED2D/artifacts/qa/local-3400/375-configurator-drag-rotates-the-view.png"
     },
     {
@@ -125,21 +111,21 @@
       "group": "configurator",
       "name": "share URL encodes the outfit",
       "status": "pass",
-      "ms": 501
+      "ms": 502
     },
     {
       "vp": "375",
       "group": "configurator",
       "name": "share URL round-trip (fresh tab restores outfit)",
       "status": "pass",
-      "ms": 4478
+      "ms": 3856
     },
     {
       "vp": "375",
       "group": "configurator",
       "name": "«Снять всё» empties the look, model stays",
       "status": "pass",
-      "ms": 1073,
+      "ms": 1008,
       "screenshot": "/home/user/MED2D/artifacts/qa/local-3400/375-configurator-снять-всё-empties-the-look-model-stays.png"
     },
     {
@@ -147,14 +133,14 @@
       "group": "configurator",
       "name": "reload after «Снять всё» keeps the empty look",
       "status": "pass",
-      "ms": 2997
+      "ms": 3207
     },
     {
       "vp": "375",
       "group": "configurator",
       "name": "«Добавить весь образ» with missing size: error on card",
       "status": "pass",
-      "ms": 3439,
+      "ms": 1057,
       "screenshot": "/home/user/MED2D/artifacts/qa/local-3400/375-configurator-добавить-весь-образ-with-missing-size-error-on-card.png"
     },
     {
@@ -162,57 +148,57 @@
       "group": "configurator",
       "name": "missing size: keyboard focus moves to the size group",
       "status": "pass",
-      "ms": 9
+      "ms": 5
     },
     {
       "vp": "375",
       "group": "configurator",
       "name": "fix size, add whole look",
       "status": "pass",
-      "ms": 123
+      "ms": 84
     },
     {
       "vp": "375",
       "group": "configurator",
-      "name": "header cart counter shows 3",
+      "name": "header cart counter shows 2",
       "status": "pass",
-      "ms": 66
+      "ms": 71
     },
     {
       "vp": "375",
       "group": "configurator",
-      "name": "cart shows 3 lines with product images",
+      "name": "cart shows 2 lines with product images",
       "status": "pass",
-      "ms": 197,
-      "screenshot": "/home/user/MED2D/artifacts/qa/local-3400/375-configurator-cart-shows-3-lines-with-product-images.png"
+      "ms": 140,
+      "screenshot": "/home/user/MED2D/artifacts/qa/local-3400/375-configurator-cart-shows-2-lines-with-product-images.png"
     },
     {
       "vp": "375",
       "group": "configurator",
       "name": "cart: change colour",
       "status": "pass",
-      "ms": 235
+      "ms": 238
     },
     {
       "vp": "375",
       "group": "configurator",
       "name": "cart: change size",
       "status": "pass",
-      "ms": 225
+      "ms": 230
     },
     {
       "vp": "375",
       "group": "configurator",
       "name": "cart: change quantity",
       "status": "pass",
-      "ms": 240
+      "ms": 318
     },
     {
       "vp": "375",
       "group": "configurator",
       "name": "cart: no DB -> graceful price error",
       "status": "pass",
-      "ms": 134,
+      "ms": 47,
       "screenshot": "/home/user/MED2D/artifacts/qa/local-3400/375-configurator-cart-no-db-graceful-price-error.png"
     },
     {
@@ -220,21 +206,21 @@
       "group": "configurator",
       "name": "cart survives reload",
       "status": "pass",
-      "ms": 118
+      "ms": 85
     },
     {
       "vp": "375",
       "group": "configurator",
       "name": "open checkout",
       "status": "pass",
-      "ms": 96
+      "ms": 79
     },
     {
       "vp": "375",
       "group": "configurator",
       "name": "checkout: empty submit shows field errors and focuses first",
       "status": "pass",
-      "ms": 414,
+      "ms": 371,
       "screenshot": "/home/user/MED2D/artifacts/qa/local-3400/375-configurator-checkout-empty-submit-shows-field-errors-and-focuses-first.png"
     },
     {
@@ -242,21 +228,21 @@
       "group": "configurator",
       "name": "checkout: invalid phone/email messages",
       "status": "pass",
-      "ms": 63
+      "ms": 47
     },
     {
       "vp": "375",
       "group": "configurator",
       "name": "checkout: valid data clears errors",
       "status": "pass",
-      "ms": 313
+      "ms": 305
     },
     {
       "vp": "375",
       "group": "configurator",
       "name": "checkout: submit",
       "status": "pass",
-      "ms": 138,
+      "ms": 113,
       "screenshot": "/home/user/MED2D/artifacts/qa/local-3400/375-configurator-checkout-submit.png"
     },
     {
@@ -271,7 +257,7 @@
       "group": "resilience",
       "name": "failed GLB download keeps /catalog usable",
       "status": "pass",
-      "ms": 8147,
+      "ms": 8166,
       "screenshot": "/home/user/MED2D/artifacts/qa/local-3400/375-resilience-failed-glb-download-keeps-catalog-usable.png"
     },
     {
@@ -279,49 +265,49 @@
       "group": "pages",
       "name": "home opens, cookie banner accepted, nav links collected",
       "status": "pass",
-      "ms": 303
+      "ms": 250
     },
     {
       "vp": "375",
       "group": "pages",
       "name": "home: no console errors",
       "status": "pass",
-      "ms": 445
+      "ms": 459
     },
     {
       "vp": "375",
       "group": "pages",
       "name": "no analytics script before consent (Metrika)",
       "status": "pass",
-      "ms": 773
+      "ms": 721
     },
     {
       "vp": "375",
       "group": "pages",
       "name": "/about 200, no console errors",
       "status": "pass",
-      "ms": 635
+      "ms": 594
     },
     {
       "vp": "375",
       "group": "pages",
       "name": "/buyers 200, no console errors",
       "status": "pass",
-      "ms": 599
+      "ms": 579
     },
     {
       "vp": "375",
       "group": "pages",
       "name": "/cart 200, no console errors",
       "status": "pass",
-      "ms": 619
+      "ms": 623
     },
     {
       "vp": "375",
       "group": "pages",
       "name": "/catalog 200, no console errors",
       "status": "pass",
-      "ms": 4138
+      "ms": 45686
     },
     {
       "vp": "375",
@@ -335,42 +321,42 @@
       "group": "pages",
       "name": "/legal/consent 200, no console errors",
       "status": "pass",
-      "ms": 644
+      "ms": 594
     },
     {
       "vp": "375",
       "group": "pages",
       "name": "/legal/cookies 200, no console errors",
       "status": "pass",
-      "ms": 615
+      "ms": 594
     },
     {
       "vp": "375",
       "group": "pages",
       "name": "/legal/offer 200, no console errors",
       "status": "pass",
-      "ms": 614
+      "ms": 581
     },
     {
       "vp": "375",
       "group": "pages",
       "name": "/legal/privacy 200, no console errors",
       "status": "pass",
-      "ms": 623
+      "ms": 585
     },
     {
       "vp": "375",
       "group": "pages",
       "name": "/legal/requisites 200, no console errors",
       "status": "pass",
-      "ms": 643
+      "ms": 585
     },
     {
       "vp": "375",
       "group": "pages",
       "name": "/product/anorak",
       "status": "pass",
-      "ms": 8262,
+      "ms": 8209,
       "screenshot": "/home/user/MED2D/artifacts/qa/local-3400/375-pages-product-anorak.png"
     },
     {
@@ -378,63 +364,63 @@
       "group": "pages",
       "name": "/product/tshirt",
       "status": "pass",
-      "ms": 8130
+      "ms": 8118
     },
     {
       "vp": "375",
       "group": "pages",
       "name": "/product/joggers",
       "status": "pass",
-      "ms": 8134
+      "ms": 8116
     },
     {
       "vp": "375",
       "group": "pages",
       "name": "/product/halat",
       "status": "pass",
-      "ms": 8132
+      "ms": 8115
     },
     {
       "vp": "375",
       "group": "pages",
       "name": "/product/cap",
       "status": "pass",
-      "ms": 8094
+      "ms": 8076
     },
     {
       "vp": "375",
       "group": "pages",
       "name": "/product/dokerka",
       "status": "pass",
-      "ms": 8123
+      "ms": 8090
     },
     {
       "vp": "375",
       "group": "pages",
       "name": "/product/sabo",
       "status": "pass",
-      "ms": 8151
+      "ms": 8120
     },
     {
       "vp": "375",
       "group": "pages",
       "name": "/product/lanyard",
       "status": "pass",
-      "ms": 8088
+      "ms": 8090
     },
     {
       "vp": "375",
       "group": "pages",
       "name": "/product/shopper",
       "status": "pass",
-      "ms": 8107
+      "ms": 8097
     },
     {
       "vp": "375",
       "group": "pages",
       "name": "404 page /this-page-does-not-exist",
       "status": "pass",
-      "ms": 663,
+      "ms": 656,
       "screenshot": "/home/user/MED2D/artifacts/qa/local-3400/375-pages-404-page-this-page-does-not-exist.png"
     },
     {
@@ -442,93 +428,79 @@
       "group": "pages",
       "name": "404 page /product/no-such-product",
       "status": "pass",
-      "ms": 724
+      "ms": 663
     },
     {
       "vp": "375",
       "group": "pages",
       "name": "404 page /legal/no-such-doc",
       "status": "pass",
-      "ms": 668
+      "ms": 612
     },
     {
       "vp": "1440",
       "group": "configurator",
       "name": "open /catalog and accept cookies",
       "status": "pass",
-      "ms": 425
+      "ms": 330
     },
     {
       "vp": "1440",
       "group": "configurator",
       "name": "3D canvas renders (non-blank pixels)",
       "status": "pass",
-      "ms": 3969,
+      "ms": 3800,
       "screenshot": "/home/user/MED2D/artifacts/qa/local-3400/1440-configurator-3d-canvas-renders-non-blank-pixels.png"
-    },
-    {
-      "vp": "1440",
-      "group": "configurator",
-      "name": "wear top (t-shirt replaces default top)",
-      "status": "pass",
-      "ms": 1382
     },
     {
       "vp": "1440",
       "group": "configurator",
       "name": "change top colour (model recoloured)",
       "status": "pass",
-      "ms": 1064
+      "ms": 1261
     },
     {
       "vp": "1440",
       "group": "configurator",
-      "name": "choose top size",
+      "name": "wear top (t-shirt replaces anorak)",
       "status": "pass",
-      "ms": 340
+      "ms": 1615
     },
     {
       "vp": "1440",
       "group": "configurator",
       "name": "wear trousers, colour + size",
       "status": "pass",
-      "ms": 639
+      "ms": 1613
     },
     {
       "vp": "1440",
       "group": "configurator",
-      "name": "wear shoes + size",
+      "name": "wear coat + size (coat drawn over the top)",
       "status": "pass",
-      "ms": 668
+      "ms": 1970,
+      "screenshot": "/home/user/MED2D/artifacts/qa/local-3400/1440-configurator-wear-coat-size-coat-drawn-over-the-top.png"
     },
     {
       "vp": "1440",
       "group": "configurator",
-      "name": "wear cap",
+      "name": "items without photo layers are «Скоро»",
       "status": "pass",
-      "ms": 397
+      "ms": 7
     },
     {
       "vp": "1440",
       "group": "configurator",
-      "name": "wear lanyard",
+      "name": "ИТОГО lists the outfit and sums prices (5 200 ₽)",
       "status": "pass",
-      "ms": 1422,
-      "screenshot": "/home/user/MED2D/artifacts/qa/local-3400/1440-configurator-wear-lanyard.png"
-    },
-    {
-      "vp": "1440",
-      "group": "configurator",
-      "name": "ИТОГО lists the outfit and sums prices (8 200 ₽)",
-      "status": "pass",
-      "ms": 36
+      "ms": 23
     },
     {
       "vp": "1440",
       "group": "configurator",
       "name": "switch Ж -> М keeps the outfit",
       "status": "pass",
-      "ms": 1610,
+      "ms": 1195,
       "screenshot": "/home/user/MED2D/artifacts/qa/local-3400/1440-configurator-switch-ж-м-keeps-the-outfit.png"
     },
     {
@@ -536,28 +508,28 @@
       "group": "configurator",
       "name": "switch М -> Ж keeps the outfit",
       "status": "pass",
-      "ms": 1342
+      "ms": 971
     },
     {
       "vp": "1440",
       "group": "configurator",
       "name": "zoom + changes the view",
       "status": "pass",
-      "ms": 1081
+      "ms": 1899
     },
     {
       "vp": "1440",
       "group": "configurator",
       "name": "zoom − changes the view",
       "status": "pass",
-      "ms": 1294
+      "ms": 3649
     },
     {
       "vp": "1440",
       "group": "configurator",
       "name": "drag rotates the view",
       "status": "pass",
-      "ms": 32081,
+      "ms": 19111,
       "screenshot": "/home/user/MED2D/artifacts/qa/local-3400/1440-configurator-drag-rotates-the-view.png"
     },
     {
@@ -572,14 +544,14 @@
       "group": "configurator",
       "name": "share URL round-trip (fresh tab restores outfit)",
       "status": "pass",
-      "ms": 4208
+      "ms": 4428
     },
     {
       "vp": "1440",
       "group": "configurator",
       "name": "«Снять всё» empties the look, model stays",
       "status": "pass",
-      "ms": 990,
+      "ms": 985,
       "screenshot": "/home/user/MED2D/artifacts/qa/local-3400/1440-configurator-снять-всё-empties-the-look-model-stays.png"
     },
     {
@@ -587,14 +559,14 @@
       "group": "configurator",
       "name": "reload after «Снять всё» keeps the empty look",
       "status": "pass",
-      "ms": 2735
+      "ms": 2988
     },
     {
       "vp": "1440",
       "group": "configurator",
       "name": "«Добавить весь образ» with missing size: error on card",
       "status": "pass",
-      "ms": 3068,
+      "ms": 1056,
       "screenshot": "/home/user/MED2D/artifacts/qa/local-3400/1440-configurator-добавить-весь-образ-with-missing-size-error-on-card.png"
     },
     {
@@ -602,57 +574,57 @@
       "group": "configurator",
       "name": "missing size: keyboard focus moves to the size group",
       "status": "pass",
-      "ms": 8
+      "ms": 5
     },
     {
       "vp": "1440",
       "group": "configurator",
       "name": "fix size, add whole look",
       "status": "pass",
-      "ms": 85
+      "ms": 66
     },
     {
       "vp": "1440",
       "group": "configurator",
-      "name": "header cart counter shows 3",
+      "name": "header cart counter shows 2",
       "status": "pass",
-      "ms": 73
+      "ms": 55
     },
     {
       "vp": "1440",
       "group": "configurator",
-      "name": "cart shows 3 lines with product images",
+      "name": "cart shows 2 lines with product images",
       "status": "pass",
-      "ms": 203,
-      "screenshot": "/home/user/MED2D/artifacts/qa/local-3400/1440-configurator-cart-shows-3-lines-with-product-images.png"
+      "ms": 120,
+      "screenshot": "/home/user/MED2D/artifacts/qa/local-3400/1440-configurator-cart-shows-2-lines-with-product-images.png"
     },
     {
       "vp": "1440",
       "group": "configurator",
       "name": "cart: change colour",
       "status": "pass",
-      "ms": 248
+      "ms": 245
     },
     {
       "vp": "1440",
       "group": "configurator",
       "name": "cart: change size",
       "status": "pass",
-      "ms": 227
+      "ms": 230
     },
     {
       "vp": "1440",
       "group": "configurator",
       "name": "cart: change quantity",
       "status": "pass",
-      "ms": 234
+      "ms": 218
     },
     {
       "vp": "1440",
       "group": "configurator",
       "name": "cart: no DB -> graceful price error",
       "status": "pass",
-      "ms": 113,
+      "ms": 109,
       "screenshot": "/home/user/MED2D/artifacts/qa/local-3400/1440-configurator-cart-no-db-graceful-price-error.png"
     },
     {
@@ -660,21 +632,21 @@
       "group": "configurator",
       "name": "cart survives reload",
       "status": "pass",
-      "ms": 109
+      "ms": 72
     },
     {
       "vp": "1440",
       "group": "configurator",
       "name": "open checkout",
       "status": "pass",
-      "ms": 97
+      "ms": 67
     },
     {
       "vp": "1440",
       "group": "configurator",
       "name": "checkout: empty submit shows field errors and focuses first",
       "status": "pass",
-      "ms": 373,
+      "ms": 344,
       "screenshot": "/home/user/MED2D/artifacts/qa/local-3400/1440-configurator-checkout-empty-submit-shows-field-errors-and-focuses-first.png"
     },
     {
@@ -682,21 +654,21 @@
       "group": "configurator",
       "name": "checkout: invalid phone/email messages",
       "status": "pass",
-      "ms": 61
+      "ms": 42
     },
     {
       "vp": "1440",
       "group": "configurator",
       "name": "checkout: valid data clears errors",
       "status": "pass",
-      "ms": 297
+      "ms": 280
     },
     {
       "vp": "1440",
       "group": "configurator",
       "name": "checkout: submit",
       "status": "pass",
-      "ms": 94,
+      "ms": 79,
       "screenshot": "/home/user/MED2D/artifacts/qa/local-3400/1440-configurator-checkout-submit.png"
     },
     {
@@ -704,14 +676,14 @@
       "group": "configurator",
       "name": "no console errors during the flow",
       "status": "pass",
-      "ms": 1
+      "ms": 0
     },
     {
       "vp": "1440",
       "group": "resilience",
       "name": "failed GLB download keeps /catalog usable",
       "status": "pass",
-      "ms": 8122,
+      "ms": 8138,
       "screenshot": "/home/user/MED2D/artifacts/qa/local-3400/1440-resilience-failed-glb-download-keeps-catalog-usable.png"
     },
     {
@@ -719,98 +691,98 @@
       "group": "pages",
       "name": "home opens, cookie banner accepted, nav links collected",
       "status": "pass",
-      "ms": 286
+      "ms": 258
     },
     {
       "vp": "1440",
       "group": "pages",
       "name": "home: no console errors",
       "status": "pass",
-      "ms": 465
+      "ms": 452
     },
     {
       "vp": "1440",
       "group": "pages",
       "name": "no analytics script before consent (Metrika)",
       "status": "pass",
-      "ms": 775
+      "ms": 731
     },
     {
       "vp": "1440",
       "group": "pages",
       "name": "/about 200, no console errors",
       "status": "pass",
-      "ms": 611
+      "ms": 598
     },
     {
       "vp": "1440",
       "group": "pages",
       "name": "/buyers 200, no console errors",
       "status": "pass",
-      "ms": 593
+      "ms": 587
     },
     {
       "vp": "1440",
       "group": "pages",
       "name": "/cart 200, no console errors",
       "status": "pass",
-      "ms": 631
+      "ms": 614
     },
     {
       "vp": "1440",
       "group": "pages",
       "name": "/catalog 200, no console errors",
       "status": "pass",
-      "ms": 3875
+      "ms": 45691
     },
     {
       "vp": "1440",
       "group": "pages",
       "name": "/contacts 200, no console errors",
       "status": "pass",
-      "ms": 617
+      "ms": 596
     },
     {
       "vp": "1440",
       "group": "pages",
       "name": "/legal/consent 200, no console errors",
       "status": "pass",
-      "ms": 642
+      "ms": 598
     },
     {
       "vp": "1440",
       "group": "pages",
       "name": "/legal/cookies 200, no console errors",
       "status": "pass",
-      "ms": 614
+      "ms": 583
     },
     {
       "vp": "1440",
       "group": "pages",
       "name": "/legal/offer 200, no console errors",
       "status": "pass",
-      "ms": 618
+      "ms": 601
     },
     {
       "vp": "1440",
       "group": "pages",
       "name": "/legal/privacy 200, no console errors",
       "status": "pass",
-      "ms": 623
+      "ms": 615
     },
     {
       "vp": "1440",
       "group": "pages",
       "name": "/legal/requisites 200, no console errors",
       "status": "pass",
-      "ms": 634
+      "ms": 604
     },
     {
       "vp": "1440",
       "group": "pages",
       "name": "/product/anorak",
       "status": "pass",
-      "ms": 8194,
+      "ms": 8163,
       "screenshot": "/home/user/MED2D/artifacts/qa/local-3400/1440-pages-product-anorak.png"
     },
     {
@@ -818,63 +790,63 @@
       "group": "pages",
       "name": "/product/tshirt",
       "status": "pass",
-      "ms": 8132
+      "ms": 8114
     },
     {
       "vp": "1440",
       "group": "pages",
       "name": "/product/joggers",
       "status": "pass",
-      "ms": 8155
+      "ms": 8168
     },
     {
       "vp": "1440",
       "group": "pages",
       "name": "/product/halat",
       "status": "pass",
-      "ms": 8126
+      "ms": 8114
     },
     {
       "vp": "1440",
       "group": "pages",
       "name": "/product/cap",
       "status": "pass",
-      "ms": 8086
+      "ms": 8085
     },
     {
       "vp": "1440",
       "group": "pages",
       "name": "/product/dokerka",
       "status": "pass",
-      "ms": 8097
+      "ms": 8084
     },
     {
       "vp": "1440",
       "group": "pages",
       "name": "/product/sabo",
       "status": "pass",
-      "ms": 8134
+      "ms": 8111
     },
     {
       "vp": "1440",
       "group": "pages",
       "name": "/product/lanyard",
       "status": "pass",
-      "ms": 8109
+      "ms": 8069
     },
     {
       "vp": "1440",
       "group": "pages",
       "name": "/product/shopper",
       "status": "pass",
-      "ms": 8098
+      "ms": 8067
     },
     {
       "vp": "1440",
       "group": "pages",
       "name": "404 page /this-page-does-not-exist",
       "status": "pass",
-      "ms": 656,
+      "ms": 604,
       "screenshot": "/home/user/MED2D/artifacts/qa/local-3400/1440-pages-404-page-this-page-does-not-exist.png"
     },
     {
@@ -882,399 +854,399 @@
       "group": "pages",
       "name": "404 page /product/no-such-product",
       "status": "pass",
-      "ms": 628
+      "ms": 594
     },
     {
       "vp": "1440",
       "group": "pages",
       "name": "404 page /legal/no-such-doc",
       "status": "pass",
-      "ms": 656
+      "ms": 610
     },
     {
       "vp": "360",
       "group": "no-h-scroll",
       "name": "/",
       "status": "pass",
-      "ms": 1063
+      "ms": 950
     },
     {
       "vp": "360",
       "group": "no-h-scroll",
       "name": "/catalog",
       "status": "pass",
-      "ms": 2850
+      "ms": 928
     },
     {
       "vp": "360",
       "group": "no-h-scroll",
       "name": "/product/anorak",
       "status": "pass",
-      "ms": 954
+      "ms": 929
     },
     {
       "vp": "360",
       "group": "no-h-scroll",
       "name": "/product/sabo",
       "status": "pass",
-      "ms": 897
+      "ms": 886
     },
     {
       "vp": "360",
       "group": "no-h-scroll",
       "name": "/cart",
       "status": "pass",
-      "ms": 1167
+      "ms": 1147
     },
     {
       "vp": "360",
       "group": "no-h-scroll",
       "name": "/checkout",
       "status": "pass",
-      "ms": 1172
+      "ms": 1153
     },
     {
       "vp": "360",
       "group": "no-h-scroll",
       "name": "/about",
       "status": "pass",
-      "ms": 873
+      "ms": 853
     },
     {
       "vp": "360",
       "group": "no-h-scroll",
       "name": "/buyers",
       "status": "pass",
-      "ms": 865
+      "ms": 858
     },
     {
       "vp": "360",
       "group": "no-h-scroll",
       "name": "/contacts",
       "status": "pass",
-      "ms": 878
+      "ms": 872
     },
     {
       "vp": "360",
       "group": "no-h-scroll",
       "name": "/legal/offer",
       "status": "pass",
-      "ms": 891
+      "ms": 881
     },
     {
       "vp": "360",
       "group": "no-h-scroll",
       "name": "/this-page-does-not-exist",
       "status": "pass",
-      "ms": 890
+      "ms": 872
     },
     {
       "vp": "375",
       "group": "no-h-scroll",
       "name": "/",
       "status": "pass",
-      "ms": 1027
+      "ms": 987
     },
     {
       "vp": "375",
       "group": "no-h-scroll",
       "name": "/catalog",
       "status": "pass",
-      "ms": 2825
+      "ms": 940
     },
     {
       "vp": "375",
       "group": "no-h-scroll",
       "name": "/product/anorak",
       "status": "pass",
-      "ms": 1066
+      "ms": 931
     },
     {
       "vp": "375",
       "group": "no-h-scroll",
       "name": "/product/sabo",
       "status": "pass",
-      "ms": 914
+      "ms": 892
     },
     {
       "vp": "375",
       "group": "no-h-scroll",
       "name": "/cart",
       "status": "pass",
-      "ms": 1166
+      "ms": 1145
     },
     {
       "vp": "375",
       "group": "no-h-scroll",
       "name": "/checkout",
       "status": "pass",
-      "ms": 1168
+      "ms": 1150
     },
     {
       "vp": "375",
       "group": "no-h-scroll",
       "name": "/about",
       "status": "pass",
-      "ms": 889
+      "ms": 860
     },
     {
       "vp": "375",
       "group": "no-h-scroll",
       "name": "/buyers",
       "status": "pass",
-      "ms": 864
+      "ms": 851
     },
     {
       "vp": "375",
       "group": "no-h-scroll",
       "name": "/contacts",
       "status": "pass",
-      "ms": 882
+      "ms": 853
     },
     {
       "vp": "375",
       "group": "no-h-scroll",
       "name": "/legal/offer",
       "status": "pass",
-      "ms": 904
+      "ms": 877
     },
     {
       "vp": "375",
       "group": "no-h-scroll",
       "name": "/this-page-does-not-exist",
       "status": "pass",
-      "ms": 882
+      "ms": 857
     },
     {
       "vp": "414",
       "group": "no-h-scroll",
       "name": "/",
       "status": "pass",
-      "ms": 1012
+      "ms": 961
     },
     {
       "vp": "414",
       "group": "no-h-scroll",
       "name": "/catalog",
       "status": "pass",
-      "ms": 2809
+      "ms": 915
     },
     {
       "vp": "414",
       "group": "no-h-scroll",
       "name": "/product/anorak",
       "status": "pass",
-      "ms": 1087
+      "ms": 926
     },
     {
       "vp": "414",
       "group": "no-h-scroll",
       "name": "/product/sabo",
       "status": "pass",
-      "ms": 918
+      "ms": 874
     },
     {
       "vp": "414",
       "group": "no-h-scroll",
       "name": "/cart",
       "status": "pass",
-      "ms": 1156
+      "ms": 1150
     },
     {
       "vp": "414",
       "group": "no-h-scroll",
       "name": "/checkout",
       "status": "pass",
-      "ms": 1179
+      "ms": 1151
     },
     {
       "vp": "414",
       "group": "no-h-scroll",
       "name": "/about",
       "status": "pass",
-      "ms": 889
+      "ms": 856
     },
     {
       "vp": "414",
       "group": "no-h-scroll",
       "name": "/buyers",
       "status": "pass",
-      "ms": 861
+      "ms": 851
     },
     {
       "vp": "414",
       "group": "no-h-scroll",
       "name": "/contacts",
       "status": "pass",
-      "ms": 888
+      "ms": 869
     },
     {
       "vp": "414",
       "group": "no-h-scroll",
       "name": "/legal/offer",
       "status": "pass",
-      "ms": 885
+      "ms": 892
     },
     {
       "vp": "414",
       "group": "no-h-scroll",
       "name": "/this-page-does-not-exist",
       "status": "pass",
-      "ms": 887
+      "ms": 863
     },
     {
       "vp": "768",
       "group": "no-h-scroll",
       "name": "/",
       "status": "pass",
-      "ms": 1017
+      "ms": 970
     },
     {
       "vp": "768",
       "group": "no-h-scroll",
       "name": "/catalog",
-      "status": "pass",
-      "ms": 2971
-    },
-    {
-      "vp": "768",
-      "group": "no-h-scroll",
-      "name": "/product/anorak",
       "status": "pass",
       "ms": 940
     },
     {
       "vp": "768",
       "group": "no-h-scroll",
+      "name": "/product/anorak",
+      "status": "pass",
+      "ms": 938
+    },
+    {
+      "vp": "768",
+      "group": "no-h-scroll",
       "name": "/product/sabo",
       "status": "pass",
-      "ms": 925
+      "ms": 880
     },
     {
       "vp": "768",
       "group": "no-h-scroll",
       "name": "/cart",
       "status": "pass",
-      "ms": 1176
+      "ms": 1156
     },
     {
       "vp": "768",
       "group": "no-h-scroll",
       "name": "/checkout",
       "status": "pass",
-      "ms": 1175
+      "ms": 1157
     },
     {
       "vp": "768",
       "group": "no-h-scroll",
       "name": "/about",
       "status": "pass",
-      "ms": 884
+      "ms": 871
     },
     {
       "vp": "768",
       "group": "no-h-scroll",
       "name": "/buyers",
       "status": "pass",
-      "ms": 886
+      "ms": 861
     },
     {
       "vp": "768",
       "group": "no-h-scroll",
       "name": "/contacts",
       "status": "pass",
-      "ms": 865
+      "ms": 877
     },
     {
       "vp": "768",
       "group": "no-h-scroll",
       "name": "/legal/offer",
       "status": "pass",
-      "ms": 893
+      "ms": 892
     },
     {
       "vp": "768",
       "group": "no-h-scroll",
       "name": "/this-page-does-not-exist",
       "status": "pass",
-      "ms": 902
+      "ms": 888
     },
     {
       "vp": "1440",
       "group": "no-h-scroll",
       "name": "/",
       "status": "pass",
-      "ms": 1007
+      "ms": 1013
     },
     {
       "vp": "1440",
       "group": "no-h-scroll",
       "name": "/catalog",
       "status": "pass",
-      "ms": 2884
+      "ms": 983
     },
     {
       "vp": "1440",
       "group": "no-h-scroll",
       "name": "/product/anorak",
       "status": "pass",
-      "ms": 1246
+      "ms": 966
     },
     {
       "vp": "1440",
       "group": "no-h-scroll",
       "name": "/product/sabo",
       "status": "pass",
-      "ms": 891
+      "ms": 897
     },
     {
       "vp": "1440",
       "group": "no-h-scroll",
       "name": "/cart",
       "status": "pass",
-      "ms": 1175
+      "ms": 1155
     },
     {
       "vp": "1440",
       "group": "no-h-scroll",
       "name": "/checkout",
       "status": "pass",
-      "ms": 1174
+      "ms": 1151
     },
     {
       "vp": "1440",
       "group": "no-h-scroll",
       "name": "/about",
       "status": "pass",
-      "ms": 865
+      "ms": 873
     },
     {
       "vp": "1440",
       "group": "no-h-scroll",
       "name": "/buyers",
       "status": "pass",
-      "ms": 886
+      "ms": 852
     },
     {
       "vp": "1440",
       "group": "no-h-scroll",
       "name": "/contacts",
       "status": "pass",
-      "ms": 897
+      "ms": 861
     },
     {
       "vp": "1440",
       "group": "no-h-scroll",
       "name": "/legal/offer",
       "status": "pass",
-      "ms": 900
+      "ms": 860
     },
     {
       "vp": "1440",
       "group": "no-h-scroll",
       "name": "/this-page-does-not-exist",
       "status": "pass",
-      "ms": 902
+      "ms": 875
     }
   ],
   "warnings": []
