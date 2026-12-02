@@ -3,6 +3,7 @@ import { useRef, useState } from "react";
 import { COLORS, type Product } from "@/catalog/data";
 import { getField as t } from "@/content/registry";
 import type { Look } from "@/configurator/look";
+import { cleanPhoto } from "@/configurator/clean";
 import { BASE_SRC, BASE_SRCSET, layerStack } from "@/configurator/looks";
 import ProductImage, { hasProductPhoto } from "./ProductImage";
 
@@ -15,6 +16,15 @@ function OnModel({ slug, color, slot }: { slug: string; color: string; slot: Pro
   const layer = st.bottom ?? st.top ?? st.coat;
   if (!layer) return null;
   const img = "absolute inset-0 h-full w-full object-contain";
+  const clean = cleanPhoto(look);
+  if (clean) {
+    return (
+      <div className="absolute inset-0 bg-[#e9e9e7]">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={clean.src} srcSet={clean.srcSet} sizes="(min-width: 1024px) 560px, 100vw" alt="" draggable={false} loading="lazy" className={img} />
+      </div>
+    );
+  }
   return (
     <div className="absolute inset-0 bg-[#e9e9e7]">
       {/* eslint-disable-next-line @next/next/no-img-element */}

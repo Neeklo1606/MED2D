@@ -11,3 +11,4 @@ artifacts/*.tmp
 .claude/worktrees/
 __pycache__/
 tools/spin/videos/
+tools/looks/cache/

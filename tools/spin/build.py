@@ -57,6 +57,16 @@ def compose(top: str | None, bottom: str | None, coat: bool) -> np.ndarray:
     return img
 
 
+CLEAN = os.path.join(ROOT, "public", "looks", "clean")
+
+
+def look_photo(top: str | None, bottom: str | None, coat: bool) -> np.ndarray:
+    """Фото образа, которое видит покупатель: чистое (tools/looks/clean.py), если есть, иначе из слоёв."""
+    key = ".".join([top or "none", bottom or "none"] + (["halat"] if coat else []))
+    path = os.path.join(CLEAN, f"{key}.webp")
+    return rgb(path) if os.path.exists(path) else compose(top, bottom, coat)
+
+
 def _gray(img: np.ndarray, size: tuple[int, int]) -> np.ndarray:
     g = np.asarray(Image.fromarray((img * 255).astype(np.uint8)).convert("L").resize(size, Image.BILINEAR)).astype(np.float32)
     return (g - g.mean()) / (g.std() + 1e-6)
@@ -162,7 +172,7 @@ def main():
         sys.exit("нужен хотя бы --top или --bottom")
 
     key = ".".join([args.top or "none", args.bottom or "none"] + (["halat"] if args.coat else []))
-    ref = compose(args.top, args.bottom, args.coat)
+    ref = look_photo(args.top, args.bottom, args.coat)
     if args.export:
         Image.fromarray((ref * 255).round().astype(np.uint8)).save(args.export)
         print(f"{key}: фото образа -> {args.export}", file=sys.stderr)

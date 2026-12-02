@@ -1,8 +1,26 @@
 {
+  "anorak_green.joggers_green": {
+    "frames": 36,
+    "w": 672,
+    "h": 900,
+    "v": 1796207594
+  },
+  "anorak_lightblue.joggers_navy": {
+    "frames": 36,
+    "w": 672,
+    "h": 900,
+    "v": 1796208186
+  },
   "anorak_navy.joggers_pink": {
     "frames": 36,
     "w": 672,
     "h": 900,
     "v": 1796205760
+  },
+  "anorak_pink.joggers_navy": {
+    "frames": 36,
+    "w": 672,
+    "h": 900,
+    "v": 1796207920
   }
 }

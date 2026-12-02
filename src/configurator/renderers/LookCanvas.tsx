@@ -3,6 +3,7 @@ import { forwardRef, useCallback, useEffect, useImperativeHandle, useMemo, useRe
 import { getField as t } from "@/content/registry";
 import type { Look } from "../look";
 import { ALL_LAYER_URLS, BASE_SRC, BASE_SRCSET, layerStack } from "../looks";
+import { cleanPhoto } from "../clean";
 import { frameUrl, spinFor } from "../spin";
 import type { LookRendererHandle } from "./types";
 
@@ -57,23 +58,23 @@ function useSpinFrames(spin: { key: string; frames: number; v: number } | null, 
 }
 
 /** Кадр образа: база и вещи снизу вверх. Каждый образ собирается целиком и проявляется поверх прошлого. */
-interface Comp { key: string; srcs: string[]; ready: boolean }
+interface Comp { key: string; srcs: string[]; srcSet: string; ready: boolean }
 
 /**
  * Смена образа без «полупрозрачных» промежутков и пустых кадров: новый кадр (база + все вещи) кладётся
  * поверх старого, ждёт, пока все его картинки декодированы в своих <img>, проявляется за FADE_MS и
  * только потом убирает старый. Быстрые клики: в очереди не больше двух кадров (текущий и последний).
  */
-function useComposite(srcs: string[]) {
+function useComposite(srcs: string[], srcSet: string) {
   const key = srcs.join("|");
-  const [comps, setComps] = useState<Comp[]>([{ key, srcs, ready: true }]);
+  const [comps, setComps] = useState<Comp[]>([{ key, srcs, srcSet, ready: true }]);
   const [prevKey, setPrevKey] = useState(key);
   if (prevKey !== key) {
     setPrevKey(key);
     setComps((c) => {
       // готовые кадры (до двух: проявляющийся и тот, что под ним) остаются, недоделанный заменяем новым
       const ready = c.filter((x) => x.ready).slice(-2);
-      return ready.at(-1)?.key === key ? ready : [...ready, { key, srcs, ready: false }];
+      return ready.at(-1)?.key === key ? ready : [...ready, { key, srcs, srcSet, ready: false }];
     });
   }
   const markReady = useCallback((k: string) => setComps((c) => c.map((x) => (x.key === k ? { ...x, ready: true } : x))), []);
@@ -103,7 +104,7 @@ function CompFrame({ comp, top, onReady, onShown, imgClass }: { comp: Comp; top:
       style={{ opacity: comp.ready ? 1 : 0, transitionDuration: `${FADE_MS}ms` }}>
       {comp.srcs.map((src, i) => (
         // eslint-disable-next-line @next/next/no-img-element
-        <img key={src} src={src} srcSet={i === 0 ? BASE_SRCSET : undefined} sizes={i === 0 ? "(min-width: 1024px) 448px, 260px" : undefined}
+        <img key={src} src={src} srcSet={i === 0 ? comp.srcSet : undefined} sizes={i === 0 ? "(min-width: 1024px) 448px, 260px" : undefined}
           alt="" aria-hidden draggable={false} decoding="async" fetchPriority={i === 0 ? "high" : undefined} width={896} height={1200}
           className={imgClass} ref={(el) => { if (el) els.current.set(src, el); else els.current.delete(src); }} />
       ))}
@@ -115,7 +116,12 @@ export interface LookCanvasProps { look: Look; label: string }
 
 const LookCanvas = forwardRef<LookRendererHandle, LookCanvasProps>(function LookCanvas({ look, label }, ref) {
   const stack = layerStack(look);
-  const { comps, markReady, settle } = useComposite([BASE_SRC, stack.bottom, stack.top, stack.coat].filter((x): x is string => !!x));
+  // чистое фото образа (если есть) вместо стопки слоёв: без стыков и просвечивающих леггинсов
+  const clean = cleanPhoto(look);
+  const { comps, markReady, settle } = useComposite(
+    clean ? [clean.src] : [BASE_SRC, stack.bottom, stack.top, stack.coat].filter((x): x is string => !!x),
+    clean ? clean.srcSet : BASE_SRCSET,
+  );
 
   useEffect(() => { preloadAll(); }, []);
 
@@ -263,7 +269,7 @@ const LookCanvas = forwardRef<LookRendererHandle, LookCanvasProps>(function Look
   const note = stack.genderFallback ? t("catalog.looks.maleSoon") : stack.missing.length ? t("catalog.looks.colorSoon") : null;
   return (
     <div ref={box} data-look-canvas data-zoom={zoom.toFixed(2)} data-spin={spinKeyStr} data-frame={shownFrame}
-      data-bottom={stack.bottom ?? ""} data-top={stack.top ?? ""} data-coat={stack.coat ?? ""} data-busy={comps.length > 1 ? "" : undefined}
+      data-bottom={stack.bottom ?? ""} data-top={stack.top ?? ""} data-coat={stack.coat ?? ""} data-clean={clean?.src ?? ""} data-busy={comps.length > 1 ? "" : undefined}
       className={`relative mx-auto aspect-[3/4] h-[min(100cqh,calc(100cqw*4/3))] select-none overflow-hidden rounded-[16px] bg-[#e9e9e7] ${zoom > 1 ? `touch-none ${dragging ? "cursor-grabbing" : "cursor-grab"}` : `touch-pan-y ${spin ? (dragging ? "cursor-grabbing" : "cursor-grab") : ""}`}`}
       onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp}>
       <div role="img" aria-label={label}

@@ -154,14 +154,17 @@ export async function runConfigurator({ browser, base, vpKey, vpDef, results, db
         const c = document.querySelector("[data-look-canvas]");
         const comps = [...c.querySelectorAll("[data-comp]")];
         const want = ["bottom", "top", "coat"].map((k) => c.dataset[k]).filter(Boolean);
-        return { busy: c.hasAttribute("data-busy"), n: comps.length, key: comps.at(-1)?.dataset.comp ?? "", want, op: comps.at(-1) ? getComputedStyle(comps.at(-1)).opacity : "" };
+        return { busy: c.hasAttribute("data-busy"), n: comps.length, key: comps.at(-1)?.dataset.comp ?? "", want, clean: c.dataset.clean, op: comps.at(-1) ? getComputedStyle(comps.at(-1)).opacity : "" };
       });
       if (!st.busy && st.n === 1 && st.op === "1") break;
       await new Promise((r) => setTimeout(r, 100));
     }
     assert(st.n === 1 && !st.busy && st.op === "1", `frame did not settle: ${JSON.stringify(st)}`);
-    const parts = st.key.split("|");
-    assert(parts.length === st.want.length + 1 && st.want.every((w, i) => parts[i + 1] === w), `frame ${st.key} != look ${st.want.join(",")}`);
+    if (st.clean) assert(st.key === st.clean, `frame ${st.key} != clean photo ${st.clean}`);
+    else {
+      const parts = st.key.split("|");
+      assert(parts.length === st.want.length + 1 && st.want.every((w, i) => parts[i + 1] === w), `frame ${st.key} != look ${st.want.join(",")}`);
+    }
     await waitUrl(page, /bottom=joggers\.navy\.L/);
   });
 

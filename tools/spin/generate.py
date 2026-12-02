@@ -1,6 +1,6 @@
 """Видео поворота образа через Replicate (image-to-video) и сразу кадры 360° для сайта.
 
-Исходник: фото образа из примерочной (те же слои, что на сайте), дополненное фоном до 9:16.
+Исходник: фото образа из примерочной (чистое, если есть, иначе из слоёв), дополненное фоном до 9:16.
 Первый и последний кадр видео задаются одним и тем же фото: генератор обязан сделать полный оборот
 и вернуться лицом в камеру. Затем tools/spin/build.py обрезает неподвижные края, выравнивает кадры
 по фото и пишет public/looks/spin/<ключ>/.
@@ -27,7 +27,7 @@ import numpy as np
 from PIL import Image
 
 sys.path.insert(0, os.path.dirname(__file__))
-from build import OUT, compose  # noqa: E402
+from build import OUT, look_photo  # noqa: E402
 
 HERE = os.path.dirname(__file__)
 VIDEOS = os.path.join(HERE, "videos")
@@ -74,7 +74,7 @@ NEGATIVE = "camera movement, zoom, pan, cut, extra people, changing clothes, wal
 
 
 def start_image(top: str | None, bottom: str | None, coat: bool) -> str:
-    ref = compose(top, bottom, coat)
+    ref = look_photo(top, bottom, coat)
     im = Image.fromarray((ref * 255).round().astype(np.uint8))
     w, h = im.size
     bg = tuple(int(v) for v in np.asarray(im)[5:40, 5:40].reshape(-1, 3).mean(0))
