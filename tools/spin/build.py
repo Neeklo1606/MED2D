@@ -2,7 +2,7 @@
 
 Видео: модель стоит и делает один полный оборот на месте, камера неподвижна, фон студийный.
 Скрипт сам находит конец оборота (кадр, похожий на первый), берёт 36 кадров через равные углы,
-выравнивает их под фото примерочной этого образа (масштаб и положение по силуэту, цвет по телу)
+выравнивает их под фото примерочной этого образа (масштаб и положение по совпадению первого кадра с фото, цвет)
 и пишет public/looks/spin/<ключ>/00.webp..35.webp и запись в public/looks/spin/index.json.
 
 Ключ образа: <верх>.<брюки или none>[.halat], id слоёв как в public/looks/f_front/manifest.json:
@@ -57,81 +57,47 @@ def compose(top: str | None, bottom: str | None, coat: bool) -> np.ndarray:
     return img
 
 
-_depth = None
+def _gray(img: np.ndarray, size: tuple[int, int]) -> np.ndarray:
+    g = np.asarray(Image.fromarray((img * 255).astype(np.uint8)).convert("L").resize(size, Image.BILINEAR)).astype(np.float32)
+    return (g - g.mean()) / (g.std() + 1e-6)
 
 
-def depth(img: np.ndarray) -> np.ndarray:
-    """Глубина (Depth Anything V2 Small, Apache-2.0, CPU): больше = ближе к камере."""
-    global _depth
-    import torch
-    from transformers import AutoImageProcessor, AutoModelForDepthEstimation
-    if _depth is None:
-        name = "depth-anything/Depth-Anything-V2-Small-hf"
-        torch.set_num_threads(os.cpu_count() or 4)
-        _depth = (AutoImageProcessor.from_pretrained(name), AutoModelForDepthEstimation.from_pretrained(name).eval())
-    proc, model = _depth
-    h, w, _ = img.shape
-    inp = proc(images=Image.fromarray((img * 255).astype(np.uint8)), return_tensors="pt", size={"height": 518, "width": 392}, do_resize=True, keep_aspect_ratio=False)
-    with torch.no_grad():
-        d = model(**inp).predicted_depth[None]
-    return torch.nn.functional.interpolate(d, size=(h, w), mode="bilinear", align_corners=False)[0, 0].numpy()
+def register(frame: np.ndarray, ref: np.ndarray) -> tuple[float, float, float, float]:
+    """Масштаб и сдвиг кадра видео к фото примерочной: первый кадр image-to-video почти совпадает с исходником.
+    Старт: исходник вписан по ширине и по центру по высоте (как при дополнении до 9:16), затем перебор
+    масштаба и сдвига по корреляции уменьшенных кадров. Возвращает s, tx, ty и корреляцию 0..1."""
+    fh, fw, _ = frame.shape
+    k = 4  # работаем в 1/4 размера фото
+    rw, rh = W // k, H // k
+    r = _gray(ref, (rw, rh))
+    s0 = W / fw
+    ty0 = (H - fh * s0) / 2
+    best = (-1.0, s0, 0.0, ty0)
+    pil = Image.fromarray((frame * 255).astype(np.uint8)).convert("L")
 
+    def corr(s: float, tx: float, ty: float) -> float:
+        im = pil.transform((rw, rh), Image.AFFINE, (1 / (s / k), 0, -tx / s, 0, 1 / (s / k), -ty / s), resample=Image.BILINEAR)
+        g = np.asarray(im).astype(np.float32)
+        g = (g - g.mean()) / (g.std() + 1e-6)
+        return float((g * r).mean())
 
-def person_mask(img: np.ndarray) -> np.ndarray:
-    """Силуэт: по глубине (модель ближе стены); у пола (он тоже близко) только под ногами и по цвету."""
-    h, w, _ = img.shape
-    d = depth(img)
-    n = (d - np.percentile(d, 2)) / (np.percentile(d, 99.5) - np.percentile(d, 2) + 1e-6)
-    m = n > 0.42
-    edge = max(8, w // 25)
-    bg = np.median(np.concatenate([img[:, :edge], img[:, -edge:]], axis=1), axis=1)
-    diff = np.abs(img - bg[:, None, :]).sum(-1)
-    rows = np.where(m.any(1))[0]
-    if len(rows):
-        y_feet = int(rows.min() + (rows.max() - rows.min()) * 0.86)
-        legs = ndimage.binary_dilation(m[y_feet], iterations=max(4, w // 70))
-        floor = np.zeros_like(m)
-        floor[y_feet:] = True
-        m = np.where(floor, m & (diff > 0.10) & legs[None, :], m)
-        # глубина теряет мелкое (голова, кисти), если генератор сделал фон «близким»: добавляем области,
-        # заметно отличные от фона по цвету и касающиеся силуэта, выше линии стоп (без тени на полу)
-        col = diff > 0.2
-        col[y_feet:] = False
-        lab, k = ndimage.label(col)
-        touch = np.unique(lab[ndimage.binary_dilation(m, iterations=6) & col])
-        m = m | np.isin(lab, touch[touch > 0])
-    m = ndimage.binary_opening(m, iterations=2)
-    lab, k = ndimage.label(m)
-    if k > 1:
-        sizes = ndimage.sum(m, lab, range(1, k + 1))
-        m = lab == (1 + int(np.argmax(sizes)))
-    return ndimage.binary_fill_holes(m)
-
-
-def ref_mask(top: str | None, bottom: str | None, coat: bool) -> np.ndarray:
-    """Силуэт фото примерочной: маска базы (tools/relief) и слои вещей."""
-    base = np.asarray(Image.open(os.path.join(LOOKS, "relief", "base-alpha.webp")).convert("L").resize((W, H), Image.BILINEAR)) > 127
-    man = json.load(open(os.path.join(LOOKS, "manifest.json")))
-    by = {l["id"]: l for l in man["layers"]}
-    for lid in [top, bottom] + (["halat_white"] if coat else []):
-        if lid:
-            base |= rgba(os.path.join(LOOKS, by[lid]["src"]))[..., 3] > 0.5
-    return base
-
-
-def bbox(m: np.ndarray):
-    """Верх головы, низ стоп и центр корпуса (по верхним 60% силуэта: тень у пола не сдвигает центр)."""
-    ys, xs = np.where(m)
-    y0, y1 = np.percentile(ys, 0.3), np.percentile(ys, 99.7)
-    band = (ys > y0) & (ys < y0 + 0.6 * (y1 - y0))
-    return y0, y1, float(np.median(xs[band]))
-
-
-def bg_field(img: np.ndarray, person: np.ndarray, sigma: float = 40) -> np.ndarray:
-    """Плавный цвет фона под всем кадром: фон без человека, «размазанный» нормированной свёрткой."""
-    keep = (~ndimage.binary_dilation(person, iterations=12)).astype(np.float32)
-    w = ndimage.gaussian_filter(keep, sigma) + 1e-4
-    return np.stack([ndimage.gaussian_filter(img[..., c] * keep, sigma) / w for c in range(3)], -1)
+    for scale in np.linspace(0.85, 1.15, 31):
+        s = s0 * scale
+        for dx in range(-48, 49, 8):
+            for dy in range(-48, 49, 8):
+                tx, ty = (W - fw * s) / 2 + dx, (H - fh * s) / 2 + dy
+                c = corr(s, tx, ty)
+                if c > best[0]:
+                    best = (c, s, tx, ty)
+    c, s, tx, ty = best
+    for step in (4, 2, 1):  # уточнение сдвига и масштаба
+        for ds in (-0.004, 0, 0.004):
+            for dx in (-step, 0, step):
+                for dy in (-step, 0, step):
+                    cc = corr(s * (1 + ds), tx + dx, ty + dy)
+                    if cc > c:
+                        c, s, tx, ty = cc, s * (1 + ds), tx + dx, ty + dy
+    return s, tx, ty, c
 
 
 def extract(video: str, tmp: str, start: float | None, end: float | None, fps: int) -> list[str]:
@@ -144,6 +110,18 @@ def extract(video: str, tmp: str, start: float | None, end: float | None, fps: i
     cmd += ["-vf", f"fps={fps}", os.path.join(tmp, "%05d.png")]
     subprocess.run(cmd, check=True)
     return sorted(os.path.join(tmp, f) for f in os.listdir(tmp) if f.endswith(".png"))
+
+
+def motion_range(video: str, thr: float = 0.35) -> tuple[float, float]:
+    """Секунды начала и конца движения (генераторы стоят на месте первые и последние ~1 с)."""
+    out = subprocess.run(["ffmpeg", "-v", "error", "-i", video, "-vf", "fps=24,scale=90:160,format=gray", "-f", "rawvideo", "-"],
+                         check=True, capture_output=True).stdout
+    d = np.frombuffer(out, np.uint8).reshape(-1, 160, 90).astype(np.float32)
+    m = ndimage.uniform_filter1d(np.abs(np.diff(d, axis=0)).mean((1, 2)), 5)
+    moving = np.where(m > thr)[0]
+    if not len(moving):
+        return 0.0, len(d) / 24
+    return max(0.0, moving[0] / 24 - 0.05), (moving[-1] + 2) / 24
 
 
 def small(path: str) -> np.ndarray:
@@ -174,6 +152,7 @@ def main():
     ap.add_argument("--frames", type=int, default=36)
     ap.add_argument("--reverse", action="store_true")
     ap.add_argument("--full", action="store_true", help="видео ровно один оборот, конец не искать")
+    ap.add_argument("--trim", action="store_true", help="обрезать неподвижные начало и конец (с --full: видео с концом = началом)")
     ap.add_argument("--start", type=float)
     ap.add_argument("--end", type=float)
     ap.add_argument("--fps", type=int, default=24)
@@ -190,11 +169,12 @@ def main():
         return
     if not args.video:
         sys.exit("нужно видео или --export")
-    rm = ref_mask(args.top, args.bottom, args.coat)
-    ry0, ry1, rcx = bbox(rm)
 
     tmp = tempfile.mkdtemp(prefix="spin-")
     try:
+        if args.trim and args.start is None and args.end is None:
+            args.start, args.end = motion_range(args.video)
+            print(f"{key}: движение {args.start:.2f}–{args.end:.2f} с", file=sys.stderr)
         paths = extract(args.video, tmp, args.start, args.end, args.fps)
         if len(paths) < args.frames:
             sys.exit(f"мало кадров в видео: {len(paths)}")
@@ -209,13 +189,8 @@ def main():
         idx = [round(i * end / args.frames) for i in range(args.frames)]
 
         v0 = rgb(paths[0])
-        vm = person_mask(v0)
-        vy0, vy1, vcx = bbox(vm)
-        # масштаб по росту, положение по стопам и центру силуэта (камера неподвижна: одно преобразование на все кадры)
-        s = (ry1 - ry0) / (vy1 - vy0)
-        tx = rcx - s * vcx
-        ty = ry1 - s * vy1
-        # цвет: по телу первого кадра к фото (генератор видео слегка смещает тон)
+        s, tx, ty, score0 = register(v0, ref)
+        # цвет: генератор слегка смещает тон; одна поправка по всему первому кадру (он совпадает с фото)
 
         def warp(img: np.ndarray) -> np.ndarray:
             pil = Image.fromarray((img * 255).astype(np.uint8))
@@ -224,22 +199,12 @@ def main():
                                 fillcolor=tuple(int(c * 255) for c in ref[5, 5]))
             return np.asarray(out).astype(np.float32) / 255
 
-        def warp_mask(m: np.ndarray) -> np.ndarray:
-            pil = Image.fromarray((m * 255).astype(np.uint8))
-            out = pil.transform((W, H), Image.AFFINE, (1 / s, 0, -tx / s, 0, 1 / s, -ty / s), resample=Image.BILINEAR, fillcolor=0)
-            return np.asarray(out).astype(np.float32) / 255
-
         warp0 = warp(v0)
-        wm0 = warp_mask(vm) > 0.5
-        both = rm & wm0
-        gain = np.median(ref[both], axis=0) / np.maximum(np.median(warp0[both], axis=0), 1e-3)
-        gain = np.clip(gain, 0.85, 1.18)
-        # фон: камера неподвижна, поэтому одна плавная поправка тона на все кадры (без вырезания человека:
-        # маска на каждом кадре на боковых ракурсах ненадёжна, а потерять модель хуже, чем чуть другой фон)
-        offset = bg_field(ref, rm) - bg_field(warp0 * gain, wm0)
-        iou = (rm & wm0).sum() / max(1, (rm | wm0).sum())
-        print(f"  масштаб {s:.3f}, сдвиг ({tx:.0f}, {ty:.0f}), цвет x{np.round(gain, 3)}, совпадение силуэта с фото {iou:.2f}", file=sys.stderr)
-        if iou < 0.8:
+        gain = np.clip(np.median(ref.reshape(-1, 3), 0) / np.maximum(np.median(warp0.reshape(-1, 3), 0), 1e-3), 0.9, 1.1)
+        err = float(np.abs(warp0 * gain - ref).mean())
+        print(f"  масштаб {s:.3f}, сдвиг ({tx:.0f}, {ty:.0f}), цвет x{np.round(gain, 3)}, "
+              f"совпадение с фото {score0:.2f}, средняя разница {err * 255:.1f}/255", file=sys.stderr)
+        if score0 < 0.85:
             print("  ВНИМАНИЕ: первый кадр видео заметно отличается от фото (поза или кадр). "
                   "Переход фото -> 360° будет с рывком.", file=sys.stderr)
 
@@ -249,7 +214,7 @@ def main():
         os.makedirs(dst)
         order = idx if not args.reverse else [idx[0]] + idx[1:][::-1]
         for n, i in enumerate(order):
-            fr = warp(rgb(paths[i])) * gain + offset
+            fr = warp(rgb(paths[i])) * gain
             im = Image.fromarray((np.clip(fr, 0, 1) * 255).round().astype(np.uint8)).resize((OW, OH), Image.LANCZOS)
             im.save(os.path.join(dst, f"{n:02d}.webp"), quality=74, method=6)
         size = sum(os.path.getsize(os.path.join(dst, f)) for f in os.listdir(dst))

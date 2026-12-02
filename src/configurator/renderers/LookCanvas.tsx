@@ -279,7 +279,7 @@ const LookCanvas = forwardRef<LookRendererHandle, LookCanvasProps>(function Look
         <button type="button" data-spin-play onClick={play} onPointerDown={(e) => e.stopPropagation()}
           onKeyDown={(e) => { if (e.key === "ArrowLeft" || e.key === "ArrowRight") { e.preventDefault(); setWant(true); setFrame((frameRef.current + (e.key === "ArrowRight" ? 1 : -1) + spin.frames) % spin.frames); } }}
           aria-label={t("catalog.spin.play")}
-          className="absolute left-1/2 top-3 flex h-8 -translate-x-1/2 items-center gap-1.5 rounded-full bg-white/92 pl-2 pr-3 text-[12px] font-semibold text-ink shadow-[0_1px_3px_rgb(0_0_0/0.1)]">
+          className="absolute bottom-2 left-1/2 flex h-8 -translate-x-1/2 items-center gap-1.5 rounded-full bg-white/92 pl-2 pr-3 text-[12px] font-semibold text-ink shadow-[0_1px_3px_rgb(0_0_0/0.1)]">
           <svg viewBox="0 0 24 24" className="size-4" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden>
             <path d="M20 12c0 2.2-3.6 4-8 4s-8-1.8-8-4 3.6-4 8-4c1.6 0 3 .2 4.2.6" /><path d="M14 6.5l2.6 2.1-2.1 2.6" />
           </svg>
