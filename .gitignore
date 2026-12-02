@@ -9,3 +9,4 @@ artifacts/*.tmp
 
 # рабочие копии агентов Claude Code
 .claude/worktrees/
+__pycache__/

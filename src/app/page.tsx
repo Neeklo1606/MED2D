@@ -3,7 +3,7 @@ import { COLORS, formatRub, PRODUCTS } from "@/catalog/data";
 import { getField as t } from "@/content/registry";
 import HeroModel from "@/site/HeroModel";
 import { ButtonLink, Section } from "@/site/ui";
-import ProductImage from "@/shop/ProductImage";
+import ProductImage, { hasProductPhoto } from "@/shop/ProductImage";
 
 export const dynamic = "force-static";
 
@@ -51,7 +51,7 @@ export default function Home() {
           {featured.map((p) => (
             <li key={p.slug}>
               <Link href={`/product/${p.slug}`} className="press press-lg flex h-full flex-col rounded-[var(--radius-card)] border border-line bg-card p-3 transition-colors hover:border-ink/20 md:p-4">
-                <div className="aspect-square rounded-[12px] bg-bg p-3" aria-hidden>
+                <div className={`aspect-square overflow-hidden rounded-[12px] bg-bg ${hasProductPhoto(p.slug, p.colors[0]) ? "" : "p-3"}`} aria-hidden>
                   <ProductImage slug={p.slug} color={p.colors[0]} className="h-full w-full" />
                 </div>
                 <h3 className="mt-3 font-display text-[12px] font-bold uppercase leading-[1.2] md:text-[13px]">{p.title}</h3>

@@ -8,10 +8,13 @@ import { fromQuery, missingSizes, toQuery, total, wornList } from "./look";
 import { DEFAULT_LOOK, useCart, useLook, useToast } from "./store";
 import ProductGallery from "@/shop/ProductGallery";
 import ProductImage from "@/shop/ProductImage";
+import SizeChart from "@/shop/SizeChart";
+import type { SizeAdvice } from "@/catalog/sizes";
 import LookCanvas from "./renderers/LookCanvas";
 import { detectRenderer, type LookRendererHandle } from "./renderers/types";
 import { CONFIGURATOR_3D } from "./flags";
 import { canTryOn } from "./looks";
+import { spinFor } from "./spin";
 
 /** Заглушка на время загрузки 3D-модуля: занимает ровно место сцены, без сдвига вёрстки. */
 function StageLoading() {
@@ -63,6 +66,17 @@ function focusCard(slug: string) {
 
 /** Действия корзины из конфигуратора: обычные функции над сторами, стабильные между рендерами. */
 const toast = (text: string) => useToast.getState().show(text);
+
+/** Подобранный размер ставим всем вещам с размерами: одежде — размер, сабо — по стопе (если ввели). */
+function applySizes(a: SizeAdvice) {
+  const { setSize, setInvalid } = useLook.getState();
+  for (const p of PRODUCTS) {
+    const s = p.slot === "feet" ? a.shoe : a.size;
+    if (s && p.sizes.includes(s)) setSize(p.slug, s);
+  }
+  setInvalid([]);
+  toast(`${t("catalog.size.applied")}: ${a.size}${a.shoe ? `, ${t("catalog.size.shoe").toLowerCase()} ${a.shoe}` : ""}`);
+}
 const addToCart = (items: { slug: string; color: string; size: string | null }[]) => useCart.getState().add(items);
 
 function flag(slots: Slot[]) {
@@ -267,8 +281,10 @@ function Stage({ webgl, stage, desktop }: { webgl: boolean; stage: React.RefObje
 /** Подписи под моделью: в фото — что есть только в 3D и что фото сгенерированы; в 3D — как управлять. */
 function TryOnNotes({ className = "" }: { className?: string }) {
   const three = useLook((s) => CONFIGURATOR_3D && s.mode === "three");
+  const hasSpin = useLook((s) => !!spinFor(s.look));
   return (
     <div data-tryon-notes className={`text-center text-[11.5px] leading-[1.3] text-muted-soft ${className}`}>
+      {hasSpin && !three && <p className="mb-0.5 font-medium text-muted">{t("catalog.spin.hint")}</p>}
       <p>{three ? t("catalog.looks.how3d") : t("catalog.looks.soonList")}</p>
       <p className="mt-0.5 text-[10.5px]">{three ? t("catalog.looks.disclaimer3d") : t("catalog.looks.disclaimer")}</p>
     </div>
@@ -462,6 +478,7 @@ function TotalBlock({ onAdd, onAddAll }: { onAdd: (s: Slot) => void; onAddAll: (
   const look = useLook((s) => s.look);
   // порядок строк как в каталоге (в макете: футболка, верх, брюки, сабо)
   const list = wornList(look).sort((a, b) => PRODUCTS.indexOf(a.product) - PRODUCTS.indexOf(b.product));
+  const [guide, setGuide] = useState(false);
   return (
     <div className="on-accent rounded-[14px] rounded-tr-[32px] bg-accent px-4 pb-4 pt-[22px] text-white lg:rounded-[12px] lg:rounded-tr-[30px] lg:bg-[#0b0b0b] lg:pt-5">
       <div className="flex items-baseline justify-between gap-3">
@@ -473,6 +490,12 @@ function TotalBlock({ onAdd, onAddAll }: { onAdd: (s: Slot) => void; onAddAll: (
       ) : <p className="mt-[18px] text-[14px] text-white/85">{t("catalog.total.empty")}</p>}
       <button type="button" onClick={onAddAll} disabled={!list.length}
         className="mt-[18px] flex h-[33px] w-full items-center justify-center rounded-full bg-white px-4 text-[13.5px] font-semibold text-ink disabled:opacity-60 lg:mt-[19px] lg:h-[30px] lg:text-[13px]">{t("catalog.total.addAll")}</button>
+      <button type="button" onClick={() => setGuide(true)} data-size-open
+        className="mt-2 flex h-[33px] w-full items-center justify-center gap-2 rounded-full border border-white/45 px-4 text-[13.5px] font-semibold text-white lg:h-[30px] lg:text-[13px]">
+        <svg viewBox="0 0 24 24" className="size-4" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden><path d="M3 8h18v8H3zM7 8v3M11 8v4M15 8v3M19 8v4" /></svg>
+        {t("catalog.size.open")}
+      </button>
+      {guide && <SizeChart onClose={() => setGuide(false)} onPick={applySizes} pickLabel={t("catalog.size.applyAll")} />}
     </div>
   );
 }
@@ -510,7 +533,7 @@ export default function Configurator() {
         <section aria-label={t("catalog.stage.gender")} onPointerDownCapture={dismissHint} onWheelCapture={dismissHint}
           className="relative mx-5 mt-[25px] h-[333px] md:mx-10 md:h-[560px]">
           {!desktop && stageEl}
-          <div className="absolute inset-x-0 top-0 z-10"><Controls stage={stage} /></div>
+          <div className="pointer-events-none absolute inset-x-0 top-0 z-10 [&_button]:pointer-events-auto"><Controls stage={stage} /></div>
         </section>
         <TryOnNotes className="mx-5 mt-2 md:mx-10" />
         <section aria-label={t("catalog.card.list")} className="mt-[26px]">

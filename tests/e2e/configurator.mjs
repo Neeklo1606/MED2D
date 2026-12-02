@@ -1,4 +1,5 @@
 // Critical path: configurator (model photo from layers) -> share link -> add look -> cart -> checkout.
+import { readFileSync } from "node:fs";
 import { acceptCookies, assert, canvasShot, imageDiff, newContext, norm, scenario, waitScene, waitToast, watchPage } from "./lib.mjs";
 
 const card = (page, slug) => page.locator(`article[data-card="${slug}"]:visible`);
@@ -46,6 +47,17 @@ async function inViewport(page, loc) {
   const box = await loc.boundingBox();
   const vp = page.viewportSize();
   return !!box && box.x < vp.width && box.x + box.width > 0 && box.y < vp.height && box.y + box.height > 0;
+}
+
+/** Первый образ с 360° (tools/spin/build.py) как query, или null, если видео поворота ещё нет. */
+function spinQuery() {
+  let index = {};
+  try { index = JSON.parse(readFileSync(new URL("../../public/looks/spin/index.json", import.meta.url), "utf8")); } catch { /* нет файла */ }
+  const key = Object.keys(index)[0];
+  if (!key) return null;
+  const [top, bottom, coat] = key.split(".");
+  const sku = (id) => { const [slug, c] = id.split("_"); return `${slug}.${c === "green" ? "darkgreen" : c}`; };
+  return [top !== "none" && `top=${sku(top)}`, bottom !== "none" && `bottom=${sku(bottom)}`, coat && "coat=halat.white"].filter(Boolean).join("&");
 }
 
 /** Outfit built by the scenario; also what the share URL must restore. Только вещи, у которых есть фото-слои. */
@@ -195,6 +207,38 @@ export async function runConfigurator({ browser, base, vpKey, vpDef, results, db
     assert(d > 0.5, `no visible pan (diff ${d.toFixed(2)})`);
     await page.locator('button[aria-label="Отдалить"]:visible').click();
   }, { shot: true });
+
+  await step("360°: drag turns the model, «360°» plays a turn", async () => {
+    const q = spinQuery();
+    if (!q) throw Object.assign(new Error("видео поворота ещё нет (public/looks/spin/index.json пуст)"), { skip: true });
+    const p2 = await ctx.newPage();
+    try {
+      await p2.goto(`${base}/catalog?g=f&${q}`, { waitUntil: "domcontentloaded" });
+      const stage = p2.locator("[data-look-canvas]:visible").first();
+      await stage.locator("[data-spin-play]").waitFor({ timeout: 10000 });
+      assert((await stage.getAttribute("data-frame")) === "0", "starts not from the front");
+      await stage.evaluate((el) => el.scrollIntoView({ block: "center" }));
+      const box = await stage.boundingBox();
+      const cx = box.x + box.width / 2, cy = box.y + box.height / 2;
+      await p2.mouse.move(cx, cy);
+      await p2.mouse.down();
+      for (let i = 1; i <= 10; i++) await p2.mouse.move(cx - i * 14, cy, { steps: 2 });
+      await p2.mouse.up();
+      await p2.waitForFunction(() => {
+        const el = document.querySelector("[data-look-canvas]");
+        return el && el.getAttribute("data-frame") !== "0" && document.querySelector("[data-spin-frame]")?.complete;
+      }, null, { timeout: 15000 });
+      const ok = await p2.locator("[data-spin-frame]").evaluate((el) => el.naturalWidth > 0);
+      assert(ok, "360° frame image not loaded");
+      const btn = stage.locator("[data-spin-play]");
+      await btn.evaluate((el) => el.scrollIntoView({ block: "center" })); // не под закреплённой шапкой
+      await btn.click();
+      await p2.waitForTimeout(3200);
+      assert((await stage.getAttribute("data-frame")) !== null, "no frame after play");
+    } finally {
+      await p2.close();
+    }
+  }, { shot: false });
 
   let shareUrl = "";
   await step("share URL encodes the outfit", async () => {

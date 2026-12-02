@@ -67,7 +67,7 @@ export default function ProductView({ p }: { p: Product }) {
             <div id="size-group" className="scroll-mt-24">
               <div className="flex items-center justify-between gap-3">
                 <p className="text-sm text-muted">{t("catalog.card.size")}{size ? <>: <span className="font-semibold text-ink">{size}</span></> : ""}</p>
-                <button type="button" onClick={() => setChart(true)} className="-my-3 flex min-h-11 items-center text-sm underline decoration-line underline-offset-[3px] hover:decoration-ink">{t("catalog.card.sizeChart")}</button>
+                <button type="button" onClick={() => setChart(true)} className="-my-3 flex min-h-11 items-center text-sm underline decoration-line underline-offset-[3px] hover:decoration-ink">{t("catalog.size.open")}</button>
               </div>
               <div role="radiogroup" aria-label={t("catalog.card.size")} className="mt-2 flex flex-wrap gap-1.5">
                 {p.sizes.map((s) => (
@@ -102,7 +102,10 @@ export default function ProductView({ p }: { p: Product }) {
           <button type="button" onClick={addToCart} className="min-h-11 shrink-0 rounded-full bg-accent px-6 text-[15px] font-semibold text-white">{t("product.buy.add")}</button>
         </div>
       )}
-      {chart && <SizeChart onClose={() => setChart(false)} />}
+      {chart && (
+        <SizeChart onClose={() => setChart(false)} shoes={p.slot === "feet"} shoesOnly={p.slot === "feet"}
+          onPick={(a) => { const s = p.slot === "feet" ? a.shoe : a.size; if (s && p.sizes.includes(s)) { setSize(s); setNeedSize(false); } }} />
+      )}
     </div>
   );
 }

@@ -1,8 +1,9 @@
 "use client";
-import { forwardRef, useCallback, useEffect, useImperativeHandle, useRef, useState } from "react";
+import { forwardRef, useCallback, useEffect, useImperativeHandle, useMemo, useRef, useState } from "react";
 import { getField as t } from "@/content/registry";
 import type { Look } from "../look";
 import { ALL_LAYER_URLS, BASE_SRC, BASE_SRCSET, layerStack } from "../looks";
+import { frameUrl, spinFor } from "../spin";
 import type { LookRendererHandle } from "./types";
 
 /**
@@ -35,6 +36,26 @@ function preloadAll() {
   warmed = true;
   const idle = (cb: () => void) => ("requestIdleCallback" in window ? window.requestIdleCallback(cb, { timeout: 1200 }) : setTimeout(cb, 200));
   idle(() => { for (const u of ALL_LAYER_URLS) void decode(u); });
+}
+
+/** Кадры 360° образа: декодируются заранее; progress 0..1, loaded — какие кадры готовы. */
+function useSpinFrames(spin: { key: string; frames: number; v: number } | null, start: boolean) {
+  const [state, setState] = useState<{ key: string; ready: Set<number> }>({ key: "", ready: new Set() });
+  const key = spin?.key ?? "";
+  useEffect(() => {
+    if (!spin || !start) return;
+    let alive = true;
+    // кадры по порядку от фронтального в обе стороны: первые повороты готовы раньше
+    const order = Array.from({ length: spin.frames }, (_, i) => i).sort((a, b) => Math.min(a, spin.frames - a) - Math.min(b, spin.frames - b));
+    for (const i of order) {
+      void decode(frameUrl(spin.key, i, spin.v)).then(() => {
+        if (alive) setState((st) => ({ key: spin.key, ready: new Set(st.key === spin.key ? st.ready : []).add(i) }));
+      });
+    }
+    return () => { alive = false; };
+  }, [spin, start]);
+  const ready = state.key === key ? state.ready : new Set<number>();
+  return { ready, progress: spin ? ready.size / spin.frames : 0 };
 }
 
 /**
@@ -78,6 +99,53 @@ const LookCanvas = forwardRef<LookRendererHandle, LookCanvasProps>(function Look
 
   useEffect(() => { preloadAll(); }, []);
 
+  /* ---------- 360°: кадры видео поворота (если есть для образа) ---------- */
+  const spinDef = spinFor(look);
+  const spinKeyStr = spinDef?.key ?? "";
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const spin = useMemo(() => spinDef, [spinKeyStr]);
+  const [want, setWant] = useState(false);
+  const { ready, progress } = useSpinFrames(spin, want);
+  const [frame, setFrameRaw] = useState(0);
+  const frameRef = useRef(0);
+  const setFrame = (f: number) => { frameRef.current = f; setFrameRaw(f); };
+  // новый образ — снова спереди (на фото видно смену вещи)
+  const [shownKey, setShownKey] = useState(spinKeyStr);
+  if (shownKey !== spinKeyStr) { setShownKey(spinKeyStr); setFrameRaw(0); }
+  useEffect(() => { frameRef.current = frame; }, [frame]);
+  useEffect(() => {
+    if (!spin) return;
+    // кадры качаем в простое после слоёв, а при касании модели — сразу
+    const id = setTimeout(() => setWant(true), 1500);
+    return () => clearTimeout(id);
+  }, [spin]);
+  // показываем ближайший готовый кадр (пока догружаются остальные)
+  const shownFrame = (() => {
+    if (!spin || frame === 0) return 0;
+    if (ready.has(frame)) return frame;
+    for (let d = 1; d < spin.frames; d++) {
+      const a = (frame - d + spin.frames) % spin.frames, b = (frame + d) % spin.frames;
+      if (ready.has(a)) return a;
+      if (ready.has(b)) return b;
+    }
+    return 0;
+  })();
+  const playing = useRef(0);
+  const play = () => {
+    if (!spin) return;
+    setWant(true);
+    cancelAnimationFrame(playing.current);
+    const t0 = performance.now(), from = frameRef.current, dur = 2600;
+    const step = (now: number) => {
+      const k = Math.min(1, (now - t0) / dur);
+      const e = k < 0.5 ? 2 * k * k : 1 - (-2 * k + 2) ** 2 / 2;
+      setFrame(Math.round(from + e * spin.frames) % spin.frames);
+      if (k < 1) playing.current = requestAnimationFrame(step);
+    };
+    playing.current = requestAnimationFrame(step);
+  };
+  useEffect(() => () => cancelAnimationFrame(playing.current), []);
+
   /* ---------- приближение и перетаскивание ---------- */
   const box = useRef<HTMLDivElement>(null);
   const [zoom, setZoomRaw] = useState(1);
@@ -97,28 +165,29 @@ const LookCanvas = forwardRef<LookRendererHandle, LookCanvasProps>(function Look
     setZoomRaw(nz);
     setPan(clamp(p, nz));
   };
-  const reset = () => { setZoomRaw(1); setPan({ x: 0, y: 0 }); };
+  const reset = () => { setZoomRaw(1); setPan({ x: 0, y: 0 }); setFrame(0); };
 
   useImperativeHandle(ref, () => ({
     zoomIn: () => setZoom(zoomRef.current + STEP),
     zoomOut: () => setZoom(zoomRef.current - STEP),
     reset,
     focus: () => reset(),
-    rotate: () => {},
+    rotate: (deg: number) => { if (spin) setFrame((((frameRef.current + Math.round((deg / 360) * spin.frames)) % spin.frames) + spin.frames) % spin.frames); },
   }));
 
   const pointers = useRef(new Map<number, { x: number; y: number }>());
-  const g = useRef<{ dist: number; zoom: number; pan: { x: number; y: number }; start: { x: number; y: number }; moved: boolean } | null>(null);
+  const g = useRef<{ dist: number; zoom: number; pan: { x: number; y: number }; start: { x: number; y: number }; moved: boolean; frame: number } | null>(null);
   const lastTap = useRef<{ t: number; x: number; y: number } | null>(null);
   const begin = () => {
     const ps = [...pointers.current.values()];
     g.current = ps.length
-      ? { dist: ps.length > 1 ? Math.hypot(ps[0].x - ps[1].x, ps[0].y - ps[1].y) : 0, zoom: zoomRef.current, pan: panRef.current, start: ps[0], moved: g.current?.moved ?? false }
+      ? { dist: ps.length > 1 ? Math.hypot(ps[0].x - ps[1].x, ps[0].y - ps[1].y) : 0, zoom: zoomRef.current, pan: panRef.current, start: ps[0], moved: g.current?.moved ?? false, frame: frameRef.current }
       : null;
   };
   const onDown = (e: React.PointerEvent) => {
     // без приближения не перехватываем касание: страница прокручивается пальцем как обычно
-    if (zoomRef.current === 1 && e.pointerType !== "touch" && pointers.current.size === 0) { lastTapCheck(e); return; }
+    if (spin) { setWant(true); cancelAnimationFrame(playing.current); }
+    if (zoomRef.current === 1 && e.pointerType !== "touch" && pointers.current.size === 0 && !spin) { lastTapCheck(e); return; }
     (e.currentTarget as Element).setPointerCapture?.(e.pointerId);
     pointers.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
     begin();
@@ -139,6 +208,11 @@ const LookCanvas = forwardRef<LookRendererHandle, LookCanvasProps>(function Look
     if (ps.length > 1 && s.dist > 0) {
       s.moved = true;
       setZoom((s.zoom * Math.hypot(ps[0].x - ps[1].x, ps[0].y - ps[1].y)) / s.dist, s.pan);
+    } else if (spin && zoomRef.current === 1) {
+      // 360°: ширина сцены перетаскиванием = пол-оборота
+      const step = (box.current?.clientWidth ?? 300) / (spin.frames / 2);
+      const n = spin.frames;
+      setFrame((((s.frame - Math.round((ps[0].x - s.start.x) / step)) % n) + n) % n);
     } else if (zoomRef.current > 1) {
       setPan(clamp({ x: s.pan.x + (ps[0].x - s.start.x) / zoomRef.current, y: s.pan.y + (ps[0].y - s.start.y) / zoomRef.current }, zoomRef.current));
     }
@@ -168,9 +242,9 @@ const LookCanvas = forwardRef<LookRendererHandle, LookCanvasProps>(function Look
   const img = "absolute inset-0 h-full w-full object-contain";
   const note = stack.genderFallback ? t("catalog.looks.maleSoon") : stack.missing.length ? t("catalog.looks.colorSoon") : null;
   return (
-    <div ref={box} data-look-canvas data-zoom={zoom.toFixed(2)}
+    <div ref={box} data-look-canvas data-zoom={zoom.toFixed(2)} data-spin={spinKeyStr} data-frame={shownFrame}
       data-bottom={layers.bottom.on ? layers.bottom.srcs.at(-1) : ""} data-top={layers.top.on ? layers.top.srcs.at(-1) : ""} data-coat={layers.coat.on ? layers.coat.srcs.at(-1) : ""}
-      className={`relative mx-auto aspect-[3/4] h-[min(100cqh,calc(100cqw*4/3))] select-none overflow-hidden rounded-[16px] bg-[#e9e9e7] ${zoom > 1 ? `touch-none ${dragging ? "cursor-grabbing" : "cursor-grab"}` : "touch-pan-y"}`}
+      className={`relative mx-auto aspect-[3/4] h-[min(100cqh,calc(100cqw*4/3))] select-none overflow-hidden rounded-[16px] bg-[#e9e9e7] ${zoom > 1 ? `touch-none ${dragging ? "cursor-grabbing" : "cursor-grab"}` : `touch-pan-y ${spin ? (dragging ? "cursor-grabbing" : "cursor-grab") : ""}`}`}
       onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp}>
       <div role="img" aria-label={label}
         className={`absolute inset-0 ${dragging ? "" : "transition-transform duration-200 ease-out motion-reduce:transition-none"}`}
@@ -190,7 +264,23 @@ const LookCanvas = forwardRef<LookRendererHandle, LookCanvasProps>(function Look
             </div>
           );
         })}
+        {spin && shownFrame > 0 && (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={frameUrl(spin.key, shownFrame, spin.v)} alt="" aria-hidden draggable={false} width={spin.w} height={spin.h} data-spin-frame className={`${img} bg-[#e9e9e7]`} />
+        )}
       </div>
+      {spin && (
+        <button type="button" data-spin-play onClick={play} onPointerDown={(e) => e.stopPropagation()}
+          onKeyDown={(e) => { if (e.key === "ArrowLeft" || e.key === "ArrowRight") { e.preventDefault(); setWant(true); setFrame((frameRef.current + (e.key === "ArrowRight" ? 1 : -1) + spin.frames) % spin.frames); } }}
+          aria-label={t("catalog.spin.play")}
+          className="absolute left-1/2 top-3 flex h-8 -translate-x-1/2 items-center gap-1.5 rounded-full bg-white/92 pl-2 pr-3 text-[12px] font-semibold text-ink shadow-[0_1px_3px_rgb(0_0_0/0.1)]">
+          <svg viewBox="0 0 24 24" className="size-4" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden>
+            <path d="M20 12c0 2.2-3.6 4-8 4s-8-1.8-8-4 3.6-4 8-4c1.6 0 3 .2 4.2.6" /><path d="M14 6.5l2.6 2.1-2.1 2.6" />
+          </svg>
+          360°
+          {want && progress < 1 && <span className="ml-0.5 tabular-nums text-muted">{Math.round(progress * 100)}%</span>}
+        </button>
+      )}
       {note && (
         <p role="status" data-look-soon
           className="pointer-events-none absolute inset-x-0 bottom-3 mx-auto w-fit max-w-[calc(100%-24px)] rounded-full bg-white/92 px-3 py-1.5 text-center text-[11.5px] leading-tight text-[#5c5c5c] shadow-[0_1px_3px_rgb(0_0_0/0.08)]">

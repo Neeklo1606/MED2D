@@ -3,41 +3,39 @@ import { useRef, useState } from "react";
 import { COLORS, type Product } from "@/catalog/data";
 import { getField as t } from "@/content/registry";
 import type { Look } from "@/configurator/look";
-import { PhotoFigure, type Part } from "@/configurator/renderers/PhotoRenderer";
-import ProductImage from "./ProductImage";
-
-/** Вещи, снятые на фото-модели: показываем реальное фото с перекраской в выбранный цвет. */
-const ON_PHOTO: Record<string, Part> = { anorak: "top", joggers: "bottom", sabo: "feet" };
-/** Кадр фото (доли высоты листа) для крупного плана вещи. */
-const FRAME: Record<Part, { y0: number; y1: number }> = { top: { y0: 0.16, y1: 0.53 }, bottom: { y0: 0.44, y1: 0.96 }, feet: { y0: 0.84, y1: 1 } };
+import { BASE_SRC, BASE_SRCSET, layerStack } from "@/configurator/looks";
+import ProductImage, { hasProductPhoto } from "./ProductImage";
 
 type Slide = { key: string; label: string; node: React.ReactNode };
 
-function Crop({ look, view, part }: { look: Look; view: "front" | "back"; part: Part }) {
-  const f = FRAME[part];
-  const k = 1 / (f.y1 - f.y0);
+/** Вещь на фото-модели примерочной: база + слой вещи (те же файлы, что в конфигураторе). */
+function OnModel({ slug, color, slot }: { slug: string; color: string; slot: Product["slot"] }) {
+  const look: Look = { gender: "f", slots: { [slot]: { slug, color, size: null } } };
+  const st = layerStack(look);
+  const layer = st.bottom ?? st.top ?? st.coat;
+  if (!layer) return null;
+  const img = "absolute inset-0 h-full w-full object-contain";
   return (
-    <div className="absolute inset-0 overflow-hidden">
-      <div className="absolute left-1/2 -translate-x-1/2" style={{ height: `${k * 100}%`, top: `${-f.y0 * k * 100}%` }}>
-        <PhotoFigure look={look} view={view} only={part} />
-      </div>
+    <div className="absolute inset-0 bg-[#e9e9e7]">
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src={BASE_SRC} srcSet={BASE_SRCSET} sizes="(min-width: 1024px) 560px, 100vw" alt="" draggable={false} className={img} />
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src={layer} alt="" draggable={false} loading="lazy" className={img} />
     </div>
   );
 }
 
-/** Галерея карточки товара: обычные фото, без 3D. Листается пальцем, точки и стрелки внизу. */
+/** Галерея карточки товара: фото вещи на модели (крупно и целиком). Листается пальцем, точки и стрелки внизу. */
 export default function ProductGallery({ p, color, className = "" }: { p: Product; color: string; className?: string }) {
-  const part = ON_PHOTO[p.slug];
-  const look: Look = { gender: "f", slots: { [p.slot]: { slug: p.slug, color, size: null } } };
+  const photo = hasProductPhoto(p.slug, color);
+  const onModel = layerStack({ gender: "f", slots: { [p.slot]: { slug: p.slug, color, size: null } } });
+  const hasLayer = !!(onModel.bottom ?? onModel.top ?? onModel.coat);
+  const part = photo;
   const name = `${p.title}, ${COLORS[color]?.name}`;
-  const slides: Slide[] = part
-    ? [
-        { key: "front", label: t("product.gallery.front"), node: <Crop look={look} view="front" part={part} /> },
-        { key: "back", label: t("product.gallery.back"), node: <Crop look={look} view="back" part={part} /> },
-        { key: "model", label: t("product.gallery.onModel"), node: <div className="absolute inset-0 flex justify-center pt-3"><PhotoFigure look={look} view="front" only={part} /></div> },
-        { key: "item", label: t("product.gallery.item"), node: <ProductImage slug={p.slug} color={color} className="absolute inset-6" /> },
-      ]
-    : [{ key: "item", label: t("product.gallery.item"), node: <ProductImage slug={p.slug} color={color} className="absolute inset-6" /> }];
+  const slides: Slide[] = [
+    { key: "item", label: t("product.gallery.item"), node: <ProductImage slug={p.slug} color={color} className={photo ? "absolute inset-0" : "absolute inset-6"} /> },
+    ...(hasLayer ? [{ key: "model", label: t("product.gallery.onModel"), node: <OnModel slug={p.slug} color={color} slot={p.slot} /> }] : []),
+  ];
   const rail = useRef<HTMLDivElement>(null);
   const [i, setI] = useState(0);
   const go = (n: number) => {

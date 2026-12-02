@@ -1,3 +1,4 @@
+import { chartTable, SIZE_CHART_NOTE } from "@/catalog/sizes";
 import { sql } from "drizzle-orm";
 import { COLORS, PRODUCTS } from "@/catalog/data";
 import { db, schema } from "./index";
@@ -6,11 +7,13 @@ import { db, schema } from "./index";
 export async function seed() {
   await db.insert(schema.color).values(Object.entries(COLORS).map(([slug, c]) => ({ slug, name: c.name, hex: c.hex })))
     .onConflictDoUpdate({ target: schema.color.slug, set: { name: sql`excluded.name`, hex: sql`excluded.hex` } });
+  // сетка из src/catalog/sizes.ts (примерная); пока нет админки, сиды держат таблицу в БД актуальной
   const [chart] = await db.select().from(schema.sizeChart).limit(1);
+  if (chart) await db.update(schema.sizeChart).set({ table: chartTable(), hint: SIZE_CHART_NOTE }).where(sql`${schema.sizeChart.id} = ${chart.id}`);
   const chartId = chart?.id ?? (await db.insert(schema.sizeChart).values({
     title: "Одежда унисекс",
-    table: [["Размер", "Грудь, см", "Бёдра, см"], ["XS", "84-88", "88-92"], ["S", "88-92", "92-96"], ["M", "92-100", "96-104"], ["L", "100-108", "104-112"], ["XL", "108-116", "112-120"]],
-    hint: "Значения предварительные, уточняются у фабрики.",
+    table: chartTable(),
+    hint: SIZE_CHART_NOTE,
   }).returning())[0].id;
 
   for (const [i, p] of PRODUCTS.entries()) {
