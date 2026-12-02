@@ -2,21 +2,21 @@
   "base": "https://med.neeklo.ru",
   "readonly": true,
   "db": "ok",
-  "at": "2026-12-02T15:37:31.999Z",
+  "at": "2026-12-02T20:06:17.201Z",
   "rows": [
     {
       "vp": "375",
       "group": "configurator",
       "name": "open /catalog and accept cookies",
       "status": "pass",
-      "ms": 3775
+      "ms": 1298
     },
     {
       "vp": "375",
       "group": "configurator",
       "name": "model photo renders (non-blank pixels)",
       "status": "pass",
-      "ms": 980,
+      "ms": 1646,
       "screenshot": "/home/user/MED2D/artifacts/qa/med.neeklo.ru/375-configurator-model-photo-renders-non-blank-pixels.png"
     },
     {
@@ -24,28 +24,28 @@
       "group": "configurator",
       "name": "change top colour (model recoloured)",
       "status": "pass",
-      "ms": 757
+      "ms": 847
     },
     {
       "vp": "375",
       "group": "configurator",
       "name": "wear top (t-shirt replaces anorak)",
       "status": "pass",
-      "ms": 1107
+      "ms": 1175
     },
     {
       "vp": "375",
       "group": "configurator",
       "name": "wear trousers, colour + size",
       "status": "pass",
-      "ms": 1041
+      "ms": 1084
     },
     {
       "vp": "375",
       "group": "configurator",
       "name": "wear coat + size (coat drawn over the top)",
       "status": "pass",
-      "ms": 1125,
+      "ms": 1193,
       "screenshot": "/home/user/MED2D/artifacts/qa/med.neeklo.ru/375-configurator-wear-coat-size-coat-drawn-over-the-top.png"
     },
     {
@@ -53,28 +53,28 @@
       "group": "configurator",
       "name": "fast switching settles on one whole frame",
       "status": "pass",
-      "ms": 427
+      "ms": 373
     },
     {
       "vp": "375",
       "group": "configurator",
       "name": "items without photo layers are «Скоро»",
       "status": "pass",
-      "ms": 9
+      "ms": 8
     },
     {
       "vp": "375",
       "group": "configurator",
       "name": "ИТОГО lists the outfit and sums prices (5 200 ₽)",
       "status": "pass",
-      "ms": 26
+      "ms": 29
     },
     {
       "vp": "375",
       "group": "configurator",
       "name": "switch Ж -> М keeps the outfit",
       "status": "pass",
-      "ms": 1220,
+      "ms": 1237,
       "screenshot": "/home/user/MED2D/artifacts/qa/med.neeklo.ru/375-configurator-switch-ж-м-keeps-the-outfit.png"
     },
     {
@@ -82,21 +82,21 @@
       "group": "configurator",
       "name": "zoom + changes the view",
       "status": "pass",
-      "ms": 715
+      "ms": 801
     },
     {
       "vp": "375",
       "group": "configurator",
       "name": "zoom − changes the view",
       "status": "pass",
-      "ms": 751
+      "ms": 761
     },
     {
       "vp": "375",
       "group": "configurator",
       "name": "zoomed photo pans by drag",
       "status": "pass",
-      "ms": 1763,
+      "ms": 1832,
       "screenshot": "/home/user/MED2D/artifacts/qa/med.neeklo.ru/375-configurator-zoomed-photo-pans-by-drag.png"
     },
     {
@@ -104,14 +104,21 @@
       "group": "configurator",
       "name": "360°: drag turns the model, «360°» plays a turn",
       "status": "pass",
-      "ms": 4929
+      "ms": 4872
     },
     {
       "vp": "375",
       "group": "configurator",
-      "name": "360°: look without a turn offers «выбрать образ», picking one brings 360° back",
+      "name": "360°: on first visit the model makes one turn by itself",
       "status": "pass",
-      "ms": 2925
+      "ms": 3832
+    },
+    {
+      "vp": "375",
+      "group": "configurator",
+      "name": "360°: look without a turn has a dimmed «360°» that explains «скоро»",
+      "status": "pass",
+      "ms": 2440
     },
     {
       "vp": "375",
@@ -125,14 +132,14 @@
       "group": "configurator",
       "name": "share URL round-trip (fresh tab restores outfit)",
       "status": "pass",
-      "ms": 1932
+      "ms": 1840
     },
     {
       "vp": "375",
       "group": "configurator",
       "name": "«Снять всё» empties the look, model stays",
       "status": "pass",
-      "ms": 945,
+      "ms": 954,
       "screenshot": "/home/user/MED2D/artifacts/qa/med.neeklo.ru/375-configurator-снять-всё-empties-the-look-model-stays.png"
     },
     {
@@ -140,14 +147,14 @@
       "group": "configurator",
       "name": "reload after «Снять всё» keeps the empty look",
       "status": "pass",
-      "ms": 2292
+      "ms": 2265
     },
     {
       "vp": "375",
       "group": "configurator",
       "name": "«Добавить весь образ» with missing size: error on card",
       "status": "pass",
-      "ms": 1293,
+      "ms": 1342,
       "screenshot": "/home/user/MED2D/artifacts/qa/med.neeklo.ru/375-configurator-добавить-весь-образ-with-missing-size-error-on-card.png"
     },
     {
@@ -155,28 +162,28 @@
       "group": "configurator",
       "name": "missing size: keyboard focus moves to the size group",
       "status": "pass",
-      "ms": 19
+      "ms": 7
     },
     {
       "vp": "375",
       "group": "configurator",
       "name": "fix size, add whole look",
       "status": "pass",
-      "ms": 110
+      "ms": 71
     },
     {
       "vp": "375",
       "group": "configurator",
       "name": "header cart counter shows 2",
       "status": "pass",
-      "ms": 252
+      "ms": 286
     },
     {
       "vp": "375",
       "group": "configurator",
       "name": "cart shows 2 lines with product images",
       "status": "pass",
-      "ms": 191,
+      "ms": 143,
       "screenshot": "/home/user/MED2D/artifacts/qa/med.neeklo.ru/375-configurator-cart-shows-2-lines-with-product-images.png"
     },
     {
@@ -184,28 +191,28 @@
       "group": "configurator",
       "name": "cart: change colour",
       "status": "pass",
-      "ms": 253
+      "ms": 240
     },
     {
       "vp": "375",
       "group": "configurator",
       "name": "cart: change size",
       "status": "pass",
-      "ms": 225
+      "ms": 232
     },
     {
       "vp": "375",
       "group": "configurator",
       "name": "cart: change quantity",
       "status": "pass",
-      "ms": 302
+      "ms": 301
     },
     {
       "vp": "375",
       "group": "configurator",
       "name": "cart: server prices and checkout enabled",
       "status": "pass",
-      "ms": 362,
+      "ms": 366,
       "screenshot": "/home/user/MED2D/artifacts/qa/med.neeklo.ru/375-configurator-cart-server-prices-and-checkout-enabled.png"
     },
     {
@@ -213,21 +220,21 @@
       "group": "configurator",
       "name": "cart survives reload",
       "status": "pass",
-      "ms": 280
+      "ms": 263
     },
     {
       "vp": "375",
       "group": "configurator",
       "name": "open checkout",
       "status": "pass",
-      "ms": 873
+      "ms": 982
     },
     {
       "vp": "375",
       "group": "configurator",
       "name": "checkout: empty submit shows field errors and focuses first",
       "status": "pass",
-      "ms": 383,
+      "ms": 350,
       "screenshot": "/home/user/MED2D/artifacts/qa/med.neeklo.ru/375-configurator-checkout-empty-submit-shows-field-errors-and-focuses-first.png"
     },
     {
@@ -235,21 +242,21 @@
       "group": "configurator",
       "name": "checkout: invalid phone/email messages",
       "status": "pass",
-      "ms": 63
+      "ms": 46
     },
     {
       "vp": "375",
       "group": "configurator",
       "name": "checkout: valid data clears errors",
       "status": "pass",
-      "ms": 313
+      "ms": 291
     },
     {
       "vp": "375",
       "group": "configurator",
       "name": "checkout: submit",
       "status": "skip",
-      "ms": 1,
+      "ms": 0,
       "error": "read-only target"
     },
     {
@@ -264,14 +271,14 @@
       "group": "configurator",
       "name": "open /catalog and accept cookies",
       "status": "pass",
-      "ms": 1834
+      "ms": 1821
     },
     {
       "vp": "1440",
       "group": "configurator",
       "name": "model photo renders (non-blank pixels)",
       "status": "pass",
-      "ms": 1487,
+      "ms": 969,
       "screenshot": "/home/user/MED2D/artifacts/qa/med.neeklo.ru/1440-configurator-model-photo-renders-non-blank-pixels.png"
     },
     {
@@ -279,28 +286,28 @@
       "group": "configurator",
       "name": "change top colour (model recoloured)",
       "status": "pass",
-      "ms": 749
+      "ms": 787
     },
     {
       "vp": "1440",
       "group": "configurator",
       "name": "wear top (t-shirt replaces anorak)",
       "status": "pass",
-      "ms": 1084
+      "ms": 1168
     },
     {
       "vp": "1440",
       "group": "configurator",
       "name": "wear trousers, colour + size",
       "status": "pass",
-      "ms": 1071
+      "ms": 1094
     },
     {
       "vp": "1440",
       "group": "configurator",
       "name": "wear coat + size (coat drawn over the top)",
       "status": "pass",
-      "ms": 1145,
+      "ms": 1157,
       "screenshot": "/home/user/MED2D/artifacts/qa/med.neeklo.ru/1440-configurator-wear-coat-size-coat-drawn-over-the-top.png"
     },
     {
@@ -308,28 +315,28 @@
       "group": "configurator",
       "name": "fast switching settles on one whole frame",
       "status": "pass",
-      "ms": 370
+      "ms": 386
     },
     {
       "vp": "1440",
       "group": "configurator",
       "name": "items without photo layers are «Скоро»",
       "status": "pass",
-      "ms": 7
+      "ms": 9
     },
     {
       "vp": "1440",
       "group": "configurator",
       "name": "ИТОГО lists the outfit and sums prices (5 200 ₽)",
       "status": "pass",
-      "ms": 21
+      "ms": 34
     },
     {
       "vp": "1440",
       "group": "configurator",
       "name": "switch Ж -> М keeps the outfit",
       "status": "pass",
-      "ms": 1165,
+      "ms": 1286,
       "screenshot": "/home/user/MED2D/artifacts/qa/med.neeklo.ru/1440-configurator-switch-ж-м-keeps-the-outfit.png"
     },
     {
@@ -337,28 +344,28 @@
       "group": "configurator",
       "name": "switch М -> Ж keeps the outfit",
       "status": "pass",
-      "ms": 1037
+      "ms": 1069
     },
     {
       "vp": "1440",
       "group": "configurator",
       "name": "zoom + changes the view",
       "status": "pass",
-      "ms": 760
+      "ms": 782
     },
     {
       "vp": "1440",
       "group": "configurator",
       "name": "zoom − changes the view",
       "status": "pass",
-      "ms": 788
+      "ms": 790
     },
     {
       "vp": "1440",
       "group": "configurator",
       "name": "zoomed photo pans by drag",
       "status": "pass",
-      "ms": 1805,
+      "ms": 1857,
       "screenshot": "/home/user/MED2D/artifacts/qa/med.neeklo.ru/1440-configurator-zoomed-photo-pans-by-drag.png"
     },
     {
@@ -366,14 +373,21 @@
       "group": "configurator",
       "name": "360°: drag turns the model, «360°» plays a turn",
       "status": "pass",
-      "ms": 5034
+      "ms": 4814
     },
     {
       "vp": "1440",
       "group": "configurator",
-      "name": "360°: look without a turn offers «выбрать образ», picking one brings 360° back",
+      "name": "360°: on first visit the model makes one turn by itself",
       "status": "pass",
-      "ms": 3037
+      "ms": 3903
+    },
+    {
+      "vp": "1440",
+      "group": "configurator",
+      "name": "360°: look without a turn has a dimmed «360°» that explains «скоро»",
+      "status": "pass",
+      "ms": 2876
     },
     {
       "vp": "1440",
@@ -387,14 +401,14 @@
       "group": "configurator",
       "name": "share URL round-trip (fresh tab restores outfit)",
       "status": "pass",
-      "ms": 1923
+      "ms": 1393
     },
     {
       "vp": "1440",
       "group": "configurator",
       "name": "«Снять всё» empties the look, model stays",
       "status": "pass",
-      "ms": 935,
+      "ms": 950,
       "screenshot": "/home/user/MED2D/artifacts/qa/med.neeklo.ru/1440-configurator-снять-всё-empties-the-look-model-stays.png"
     },
     {
@@ -402,14 +416,14 @@
       "group": "configurator",
       "name": "reload after «Снять всё» keeps the empty look",
       "status": "pass",
-      "ms": 2256
+      "ms": 2305
     },
     {
       "vp": "1440",
       "group": "configurator",
       "name": "«Добавить весь образ» with missing size: error on card",
       "status": "pass",
-      "ms": 1443,
+      "ms": 1266,
       "screenshot": "/home/user/MED2D/artifacts/qa/med.neeklo.ru/1440-configurator-добавить-весь-образ-with-missing-size-error-on-card.png"
     },
     {
@@ -417,28 +431,28 @@
       "group": "configurator",
       "name": "missing size: keyboard focus moves to the size group",
       "status": "pass",
-      "ms": 7
+      "ms": 6
     },
     {
       "vp": "1440",
       "group": "configurator",
       "name": "fix size, add whole look",
       "status": "pass",
-      "ms": 104
+      "ms": 91
     },
     {
       "vp": "1440",
       "group": "configurator",
       "name": "header cart counter shows 2",
       "status": "pass",
-      "ms": 141
+      "ms": 114
     },
     {
       "vp": "1440",
       "group": "configurator",
       "name": "cart shows 2 lines with product images",
       "status": "pass",
-      "ms": 134,
+      "ms": 113,
       "screenshot": "/home/user/MED2D/artifacts/qa/med.neeklo.ru/1440-configurator-cart-shows-2-lines-with-product-images.png"
     },
     {
@@ -446,28 +460,28 @@
       "group": "configurator",
       "name": "cart: change colour",
       "status": "pass",
-      "ms": 247
+      "ms": 245
     },
     {
       "vp": "1440",
       "group": "configurator",
       "name": "cart: change size",
       "status": "pass",
-      "ms": 225
+      "ms": 228
     },
     {
       "vp": "1440",
       "group": "configurator",
       "name": "cart: change quantity",
       "status": "pass",
-      "ms": 234
+      "ms": 235
     },
     {
       "vp": "1440",
       "group": "configurator",
       "name": "cart: server prices and checkout enabled",
       "status": "pass",
-      "ms": 342,
+      "ms": 339,
       "screenshot": "/home/user/MED2D/artifacts/qa/med.neeklo.ru/1440-configurator-cart-server-prices-and-checkout-enabled.png"
     },
     {
@@ -475,21 +489,21 @@
       "group": "configurator",
       "name": "cart survives reload",
       "status": "pass",
-      "ms": 291
+      "ms": 253
     },
     {
       "vp": "1440",
       "group": "configurator",
       "name": "open checkout",
       "status": "pass",
-      "ms": 911
+      "ms": 896
     },
     {
       "vp": "1440",
       "group": "configurator",
       "name": "checkout: empty submit shows field errors and focuses first",
       "status": "pass",
-      "ms": 382,
+      "ms": 342,
       "screenshot": "/home/user/MED2D/artifacts/qa/med.neeklo.ru/1440-configurator-checkout-empty-submit-shows-field-errors-and-focuses-first.png"
     },
     {
@@ -497,14 +511,14 @@
       "group": "configurator",
       "name": "checkout: invalid phone/email messages",
       "status": "pass",
-      "ms": 55
+      "ms": 54
     },
     {
       "vp": "1440",
       "group": "configurator",
       "name": "checkout: valid data clears errors",
       "status": "pass",
-      "ms": 285
+      "ms": 287
     },
     {
       "vp": "1440",
