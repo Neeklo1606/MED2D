@@ -1,4 +1,4 @@
-// Critical path: configurator (3D from photos) -> share link -> add look -> cart -> checkout.
+// Critical path: configurator (model photo from layers) -> share link -> add look -> cart -> checkout.
 import { acceptCookies, assert, canvasShot, imageDiff, newContext, norm, scenario, waitScene, waitToast, watchPage } from "./lib.mjs";
 
 const card = (page, slug) => page.locator(`article[data-card="${slug}"]:visible`);
@@ -54,7 +54,6 @@ const OUTFIT = [
   { slug: "joggers", color: "тёмно-синий", size: "L", q: "bottom=joggers.navy.L" },
   { slug: "halat", color: "белый", size: "M", q: "coat=halat.white.M" },
 ];
-const reliefReady = (page) => page.locator("[data-three-ready='1']:visible").first().waitFor({ timeout: 45000 });
 
 async function verifyOutfit(page) {
   for (const o of OUTFIT) {
@@ -81,17 +80,16 @@ export async function runConfigurator({ browser, base, vpKey, vpDef, results, db
   let before;
 
   await step("open /catalog and accept cookies", async () => {
-    // примерочная по умолчанию на фото; этот сценарий проверяет 3D-режим из тех же фото (ссылка ?v=3d)
-    const r = await page.goto(`${base}/catalog?g=f&top=anorak.pink&bottom=joggers.pink&v=3d`, { waitUntil: "domcontentloaded" });
+    // примерочная: фото модели из слоёв, вещи и цвета меняют слои
+    const r = await page.goto(`${base}/catalog?g=f&top=anorak.pink&bottom=joggers.pink`, { waitUntil: "domcontentloaded" });
     assert(r.status() === 200, `status ${r.status()}`);
     await acceptCookies(page);
   }, { fatal: true });
 
-  await step("3D canvas renders (non-blank pixels)", async () => {
-    await reliefReady(page);
+  await step("model photo renders (non-blank pixels)", async () => {
     before = await waitScene(page, browser);
     const st = await canvasShot(page, browser);
-    assert(st.nonBlank > 0.03, `canvas looks blank: ${(st.nonBlank * 100).toFixed(2)}% non-background pixels`);
+    assert(st.nonBlank > 0.03, `model looks blank: ${(st.nonBlank * 100).toFixed(2)}% non-background pixels`);
   }, { fatal: true, shot: true });
 
   await step("change top colour (model recoloured)", async () => {
@@ -150,7 +148,6 @@ export async function runConfigurator({ browser, base, vpKey, vpDef, results, db
     await waitAttr(genderBtn("m"), "aria-pressed", "true");
     await waitUrl(page, /g=m/);
     await verifyOutfit(page);
-    await reliefReady(page);
     const st = await waitScene(page, browser).then(() => canvasShot(page, browser));
     assert(st.nonBlank > 0.03, `canvas blank after gender switch (${(st.nonBlank * 100).toFixed(2)}%)`);
     await page.locator("[data-look-soon]:visible").filter({ hasText: /мужск/i }).waitFor({ timeout: 5000 });
@@ -184,17 +181,19 @@ export async function runConfigurator({ browser, base, vpKey, vpDef, results, db
     before = after;
   });
 
-  await step("drag rotates the view", async () => {
-    // в макете нет кнопки поворота: модель вращают перетаскиванием
-    const box = await page.locator("canvas:visible").first().boundingBox();
+  await step("zoomed photo pans by drag", async () => {
+    await page.locator('button[aria-label="Приблизить"]:visible').click();
+    before = await waitScene(page, browser);
+    const box = await page.locator("[data-look-canvas]:visible").first().boundingBox();
     const cx = box.x + box.width / 2, cy = box.y + box.height / 2;
     await page.mouse.move(cx, cy);
     await page.mouse.down();
-    for (let i = 1; i <= 8; i++) await page.mouse.move(cx + i * 18, cy, { steps: 2 });
+    for (let i = 1; i <= 8; i++) await page.mouse.move(cx + i * 12, cy + i * 10, { steps: 2 });
     await page.mouse.up();
     const after = await waitScene(page, browser);
     const d = await imageDiff(browser, before, after);
-    assert(d > 0.5, `no visible rotation (diff ${d.toFixed(2)})`);
+    assert(d > 0.5, `no visible pan (diff ${d.toFixed(2)})`);
+    await page.locator('button[aria-label="Отдалить"]:visible').click();
   }, { shot: true });
 
   let shareUrl = "";

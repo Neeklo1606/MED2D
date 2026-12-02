@@ -1,3 +1,4 @@
+import { CONFIGURATOR_3D } from "./flags";
 import { describe, expect, it } from "vitest";
 import { existsSync } from "node:fs";
 import { bySlug } from "@/catalog/data";
@@ -62,8 +63,8 @@ describe("фото-примерочная из слоёв", () => {
     expect(Object.keys(l.slots)).toEqual(["top"]);
   });
 
-  it("3D из фото: тот же набор вещей; у каждого слоя есть карта высот", () => {
-    for (const p of ["anorak", "joggers", "tshirt", "halat"]) expect(canTryOn(bySlug.get(p), "three")).toBe(true);
+  it("3D из фото: тот же набор вещей (если включён); у каждого слоя есть карта высот", () => {
+    for (const p of ["anorak", "joggers", "tshirt", "halat"]) expect(canTryOn(bySlug.get(p), "three")).toBe(CONFIGURATOR_3D);
     for (const p of ["sabo", "cap", "lanyard"]) expect(canTryOn(bySlug.get(p), "three")).toBe(false);
     for (const u of ALL_LAYER_URLS) expect(exists(`public${u.replace("/looks/f_front/", "/looks/f_front/relief/")}`)).toBe(true);
     expect(exists("public/looks/f_front/relief/base-alpha.webp")).toBe(true);

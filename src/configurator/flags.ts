@@ -1,7 +1,6 @@
 /**
- * CONFIGURATOR_3D: переключатель «Фото / 3D» в примерочной (3D-манекен на three.js).
- * По умолчанию включён; по умолчанию показывается фото-модель, three.js и GLB грузятся
- * только когда пользователь выбрал 3D (или открыл ссылку с ?v=3d).
- * Убрать 3D совсем: NEXT_PUBLIC_CONFIGURATOR_3D=false при сборке.
+ * CONFIGURATOR_3D: переключатель «Фото / 3D» (рельеф из фото-слоёв, ReliefRenderer).
+ * По умолчанию выключен: в примерочной только фото модели.
+ * Включить: NEXT_PUBLIC_CONFIGURATOR_3D=true при сборке.
  */
-export const CONFIGURATOR_3D: boolean = process.env.NEXT_PUBLIC_CONFIGURATOR_3D !== "false";
+export const CONFIGURATOR_3D: boolean = process.env.NEXT_PUBLIC_CONFIGURATOR_3D === "true";

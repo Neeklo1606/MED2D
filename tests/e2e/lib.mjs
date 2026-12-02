@@ -176,20 +176,22 @@ async function getDecoder(browser) {
  * Screenshot of the visible 3D canvas with UI overlays hidden, decoded in a blank page.
  * Returns the share of "non-blank" pixels (far from the dominant background colour) and the mean colour.
  */
+/** Сцена примерочной: 3D-canvas (страница товара) или фото-модель из слоёв (каталог). */
+const STAGE = "canvas, [data-look-canvas]";
 export async function canvasShot(page, browser) {
-  const canvas = page.locator("canvas:visible").first();
+  const canvas = page.locator(STAGE).filter({ visible: true }).first();
   await canvas.waitFor({ state: "visible", timeout: 30000 });
   await canvas.scrollIntoViewIfNeeded();
-  await page.evaluate(() => {
-    const c = [...document.querySelectorAll("canvas")].find((x) => x.offsetParent !== null);
+  await page.evaluate((sel) => {
+    const c = [...document.querySelectorAll(sel)].find((x) => x.offsetParent !== null);
     const root = c?.closest("section") ?? c?.parentElement?.parentElement;
     const hide = [...(root?.querySelectorAll("button, p, svg") ?? []), ...document.querySelectorAll(".fixed")];
     for (const el of hide) {
-      if (el.closest("canvas")) continue;
+      if (el.closest("canvas") || (c?.contains(el) && !el.matches("p"))) continue;
       el.dataset.qaHidden = el.style.visibility || "-";
       el.style.visibility = "hidden";
     }
-  });
+  }, STAGE);
   const buf = await canvas.screenshot({ animations: "disabled" });
   await page.evaluate(() => {
     for (const el of document.querySelectorAll("[data-qa-hidden]")) {
@@ -249,7 +251,7 @@ export async function imageDiff(browser, a, b) {
 /** Waits until the 3D scene finished loading and two consecutive frames are identical. */
 export async function waitScene(page, browser, timeout = 45000) {
   const t0 = Date.now();
-  await page.locator("canvas:visible").first().waitFor({ state: "visible", timeout });
+  await page.locator(STAGE).filter({ visible: true }).first().waitFor({ state: "visible", timeout });
   // loader text from ThreeRenderer ("3D-модель 42%") and dynamic import placeholder ("3D…")
   await page.waitForFunction(() => !/3D-модель \d+%|^3D…$/m.test(document.body.innerText), null, { timeout: Math.max(1000, timeout - (Date.now() - t0)) });
   let prev = (await canvasShot(page, browser)).buf;
