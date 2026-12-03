@@ -58,7 +58,8 @@ export function layerStack(look: Look): LayerStack {
   };
   const bottom = pick("bottom"), top = pick("top"), coat = pick("coat");
   return {
-    bottom: bottom ? url(bottom.src) : null,
+    // под халатом брюки видны только ниже подола, верх только в вырезе
+    bottom: bottom ? url(coat && bottom.src_under_coat ? bottom.src_under_coat : bottom.src) : null,
     top: top ? url(coat && top.src_under_coat ? top.src_under_coat : top.src) : null,
     coat: coat ? url(coat.src) : null,
     missing,

@@ -1,4 +1,5 @@
 import { getField } from "@/content/texts";
+import { typo } from "@/lib/typo";
 
 export const NAV = () => [
   { href: "/catalog", label: getField("global.nav.catalog") },
@@ -13,4 +14,4 @@ export const LEGAL = [
   { href: "/legal/consent", label: "Согласие на обработку персональных данных" },
   { href: "/legal/cookies", label: "Политика cookies" },
   { href: "/legal/requisites", label: "Реквизиты" },
-];
+].map((l) => ({ ...l, label: typo(l.label) }));

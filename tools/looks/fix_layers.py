@@ -116,11 +116,99 @@ def cover_coat_shoulders():
     print("плечи халата:", int(fill.sum()), "px")
 
 
+V_NECK = [(412, 236), (496, 236), (455, 447)]
+SS = 4  # вырез рисуется с запасом разрешения: ровный сглаженный край  # вырез халата до первой пуговицы (ниже халат застёгнут)
+LEFT_BUTTONS = [(421, 447), (421, 528), (421, 607)]  # пуговицы на левой поле: под правой полой их не видно
+
+
+def close_front():
+    """Халат застёгнут: в исходнике полы не сходились, и щель шла от ворота до подола (в ней были видны
+    брюки, «халат нараспашку»). Щель ниже выреза закрывается тканью левой полы (сдвиг строки), край
+    правой полы с пуговицами ложится сверху с мягкой тенью. Верх под халатом виден только в V-вырезе."""
+    p = os.path.join(L, "coat_halat_white.webp")
+    coat = np.asarray(Image.open(p).convert("RGBA")).astype(np.float32) / 255
+    out = coat.copy()
+    a = coat[..., 3] > 0.5
+    _, (iy, ix) = ndimage.distance_transform_edt(~a, return_indices=True)
+    for bx, by in LEFT_BUTTONS:  # пуговицы левой полы закрашиваем тканью строкой выше/ниже
+        for y in range(by - 7, by + 8):
+            out[y, bx - 6:bx + 6, :3] = coat[by - 10 if y < by else by + 10, bx - 6:bx + 6, :3]
+    vim = Image.new("L", (coat.shape[1] * SS, coat.shape[0] * SS), 0)
+    ImageDraw.Draw(vim).polygon([(x * SS, y * SS) for x, y in V_NECK], fill=255)
+    vsoft = np.asarray(vim.resize((coat.shape[1], coat.shape[0]), Image.BOX)).astype(np.float32) / 255
+    v = vsoft > 0.5
+    filled = np.zeros(a.shape, bool)
+    for y in range(240, coat.shape[0]):
+        row = out[y, :, 3] > 0.5
+        xs = np.nonzero(row[380:540])[0] + 380
+        if len(xs) < 2:
+            continue
+        gaps = np.nonzero(~row[xs.min():xs.max()])[0] + xs.min()
+        gaps = gaps[(gaps > 410) & (gaps < 500)]
+        if not len(gaps):
+            continue
+        xl, xr = gaps.min() - 1, gaps.max() + 1  # последний пиксель левой полы, первый правой
+        w = xr - xl - 1
+        for x in range(xl + 1, xr):
+            if vsoft[y, x] > 0.98:
+                continue
+            sx = x - w - 2  # ткань левой полы левее щели
+            out[y, x] = out[y, sx]
+            out[y, x, 3] = 1 - vsoft[y, x]  # сглаженный край выреза
+            filled[y, x] = True
+        # тень от края правой полы на левую
+        for k, d in enumerate((0.10, 0.06, 0.03)):
+            x = xr - 1 - k
+            if filled[y, x]:
+                out[y, x, :3] *= 1 - d
+    # тень лацкана на верхе: ткань у края выреза чуть темнее
+    ring = ndimage.binary_dilation(v, iterations=3) & ~v & filled
+    out[ring, :3] *= 0.97
+    Image.fromarray((out * 255).round().astype(np.uint8), "RGBA").save(p, quality=82, alpha_quality=70, method=6)
+    # верх под халатом: виден только в вырезе (чуть шире, чтобы не было щели по краю лацкана)
+    under = ndimage.gaussian_filter(ndimage.binary_dilation(v & ~(out[..., 3] > 0.5), iterations=5).astype(np.float32), 1.2)
+    man = json.load(open(os.path.join(L, "manifest.json")))
+    for l in man["layers"]:
+        if l["slot"] == "top" and l.get("src_under_coat"):
+            top = np.asarray(Image.open(os.path.join(L, l["src"])).convert("RGBA")).astype(np.float32) / 255
+            t = top.copy()
+            t[..., 3] = top[..., 3] * under
+            Image.fromarray((t * 255).round().astype(np.uint8), "RGBA").save(os.path.join(L, l["src_under_coat"]), quality=82, alpha_quality=70, method=6)
+    # брюки под халатом: выше подола их не видно (широкие карго иначе торчат сбоку из-под халата)
+    ca = out[..., 3] > 0.5
+    h, w = ca.shape
+    cols = np.nonzero(ca.any(0))[0]
+    hem = np.full(w, -1)
+    for x in cols:
+        hem[x] = np.nonzero(ca[:, x])[0].max()
+    for x in range(w):  # за краем халата — подол ближайшего столбца
+        if hem[x] < 0 and len(cols):
+            hem[x] = hem[cols[np.abs(cols - x).argmin()]] if abs(cols - x).min() < 60 else -1
+    # рукав кончается выше подола: у боковых столбцов берётся подол соседей (иначе брюки торчат сбоку)
+    hem = np.where(hem >= 0, ndimage.maximum_filter1d(hem, 81), hem)
+    yy = np.arange(h)[:, None]
+    keep =(hem[None, :] < 0) | (yy >= hem[None, :] - 4)
+    keep = ndimage.gaussian_filter(keep.astype(np.float32), 1.0)
+    man = json.load(open(os.path.join(L, "manifest.json")))
+    for l in man["layers"]:
+        if l["slot"] == "bottom":
+            b = np.asarray(Image.open(os.path.join(L, l["src"])).convert("RGBA")).astype(np.float32) / 255
+            b[..., 3] *= keep
+            l["src_under_coat"] = l["src"].replace(".webp", "__coat.webp")
+            Image.fromarray((b * 255).round().astype(np.uint8), "RGBA").save(os.path.join(L, l["src_under_coat"]), quality=82, alpha_quality=70, method=6)
+    json.dump(man, open(os.path.join(L, "manifest.json"), "w"), indent=2, ensure_ascii=False)
+    print("халат застёгнут:", int(filled.sum()), "px")
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--src-dir", default=L, help="папка с исходными слоями (халат и футболка)")
     ap.add_argument("--coat-shoulders", action="store_true", help="только закрыть кожу по краю плеч халата")
+    ap.add_argument("--close-front", action="store_true", help="застегнуть халат ниже выреза (на текущих слоях)")
     args = ap.parse_args()
+    if args.close_front:
+        close_front()
+        return
     if args.coat_shoulders:
         cover_coat_shoulders()
         return

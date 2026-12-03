@@ -137,7 +137,39 @@ export async function runHealth({ base, results, request }) {
 }
 
 const OVERFLOW_PAGES = ["/", "/catalog", "/product/anorak", "/product/sabo", "/cart", "/checkout", "/about", "/buyers", "/contacts", "/legal/offer", "/this-page-does-not-exist"];
-const WIDTHS = [360, 375, 414, 768, 1440];
+const WIDTHS = [320, 360, 375, 414, 768, 1440];
+
+/** Короткие слова (предлоги, союзы) в конце строки и заголовки за краем экрана. */
+async function typography(page) {
+  return page.evaluate(() => {
+    const SHORT = /^(в|во|и|с|со|к|ко|на|по|за|от|до|из|о|об|у|а|но|не|ни|для|при|без|под|над|про|как|что|или|—|–)$/i;
+    const out = [];
+    const vis = (el) => { const st = getComputedStyle(el); return st.visibility !== "hidden" && st.display !== "none" && el.getClientRects().length; };
+    const clipped = (e) => { for (let q = e.parentElement; q; q = q.parentElement) if (/auto|scroll|hidden/.test(getComputedStyle(q).overflowX)) return true; return false; };
+    for (const h of document.querySelectorAll("h1,h2,h3")) {
+      if (!vis(h) || clipped(h)) continue;
+      const r = h.getBoundingClientRect();
+      if (r.right > innerWidth + 1 || r.left < -1) out.push(`${h.tagName} за краем: "${h.textContent.trim().slice(0, 40)}"`);
+    }
+    const tw = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    const words = [];
+    for (let n; (n = tw.nextNode());) {
+      const pe = n.parentElement;
+      if (!pe || !vis(pe) || pe.closest("script,style,svg,[aria-hidden=true],.sr-only")) continue;
+      const re = /\S+/g;
+      for (let m; (m = re.exec(n.textContent));) {
+        const rg = document.createRange(); rg.setStart(n, m.index); rg.setEnd(n, m.index + m[0].length);
+        const rr = rg.getClientRects(); if (!rr.length) continue;
+        words.push({ w: m[0], top: rr[rr.length - 1].top, h: rr[0].height, block: pe.closest("p,li,h1,h2,h3,h4,a,button,label,dd,dt,div") });
+      }
+    }
+    for (let i = 0; i < words.length - 1; i++) {
+      const a = words[i], c = words[i + 1];
+      if (a.block === c.block && c.top > a.top + a.h * 0.5 && SHORT.test(a.w)) out.push(`висит «${a.w}»: "${(a.block?.textContent || "").trim().slice(0, 50)}"`);
+    }
+    return [...new Set(out)];
+  });
+}
 
 export async function runOverflow({ browser, base, results }) {
   for (const w of WIDTHS) {
@@ -159,6 +191,8 @@ export async function runOverflow({ browser, base, results }) {
         await page.waitForTimeout(300);
         const o = await noHorizontalScroll(page);
         assert(!o, o ? `page is ${o.over}px wider than viewport (scrollWidth ${o.scrollWidth}); widest: <${o.worst?.tag} class="${o.worst?.cls}"> right=${o.worst?.right}` : "");
+        const t = await typography(page);
+        assert(!t.length, t.slice(0, 5).join("; "));
       });
     }
     await ctx.close();

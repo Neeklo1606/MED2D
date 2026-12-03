@@ -61,7 +61,7 @@ def compose(top: str | None, bottom: str | None, coat: bool) -> np.ndarray:
     img = base[..., :3] * base[..., 3:] + np.array([0xF3, 0xF3, 0xF3], np.float32) / 255 * (1 - base[..., 3:])
     order = []
     if bottom:
-        order.append(by[bottom]["src"])
+        order.append(by[bottom].get("src_under_coat") if coat and by[bottom].get("src_under_coat") else by[bottom]["src"])
     if top:
         order.append(by[top].get("src_under_coat") if coat and by[top].get("src_under_coat") else by[top]["src"])
     if coat:

@@ -353,7 +353,7 @@ export async function runConfigurator({ browser, base, vpKey, vpDef, results, db
     await page.goto(`${base}/catalog?g=f&top=anorak.navy.M&bottom=joggers.navy`, { waitUntil: "domcontentloaded" });
     await waitAttr(wearBtn(page, "joggers"), "aria-pressed", "true");
     await totalBlock(page).getByRole("button", { name: "Добавить весь образ в корзину" }).click();
-    await waitToast(page, /Выберите размер у отмеченных вещей/);
+    await waitToast(page, /Выберите\sразмер\sу\sотмеченных\sвещей/);
     const c = card(page, "joggers");
     await c.getByRole("alert").filter({ hasText: "Выберите размер" }).waitFor({ timeout: 3000 });
     await page.waitForTimeout(800); // smooth scroll
@@ -372,7 +372,7 @@ export async function runConfigurator({ browser, base, vpKey, vpDef, results, db
     await pick(page, "joggers", "L");
     assert(!(await card(page, "joggers").getByRole("alert").count()), "error stays after choosing size");
     await totalBlock(page).getByRole("button", { name: "Добавить весь образ в корзину" }).click();
-    await waitToast(page, /Образ добавлен в корзину/);
+    await waitToast(page, /Образ\sдобавлен\sв\sкорзину/);
     const items = await cartItems(page);
     const keys = items.map((i) => `${i.slug}.${i.color}.${i.size}`).sort();
     assert(JSON.stringify(keys) === JSON.stringify(["anorak.navy.M", "joggers.navy.L"]), `cart: ${keys.join(", ")}`);

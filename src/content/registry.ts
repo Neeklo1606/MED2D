@@ -4,7 +4,7 @@
  * подставляются значения из таблицы content_field.
  * Сами тексты — в texts.ts (его берут страницы), здесь описания полей для редактора.
  */
-import { getField } from "./texts";
+import { getField, TEXT } from "./texts";
 export type FieldType = "text" | "richtext" | "image" | "link" | "number" | "boolean" | "list";
 
 export interface FieldDef {
@@ -20,7 +20,8 @@ export interface FieldDef {
 
 const f = (id: string, type: FieldType, label: string, maxLength?: number, hint?: string): FieldDef => {
   const [page, section, key] = id.split(".");
-  return { page, section, key, type, label, default: getField(id), maxLength, hint };
+  if (TEXT[id] === undefined) throw new Error(`Unknown content field: ${id}`);
+  return { page, section, key, type, label, default: TEXT[id], maxLength, hint };
 };
 
 export const registry: FieldDef[] = [

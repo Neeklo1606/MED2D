@@ -13,31 +13,36 @@
       "id": "joggers_navy",
       "slot": "bottom",
       "z": 10,
-      "src": "bottom_joggers_navy.webp"
+      "src": "bottom_joggers_navy.webp",
+      "src_under_coat": "bottom_joggers_navy__coat.webp"
     },
     {
       "id": "joggers_pink",
       "slot": "bottom",
       "z": 10,
-      "src": "bottom_joggers_pink.webp"
+      "src": "bottom_joggers_pink.webp",
+      "src_under_coat": "bottom_joggers_pink__coat.webp"
     },
     {
       "id": "joggers_blue",
       "slot": "bottom",
       "z": 10,
-      "src": "bottom_joggers_blue.webp"
+      "src": "bottom_joggers_blue.webp",
+      "src_under_coat": "bottom_joggers_blue__coat.webp"
     },
     {
       "id": "joggers_emerald",
       "slot": "bottom",
       "z": 10,
-      "src": "bottom_joggers_emerald.webp"
+      "src": "bottom_joggers_emerald.webp",
+      "src_under_coat": "bottom_joggers_emerald__coat.webp"
     },
     {
       "id": "joggers_green",
       "slot": "bottom",
       "z": 10,
-      "src": "bottom_joggers_green.webp"
+      "src": "bottom_joggers_green.webp",
+      "src_under_coat": "bottom_joggers_green__coat.webp"
     },
     {
       "id": "anorak_navy",

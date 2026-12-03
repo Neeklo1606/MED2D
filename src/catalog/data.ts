@@ -2,6 +2,7 @@
  * Временный каталог до этапа БД (шаг 3). Цены из макета, остальное price_pending.
  * Источник состава и цветов: docs/tz.md. HEX цветов приблизительные (docs/design-tokens.md).
  */
+import { typo } from "@/lib/typo";
 export type Slot = "top" | "bottom" | "coat" | "head" | "feet" | "accessory";
 export type Gender = "f" | "m";
 
@@ -35,7 +36,7 @@ export interface Product {
 const SCRUB = ["navy", "blue", "emerald", "darkgreen", "lightblue", "pink"];
 const CLOTH = ["XS", "S", "M", "L", "XL"];
 
-export const PRODUCTS: Product[] = [
+export const PRODUCTS: Product[] = ([
   // первые четыре карточки, названия и описания — как в макете
   { slug: "tshirt", model: "top_tshirt", slot: "top", category: "top", title: "Футболка", short: "Оверсайз, принт на груди и спине", priceRub: 2200, colors: ["white", "black"], sizes: CLOTH },
   { slug: "anorak", model: "top_anorak", slot: "top", category: "top", title: "Медицинский верх", short: "Оверсайз, V-вырез, карман-кенгуру", priceRub: 3200, colors: SCRUB, sizes: CLOTH },
@@ -46,7 +47,7 @@ export const PRODUCTS: Product[] = [
   { slug: "dokerka", model: "head_dokerka", slot: "head", category: "head", title: "Докерка", short: "Мягкая трикотажная шапка", priceRub: null, colors: SCRUB, sizes: [] },
   { slug: "lanyard", model: "acc_lanyard", slot: "accessory", category: "accessory", title: "Шнурок для пропуска", short: "Прочная лента с карабином", priceRub: null, colors: ["black", "grey", "blue"], sizes: [] },
   { slug: "shopper", model: "acc_shopper", slot: "accessory", category: "accessory", title: "Шопер", short: "Вместительная сумка для смены", priceRub: null, colors: ["silver"], sizes: [] },
-];
+] as Product[]).map((p) => ({ ...p, title: typo(p.title), short: typo(p.short) })); // предлоги не висят в конце строки
 
 export const bySlug = new Map(PRODUCTS.map((p) => [p.slug, p]));
 

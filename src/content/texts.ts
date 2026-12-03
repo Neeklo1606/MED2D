@@ -2,6 +2,8 @@
  * Тексты сайта (значения по умолчанию). Лёгкий модуль для страниц: только id -> текст.
  * Описания полей для редактора (подпись, тип, лимит) лежат в registry.ts и в браузер не попадают.
  */
+import { typo } from "@/lib/typo";
+
 export const TEXT: Record<string, string> = {
   "global.header.tagline": "Медицинская одежда",
   "global.header.home": "MEDFORM, к конфигуратору",
@@ -289,8 +291,15 @@ export const TEXT: Record<string, string> = {
   "global.errors.home": "На главную",
 };
 
+const typed = new Map<string, string>();
+
+/** Текст поля для страницы: с неразрывными пробелами после коротких слов (предлоги не висят). */
 export function getField(id: string): string {
+  const hit = typed.get(id);
+  if (hit !== undefined) return hit;
   const v = TEXT[id];
   if (v === undefined) throw new Error(`Unknown content field: ${id}`);
-  return v;
+  const out = typo(v);
+  typed.set(id, out);
+  return out;
 }
