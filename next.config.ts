@@ -19,7 +19,12 @@ const securityHeaders = [
 const nextConfig: NextConfig = {
   output: "standalone",
   poweredByHeader: false,
-  experimental: { staleTimes: { dynamic: 30, static: 300 } },
+  experimental: {
+    staleTimes: { dynamic: 30, static: 300 },
+    // загрузка фото товаров в админке (server action и proxy буферизует тело запроса)
+    serverActions: { bodySizeLimit: "30mb" },
+    proxyClientMaxBodySize: "30mb",
+  },
   async headers() {
     const headers = [...securityHeaders];
     if (!indexing) headers.push({ key: "X-Robots-Tag", value: "noindex, nofollow" });

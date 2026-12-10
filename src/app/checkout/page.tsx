@@ -5,7 +5,7 @@ import CheckoutView from "@/shop/CheckoutView";
 
 // способы оплаты зависят от env на сервере (PAYMENTS_PROVIDER), не от сборки
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = { title: getField("checkout.seo.title"), robots: { index: false } };
+export const generateMetadata = (): Metadata => ({ title: getField("checkout.seo.title"), robots: { index: false } });
 
 export default function CheckoutPage() {
   return (

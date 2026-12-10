@@ -5,7 +5,7 @@ import Configurator from "@/configurator/Configurator";
 import ModelPreload from "@/configurator/ModelPreload";
 import CatalogGrid from "@/shop/CatalogGrid";
 
-export const metadata: Metadata = pageMeta({ title: getField("catalog.seo.title"), description: getField("catalog.seo.description"), path: "/catalog" });
+export const generateMetadata = (): Metadata => pageMeta({ title: getField("catalog.seo.title"), description: getField("catalog.seo.description"), path: "/catalog" });
 
 export default function CatalogPage() {
   return (

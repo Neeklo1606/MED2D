@@ -1,16 +1,29 @@
 import { sql } from "drizzle-orm";
-import { COLORS, PRODUCTS } from "@/catalog/data";
+import { STATIC_CATALOG } from "@/catalog/data";
 import { LEGAL_VERSION } from "@/content/seller";
 import { db, schema } from "./index";
 
+const { products: PRODUCTS, colors: COLORS } = STATIC_CATALOG;
+
 /** Идемпотентные сиды: временный каталог из src/catalog/data.ts (см. docs/blockers.md). */
 export async function seed() {
+  await seedCatalog();
+  await seedSettings();
+}
+
+/**
+ * Каталог сидится один раз: дальше источник правды — админка (иначе рестарт затирал бы правки и
+ * возвращал удалённые товары). Метка: setting catalog.seeded.
+ */
+async function seedCatalog() {
+  const [seeded] = await db.select().from(schema.setting).where(sql`${schema.setting.key} = 'catalog.seeded'`);
+  if (seeded) return;
   await db.insert(schema.color).values(Object.entries(COLORS).map(([slug, c]) => ({ slug, name: c.name, hex: c.hex })))
-    .onConflictDoUpdate({ target: schema.color.slug, set: { name: sql`excluded.name`, hex: sql`excluded.hex` } });
+    .onConflictDoNothing();
   const [chart] = await db.select().from(schema.sizeChart).limit(1);
   const chartId = chart?.id ?? (await db.insert(schema.sizeChart).values({
     title: "Одежда унисекс",
-    table: [["Размер", "Грудь, см", "Бёдра, см"], ["XS", "84-88", "88-92"], ["S", "88-92", "92-96"], ["M", "92-100", "96-104"], ["L", "100-108", "104-112"], ["XL", "108-116", "112-120"]],
+    table: [["Размер", "Грудь, см", "Бёдра, см"], ["XS", "84-88", "88-92"], ["S-M", "88-100", "92-104"], ["L-XL", "100-116", "104-120"]],
     hint: "Значения предварительные, уточняются у фабрики.",
   }).returning())[0].id;
 
@@ -18,7 +31,7 @@ export async function seed() {
     const [row] = await db.insert(schema.product).values({
       slug: p.slug, type: p.category, slot: p.slot, model: p.model, title: p.title, short: p.short,
       sort: i, pricePending: p.priceRub === null, sizeChartId: p.sizes.length && p.slot !== "feet" ? chartId : null,
-    }).onConflictDoUpdate({ target: schema.product.slug, set: { title: p.title, short: p.short, model: p.model, sort: i } }).returning();
+    }).onConflictDoNothing().returning();
     const productId = row?.id ?? (await db.select({ id: schema.product.id }).from(schema.product).where(sql`${schema.product.slug} = ${p.slug}`))[0].id;
     const sizes = p.sizes.length ? p.sizes : [""];
     const variants = p.colors.flatMap((c) => sizes.map((s) => ({
@@ -27,7 +40,10 @@ export async function seed() {
     })));
     await db.insert(schema.variant).values(variants).onConflictDoNothing();
   }
+  await db.insert(schema.setting).values({ key: "catalog.seeded", value: new Date().toISOString() }).onConflictDoNothing();
+}
 
+async function seedSettings() {
   const defaults: Record<string, unknown> = {
     "offer.version": LEGAL_VERSION,
     "telegram.chatId": "",

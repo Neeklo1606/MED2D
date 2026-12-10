@@ -4,7 +4,7 @@ import { getField as t } from "@/content/registry";
 import { PageTitle, Section } from "@/site/ui";
 import QuestionForm from "@/site/QuestionForm";
 
-export const metadata: Metadata = pageMeta({ title: t("contacts.seo.title"), description: t("contacts.seo.description"), path: "/contacts" });
+export const generateMetadata = (): Metadata => pageMeta({ title: t("contacts.seo.title"), description: t("contacts.seo.description"), path: "/contacts" });
 
 export default function Contacts() {
   return (

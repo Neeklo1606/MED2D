@@ -15,6 +15,13 @@
       "when": 1796924427036,
       "tag": "0001_customer_account",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1796925925305,
+      "tag": "0002_admin",
+      "breakpoints": true
     }
   ]
 }

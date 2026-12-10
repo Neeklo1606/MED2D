@@ -33,6 +33,15 @@ export default function ProductGallery({ p, color, className = "" }: { p: Produc
       { key: "model-back", label: `${t("product.gallery.onModel")}, ${t("product.gallery.back").toLowerCase()}`, node: <LookShot frameKey={`m_back_${suit}_${coat}`} /> },
     );
   }
+  // фото из админки идут первыми: сначала снятые в выбранном цвете, затем общие
+  const uploaded = (p.photos ?? []).filter((ph) => !ph.color || ph.color === color);
+  if (uploaded.length) {
+    slides.unshift(...uploaded.map((ph, n) => ({
+      key: `photo-${n}-${ph.url}`, label: ph.alt || name,
+      // eslint-disable-next-line @next/next/no-img-element
+      node: <img src={ph.url} alt={ph.alt || name} className="absolute inset-0 size-full object-cover" loading={n ? "lazy" : "eager"} />,
+    })));
+  }
   const rail = useRef<HTMLDivElement>(null);
   const [i, setI] = useState(0);
   const go = (n: number) => {

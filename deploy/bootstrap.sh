@@ -50,6 +50,15 @@ ensure_env AUTH_SECRET "$(openssl rand -hex 32)"
 ensure_env ADMIN_SESSION_SECRET "$(openssl rand -hex 32)"
 # стейдж: без SMTP код входа показывается на странице
 grep -qE '^INDEXING_ENABLED=true' .env || ensure_env AUTH_DEV_CODE true
+# стейдж без SMTP: вход в админку по служебному адресу, код показывается на экране входа.
+# Адрес случайный (работает как пароль), создаётся один раз и печатается в лог деплоя.
+if ! grep -qE '^INDEXING_ENABLED=true' .env && ! grep -qE '^SMTP_HOST=.+' .env; then
+  ensure_env ADMIN_SHOW_CODE true
+  if ! grep -qE '^ADMIN_BOOTSTRAP_EMAIL=.+' .env && [ -z "${ADMIN_BOOTSTRAP_EMAIL:-}" ]; then
+    set_env ADMIN_BOOTSTRAP_EMAIL "staging-$(openssl rand -hex 6)@medform.local"
+  fi
+  log "Staging admin login: $(grep -E '^ADMIN_BOOTSTRAP_EMAIL=' .env | cut -d= -f2 | cut -d, -f1)"
+fi
 for k in TELEGRAM_BOT_TOKEN TELEGRAM_CHAT_ID TELEGRAM_WEBHOOK_SECRET SMTP_HOST SMTP_PORT SMTP_USER SMTP_PASS SMTP_FROM MANAGER_EMAIL \
          ADMIN_BOOTSTRAP_EMAIL YM_COUNTER_ID PAYMENTS_PROVIDER YOOKASSA_SHOP_ID YOOKASSA_SECRET_KEY DELIVERY_PROVIDER \
          CDEK_CLIENT_ID CDEK_CLIENT_SECRET CDEK_FROM_CITY_CODE YANDEX_VERIFICATION GOOGLE_VERIFICATION; do

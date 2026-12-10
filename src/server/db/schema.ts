@@ -61,6 +61,8 @@ export const variant = pgTable("variant", {
   priceKop: integer("price_kop"),
   oldPriceKop: integer("old_price_kop"),
   stock: integer("stock").notNull().default(0),
+  /** Флаг «в наличии»: false скрывает вариант из продажи без удаления. */
+  available: boolean("available").notNull().default(true),
   trackStock: boolean("track_stock").notNull().default(false),
   weightG: integer("weight_g"),
   dimsMm: jsonb("dims_mm").$type<{ l: number; w: number; h: number } | null>(),
@@ -128,6 +130,8 @@ export const orderEvent = pgTable("order_event", {
   orderId: integer("order_id").notNull().references(() => order.id, { onDelete: "cascade" }),
   status: orderStatus("status").notNull(),
   actor: text("actor").notNull(),
+  /** Комментарий менеджера к смене статуса. */
+  comment: text("comment"),
   at: ts("at").notNull().defaultNow(),
 });
 
@@ -225,3 +229,15 @@ export const customerSession = pgTable("customer_session", {
   expiresAt: ts("expires_at").notNull(),
   createdAt: ts("created_at").notNull().defaultNow(),
 });
+
+/** Одноразовые коды входа в админку: храним только хэш, TTL 10 минут. */
+export const adminCode = pgTable("admin_code", {
+  id: serial("id").primaryKey(),
+  email: text("email").notNull(),
+  codeHash: text("code_hash").notNull(),
+  attempts: integer("attempts").notNull().default(0),
+  ip: text("ip"),
+  expiresAt: ts("expires_at").notNull(),
+  usedAt: ts("used_at"),
+  createdAt: ts("created_at").notNull().defaultNow(),
+}, (t) => [index("admin_code_email_idx").on(t.email, t.createdAt)]);

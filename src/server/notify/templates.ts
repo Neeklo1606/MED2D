@@ -170,7 +170,13 @@ export function emailLeadManager(l: LeadSummary, appUrl: string): Email {
   return { subject: `MEDFORM: ${title.toLowerCase()}`, html: layout(title, body, appUrl), text: `${title}\n\n${lines.map(([k, v]) => `${k}: ${v}`).join("\n")}` };
 }
 
-export function emailLoginCode(code: string, appUrl: string): Email {
+export function emailLoginCode(code: string, appUrl: string, where: "account" | "admin" = "account"): Email {
+  if (where === "admin") {
+    const body = `<p style="margin:0">Код для входа в админку MEDFORM:</p>
+<p style="font-size:32px;font-weight:800;letter-spacing:0.2em;margin:16px 0">${esc(code)}</p>
+<p style="color:#6f6f6f;font-size:13px">Код действует 10 минут. Если вы не запрашивали вход, сообщите администратору.</p>`;
+    return { subject: `MEDFORM: код входа в админку ${code}`, html: layout("Вход в админку", body, appUrl), text: `Код входа в админку MEDFORM: ${code}\nДействует 10 минут.` };
+  }
   const title = "Код для входа";
   const body = `<p style="margin:0">Ваш код для входа в личный кабинет MEDFORM:</p>
 <p style="font-size:32px;font-weight:800;letter-spacing:0.2em;margin:16px 0">${esc(code)}</p>

@@ -40,6 +40,7 @@ export async function quoteLines(lines: CartLine[]): Promise<QuotedLine[]> {
     const base = { ...l, sizes, weightG: hit?.v.weightG ?? DEFAULT_WEIGHT_G, title: forProduct[0]?.p.title ?? l.slug, colorName: hit?.c.name ?? l.color, hex: hit?.c.hex ?? "#ccc" };
     if (!forProduct.length) return { ...base, priceKop: null, variantId: null, error: "Товар больше не продаётся" };
     if (!hit) return { ...base, priceKop: null, variantId: null, error: sizes.length && !l.size ? "Выберите размер" : "Нет такого варианта" };
+    if (!hit.v.available) return { ...base, priceKop: null, variantId: hit.v.id, error: "Нет в наличии" };
     if (hit.v.priceKop === null || hit.p.pricePending) return { ...base, priceKop: null, variantId: hit.v.id, error: "Цена уточняется" };
     if (hit.v.trackStock && hit.v.stock < l.qty) return { ...base, priceKop: hit.v.priceKop, variantId: hit.v.id, error: `В наличии ${hit.v.stock} шт.` };
     return { ...base, priceKop: hit.v.priceKop, variantId: hit.v.id, error: null };
