@@ -8,7 +8,7 @@
  * - Кадры грузятся от грубого к точному: сначала каждый 8-й, потом 4-й, 2-й, все. Пока точных нет,
  *   смешиваются ближайшие загруженные: крутить можно сразу.
  */
-export interface SpinSource { key: string; frames: number; v: number; w: number; h: number }
+export interface SpinSource { key: string; frames: number; v: number; w: number; h: number; rest?: number }
 
 export interface SpinCallbacks {
   /** Модель повёрнута (виден холст) или стоит прямо (видно фото). */
@@ -63,6 +63,9 @@ export class SpinPlayer {
   }
 
   get n() { return this.spin?.frames ?? 1; }
+  /** Шаг кадров, на которых модель может стоять (полноразмерные). */
+  private get rest() { return this.spin?.rest ?? 1; }
+  private snap(p: number) { return Math.round(p / this.rest) * this.rest; }
   get frame() { return this.shownFrame; }
   /** Загружен грубый набор (каждый 2-й кадр): можно показывать оборот без заметных скачков. */
   get coarseReady() {
@@ -164,7 +167,7 @@ export class SpinPlayer {
   nudge(frames: number) {
     this.tween = null;
     this.vel = 0;
-    this.target = Math.round(this.target + frames);
+    this.target = this.snap(this.target + frames);
     this.mode = "coast";
     this.kick();
   }
@@ -172,7 +175,7 @@ export class SpinPlayer {
   /** Полный оборот (или turns оборотов) с плавным разгоном и торможением. */
   play(turns = 1, dur = 3200) {
     if (!this.spin) return;
-    const from = Math.round(this.cur);
+    const from = this.snap(this.cur);
     this.tween = { from, to: from + turns * this.n, t0: performance.now(), dur };
     this.mode = "tween";
     this.kick();
@@ -219,7 +222,7 @@ export class SpinPlayer {
       const k = Math.min(1, (now - this.tween.t0) / this.tween.dur);
       const e = k < 0.5 ? 4 * k * k * k : 1 - (-2 * k + 2) ** 3 / 2; // easeInOutCubic
       this.cur = this.target = this.tween.from + (this.tween.to - this.tween.from) * e;
-      if (k >= 1) { this.tween = null; this.mode = "idle"; this.cur = this.target = this.wrap(Math.round(this.cur)); more = false; }
+      if (k >= 1) { this.tween = null; this.mode = "idle"; this.cur = this.target = this.wrap(this.snap(this.cur)); more = false; }
     } else if (this.mode === "drag") {
       this.cur += (this.target - this.cur) * (1 - Math.exp(-dt / SMOOTH_MS));
     } else if (this.mode === "coast") {
@@ -228,7 +231,7 @@ export class SpinPlayer {
         this.vel *= Math.exp(-dt / FRICTION_MS);
       } else {
         this.vel = 0;
-        this.target = Math.round(this.target); // в покое — целый кадр, без смешивания
+        this.target = this.snap(this.target); // в покое — целый полноразмерный кадр, без смешивания
       }
       this.cur += (this.target - this.cur) * (1 - Math.exp(-dt / (SMOOTH_MS * 1.6)));
       if (this.vel === 0 && Math.abs(this.target - this.cur) < 0.004) {

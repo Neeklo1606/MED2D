@@ -8,7 +8,7 @@
 Ключ образа: <верх>.<брюки или none>[.halat], id слоёв как в public/looks/f_front/manifest.json:
     python tools/spin/build.py video.mp4 --top anorak_navy --bottom joggers_pink
     python tools/spin/build.py video.mp4 --top tshirt_white --bottom joggers_navy --coat
-Флаги: --frames 72 (5°; плеер смешивает соседние кадры), --reuse (36 готовых кадров -> чётные из 72), --reverse (если модель крутится против часовой), --full (видео ровно один оборот),
+Флаги: --frames 72 (5°; плеер смешивает соседние кадры), --reuse (готовые кадры -> чётные, напр. 72 -> 144), --light-odd (нечётные в 2/3 размера, в покое только чётные), --reverse (если модель крутится против часовой), --full (видео ровно один оборот),
 --start/--end (секунды), --keep-bg (оставить студийный фон, без вырезания), --dry (только отчёт и превью кадров, без записи в public).
 """
 import argparse
@@ -185,6 +185,8 @@ def main():
     ap.add_argument("--dry", action="store_true")
     ap.add_argument("--keep-bg", action="store_true")
     ap.add_argument("--reuse", action="store_true", help="взять готовые кадры (их вдвое меньше) как чётные")
+    ap.add_argument("--light-odd", action="store_true",
+                    help="нечётные кадры в 2/3 размера (видны только в движении): 144 кадра без двойной памяти")
     args = ap.parse_args()
     if not args.top and not args.bottom:
         sys.exit("нужен хотя бы --top или --bottom")
@@ -260,7 +262,8 @@ def main():
             fr = warp(rgb(paths[i])) * gain
             if not args.keep_bg:  # модель на прозрачном фоне, как фото примерочной (tools/looks/matte.py)
                 fr = matte_frame(np.clip(fr, 0, 1))
-            im = Image.fromarray((np.clip(fr, 0, 1) * 255).round().astype(np.uint8)).resize((OW, OH), Image.LANCZOS)
+            size = (OW, OH) if not (args.light_odd and n % 2) else (OW * 2 // 3, OH * 2 // 3)
+            im = Image.fromarray((np.clip(fr, 0, 1) * 255).round().astype(np.uint8)).resize(size, Image.LANCZOS)
             save_frame(im, os.path.join(dst, f"{n:02d}.webp"))
         size = sum(os.path.getsize(os.path.join(dst, f)) for f in os.listdir(dst))
         print(f"  {args.frames} кадров, {size / 1024:.0f} КБ -> {dst}", file=sys.stderr)
@@ -276,6 +279,8 @@ def main():
         idx_path = os.path.join(OUT, "index.json")
         index = json.load(open(idx_path)) if os.path.exists(idx_path) else {}
         index[key] = {"frames": args.frames, "w": OW, "h": OH, "v": int(os.path.getmtime(dst))}
+        if args.light_odd:
+            index[key]["rest"] = 2  # в покое модель встаёт только на чётный (полноразмерный) кадр
         json.dump(dict(sorted(index.items())), open(idx_path, "w"), indent=2)
         print(f"  index.json: {len(index)} образов с 360°", file=sys.stderr)
     finally:

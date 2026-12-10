@@ -7,7 +7,8 @@ import type { Look } from "./look";
  * Показ плавный, со смешиванием соседних кадров: renderers/spinPlayer.ts.
  * Ключ: <слой верха>.<слой брюк>[.halat], «none», если вещи нет. Кадр 0 смотрит прямо, как фото.
  */
-export interface SpinDef { frames: number; w: number; h: number; v: number }
+/** rest: в покое модель встаёт только на кадры, кратные rest (остальные облегчённые, видны в движении). */
+export interface SpinDef { frames: number; w: number; h: number; v: number; rest?: number }
 const SPINS = index as Record<string, SpinDef>;
 
 const layerOf = (w: { slug: string; color: string } | undefined) => (w ? SKU_TO_LAYER[`${w.slug}.${w.color}`] ?? null : null);
