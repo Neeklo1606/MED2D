@@ -46,7 +46,7 @@ for (const vp of VPS) {
     const og = await page.$$eval('meta[property^="og:"], meta[name^="twitter:"], link[rel="canonical"]', (els) => els.map((e) => e.getAttribute("property") ?? e.getAttribute("name") ?? e.getAttribute("rel")));
     check(vp.label, "карточка: og:title, og:image, twitter:card, canonical", ["og:title", "og:image", "twitter:card", "canonical"].every((k) => og.includes(k)));
     check(vp.label, "карточка: крошки и блок «О товаре» в HTML", (await page.getByRole("navigation", { name: "Хлебные крошки" }).count()) > 0 && (await page.locator("[data-product-facts]").innerText()).includes("Уход"));
-    await page.locator("#size-group").getByRole("radio", { name: "M", exact: true }).click();
+    await page.locator("#size-group").getByRole("radio", { name: "S-M", exact: true }).click();
     await page.getByRole("button", { name: "В корзину" }).first().click();
     await page.waitForFunction(() => (JSON.parse(localStorage.getItem("medform-cart") ?? "{}").state?.items ?? []).length > 0, null, { timeout: 5000 });
     check(vp.label, "товар добавлен в корзину", true);

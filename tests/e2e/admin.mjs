@@ -49,8 +49,8 @@ async function createOrder(tag) {
   const r = await fetch(`${base}/api/orders`, {
     method: "POST", headers: { "Content-Type": "application/json" },
     body: JSON.stringify({
-      name: `Тест Админка ${tag}`, phone: "+7 900 555-12-34", email: "e2e@medform.test", city: "Москва", deliveryMethod: "pickup",
-      address: "ПВЗ СДЭК, ул. Тестовая, 1", consentPd: true, items: [{ slug: "anorak", color: "navy", size: "M", qty: 1 }, { slug: PRODUCT, color: "navy", size: "M", qty: 2 }],
+      name: `Тест Админка ${tag}`, phone: "+7 900 555-12-34", email: "e2e@medform.test", city: "Москва", deliveryMethod: "self",
+      consentPd: true, items: [{ slug: "anorak", color: "navy", size: "S-M", qty: 1 }, { slug: PRODUCT, color: "navy", size: "S-M", qty: 2 }],
     }),
   });
   const j = await r.json();

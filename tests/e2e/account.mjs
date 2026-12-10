@@ -20,8 +20,8 @@ const VPS = [
   { label: "1440", opts: { viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1 } },
 ];
 const CART = [
-  { slug: "anorak", color: "pink", size: "M", qty: 1 },
-  { slug: "joggers", color: "pink", size: "M", qty: 2 },
+  { slug: "anorak", color: "pink", size: "S-M", qty: 1 },
+  { slug: "joggers", color: "pink", size: "S-M", qty: 2 },
 ];
 
 const results = [];

@@ -147,7 +147,7 @@ export async function runOverflow({ browser, base, results }) {
     await ctx.addInitScript(() => {
       try {
         localStorage.setItem("medform-consent", JSON.stringify({ analytics: false, at: "2026-11-23T00:00:00Z" }));
-        if (!localStorage.getItem("medform-cart")) localStorage.setItem("medform-cart", JSON.stringify({ state: { items: [{ slug: "anorak", color: "navy", size: "M", qty: 1 }, { slug: "sabo", color: "grey", size: "40", qty: 2 }] }, version: 0 }));
+        if (!localStorage.getItem("medform-cart")) localStorage.setItem("medform-cart", JSON.stringify({ state: { items: [{ slug: "anorak", color: "navy", size: "S-M", qty: 1 }, { slug: "sabo", color: "grey", size: "40", qty: 2 }] }, version: 0 }));
       } catch { /* ignore */ }
     });
     const page = await ctx.newPage();
