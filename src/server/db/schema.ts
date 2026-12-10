@@ -189,3 +189,39 @@ export const auditLog = pgTable("audit_log", {
   data: jsonb("data"),
   at: ts("at").notNull().default(sql`now()`),
 });
+
+// --- кабинет покупателя (вход по одноразовому коду на email). Заказы связываются по email из order.customer.
+export const customer = pgTable("customer", {
+  id: serial("id").primaryKey(),
+  email: text("email").notNull().unique(), // всегда в нижнем регистре
+  name: text("name"),
+  phone: text("phone"),
+  createdAt: ts("created_at").notNull().defaultNow(),
+  lastLoginAt: ts("last_login_at"),
+});
+
+export const customerAddress = pgTable("customer_address", {
+  id: serial("id").primaryKey(),
+  customerId: integer("customer_id").notNull().references(() => customer.id, { onDelete: "cascade" }),
+  label: text("label"),
+  city: text("city").notNull(),
+  address: text("address").notNull(),
+  createdAt: ts("created_at").notNull().defaultNow(),
+}, (t) => [index("customer_address_customer_idx").on(t.customerId)]);
+
+export const customerLoginCode = pgTable("customer_login_code", {
+  id: serial("id").primaryKey(),
+  email: text("email").notNull(),
+  codeHash: text("code_hash").notNull(),
+  attempts: integer("attempts").notNull().default(0),
+  expiresAt: ts("expires_at").notNull(),
+  usedAt: ts("used_at"),
+  createdAt: ts("created_at").notNull().defaultNow(),
+}, (t) => [index("customer_login_code_email_idx").on(t.email, t.createdAt)]);
+
+export const customerSession = pgTable("customer_session", {
+  tokenHash: text("token_hash").primaryKey(),
+  customerId: integer("customer_id").notNull().references(() => customer.id, { onDelete: "cascade" }),
+  expiresAt: ts("expires_at").notNull(),
+  createdAt: ts("created_at").notNull().defaultNow(),
+});

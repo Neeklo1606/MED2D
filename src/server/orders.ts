@@ -4,6 +4,7 @@ import { and, eq, inArray } from "drizzle-orm";
 import type { CartLine, CheckoutInput } from "@/lib/checkout";
 import { checkoutSchema, fieldErrors } from "@/lib/checkout";
 import { db, schema } from "./db";
+import { notify } from "./notify";
 import { deliveryProvider } from "./providers/delivery";
 import { paymentProvider } from "./providers/payment";
 
@@ -89,17 +90,15 @@ export async function createOrder(raw: unknown): Promise<CreateResult> {
       colorSnapshot: l.colorName, sizeSnapshot: l.size ?? "",
     })));
     await tx.insert(schema.orderEvent).values({ orderId: o.id, status: "new", actor: "customer" });
-    const summary = {
-      number, totalKop, itemsTotalKop, deliveryKop, delivery: method.label, name: input.name, city: input.city,
-      comment: input.comment, items: lines.map((l) => ({ title: l.title, color: l.colorName, size: l.size, qty: l.qty, priceKop: l.priceKop })),
-      ...(sendContacts ? { phone: input.phone, email: input.email } : {}),
-    };
-    // Заявка уже в БД; уведомления уходят из очереди с повторами (шаг 8).
-    await tx.insert(schema.notificationOutbox).values([
-      { channel: "telegram", payload: summary },
-      { channel: "email", payload: { ...summary, to: "manager" } },
-      { channel: "email", payload: { number, to: input.email, template: "order-received" } },
-    ]);
+    // Заявка уже в БД; уведомления (Telegram, письма менеджеру и покупателю) уходят из очереди с повторами.
+    await notify("order.created", {
+      showContacts: sendContacts,
+      order: {
+        orderId: o.id, number, token, totalKop, itemsTotalKop, deliveryKop, delivery: method.label, name: input.name, city: input.city,
+        address: input.address, comment: input.comment, phone: input.phone, email: input.email,
+        items: lines.map((l) => ({ title: l.title, color: l.colorName, size: l.size, qty: l.qty, priceKop: l.priceKop })),
+      },
+    }, tx);
     return { id: o.id, number };
   });
 

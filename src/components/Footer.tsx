@@ -19,6 +19,8 @@ export default function Footer() {
           <ul className="mt-3 space-y-1 text-sm">
             {NAV().map((i) => <li key={i.href}><Link href={i.href} className="inline-flex min-h-10 items-center hover:underline">{i.label}</Link></li>)}
             <li><Link href="/cart" className="inline-flex min-h-10 items-center hover:underline">{getField("global.header.cart")}</Link></li>
+            <li><Link href="/account" className="inline-flex min-h-10 items-center hover:underline">{getField("account.page.title")}</Link></li>
+            <li><Link href="/team-order" className="inline-flex min-h-10 items-center hover:underline">{getField("team.page.title")}</Link></li>
           </ul>
         </div>
         <div>
