@@ -136,7 +136,7 @@ export default function CheckoutView({ paymentMethods = [] }: { paymentMethods?:
       <div className="space-y-6">
         {topErrors.length > 0 && (
           <div ref={errorBox} tabIndex={-1} role="alert" className="rounded-[var(--radius-md)] border border-red-600 bg-red-50 p-4 text-sm text-red-800">
-            <p className="font-semibold">{t("checkout.errors.title")}</p>
+            {topErrors.some(([k]) => k === "items") && <p className="font-semibold">{t("checkout.errors.title")}</p>}
             {topErrors.map(([k, v]) => <p key={k} className="mt-1">{v}</p>)}
           </div>
         )}

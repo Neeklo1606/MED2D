@@ -77,7 +77,7 @@ function addAll() {
   if (!list.length) return toast(t("catalog.total.empty"));
   const priced = list.filter((x) => x.product.priceRub !== null);
   if (priced.length) addToCart(priced.map((x) => ({ slug: x.worn.slug, color: x.worn.color, size: x.worn.size })));
-  toast(priced.length < list.length ? t("catalog.toast.pending") : t("catalog.toast.addedLook"));
+  toast(priced.length === list.length ? t("catalog.toast.addedLook") : priced.length ? t("catalog.toast.partial") : t("catalog.toast.pending"));
 }
 function addOne(slot: Slot) {
   const x = wornList(useLook.getState().look).find((w) => w.slot === slot);

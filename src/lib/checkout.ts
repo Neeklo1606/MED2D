@@ -57,15 +57,16 @@ export const checkoutSchema = z.object({
   items: z.array(cartLineSchema).min(1, "Корзина пуста").max(50),
   look: z.string().max(500).optional(),
   utm: z.record(z.string(), z.string().max(200)).optional(),
-}).superRefine((v, ctx) => {
-  const method = v.deliveryMethod as DeliveryMethod | undefined;
-  if (method && NO_ADDRESS.includes(method)) return;
-  if (method === "pickup") {
-    if (!v.pvzCode) ctx.addIssue({ code: "custom", path: ["pvzCode"], message: "Выберите пункт выдачи" });
-    return;
-  }
-  if (String(v.address ?? "").length < 5) ctx.addIssue({ code: "custom", path: ["address"], message: "Укажите адрес или пункт выдачи" });
-});
+})
+  /* when: проверка адреса идёт и тогда, когда другие поля ещё с ошибками,
+     иначе ошибка адреса появлялась бы только со второй попытки */
+  .refine((v) => {
+    const method = v.deliveryMethod as DeliveryMethod | undefined;
+    if (!method || NO_ADDRESS.includes(method) || method === "pickup") return true;
+    return String(v.address ?? "").trim().length >= 5;
+  }, { path: ["address"], message: "Укажите адрес или пункт выдачи", when: () => true })
+  .refine((v) => v.deliveryMethod !== "pickup" || !!String(v.pvzCode ?? "").trim(),
+    { path: ["pvzCode"], message: "Выберите пункт выдачи", when: () => true });
 export type CheckoutInput = z.input<typeof checkoutSchema>;
 
 export const fieldErrors = (e: z.ZodError) => {

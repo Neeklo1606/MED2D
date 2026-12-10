@@ -19,3 +19,11 @@ describe("checkout schema: delivery methods", () => {
     expect(errors({ ...base, deliveryMethod: "self", paymentMethod: "cash" })).toHaveProperty("paymentMethod");
   });
 });
+
+describe("адрес проверяется сразу", () => {
+  it("ошибка адреса приходит вместе с ошибками других полей", () => {
+    const e = errors({ name: "", deliveryMethod: "courier", address: "" });
+    expect(e.name).toBeTruthy();
+    expect(e.address).toBeTruthy();
+  });
+});

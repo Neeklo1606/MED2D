@@ -59,7 +59,8 @@ export interface LookPhotoProps {
 }
 
 const LookPhoto = forwardRef<LookRendererHandle, LookPhotoProps>(function LookPhoto({ look, label, view, onFlip }, ref) {
-  const { frame, exact } = pickFrame(FRAMES, lookTarget(look, view));
+  const target = lookTarget(look, view);
+  const { frame, exact } = pickFrame(FRAMES, target);
   const url = frame ? urlOf(frame) : null;
 
   /* ---------- смена кадра ---------- */
@@ -208,7 +209,7 @@ const LookPhoto = forwardRef<LookRendererHandle, LookPhotoProps>(function LookPh
             style={{ opacity: l.on ? 1 : 0, transitionDuration: `${FADE_MS}ms`, aspectRatio: "3 / 4" }} />
         ))}
       </div>
-      {!exact && frame && (
+      {!exact && frame && target.suitColor !== null && (
         <p role="status" data-look-soon
           className="pointer-events-none absolute inset-x-0 bottom-[42px] mx-auto w-fit max-w-[calc(100%-24px)] rounded-full bg-surface/92 px-3 py-1.5 text-center text-[11.5px] leading-tight text-muted shadow-[0_1px_3px_rgb(0_0_0/0.08)] lg:bottom-auto lg:top-[66px]">
           {t("catalog.looks.soon")}
