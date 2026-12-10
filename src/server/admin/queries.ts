@@ -45,7 +45,7 @@ export async function listOrders(f: OrderFilters, page = 1, perPage = 30) {
   const o = schema.order;
   const rows = await db.select({
     id: o.id, number: o.number, status: o.status, customer: o.customer, city: o.city, totalKop: o.totalKop, createdAt: o.createdAt,
-    items: sql<number>`(select coalesce(sum(qty), 0)::int from order_item where order_id = ${o.id})`,
+    items: sql<number>`(select coalesce(sum(qty), 0)::int from order_item where order_item.order_id = "order".id)`,
   }).from(o).where(orderWhere(f)).orderBy(desc(o.createdAt), desc(o.id)).limit(perPage + 1).offset((page - 1) * perPage);
   return { rows: rows.slice(0, perPage), hasNext: rows.length > perPage };
 }

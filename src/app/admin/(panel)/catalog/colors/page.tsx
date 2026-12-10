@@ -12,7 +12,7 @@ export const metadata: Metadata = { title: "Цвета" };
 export default async function ColorsPage() {
   await requireAdmin("catalog");
   const c = schema.color;
-  const rows = await db.select({ slug: c.slug, name: c.name, hex: c.hex, used: sql<number>`(select count(*)::int from variant where color_slug = ${c.slug})` })
+  const rows = await db.select({ slug: c.slug, name: c.name, hex: c.hex, used: sql<number>`(select count(*)::int from variant where variant.color_slug = color.slug)` })
     .from(c).orderBy(asc(c.name));
   return (
     <>

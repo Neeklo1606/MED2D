@@ -1,11 +1,12 @@
 "use client";
 import Link from "next/link";
+import ScrollActive from "./ScrollActive";
 import { usePathname } from "next/navigation";
 
 export default function AdminNav({ items }: { items: { href: string; label: string }[] }) {
   const path = usePathname();
   return (
-    <nav aria-label="Разделы админки" className="no-scrollbar flex gap-1 overflow-x-auto px-3 pb-2 pt-1 lg:mt-6 lg:flex-col lg:px-3">
+    <ScrollActive label="Разделы админки" className="no-scrollbar relative flex gap-1 overflow-x-auto px-3 pb-2 pt-1 lg:mt-6 lg:flex-col lg:px-3">
       {items.map((it) => {
         const active = path === it.href || path.startsWith(`${it.href}/`);
         return (
@@ -15,6 +16,6 @@ export default function AdminNav({ items }: { items: { href: string; label: stri
           </Link>
         );
       })}
-    </nav>
+    </ScrollActive>
   );
 }

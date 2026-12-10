@@ -65,8 +65,8 @@ export default function ContentEditor({ id, label, hint, maxLength, value, def, 
             <p className="whitespace-pre-line break-words text-[15px]">{text.trim() || <span className="text-muted">пусто</span>}</p>
           </div>
         )}
-        <div className="mt-3 flex flex-wrap items-center gap-2">
-          <button disabled={saving || !dirty || over} className={`${btn.primary} min-h-10 px-4 text-sm`}>{saving ? "Сохраняю..." : "Сохранить"}</button>
+        <div className="mt-3 flex flex-wrap items-center gap-2 empty:hidden">
+          {(dirty || saving) && <button disabled={saving || over} className={`${btn.primary} min-h-10 px-4 text-sm`}>{saving ? "Сохраняю..." : "Сохранить"}</button>}
           {dirty && <button type="button" className={`${btn.ghost} min-h-10 px-4 text-sm`} onClick={() => setText(value)}>Отменить</button>}
           {edited && <button type="submit" formAction={resetAct} disabled={resetting} className={`${btn.ghost} min-h-10 px-4 text-sm`}>По умолчанию</button>}
           <span aria-live="polite" className="text-sm">

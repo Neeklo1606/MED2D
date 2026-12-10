@@ -6,6 +6,7 @@ import { requireAdmin } from "@/server/admin/auth";
 import { db, schema } from "@/server/db";
 import { resetContent, restoreRevision, saveContent } from "../../_actions/content";
 import { btn, input, PageHead } from "../../_ui/ui";
+import ScrollActive from "../../_ui/ScrollActive";
 import ContentEditor from "./ContentEditor";
 
 export const metadata: Metadata = { title: "Тексты сайта" };
@@ -57,14 +58,14 @@ export default async function ContentPage({ searchParams }: { searchParams: Prom
         <input className={input} type="search" name="q" defaultValue={q} placeholder="Найти текст или поле" aria-label="Поиск по текстам" />
         <button className={btn.dark}>Найти</button>
       </form>
-      <nav aria-label="Страницы сайта" className="no-scrollbar -mx-4 mb-5 flex gap-1.5 overflow-x-auto px-4 md:mx-0 md:flex-wrap md:px-0">
+      <ScrollActive label="Страницы сайта" className="no-scrollbar relative -mx-4 mb-5 flex gap-1.5 overflow-x-auto px-4 md:mx-0 md:flex-wrap md:px-0">
         {pages.map((pg) => (
           <Link key={pg} href={`/admin/content?page=${pg}`} aria-current={page === pg ? "page" : undefined}
             className={`shrink-0 rounded-full px-3.5 py-2 text-[13px] font-medium ${page === pg ? "bg-ink text-white" : "border border-line bg-surface"}`}>
             {PAGES[pg]?.label ?? pg}{editedOn(pg) ? <span className="ml-1 opacity-60">· {editedOn(pg)}</span> : null}
           </Link>
         ))}
-      </nav>
+      </ScrollActive>
       {page && PAGES[page]?.url && <p className="-mt-2 mb-4 text-sm"><a className={btn.link} href={PAGES[page].url!} target="_blank" rel="noreferrer">Открыть страницу на сайте</a></p>}
       {q && <p className="mb-4 text-sm text-muted">Найдено полей: {fields.length}</p>}
 

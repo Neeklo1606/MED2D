@@ -17,11 +17,11 @@ export default async function CatalogAdmin({ searchParams }: { searchParams: Pro
   const p = schema.product;
   const rows = await db.select({
     id: p.id, slug: p.slug, title: p.title, type: p.type, published: p.published, pricePending: p.pricePending,
-    minPrice: sql<number | null>`(select min(price_kop) from variant where product_id = ${p.id})`,
-    maxPrice: sql<number | null>`(select max(price_kop) from variant where product_id = ${p.id})`,
-    variants: sql<number>`(select count(*)::int from variant where product_id = ${p.id})`,
-    available: sql<number>`(select count(*)::int from variant where product_id = ${p.id} and available)`,
-    photos: sql<number>`(select count(*)::int from media where product_id = ${p.id} and kind = 'photo')`,
+    minPrice: sql<number | null>`(select min(price_kop) from variant where product_id = product.id)`,
+    maxPrice: sql<number | null>`(select max(price_kop) from variant where product_id = product.id)`,
+    variants: sql<number>`(select count(*)::int from variant where product_id = product.id)`,
+    available: sql<number>`(select count(*)::int from variant where product_id = product.id and available)`,
+    photos: sql<number>`(select count(*)::int from media where product_id = product.id and kind = 'photo')`,
   }).from(p).orderBy(asc(p.sort), asc(p.id));
   const cat = Object.fromEntries(CATEGORIES.map((c) => [c.id, c.label]));
 
@@ -35,7 +35,7 @@ export default async function CatalogAdmin({ searchParams }: { searchParams: Pro
           {rows.map((r) => (
             <li key={r.id} className="border-b border-line last:border-b-0">
               <Link href={`/admin/catalog/${r.id}`} data-product={r.slug}
-                className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-0.5 px-4 py-3 hover:bg-bg md:grid-cols-[minmax(0,1fr)_120px_150px_160px_110px]">
+                className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-0.5 px-4 py-3 hover:bg-bg md:grid-cols-[minmax(0,1fr)_110px_150px_190px_100px]">
                 <span className="min-w-0 truncate font-medium">{r.title} <span className="font-normal text-muted">/{r.slug}</span></span>
                 <span className="justify-self-end md:order-last">
                   <span className={`rounded-full px-2.5 py-1 text-[12px] font-semibold ${r.published ? "bg-[#e3f4ea] text-[#1d6b3d]" : "bg-bg text-muted"}`}>{r.published ? "на сайте" : "скрыт"}</span>
