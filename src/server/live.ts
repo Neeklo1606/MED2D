@@ -12,7 +12,7 @@ import { db, hasDb, schema } from "./db";
  * через revalidatePath (сразу) и revalidate = 60 в корневом layout (страховка), см. аудит C3.
  */
 
-const SIZE_ORDER = ["XXS", "XS", "S", "M", "L", "XL", "XXL", "3XL"];
+const SIZE_ORDER = ["XXS", "XS", "S", "S-M", "M", "M-L", "L", "L-XL", "XL", "XXL", "3XL"];
 export const sortSizes = (sizes: string[]) =>
   [...sizes].sort((a, b) => {
     const ia = SIZE_ORDER.indexOf(a), ib = SIZE_ORDER.indexOf(b);
