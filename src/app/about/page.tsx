@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
+import { pageMeta } from "@/lib/seo";
 import { getField as t } from "@/content/registry";
 import HeroModel from "@/site/HeroModel";
 import { ButtonLink, PageTitle, Section } from "@/site/ui";
 
-export const metadata: Metadata = { title: t("about.seo.title"), alternates: { canonical: "/about" } };
+export const metadata: Metadata = pageMeta({ title: t("about.seo.title"), description: t("about.seo.description"), path: "/about" });
 
 export default function About() {
   return (

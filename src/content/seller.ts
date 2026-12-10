@@ -54,7 +54,7 @@ export interface ManualDeliverySettings {
 }
 
 export const MANUAL_DELIVERY_DEFAULTS: ManualDeliverySettings = {
-  self: { enabled: true, priceKop: 0, address: SELLER.pickupAddress, note: "Бесплатно, после звонка менеджера о готовности заказа" },
+  self: { enabled: true, priceKop: 0, address: SELLER.pickupAddress, note: "Заберите после звонка менеджера о готовности заказа" },
   city: { enabled: true, priceKop: 50_000, city: SELLER.city, note: "1-2 рабочих дня по городу продавца" },
 };
 

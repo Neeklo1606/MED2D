@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { getField } from "@/content/registry";
+import { isTbd, SELLER } from "@/content/seller";
 import Logo from "./Logo";
 import { LEGAL, NAV } from "./nav";
 
@@ -19,6 +20,7 @@ export default function Footer() {
           <ul className="mt-3 space-y-1 text-sm">
             {NAV().map((i) => <li key={i.href}><Link href={i.href} className="inline-flex min-h-10 items-center hover:underline">{i.label}</Link></li>)}
             <li><Link href="/cart" className="inline-flex min-h-10 items-center hover:underline">{getField("global.header.cart")}</Link></li>
+            <li><Link href="/faq" className="inline-flex min-h-10 items-center hover:underline">{getField("faq.page.title")}</Link></li>
           </ul>
         </div>
         <div>
@@ -29,7 +31,14 @@ export default function Footer() {
         </div>
         <div>
           <p className="text-xs font-semibold uppercase tracking-wider text-white/50">{getField("global.footer.seller")}</p>
-          <p className="mt-3 rounded-[var(--radius-md)] border border-white/20 p-3 text-sm text-white/75">{getField("global.footer.requisitesPending")}</p>
+          <address className="mt-3 space-y-1 text-sm not-italic text-white/75" data-footer-requisites>
+            <p className="font-semibold text-white">{SELLER.shortName}</p>
+            <p>ИНН {SELLER.inn}, ОГРНИП {SELLER.ogrnip}</p>
+            <p>{SELLER.legalAddress}</p>
+            <p>{SELLER.phone}, {SELLER.email}</p>
+          </address>
+          <Link href="/legal/requisites" className="mt-1 inline-flex min-h-10 items-center text-sm underline underline-offset-2">Все реквизиты</Link>
+          {isTbd(SELLER.inn) && <p className="mt-1 text-xs text-white/50">{getField("global.footer.requisitesPending")}</p>}
           <p className="mt-3 text-sm text-white/75">{getField("contacts.info.hours")}</p>
         </div>
       </div>

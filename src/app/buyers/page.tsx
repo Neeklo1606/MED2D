@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
+import { pageMeta } from "@/lib/seo";
 import Link from "next/link";
 import { getField as t } from "@/content/registry";
 import { PageTitle, Section } from "@/site/ui";
 
-export const metadata: Metadata = { title: t("buyers.seo.title"), alternates: { canonical: "/buyers" } };
+export const metadata: Metadata = pageMeta({ title: t("buyers.seo.title"), description: t("buyers.seo.description"), path: "/buyers" });
 
 const BLOCKS = [
   { id: "delivery", n: "01" },

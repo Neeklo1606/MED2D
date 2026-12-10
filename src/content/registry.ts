@@ -207,6 +207,7 @@ export const registry: FieldDef[] = [
   f("global.cookies.necessary", "text", "Cookie: необходимые", "Необходимые: корзина и работа сайта. Включены всегда.", 120),
   f("global.cookies.analytics", "text", "Cookie: аналитика", "Аналитика: Яндекс Метрика, помогает улучшать сайт.", 120),
   f("global.cookies.more", "text", "Cookie: подробнее", "Подробнее", 20),
+  f("global.cookies.policy", "text", "Cookie: ссылка на политику ПДн", "политика персональных данных", 40),
   // --- главная
   f("home.hero.eyebrow", "text", "Главная: надзаголовок", "Medicine inside", 40),
   f("home.hero.h1Start", "text", "Главная: заголовок, начало", "Медицинская одежда, в которой", 60),
