@@ -1,8 +1,8 @@
 {
   "base": "http://127.0.0.1:3499",
-  "at": "2026-12-10T18:47:10.268Z",
-  "passed": 21,
-  "failed": 4,
+  "at": "2026-12-10T18:49:50.470Z",
+  "passed": 59,
+  "failed": 0,
   "results": [
     {
       "vp": "375",
@@ -37,7 +37,7 @@
     {
       "vp": "375",
       "name": "способы оплаты: карта и СБП",
-      "ok": false,
+      "ok": true,
       "info": ""
     },
     {
@@ -60,9 +60,111 @@
     },
     {
       "vp": "375",
-      "name": "сценарий прерван",
-      "ok": false,
-      "info": "locator.check: Timeout 30000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('input[name=\"paymentMethod\"][value=\"sbp\"]')\u001b[22m\n"
+      "name": "оформление: нет горизонтальной прокрутки",
+      "ok": true,
+      "info": ""
+    },
+    {
+      "vp": "375",
+      "name": "страница тестовой оплаты с суммой",
+      "ok": true,
+      "info": "3 200 ₽"
+    },
+    {
+      "vp": "375",
+      "name": "заказ оплачен",
+      "ok": true,
+      "info": "paid"
+    },
+    {
+      "vp": "375",
+      "name": "в заказе самовывоз",
+      "ok": true,
+      "info": ""
+    },
+    {
+      "vp": "375",
+      "name": "повторное уведомление не меняет оплаченный заказ",
+      "ok": true,
+      "info": ""
+    },
+    {
+      "vp": "375",
+      "name": "документ /legal/offer",
+      "ok": true,
+      "info": "2725 симв."
+    },
+    {
+      "vp": "375",
+      "name": "документ /legal/privacy",
+      "ok": true,
+      "info": "2690 симв."
+    },
+    {
+      "vp": "375",
+      "name": "документ /legal/consent",
+      "ok": true,
+      "info": "1109 симв."
+    },
+    {
+      "vp": "375",
+      "name": "документ /legal/delivery",
+      "ok": true,
+      "info": "1130 симв."
+    },
+    {
+      "vp": "375",
+      "name": "документ /legal/returns",
+      "ok": true,
+      "info": "1365 симв."
+    },
+    {
+      "vp": "375",
+      "name": "документ /legal/cookies",
+      "ok": true,
+      "info": "449 симв."
+    },
+    {
+      "vp": "375",
+      "name": "документ /legal/requisites",
+      "ok": true,
+      "info": "327 симв."
+    },
+    {
+      "vp": "375",
+      "name": "реквизиты: плейсхолдеры «[уточняется]» видны",
+      "ok": true,
+      "info": ""
+    },
+    {
+      "vp": "375",
+      "name": "реквизиты: нет горизонтальной прокрутки",
+      "ok": true,
+      "info": ""
+    },
+    {
+      "vp": "375",
+      "name": "подвал: продавец, ИНН, ссылки на все документы",
+      "ok": true,
+      "info": ""
+    },
+    {
+      "vp": "375",
+      "name": "/faq: FAQPage JSON-LD и вопрос про клиники",
+      "ok": true,
+      "info": ""
+    },
+    {
+      "vp": "375",
+      "name": "cookie-баннер: ссылки на cookies и политику ПДн",
+      "ok": true,
+      "info": ""
+    },
+    {
+      "vp": "375",
+      "name": "нет ошибок в консоли",
+      "ok": true,
+      "info": ""
     },
     {
       "vp": "1440",
@@ -97,7 +199,7 @@
     {
       "vp": "1440",
       "name": "способы оплаты: карта и СБП",
-      "ok": false,
+      "ok": true,
       "info": ""
     },
     {
@@ -120,9 +222,111 @@
     },
     {
       "vp": "1440",
-      "name": "сценарий прерван",
-      "ok": false,
-      "info": "locator.check: Timeout 30000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('input[name=\"paymentMethod\"][value=\"sbp\"]')\u001b[22m\n"
+      "name": "оформление: нет горизонтальной прокрутки",
+      "ok": true,
+      "info": ""
+    },
+    {
+      "vp": "1440",
+      "name": "страница тестовой оплаты с суммой",
+      "ok": true,
+      "info": "3 200 ₽"
+    },
+    {
+      "vp": "1440",
+      "name": "заказ оплачен",
+      "ok": true,
+      "info": "paid"
+    },
+    {
+      "vp": "1440",
+      "name": "в заказе самовывоз",
+      "ok": true,
+      "info": ""
+    },
+    {
+      "vp": "1440",
+      "name": "повторное уведомление не меняет оплаченный заказ",
+      "ok": true,
+      "info": ""
+    },
+    {
+      "vp": "1440",
+      "name": "документ /legal/offer",
+      "ok": true,
+      "info": "2725 симв."
+    },
+    {
+      "vp": "1440",
+      "name": "документ /legal/privacy",
+      "ok": true,
+      "info": "2690 симв."
+    },
+    {
+      "vp": "1440",
+      "name": "документ /legal/consent",
+      "ok": true,
+      "info": "1109 симв."
+    },
+    {
+      "vp": "1440",
+      "name": "документ /legal/delivery",
+      "ok": true,
+      "info": "1130 симв."
+    },
+    {
+      "vp": "1440",
+      "name": "документ /legal/returns",
+      "ok": true,
+      "info": "1365 симв."
+    },
+    {
+      "vp": "1440",
+      "name": "документ /legal/cookies",
+      "ok": true,
+      "info": "449 симв."
+    },
+    {
+      "vp": "1440",
+      "name": "документ /legal/requisites",
+      "ok": true,
+      "info": "327 симв."
+    },
+    {
+      "vp": "1440",
+      "name": "реквизиты: плейсхолдеры «[уточняется]» видны",
+      "ok": true,
+      "info": ""
+    },
+    {
+      "vp": "1440",
+      "name": "реквизиты: нет горизонтальной прокрутки",
+      "ok": true,
+      "info": ""
+    },
+    {
+      "vp": "1440",
+      "name": "подвал: продавец, ИНН, ссылки на все документы",
+      "ok": true,
+      "info": ""
+    },
+    {
+      "vp": "1440",
+      "name": "/faq: FAQPage JSON-LD и вопрос про клиники",
+      "ok": true,
+      "info": ""
+    },
+    {
+      "vp": "1440",
+      "name": "cookie-баннер: ссылки на cookies и политику ПДн",
+      "ok": true,
+      "info": ""
+    },
+    {
+      "vp": "1440",
+      "name": "нет ошибок в консоли",
+      "ok": true,
+      "info": ""
     },
     {
       "vp": "http",
