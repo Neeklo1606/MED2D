@@ -85,6 +85,27 @@ jobs:
             set -e
             curl -fL --retry 3 --retry-delay 5 -o /opt/medform/medform-app.tar.gz "https://github.com/${{ github.repository }}/releases/download/staging-build/medform-app.tar.gz"
             ls -lh /opt/medform/medform-app.tar.gz
+            # ключи интеграций из секретов репозитория (пустые не перезаписывают .env на сервере)
+            export TELEGRAM_BOT_TOKEN='${{ secrets.TELEGRAM_BOT_TOKEN }}'
+            export TELEGRAM_CHAT_ID='${{ secrets.TELEGRAM_CHAT_ID }}'
+            export TELEGRAM_WEBHOOK_SECRET='${{ secrets.TELEGRAM_WEBHOOK_SECRET }}'
+            export SMTP_HOST='${{ secrets.SMTP_HOST }}'
+            export SMTP_PORT='${{ secrets.SMTP_PORT }}'
+            export SMTP_USER='${{ secrets.SMTP_USER }}'
+            export SMTP_PASS='${{ secrets.SMTP_PASS }}'
+            export SMTP_FROM='${{ secrets.SMTP_FROM }}'
+            export MANAGER_EMAIL='${{ secrets.MANAGER_EMAIL }}'
+            export ADMIN_BOOTSTRAP_EMAIL='${{ secrets.ADMIN_BOOTSTRAP_EMAIL }}'
+            export YM_COUNTER_ID='${{ secrets.YM_COUNTER_ID }}'
+            export PAYMENTS_PROVIDER='${{ secrets.PAYMENTS_PROVIDER }}'
+            export YOOKASSA_SHOP_ID='${{ secrets.YOOKASSA_SHOP_ID }}'
+            export YOOKASSA_SECRET_KEY='${{ secrets.YOOKASSA_SECRET_KEY }}'
+            export DELIVERY_PROVIDER='${{ secrets.DELIVERY_PROVIDER }}'
+            export CDEK_CLIENT_ID='${{ secrets.CDEK_CLIENT_ID }}'
+            export CDEK_CLIENT_SECRET='${{ secrets.CDEK_CLIENT_SECRET }}'
+            export CDEK_FROM_CITY_CODE='${{ secrets.CDEK_FROM_CITY_CODE }}'
+            export YANDEX_VERIFICATION='${{ secrets.YANDEX_VERIFICATION }}'
+            export GOOGLE_VERIFICATION='${{ secrets.GOOGLE_VERIFICATION }}'
             APP_VERSION=${{ github.sha }} APP_PORT=${{ secrets.APP_PORT || 3010 }} bash /opt/medform/deploy/bootstrap.sh
       - name: Smoke from outside
         if: env.HAS_SECRETS == 'true'

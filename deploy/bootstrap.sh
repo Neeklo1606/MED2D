@@ -42,6 +42,20 @@ if [ ! -f .env ]; then
   chmod 600 .env
 fi
 
+# Ключи, которых нет в старом .env: секреты генерируются один раз, значения из окружения
+# (секреты GitHub Actions) перезаписывают сохранённые, пустые не трогают
+set_env() { sed -i "/^$1=/d" .env; printf '%s=%s\n' "$1" "$2" >> .env; }
+ensure_env() { grep -qE "^$1=.+" .env || set_env "$1" "$2"; }
+ensure_env AUTH_SECRET "$(openssl rand -hex 32)"
+ensure_env ADMIN_SESSION_SECRET "$(openssl rand -hex 32)"
+# стейдж: без SMTP код входа показывается на странице
+grep -qE '^INDEXING_ENABLED=true' .env || ensure_env AUTH_DEV_CODE true
+for k in TELEGRAM_BOT_TOKEN TELEGRAM_CHAT_ID TELEGRAM_WEBHOOK_SECRET SMTP_HOST SMTP_PORT SMTP_USER SMTP_PASS SMTP_FROM MANAGER_EMAIL \
+         ADMIN_BOOTSTRAP_EMAIL YM_COUNTER_ID PAYMENTS_PROVIDER YOOKASSA_SHOP_ID YOOKASSA_SECRET_KEY DELIVERY_PROVIDER \
+         CDEK_CLIENT_ID CDEK_CLIENT_SECRET CDEK_FROM_CITY_CODE YANDEX_VERIFICATION GOOGLE_VERIFICATION; do
+  v="${!k:-}"; [ -n "$v" ] && set_env "$k" "$v"
+done
+
 # Порт приложения: сохранённый в .env важнее переданного; занятый чужим процессом заменяем свободным
 port_busy() { ($SUDO ss -ltn 2>/dev/null || true) | awk '{print $4}' | grep -qE "[:.]$1\$"; }
 port_ours() { $SUDO docker ps --filter "name=medform-app" --format '{{.Ports}}' 2>/dev/null | grep -q "127.0.0.1:$1->"; }
