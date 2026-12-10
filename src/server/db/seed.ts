@@ -8,7 +8,46 @@ const { products: PRODUCTS, colors: COLORS } = STATIC_CATALOG;
 /** Идемпотентные сиды: временный каталог из src/catalog/data.ts (см. docs/blockers.md). */
 export async function seed() {
   await seedCatalog();
+  await syncCatalogRevision();
   await seedSettings();
+}
+
+/**
+ * Ревизия каталога: правки данных заказчика после первого сида (10.12.2026: размеры S-M и L-XL,
+ * цвета сабо и футболки по таблице). Применяется один раз на ревизию. Не удаляет строки и не трогает цены:
+ * варианты не из каталога скрываются (available=false), недостающие добавляются с ценой товара.
+ */
+export const CATALOG_REV = 2;
+async function syncCatalogRevision() {
+  const [rev] = await db.select().from(schema.setting).where(sql`${schema.setting.key} = 'catalog.rev'`);
+  if (Number(rev?.value ?? 1) >= CATALOG_REV) return;
+  await db.insert(schema.color).values(Object.entries(COLORS).map(([slug, c]) => ({ slug, name: c.name, hex: c.hex })))
+    .onConflictDoNothing();
+  for (const p of PRODUCTS) {
+    const [row] = await db.select({ id: schema.product.id }).from(schema.product).where(sql`${schema.product.slug} = ${p.slug}`);
+    if (!row) continue;
+    // названия и короткие описания по таблице заказчика (до 10.12 их никто не правил в админке)
+    await db.update(schema.product).set({ title: p.title, short: p.short }).where(sql`${schema.product.id} = ${row.id}`);
+    const existing = await db.select().from(schema.variant).where(sql`${schema.variant.productId} = ${row.id}`);
+    const sizes = p.sizes.length ? p.sizes : [""];
+    const want = new Set(p.colors.flatMap((c) => sizes.map((sz) => `${c}|${sz}`)));
+    const price = existing.find((v) => v.priceKop !== null)?.priceKop ?? (p.priceRub === null ? null : p.priceRub * 100);
+    for (const v of existing) {
+      const keep = want.has(`${v.colorSlug}|${v.size}`);
+      if (v.available !== keep) await db.update(schema.variant).set({ available: keep }).where(sql`${schema.variant.id} = ${v.id}`);
+    }
+    const have = new Set(existing.map((v) => `${v.colorSlug}|${v.size}`));
+    const add = [...want].filter((k) => !have.has(k)).map((k) => {
+      const [c, sz] = k.split("|");
+      return { productId: row.id, colorSlug: c, size: sz, sku: `MF-${p.slug}-${c}${sz ? `-${sz}` : ""}`.toUpperCase(), priceKop: price };
+    });
+    if (add.length) await db.insert(schema.variant).values(add).onConflictDoNothing();
+  }
+  await db.update(schema.sizeChart).set({
+    table: [["Размер", "Грудь, см", "Бёдра, см"], ["XS", "84-88", "88-92"], ["S-M", "88-100", "92-104"], ["L-XL", "100-116", "104-120"]],
+  });
+  await db.insert(schema.setting).values({ key: "catalog.rev", value: CATALOG_REV })
+    .onConflictDoUpdate({ target: schema.setting.key, set: { value: CATALOG_REV } });
 }
 
 /**
@@ -41,6 +80,7 @@ async function seedCatalog() {
     await db.insert(schema.variant).values(variants).onConflictDoNothing();
   }
   await db.insert(schema.setting).values({ key: "catalog.seeded", value: new Date().toISOString() }).onConflictDoNothing();
+  await db.insert(schema.setting).values({ key: "catalog.rev", value: CATALOG_REV }).onConflictDoNothing();
 }
 
 async function seedSettings() {
