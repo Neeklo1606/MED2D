@@ -1,8 +1,8 @@
 {
-  "base": "http://localhost:3460",
-  "at": "2026-12-10T17:54:18.531Z",
-  "passed": 59,
-  "failed": 0,
+  "base": "http://127.0.0.1:3499",
+  "at": "2026-12-10T18:21:32.664Z",
+  "passed": 11,
+  "failed": 2,
   "results": [
     {
       "vp": "375",
@@ -24,147 +24,9 @@
     },
     {
       "vp": "375",
-      "name": "товар добавлен в корзину",
-      "ok": true,
-      "info": ""
-    },
-    {
-      "vp": "375",
-      "name": "без ключей СДЭК только ручные способы",
-      "ok": true,
-      "info": "manual,city,self"
-    },
-    {
-      "vp": "375",
-      "name": "способы оплаты: карта и СБП",
-      "ok": true,
-      "info": ""
-    },
-    {
-      "vp": "375",
-      "name": "согласие ссылается на согласие, политику и оферту",
-      "ok": true,
-      "info": "/legal/consent,/legal/privacy,/legal/offer"
-    },
-    {
-      "vp": "375",
-      "name": "чекбокс согласия не отмечен",
-      "ok": true,
-      "info": ""
-    },
-    {
-      "vp": "375",
-      "name": "самовывоз: поле адреса скрыто",
-      "ok": true,
-      "info": ""
-    },
-    {
-      "vp": "375",
-      "name": "оформление: нет горизонтальной прокрутки",
-      "ok": true,
-      "info": ""
-    },
-    {
-      "vp": "375",
-      "name": "страница тестовой оплаты с суммой",
-      "ok": true,
-      "info": "3 200 ₽"
-    },
-    {
-      "vp": "375",
-      "name": "заказ оплачен",
-      "ok": true,
-      "info": "paid"
-    },
-    {
-      "vp": "375",
-      "name": "в заказе самовывоз",
-      "ok": true,
-      "info": ""
-    },
-    {
-      "vp": "375",
-      "name": "повторное уведомление не меняет оплаченный заказ",
-      "ok": true,
-      "info": ""
-    },
-    {
-      "vp": "375",
-      "name": "документ /legal/offer",
-      "ok": true,
-      "info": "2725 симв."
-    },
-    {
-      "vp": "375",
-      "name": "документ /legal/privacy",
-      "ok": true,
-      "info": "2690 симв."
-    },
-    {
-      "vp": "375",
-      "name": "документ /legal/consent",
-      "ok": true,
-      "info": "1109 симв."
-    },
-    {
-      "vp": "375",
-      "name": "документ /legal/delivery",
-      "ok": true,
-      "info": "1130 симв."
-    },
-    {
-      "vp": "375",
-      "name": "документ /legal/returns",
-      "ok": true,
-      "info": "1365 симв."
-    },
-    {
-      "vp": "375",
-      "name": "документ /legal/cookies",
-      "ok": true,
-      "info": "449 симв."
-    },
-    {
-      "vp": "375",
-      "name": "документ /legal/requisites",
-      "ok": true,
-      "info": "327 симв."
-    },
-    {
-      "vp": "375",
-      "name": "реквизиты: плейсхолдеры «[уточняется]» видны",
-      "ok": true,
-      "info": ""
-    },
-    {
-      "vp": "375",
-      "name": "реквизиты: нет горизонтальной прокрутки",
-      "ok": true,
-      "info": ""
-    },
-    {
-      "vp": "375",
-      "name": "подвал: продавец, ИНН, ссылки на все документы",
-      "ok": true,
-      "info": ""
-    },
-    {
-      "vp": "375",
-      "name": "/faq: FAQPage JSON-LD и вопрос про клиники",
-      "ok": true,
-      "info": ""
-    },
-    {
-      "vp": "375",
-      "name": "cookie-баннер: ссылки на cookies и политику ПДн",
-      "ok": true,
-      "info": ""
-    },
-    {
-      "vp": "375",
-      "name": "нет ошибок в консоли",
-      "ok": true,
-      "info": ""
+      "name": "сценарий прерван",
+      "ok": false,
+      "info": "locator.click: Timeout 30000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('#size-group').getByRole('radio', { name: 'M', exact: true })\u001b[22m\n"
     },
     {
       "vp": "1440",
@@ -186,147 +48,9 @@
     },
     {
       "vp": "1440",
-      "name": "товар добавлен в корзину",
-      "ok": true,
-      "info": ""
-    },
-    {
-      "vp": "1440",
-      "name": "без ключей СДЭК только ручные способы",
-      "ok": true,
-      "info": "manual,city,self"
-    },
-    {
-      "vp": "1440",
-      "name": "способы оплаты: карта и СБП",
-      "ok": true,
-      "info": ""
-    },
-    {
-      "vp": "1440",
-      "name": "согласие ссылается на согласие, политику и оферту",
-      "ok": true,
-      "info": "/legal/consent,/legal/privacy,/legal/offer"
-    },
-    {
-      "vp": "1440",
-      "name": "чекбокс согласия не отмечен",
-      "ok": true,
-      "info": ""
-    },
-    {
-      "vp": "1440",
-      "name": "самовывоз: поле адреса скрыто",
-      "ok": true,
-      "info": ""
-    },
-    {
-      "vp": "1440",
-      "name": "оформление: нет горизонтальной прокрутки",
-      "ok": true,
-      "info": ""
-    },
-    {
-      "vp": "1440",
-      "name": "страница тестовой оплаты с суммой",
-      "ok": true,
-      "info": "3 200 ₽"
-    },
-    {
-      "vp": "1440",
-      "name": "заказ оплачен",
-      "ok": true,
-      "info": "paid"
-    },
-    {
-      "vp": "1440",
-      "name": "в заказе самовывоз",
-      "ok": true,
-      "info": ""
-    },
-    {
-      "vp": "1440",
-      "name": "повторное уведомление не меняет оплаченный заказ",
-      "ok": true,
-      "info": ""
-    },
-    {
-      "vp": "1440",
-      "name": "документ /legal/offer",
-      "ok": true,
-      "info": "2725 симв."
-    },
-    {
-      "vp": "1440",
-      "name": "документ /legal/privacy",
-      "ok": true,
-      "info": "2690 симв."
-    },
-    {
-      "vp": "1440",
-      "name": "документ /legal/consent",
-      "ok": true,
-      "info": "1109 симв."
-    },
-    {
-      "vp": "1440",
-      "name": "документ /legal/delivery",
-      "ok": true,
-      "info": "1130 симв."
-    },
-    {
-      "vp": "1440",
-      "name": "документ /legal/returns",
-      "ok": true,
-      "info": "1365 симв."
-    },
-    {
-      "vp": "1440",
-      "name": "документ /legal/cookies",
-      "ok": true,
-      "info": "449 симв."
-    },
-    {
-      "vp": "1440",
-      "name": "документ /legal/requisites",
-      "ok": true,
-      "info": "327 симв."
-    },
-    {
-      "vp": "1440",
-      "name": "реквизиты: плейсхолдеры «[уточняется]» видны",
-      "ok": true,
-      "info": ""
-    },
-    {
-      "vp": "1440",
-      "name": "реквизиты: нет горизонтальной прокрутки",
-      "ok": true,
-      "info": ""
-    },
-    {
-      "vp": "1440",
-      "name": "подвал: продавец, ИНН, ссылки на все документы",
-      "ok": true,
-      "info": ""
-    },
-    {
-      "vp": "1440",
-      "name": "/faq: FAQPage JSON-LD и вопрос про клиники",
-      "ok": true,
-      "info": ""
-    },
-    {
-      "vp": "1440",
-      "name": "cookie-баннер: ссылки на cookies и политику ПДн",
-      "ok": true,
-      "info": ""
-    },
-    {
-      "vp": "1440",
-      "name": "нет ошибок в консоли",
-      "ok": true,
-      "info": ""
+      "name": "сценарий прерван",
+      "ok": false,
+      "info": "locator.click: Timeout 30000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('#size-group').getByRole('radio', { name: 'M', exact: true })\u001b[22m\n"
     },
     {
       "vp": "http",
@@ -336,7 +60,7 @@
     },
     {
       "vp": "http",
-      "name": "robots.txt (индексация включена)",
+      "name": "robots.txt (закрыто)",
       "ok": true,
       "info": ""
     },
