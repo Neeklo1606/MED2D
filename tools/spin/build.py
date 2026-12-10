@@ -1,14 +1,14 @@
 """360° образа из видео поворота модели (Kling, Magnific Video и т.п.).
 
 Видео: модель стоит и делает один полный оборот на месте, камера неподвижна, фон студийный.
-Скрипт сам находит конец оборота (кадр, похожий на первый), берёт 36 кадров через равные углы,
+Скрипт сам находит конец оборота (кадр, похожий на первый), берёт 72 кадра через равные углы (5°),
 выравнивает их под фото примерочной этого образа (масштаб и положение по совпадению первого кадра с фото, цвет)
-и пишет public/looks/spin/<ключ>/00.webp..35.webp и запись в public/looks/spin/index.json.
+и пишет public/looks/spin/<ключ>/00.webp..71.webp и запись в public/looks/spin/index.json.
 
 Ключ образа: <верх>.<брюки или none>[.halat], id слоёв как в public/looks/f_front/manifest.json:
     python tools/spin/build.py video.mp4 --top anorak_navy --bottom joggers_pink
     python tools/spin/build.py video.mp4 --top tshirt_white --bottom joggers_navy --coat
-Флаги: --frames 36, --reverse (если модель крутится против часовой), --full (видео ровно один оборот),
+Флаги: --frames 72 (5°; плеер смешивает соседние кадры), --reuse (36 готовых кадров -> чётные из 72), --reverse (если модель крутится против часовой), --full (видео ровно один оборот),
 --start/--end (секунды), --keep-bg (оставить студийный фон, без вырезания), --dry (только отчёт и превью кадров, без записи в public).
 """
 import argparse
@@ -175,7 +175,7 @@ def main():
     ap.add_argument("--top")
     ap.add_argument("--bottom")
     ap.add_argument("--coat", action="store_true")
-    ap.add_argument("--frames", type=int, default=36)
+    ap.add_argument("--frames", type=int, default=72)
     ap.add_argument("--reverse", action="store_true")
     ap.add_argument("--full", action="store_true", help="видео ровно один оборот, конец не искать")
     ap.add_argument("--trim", action="store_true", help="обрезать неподвижные начало и конец (с --full: видео с концом = началом)")
@@ -184,6 +184,7 @@ def main():
     ap.add_argument("--fps", type=int, default=24)
     ap.add_argument("--dry", action="store_true")
     ap.add_argument("--keep-bg", action="store_true")
+    ap.add_argument("--reuse", action="store_true", help="взять готовые кадры (их вдвое меньше) как чётные")
     args = ap.parse_args()
     if not args.top and not args.bottom:
         sys.exit("нужен хотя бы --top или --bottom")
@@ -238,11 +239,24 @@ def main():
                   "Переход фото -> 360° будет с рывком.", file=sys.stderr)
 
         dst = os.path.join(OUT, key) if not args.dry else os.path.join(tmp, "out")
+        # --reuse: прежние кадры (вдвое реже) становятся чётными, считаются только промежуточные
+        reuse: dict[int, bytes] = {}
+        old_dir = os.path.join(OUT, key)
+        idx_old = os.path.join(OUT, "index.json")
+        if args.reuse and os.path.isdir(old_dir) and os.path.exists(idx_old):
+            prev = json.load(open(idx_old)).get(key, {}).get("frames")
+            if prev and prev * 2 == args.frames:
+                for k in range(prev):
+                    reuse[2 * k] = open(os.path.join(old_dir, f"{k:02d}.webp"), "rb").read()
+                print(f"  {prev} прежних кадров -> чётные, считаем {args.frames - prev} промежуточных", file=sys.stderr)
         if os.path.exists(dst):
             shutil.rmtree(dst)
         os.makedirs(dst)
         order = idx if not args.reverse else [idx[0]] + idx[1:][::-1]
         for n, i in enumerate(order):
+            if n in reuse:
+                open(os.path.join(dst, f"{n:02d}.webp"), "wb").write(reuse[n])
+                continue
             fr = warp(rgb(paths[i])) * gain
             if not args.keep_bg:  # модель на прозрачном фоне, как фото примерочной (tools/looks/matte.py)
                 fr = matte_frame(np.clip(fr, 0, 1))

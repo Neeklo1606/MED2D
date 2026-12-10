@@ -3,7 +3,8 @@ import index from "../../public/looks/spin/index.json";
 import type { Look } from "./look";
 
 /**
- * 360° образа: 36 кадров из видео поворота модели (tools/spin/build.py), выровненных под фото примерочной.
+ * 360° образа: 72 кадра (через 5°) из видео поворота модели (tools/spin/build.py), выровненных под фото примерочной.
+ * Показ плавный, со смешиванием соседних кадров: renderers/spinPlayer.ts.
  * Ключ: <слой верха>.<слой брюк>[.halat], «none», если вещи нет. Кадр 0 смотрит прямо, как фото.
  */
 export interface SpinDef { frames: number; w: number; h: number; v: number }

@@ -254,10 +254,16 @@ export async function runConfigurator({ browser, base, vpKey, vpDef, results, db
       await p2.mouse.up();
       await p2.waitForFunction(() => {
         const el = document.querySelector("[data-look-canvas]");
-        return el && el.getAttribute("data-frame") !== "0" && document.querySelector("[data-spin-frame]")?.complete;
+        const c = document.querySelector("[data-spin-frame]");
+        return el && el.getAttribute("data-frame") !== "0" && c && getComputedStyle(c).visibility !== "hidden";
       }, null, { timeout: 15000 });
-      const ok = await p2.locator("[data-spin-frame]").evaluate((el) => el.naturalWidth > 0);
-      assert(ok, "360° frame image not loaded");
+      // холст поворота нарисован: в середине кадра модель (непрозрачные пиксели)
+      const ok = await p2.locator("[data-spin-frame]").evaluate((c) => {
+        const d = c.getContext("2d").getImageData(c.width / 2 - 20, c.height / 2 - 20, 40, 40).data;
+        let a = 0; for (let i = 3; i < d.length; i += 4) a += d[i];
+        return a / (d.length / 4) > 200;
+      });
+      assert(ok, "360° frame not drawn");
       const btn = p2.locator("[data-spin-play]:visible");
       await btn.evaluate((el) => el.scrollIntoView({ block: "center" })); // не под закреплённой шапкой
       await btn.click();

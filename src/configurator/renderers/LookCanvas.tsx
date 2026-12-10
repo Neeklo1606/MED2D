@@ -6,6 +6,7 @@ import type { Look } from "../look";
 import { ALL_LAYER_URLS, BASE_SRC, BASE_SRCSET, layerStack } from "../looks";
 import { cleanPhoto } from "../clean";
 import { frameUrl, SPIN_LOOKS, spinFor } from "../spin";
+import { SpinPlayer } from "./spinPlayer";
 import { IconSpin } from "./IconSpin";
 import type { LookRendererHandle } from "./types";
 
@@ -38,26 +39,6 @@ function preloadAll() {
   warmed = true;
   const idle = (cb: () => void) => ("requestIdleCallback" in window ? window.requestIdleCallback(cb, { timeout: 1200 }) : setTimeout(cb, 200));
   idle(() => { for (const u of ALL_LAYER_URLS) void decode(u); });
-}
-
-/** Кадры 360° образа: декодируются заранее; progress 0..1, loaded — какие кадры готовы. */
-function useSpinFrames(spin: { key: string; frames: number; v: number } | null, start: boolean) {
-  const [state, setState] = useState<{ key: string; ready: Set<number> }>({ key: "", ready: new Set() });
-  const key = spin?.key ?? "";
-  useEffect(() => {
-    if (!spin || !start) return;
-    let alive = true;
-    // кадры по порядку от фронтального в обе стороны: первые повороты готовы раньше
-    const order = Array.from({ length: spin.frames }, (_, i) => i).sort((a, b) => Math.min(a, spin.frames - a) - Math.min(b, spin.frames - b));
-    for (const i of order) {
-      void decode(frameUrl(spin.key, i, spin.v)).then(() => {
-        if (alive) setState((st) => ({ key: spin.key, ready: new Set(st.key === spin.key ? st.ready : []).add(i) }));
-      });
-    }
-    return () => { alive = false; };
-  }, [spin, start]);
-  const ready = state.key === key ? state.ready : new Set<number>();
-  return { ready, progress: spin ? ready.size / spin.frames : 0 };
 }
 
 /** Кадр образа: база и вещи снизу вверх. Каждый образ собирается целиком и проявляется поверх прошлого. */
@@ -141,57 +122,44 @@ const LookCanvas = forwardRef<LookRendererHandle, LookCanvasProps>(function Look
 
   useEffect(() => { preloadAll(); }, []);
 
-  /* ---------- 360°: кадры видео поворота (если есть для образа) ---------- */
+  /* ---------- 360°: кадры видео поворота (если есть для образа), плавно (spinPlayer.ts) ---------- */
   const spinDef = spinFor(look);
   const spinKeyStr = spinDef?.key ?? "";
   // eslint-disable-next-line react-hooks/exhaustive-deps
   const spin = useMemo(() => spinDef, [spinKeyStr]);
   const [want, setWant] = useState(false);
-  const { ready, progress } = useSpinFrames(spin, want);
-  const [frame, setFrameRaw] = useState(0);
-  const frameRef = useRef(0);
-  const setFrame = (f: number) => { frameRef.current = f; setFrameRaw(f); };
-  // новый образ — снова спереди (на фото видно смену вещи)
-  const [shownKey, setShownKey] = useState(spinKeyStr);
-  if (shownKey !== spinKeyStr) { setShownKey(spinKeyStr); setFrameRaw(0); }
-  useEffect(() => { frameRef.current = frame; }, [frame]);
+  const [spinOn, setSpinOn] = useState(false);
+  const [progress, setProgress] = useState(0);
+  const [coarse, setCoarse] = useState(false);
+  // плеер живёт столько же, сколько компонент; на сервере не нужен
+  const [player] = useState(() => (typeof window === "undefined" ? null : new SpinPlayer(frameUrl, {
+    onActive: setSpinOn,
+    // номер кадра — атрибутом data-frame у сцены напрямую, без перерисовки React на каждом кадре
+    onFrame: (i, canvas) => canvas?.closest("[data-look-canvas]")?.setAttribute("data-frame", String(i)),
+    onProgress: (r, n, c) => { setProgress(n ? r / n : 0); setCoarse(c); },
+  })));
+  useEffect(() => { player?.setSpin(spin); }, [player, spin]);
+  const attachCanvas = useCallback((el: HTMLCanvasElement | null) => player?.attach(el), [player]);
+  useEffect(() => { if (want && spin) player?.load(); }, [player, want, spin]);
+  useEffect(() => () => player?.destroy(), [player]);
   useEffect(() => {
     if (!spin) return;
     // кадры качаем в простое после слоёв, а при касании модели — сразу
     const id = setTimeout(() => setWant(true), 1500);
     return () => clearTimeout(id);
   }, [spin]);
-  // показываем ближайший готовый кадр (пока догружаются остальные)
-  const shownFrame = (() => {
-    if (!spin || frame === 0) return 0;
-    if (ready.has(frame)) return frame;
-    for (let d = 1; d < spin.frames; d++) {
-      const a = (frame - d + spin.frames) % spin.frames, b = (frame + d) % spin.frames;
-      if (ready.has(a)) return a;
-      if (ready.has(b)) return b;
-    }
-    return 0;
-  })();
-  const playing = useRef(0);
   const play = () => {
     if (!spin) return;
     setWant(true);
-    cancelAnimationFrame(playing.current);
-    const t0 = performance.now(), from = frameRef.current, dur = 2600;
-    const step = (now: number) => {
-      const k = Math.min(1, (now - t0) / dur);
-      const e = k < 0.5 ? 2 * k * k : 1 - (-2 * k + 2) ** 2 / 2;
-      setFrame(Math.round(from + e * spin.frames) % spin.frames);
-      if (k < 1) playing.current = requestAnimationFrame(step);
-    };
-    playing.current = requestAnimationFrame(step);
+    player?.load();
+    player?.play();
   };
-  useEffect(() => () => cancelAnimationFrame(playing.current), []);
   const touched = useRef(false);
   const playRef = useRef(play);
   useEffect(() => { playRef.current = play; });
   useEffect(() => {
-    if (!spin || progress < 1 || touched.current || introDone()) return;
+    // показ оборота: когда пришёл хотя бы каждый второй кадр (остальные догружаются по ходу)
+    if (!spin || !coarse || touched.current || introDone()) return;
     if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
     const el = box.current;
     if (!el || document.visibilityState !== "visible") return;
@@ -200,7 +168,7 @@ const LookCanvas = forwardRef<LookRendererHandle, LookCanvasProps>(function Look
     markIntro();
     const id = setTimeout(() => { if (!touched.current) playRef.current(); }, 400);
     return () => clearTimeout(id);
-  }, [spin, progress]);
+  }, [spin, coarse]);
   // нет 360° у образа: по нажатию на тусклую кнопку коротко объясняем
   const [soon, setSoon] = useState(false);
   useEffect(() => { if (!soon) return; const id = setTimeout(() => setSoon(false), 2400); return () => clearTimeout(id); }, [soon]);
@@ -224,29 +192,32 @@ const LookCanvas = forwardRef<LookRendererHandle, LookCanvasProps>(function Look
     setZoomRaw(nz);
     setPan(clamp(p, nz));
   };
-  const reset = () => { setZoomRaw(1); setPan({ x: 0, y: 0 }); setFrame(0); };
+  const reset = () => { setZoomRaw(1); setPan({ x: 0, y: 0 }); player?.reset(); };
 
   useImperativeHandle(ref, () => ({
     zoomIn: () => setZoom(zoomRef.current + STEP),
     zoomOut: () => setZoom(zoomRef.current - STEP),
     reset,
     focus: () => reset(),
-    rotate: (deg: number) => { if (spin) setFrame((((frameRef.current + Math.round((deg / 360) * spin.frames)) % spin.frames) + spin.frames) % spin.frames); },
+    rotate: (deg: number) => { if (spin) { setWant(true); player?.nudge((deg / 360) * spin.frames); } },
   }));
 
   const pointers = useRef(new Map<number, { x: number; y: number }>());
-  const g = useRef<{ dist: number; zoom: number; pan: { x: number; y: number }; start: { x: number; y: number }; moved: boolean; frame: number } | null>(null);
+  const g = useRef<{ dist: number; zoom: number; pan: { x: number; y: number }; start: { x: number; y: number }; moved: boolean; frame: number; spinning: boolean } | null>(null);
   const lastTap = useRef<{ t: number; x: number; y: number } | null>(null);
   const begin = () => {
     const ps = [...pointers.current.values()];
     g.current = ps.length
-      ? { dist: ps.length > 1 ? Math.hypot(ps[0].x - ps[1].x, ps[0].y - ps[1].y) : 0, zoom: zoomRef.current, pan: panRef.current, start: ps[0], moved: g.current?.moved ?? false, frame: frameRef.current }
+      ? { dist: ps.length > 1 ? Math.hypot(ps[0].x - ps[1].x, ps[0].y - ps[1].y) : 0, zoom: zoomRef.current, pan: panRef.current, start: ps[0], moved: g.current?.moved ?? false, frame: player?.targetPos ?? 0, spinning: false }
       : null;
   };
+  const spinPxRate = () => (spin ? spin.frames / 2 / (box.current?.clientWidth ?? 300) : 0);
   const onDown = (e: React.PointerEvent) => {
+    // кнопка «360°» стоит порталом вне сцены, но её события всплывают сюда по дереву React: не перехватываем
+    if (!box.current?.contains(e.target as Node)) return;
     // без приближения не перехватываем касание: страница прокручивается пальцем как обычно
     touched.current = true;
-    if (spin) { setWant(true); cancelAnimationFrame(playing.current); }
+    if (spin) { setWant(true); player?.load(); }
     if (zoomRef.current === 1 && e.pointerType !== "touch" && pointers.current.size === 0 && !spin) { lastTapCheck(e); return; }
     (e.currentTarget as Element).setPointerCapture?.(e.pointerId);
     pointers.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
@@ -269,10 +240,13 @@ const LookCanvas = forwardRef<LookRendererHandle, LookCanvasProps>(function Look
       s.moved = true;
       setZoom((s.zoom * Math.hypot(ps[0].x - ps[1].x, ps[0].y - ps[1].y)) / s.dist, s.pan);
     } else if (spin && zoomRef.current === 1) {
-      // 360°: ширина сцены перетаскиванием = пол-оборота
-      const step = (box.current?.clientWidth ?? 300) / (spin.frames / 2);
-      const n = spin.frames;
-      setFrame((((s.frame - Math.round((ps[0].x - s.start.x) / step)) % n) + n) % n);
+      // 360°: ширина сцены перетаскиванием = пол-оборота; положение дробное, кадры смешиваются
+      if (!s.spinning) {
+        if (Math.abs(ps[0].x - s.start.x) < 3) return;
+        s.spinning = true;
+        player?.dragStart(ps[0].x);
+      }
+      player?.dragTo(ps[0].x, s.start.x, s.frame, spinPxRate());
     } else if (zoomRef.current > 1) {
       setPan(clamp({ x: s.pan.x + (ps[0].x - s.start.x) / zoomRef.current, y: s.pan.y + (ps[0].y - s.start.y) / zoomRef.current }, zoomRef.current));
     }
@@ -282,6 +256,7 @@ const LookCanvas = forwardRef<LookRendererHandle, LookCanvasProps>(function Look
     if (!pointers.current.has(e.pointerId)) return;
     pointers.current.delete(e.pointerId);
     if (s && !s.moved && e.type === "pointerup" && pointers.current.size === 0) lastTapCheck(e);
+    if (s?.spinning && pointers.current.size === 0) player?.dragEnd(spinPxRate());
     begin();
     if (!pointers.current.size) setDragging(false);
   };
@@ -302,7 +277,7 @@ const LookCanvas = forwardRef<LookRendererHandle, LookCanvasProps>(function Look
   const img = "absolute inset-0 h-full w-full object-contain";
   const note = stack.genderFallback ? t("catalog.looks.maleSoon") : stack.missing.length ? t("catalog.looks.colorSoon") : null;
   return (
-    <div ref={box} data-look-canvas data-zoom={zoom.toFixed(2)} data-spin={spinKeyStr} data-frame={shownFrame}
+    <div ref={box} data-look-canvas data-zoom={zoom.toFixed(2)} data-spin={spinKeyStr} data-frame="0"
       data-bottom={stack.bottom ?? ""} data-top={stack.top ?? ""} data-coat={stack.coat ?? ""} data-clean={clean?.src ?? ""} data-busy={comps.length > 1 ? "" : undefined}
       className={`relative mx-auto aspect-[3/4] h-[min(100cqh,calc(100cqw*4/3))] select-none overflow-hidden ${zoom > 1 ? `touch-none ${dragging ? "cursor-grabbing" : "cursor-grab"}` : `touch-pan-y ${spin ? (dragging ? "cursor-grabbing" : "cursor-grab") : ""}`}`}
       onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp}>
@@ -310,18 +285,18 @@ const LookCanvas = forwardRef<LookRendererHandle, LookCanvasProps>(function Look
         className={`absolute inset-0 ${dragging ? "" : "transition-transform duration-200 ease-out motion-reduce:transition-none"}`}
         style={{ transform: `scale(${zoom}) translate(${pan.x}px, ${pan.y}px)` }}>
         {/* фон прозрачный: пока виден кадр поворота, фото под ним скрыто */}
-        <div className="absolute inset-0" style={{ visibility: spin && shownFrame > 0 ? "hidden" : undefined }}>
+        <div className="absolute inset-0" style={{ visibility: spin && spinOn ? "hidden" : undefined }}>
           {comps.map((c, i) => <CompFrame key={c.key} comp={c} top={i === comps.length - 1} fading={i < comps.length - 1 && !!comps.at(-1)?.ready} onReady={markReady} onShown={settle} imgClass={img} />)}
         </div>
-        {spin && shownFrame > 0 && (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img src={frameUrl(spin.key, shownFrame, spin.v)} alt="" aria-hidden draggable={false} width={spin.w} height={spin.h} data-spin-frame className={img} />
+        {spin && (
+          <canvas ref={attachCanvas} aria-hidden data-spin-frame width={spin.w} height={spin.h}
+            className={img} style={{ visibility: spinOn ? undefined : "hidden" }} />
         )}
       </div>
       {spinSlot && !note && SPIN_LOOKS.length > 0 && createPortal(
         spin ? (
           <button type="button" data-spin-play onClick={() => { touched.current = true; play(); }}
-            onKeyDown={(e) => { if (e.key === "ArrowLeft" || e.key === "ArrowRight") { e.preventDefault(); touched.current = true; setWant(true); setFrame((frameRef.current + (e.key === "ArrowRight" ? 1 : -1) + spin.frames) % spin.frames); } }}
+            onKeyDown={(e) => { if (e.key === "ArrowLeft" || e.key === "ArrowRight") { e.preventDefault(); touched.current = true; setWant(true); player?.nudge((e.key === "ArrowRight" ? 1 : -1) * Math.max(1, Math.round(spin.frames / 36))); } }}
             aria-label={t("catalog.spin.play")} className={`${SPIN_PILL} text-ink`}>
             <IconSpin />360°
             {want && progress < 1 && <span className="tabular-nums text-muted-soft">{Math.round(progress * 100)}%</span>}
