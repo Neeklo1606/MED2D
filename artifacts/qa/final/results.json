@@ -2,311 +2,284 @@
   "base": "http://127.0.0.1:3499",
   "readonly": false,
   "db": "ok",
-  "at": "2026-12-10T18:34:02.200Z",
+  "at": "2026-12-10T18:42:53.645Z",
   "rows": [
     {
       "vp": "api",
       "group": "health",
       "name": "/api/health 200 + JSON",
       "status": "pass",
-      "ms": 6
+      "ms": 10
     },
     {
       "vp": "api",
       "group": "health",
       "name": "security headers present",
       "status": "pass",
-      "ms": 6
+      "ms": 23
     },
     {
       "vp": "375",
       "group": "configurator",
       "name": "open /catalog and accept cookies",
-      "status": "fail",
-      "ms": 15202,
-      "error": "locator.waitFor: Timeout 15000ms exceeded. Call log: - waiting for getByRole('dialog', { name: 'Настройки cookies' }).getByRole('button', { name: 'Принять', exact: true }) to be visible",
-      "screenshot": "/home/user/MED2D/artifacts/qa/final/375-configurator-open-catalog-and-accept-cookies.png"
+      "status": "pass",
+      "ms": 315
     },
     {
       "vp": "375",
       "group": "configurator",
       "name": "photo stage shows the default look (Ж, front, pink, exact)",
-      "status": "skip",
-      "ms": 0,
-      "error": "after failed step \"open /catalog and accept cookies\""
+      "status": "pass",
+      "ms": 112,
+      "screenshot": "/home/user/MED2D/artifacts/qa/final/375-configurator-photo-stage-shows-the-default-look-ж-front-pink-exact.png"
     },
     {
       "vp": "375",
       "group": "configurator",
       "name": "only anorak, joggers, halat can be tried on (others «Скоро»)",
-      "status": "skip",
-      "ms": 0,
-      "error": "after failed step \"open /catalog and accept cookies\""
+      "status": "pass",
+      "ms": 58
     },
     {
       "vp": "375",
       "group": "configurator",
       "name": "top colour navy: trousers follow, frame changes",
-      "status": "skip",
-      "ms": 0,
-      "error": "after failed step \"open /catalog and accept cookies\""
+      "status": "pass",
+      "ms": 405
     },
     {
       "vp": "375",
       "group": "configurator",
       "name": "trousers colour changes the top too",
-      "status": "skip",
-      "ms": 0,
-      "error": "after failed step \"open /catalog and accept cookies\""
+      "status": "pass",
+      "ms": 147
     },
     {
       "vp": "375",
       "group": "configurator",
       "name": "choose sizes S-M / L-XL",
-      "status": "skip",
-      "ms": 0,
-      "error": "after failed step \"open /catalog and accept cookies\""
+      "status": "pass",
+      "ms": 395
     },
     {
       "vp": "375",
       "group": "configurator",
       "name": "halat on: coat frame of the same colour",
-      "status": "skip",
-      "ms": 0,
-      "error": "after failed step \"open /catalog and accept cookies\""
+      "status": "pass",
+      "ms": 461,
+      "screenshot": "/home/user/MED2D/artifacts/qa/final/375-configurator-halat-on-coat-frame-of-the-same-colour.png"
     },
     {
       "vp": "375",
       "group": "configurator",
       "name": "ИТОГО lists the outfit and sums prices (6 200 ₽)",
-      "status": "skip",
-      "ms": 0,
-      "error": "after failed step \"open /catalog and accept cookies\""
+      "status": "pass",
+      "ms": 25
     },
     {
       "vp": "375",
       "group": "configurator",
       "name": "switch Ж -> М keeps the outfit, male frame",
-      "status": "skip",
-      "ms": 0,
-      "error": "after failed step \"open /catalog and accept cookies\""
+      "status": "pass",
+      "ms": 424,
+      "screenshot": "/home/user/MED2D/artifacts/qa/final/375-configurator-switch-ж-м-keeps-the-outfit-male-frame.png"
     },
     {
       "vp": "375",
       "group": "configurator",
       "name": "zoom + enlarges the photo",
-      "status": "skip",
-      "ms": 0,
-      "error": "after failed step \"open /catalog and accept cookies\""
+      "status": "pass",
+      "ms": 74
     },
     {
       "vp": "375",
       "group": "configurator",
       "name": "zoom − reduces it back to 1",
-      "status": "skip",
-      "ms": 0,
-      "error": "after failed step \"open /catalog and accept cookies\""
+      "status": "pass",
+      "ms": 128
     },
     {
       "vp": "375",
       "group": "configurator",
       "name": "back view: back frame, then front again",
-      "status": "skip",
-      "ms": 0,
-      "error": "after failed step \"open /catalog and accept cookies\""
+      "status": "pass",
+      "ms": 246,
+      "screenshot": "/home/user/MED2D/artifacts/qa/final/375-configurator-back-view-back-frame-then-front-again.png"
     },
     {
       "vp": "375",
       "group": "configurator",
       "name": "share URL encodes the outfit",
-      "status": "skip",
-      "ms": 0,
-      "error": "after failed step \"open /catalog and accept cookies\""
+      "status": "pass",
+      "ms": 502
     },
     {
       "vp": "375",
       "group": "configurator",
       "name": "share URL round-trip (fresh tab restores outfit and frame)",
-      "status": "skip",
-      "ms": 0,
-      "error": "after failed step \"open /catalog and accept cookies\""
+      "status": "pass",
+      "ms": 304
     },
     {
       "vp": "375",
       "group": "configurator",
       "name": "«Снять всё» empties the look, model photo stays",
-      "status": "skip",
-      "ms": 0,
-      "error": "after failed step \"open /catalog and accept cookies\""
+      "status": "pass",
+      "ms": 142,
+      "screenshot": "/home/user/MED2D/artifacts/qa/final/375-configurator-снять-всё-empties-the-look-model-photo-stays.png"
     },
     {
       "vp": "375",
       "group": "configurator",
       "name": "reload after «Снять всё» keeps the empty look",
-      "status": "skip",
-      "ms": 0,
-      "error": "after failed step \"open /catalog and accept cookies\""
+      "status": "pass",
+      "ms": 1615
     },
     {
       "vp": "375",
       "group": "configurator",
       "name": "«Добавить весь образ» with missing size: error on card",
-      "status": "skip",
-      "ms": 0,
-      "error": "after failed step \"open /catalog and accept cookies\""
+      "status": "pass",
+      "ms": 1070,
+      "screenshot": "/home/user/MED2D/artifacts/qa/final/375-configurator-добавить-весь-образ-with-missing-size-error-on-card.png"
     },
     {
       "vp": "375",
       "group": "configurator",
       "name": "missing size: keyboard focus moves to the size group",
-      "status": "skip",
-      "ms": 0,
-      "error": "after failed step \"open /catalog and accept cookies\""
+      "status": "pass",
+      "ms": 7
     },
     {
       "vp": "375",
       "group": "configurator",
       "name": "fix size, add whole look (halat has no price yet)",
-      "status": "skip",
-      "ms": 0,
-      "error": "after failed step \"open /catalog and accept cookies\""
+      "status": "pass",
+      "ms": 108
     },
     {
       "vp": "375",
       "group": "configurator",
       "name": "add sabo (no photo yet) from its card dialog, size 40",
-      "status": "skip",
-      "ms": 0,
-      "error": "after failed step \"open /catalog and accept cookies\""
+      "status": "pass",
+      "ms": 243
     },
     {
       "vp": "375",
       "group": "configurator",
       "name": "header cart counter shows 3",
-      "status": "skip",
-      "ms": 0,
-      "error": "after failed step \"open /catalog and accept cookies\""
+      "status": "pass",
+      "ms": 70
     },
     {
       "vp": "375",
       "group": "configurator",
       "name": "cart shows 3 lines with product images",
-      "status": "skip",
-      "ms": 0,
-      "error": "after failed step \"open /catalog and accept cookies\""
+      "status": "pass",
+      "ms": 197,
+      "screenshot": "/home/user/MED2D/artifacts/qa/final/375-configurator-cart-shows-3-lines-with-product-images.png"
     },
     {
       "vp": "375",
       "group": "configurator",
       "name": "cart: change colour",
-      "status": "skip",
-      "ms": 0,
-      "error": "after failed step \"open /catalog and accept cookies\""
+      "status": "pass",
+      "ms": 237
     },
     {
       "vp": "375",
       "group": "configurator",
       "name": "cart: change size",
-      "status": "skip",
-      "ms": 0,
-      "error": "after failed step \"open /catalog and accept cookies\""
+      "status": "pass",
+      "ms": 228
     },
     {
       "vp": "375",
       "group": "configurator",
       "name": "cart: change quantity",
-      "status": "skip",
-      "ms": 0,
-      "error": "after failed step \"open /catalog and accept cookies\""
+      "status": "pass",
+      "ms": 246
     },
     {
       "vp": "375",
       "group": "configurator",
       "name": "cart: server prices and checkout enabled",
-      "status": "skip",
-      "ms": 0,
-      "error": "after failed step \"open /catalog and accept cookies\""
+      "status": "pass",
+      "ms": 157,
+      "screenshot": "/home/user/MED2D/artifacts/qa/final/375-configurator-cart-server-prices-and-checkout-enabled.png"
     },
     {
       "vp": "375",
       "group": "configurator",
       "name": "cart survives reload",
-      "status": "skip",
-      "ms": 0,
-      "error": "after failed step \"open /catalog and accept cookies\""
+      "status": "pass",
+      "ms": 73
     },
     {
       "vp": "375",
       "group": "configurator",
       "name": "open checkout",
-      "status": "skip",
-      "ms": 0,
-      "error": "after failed step \"open /catalog and accept cookies\""
+      "status": "pass",
+      "ms": 370
     },
     {
       "vp": "375",
       "group": "configurator",
       "name": "checkout: delivery options, payment after call, consent unchecked",
-      "status": "skip",
-      "ms": 0,
-      "error": "after failed step \"open /catalog and accept cookies\""
+      "status": "pass",
+      "ms": 301
     },
     {
       "vp": "375",
       "group": "configurator",
       "name": "checkout: empty submit shows field errors and focuses first",
-      "status": "skip",
-      "ms": 0,
-      "error": "after failed step \"open /catalog and accept cookies\""
+      "status": "pass",
+      "ms": 368,
+      "screenshot": "/home/user/MED2D/artifacts/qa/final/375-configurator-checkout-empty-submit-shows-field-errors-and-focuses-first.png"
     },
     {
       "vp": "375",
       "group": "configurator",
       "name": "checkout: invalid phone/email messages",
-      "status": "skip",
-      "ms": 0,
-      "error": "after failed step \"open /catalog and accept cookies\""
+      "status": "pass",
+      "ms": 50
     },
     {
       "vp": "375",
       "group": "configurator",
       "name": "checkout: delivery needs an address (error and focus)",
-      "status": "skip",
-      "ms": 0,
-      "error": "after failed step \"open /catalog and accept cookies\""
+      "status": "pass",
+      "ms": 302
     },
     {
       "vp": "375",
       "group": "configurator",
       "name": "checkout: «Самовывоз» hides address, valid data clears errors",
-      "status": "skip",
-      "ms": 0,
-      "error": "after failed step \"open /catalog and accept cookies\""
+      "status": "pass",
+      "ms": 295,
+      "screenshot": "/home/user/MED2D/artifacts/qa/final/375-configurator-checkout-самовывоз-hides-address-valid-data-clears-errors.png"
     },
     {
       "vp": "375",
       "group": "configurator",
       "name": "checkout: submit",
-      "status": "skip",
-      "ms": 0,
-      "error": "after failed step \"open /catalog and accept cookies\""
+      "status": "pass",
+      "ms": 146,
+      "screenshot": "/home/user/MED2D/artifacts/qa/final/375-configurator-checkout-submit.png"
     },
     {
       "vp": "375",
       "group": "configurator",
       "name": "no console errors during the flow",
-      "status": "fail",
-      "ms": 69,
-      "error": "HTTP 500 http://127.0.0.1:3499/_next/static/chunks/15mtttfn8bhbi.js || console.error: Failed to load resource: the server responded with a status of 500 (Internal Server Error) @ http://127.0.0.1:3499/_next/static/chunks/15mtttfn8bhbi.js || console.error: Refused to execute script from 'http://127.0.0.1:3499/_next/static/chunks/15mtttfn8bhbi.js' because its MIME type ('text/plain') is not executab",
-      "screenshot": "/home/user/MED2D/artifacts/qa/final/375-configurator-no-console-errors-during-the-flow.png"
+      "status": "pass",
+      "ms": 0
     },
     {
       "vp": "375",
       "group": "resilience",
       "name": "failed look photo download keeps /catalog usable",
-      "status": "fail",
-      "ms": 8254,
-      "error": "aria-pressed expected \"true\", got \"false\"",
+      "status": "pass",
+      "ms": 3248,
       "screenshot": "/home/user/MED2D/artifacts/qa/final/375-resilience-failed-look-photo-download-keeps-catalog-usable.png"
     },
     {
@@ -314,542 +287,482 @@
       "group": "pages",
       "name": "home opens, cookie banner accepted, nav links collected",
       "status": "pass",
-      "ms": 225
+      "ms": 222
     },
     {
       "vp": "375",
       "group": "pages",
       "name": "home: no console errors",
-      "status": "fail",
-      "ms": 710,
-      "error": "HTTP 500 http://127.0.0.1:3499/_next/static/chunks/15mtttfn8bhbi.js || console.error: Failed to load resource: the server responded with a status of 500 (Internal Server Error) @ http://127.0.0.1:3499/_next/static/chunks/15mtttfn8bhbi.js || console.error: Refused to execute script from 'http://127.0.0.1:3499/_next/static/chunks/15mtttfn8bhbi.js' because its MIME type ('text/plain') is not executab",
-      "screenshot": "/home/user/MED2D/artifacts/qa/final/375-pages-home-no-console-errors.png"
+      "status": "pass",
+      "ms": 490
     },
     {
       "vp": "375",
       "group": "pages",
       "name": "no analytics script before consent (Metrika)",
       "status": "pass",
-      "ms": 714
+      "ms": 694
     },
     {
       "vp": "375",
       "group": "pages",
       "name": "/about 200, no console errors",
-      "status": "fail",
-      "ms": 1019,
-      "error": "HTTP 500 http://127.0.0.1:3499/_next/static/chunks/15mtttfn8bhbi.js || console.error: Failed to load resource: the server responded with a status of 500 (Internal Server Error) @ http://127.0.0.1:3499/_next/static/chunks/15mtttfn8bhbi.js || console.error: Refused to execute script from 'http://127.0.0.1:3499/_next/static/chunks/15mtttfn8bhbi.js' because its MIME type ('text/plain') is not executab",
-      "screenshot": "/home/user/MED2D/artifacts/qa/final/375-pages-about-200-no-console-errors.png"
+      "status": "pass",
+      "ms": 600
     },
     {
       "vp": "375",
       "group": "pages",
       "name": "/account 200, no console errors",
-      "status": "fail",
-      "ms": 663,
-      "error": "HTTP 500 http://127.0.0.1:3499/_next/static/chunks/15mtttfn8bhbi.js || console.error: Failed to load resource: the server responded with a status of 500 (Internal Server Error) @ http://127.0.0.1:3499/_next/static/chunks/15mtttfn8bhbi.js || console.error: Refused to execute script from 'http://127.0.0.1:3499/_next/static/chunks/15mtttfn8bhbi.js' because its MIME type ('text/plain') is not executab",
-      "screenshot": "/home/user/MED2D/artifacts/qa/final/375-pages-account-200-no-console-errors.png"
+      "status": "pass",
+      "ms": 679
     },
     {
       "vp": "375",
       "group": "pages",
       "name": "/buyers 200, no console errors",
-      "status": "fail",
-      "ms": 902,
-      "error": "HTTP 500 http://127.0.0.1:3499/_next/static/chunks/15mtttfn8bhbi.js || console.error: Failed to load resource: the server responded with a status of 500 (Internal Server Error) @ http://127.0.0.1:3499/_next/static/chunks/15mtttfn8bhbi.js || console.error: Refused to execute script from 'http://127.0.0.1:3499/_next/static/chunks/15mtttfn8bhbi.js' because its MIME type ('text/plain') is not executab",
-      "screenshot": "/home/user/MED2D/artifacts/qa/final/375-pages-buyers-200-no-console-errors.png"
+      "status": "pass",
+      "ms": 600
     },
     {
       "vp": "375",
       "group": "pages",
       "name": "/cart 200, no console errors",
-      "status": "fail",
-      "ms": 630,
-      "error": "HTTP 500 http://127.0.0.1:3499/_next/static/chunks/15mtttfn8bhbi.js || console.error: Failed to load resource: the server responded with a status of 500 (Internal Server Error) @ http://127.0.0.1:3499/_next/static/chunks/15mtttfn8bhbi.js || console.error: Refused to execute script from 'http://127.0.0.1:3499/_next/static/chunks/15mtttfn8bhbi.js' because its MIME type ('text/plain') is not executab",
-      "screenshot": "/home/user/MED2D/artifacts/qa/final/375-pages-cart-200-no-console-errors.png"
+      "status": "pass",
+      "ms": 608
     },
     {
       "vp": "375",
       "group": "pages",
       "name": "/catalog 200, no console errors",
-      "status": "fail",
-      "ms": 45631,
-      "error": "PAGE CRASHED (error boundary «Что-то пошло не так»). HTTP 500 http://127.0.0.1:3499/_next/static/chunks/15mtttfn8bhbi.js || console.error: Failed to load resource: the server responded with a status of 500 (Internal Server Error) @ http://127.0.0.1:3499/_next/static/chunks/15mtttfn8bhbi.js || console.error: Refused to execute script from 'http://127.0.0.1:3499/_next/static/chunks/15mtttfn8bhbi.js' because its MIME type ('text/plain') is not executab",
-      "screenshot": "/home/user/MED2D/artifacts/qa/final/375-pages-catalog-200-no-console-errors.png"
+      "status": "pass",
+      "ms": 46203
     },
     {
       "vp": "375",
       "group": "pages",
       "name": "/contacts 200, no console errors",
-      "status": "skip",
-      "ms": 0,
-      "error": "after failed step \"/catalog 200, no console errors\""
+      "status": "pass",
+      "ms": 598
     },
     {
       "vp": "375",
       "group": "pages",
       "name": "/faq 200, no console errors",
-      "status": "skip",
-      "ms": 0,
-      "error": "after failed step \"/catalog 200, no console errors\""
+      "status": "pass",
+      "ms": 596
     },
     {
       "vp": "375",
       "group": "pages",
       "name": "/legal/consent 200, no console errors",
-      "status": "skip",
-      "ms": 0,
-      "error": "after failed step \"/catalog 200, no console errors\""
+      "status": "pass",
+      "ms": 598
     },
     {
       "vp": "375",
       "group": "pages",
       "name": "/legal/cookies 200, no console errors",
-      "status": "skip",
-      "ms": 0,
-      "error": "after failed step \"/catalog 200, no console errors\""
+      "status": "pass",
+      "ms": 619
     },
     {
       "vp": "375",
       "group": "pages",
       "name": "/legal/delivery 200, no console errors",
-      "status": "skip",
-      "ms": 0,
-      "error": "after failed step \"/catalog 200, no console errors\""
+      "status": "pass",
+      "ms": 586
     },
     {
       "vp": "375",
       "group": "pages",
       "name": "/legal/offer 200, no console errors",
-      "status": "skip",
-      "ms": 0,
-      "error": "after failed step \"/catalog 200, no console errors\""
+      "status": "pass",
+      "ms": 606
     },
     {
       "vp": "375",
       "group": "pages",
       "name": "/legal/privacy 200, no console errors",
-      "status": "skip",
-      "ms": 0,
-      "error": "after failed step \"/catalog 200, no console errors\""
+      "status": "pass",
+      "ms": 597
     },
     {
       "vp": "375",
       "group": "pages",
       "name": "/legal/requisites 200, no console errors",
-      "status": "skip",
-      "ms": 0,
-      "error": "after failed step \"/catalog 200, no console errors\""
+      "status": "pass",
+      "ms": 590
     },
     {
       "vp": "375",
       "group": "pages",
       "name": "/legal/returns 200, no console errors",
-      "status": "skip",
-      "ms": 0,
-      "error": "after failed step \"/catalog 200, no console errors\""
+      "status": "pass",
+      "ms": 585
     },
     {
       "vp": "375",
       "group": "pages",
       "name": "/team-order 200, no console errors",
-      "status": "skip",
-      "ms": 0,
-      "error": "after failed step \"/catalog 200, no console errors\""
+      "status": "pass",
+      "ms": 595
     },
     {
       "vp": "375",
       "group": "pages",
       "name": "/product/anorak",
-      "status": "skip",
-      "ms": 0,
-      "error": "after failed step \"/catalog 200, no console errors\""
+      "status": "pass",
+      "ms": 8167,
+      "screenshot": "/home/user/MED2D/artifacts/qa/final/375-pages-product-anorak.png"
     },
     {
       "vp": "375",
       "group": "pages",
       "name": "/product/tshirt",
-      "status": "skip",
-      "ms": 0,
-      "error": "after failed step \"/catalog 200, no console errors\""
+      "status": "pass",
+      "ms": 8081
     },
     {
       "vp": "375",
       "group": "pages",
       "name": "/product/joggers",
-      "status": "skip",
-      "ms": 0,
-      "error": "after failed step \"/catalog 200, no console errors\""
+      "status": "pass",
+      "ms": 8116
     },
     {
       "vp": "375",
       "group": "pages",
       "name": "/product/halat",
-      "status": "skip",
-      "ms": 0,
-      "error": "after failed step \"/catalog 200, no console errors\""
+      "status": "pass",
+      "ms": 8116
     },
     {
       "vp": "375",
       "group": "pages",
       "name": "/product/cap",
-      "status": "skip",
-      "ms": 0,
-      "error": "after failed step \"/catalog 200, no console errors\""
+      "status": "pass",
+      "ms": 8079
     },
     {
       "vp": "375",
       "group": "pages",
       "name": "/product/dokerka",
-      "status": "skip",
-      "ms": 0,
-      "error": "after failed step \"/catalog 200, no console errors\""
+      "status": "pass",
+      "ms": 8100
     },
     {
       "vp": "375",
       "group": "pages",
       "name": "/product/sabo",
-      "status": "skip",
-      "ms": 0,
-      "error": "after failed step \"/catalog 200, no console errors\""
+      "status": "pass",
+      "ms": 8123
     },
     {
       "vp": "375",
       "group": "pages",
       "name": "/product/lanyard",
-      "status": "skip",
-      "ms": 0,
-      "error": "after failed step \"/catalog 200, no console errors\""
+      "status": "pass",
+      "ms": 8100
     },
     {
       "vp": "375",
       "group": "pages",
       "name": "/product/shopper",
-      "status": "skip",
-      "ms": 0,
-      "error": "after failed step \"/catalog 200, no console errors\""
+      "status": "pass",
+      "ms": 8084
     },
     {
       "vp": "375",
       "group": "pages",
       "name": "404 page /this-page-does-not-exist",
-      "status": "skip",
-      "ms": 0,
-      "error": "after failed step \"/catalog 200, no console errors\""
+      "status": "pass",
+      "ms": 626,
+      "screenshot": "/home/user/MED2D/artifacts/qa/final/375-pages-404-page-this-page-does-not-exist.png"
     },
     {
       "vp": "375",
       "group": "pages",
       "name": "404 page /product/no-such-product",
-      "status": "skip",
-      "ms": 0,
-      "error": "after failed step \"/catalog 200, no console errors\""
+      "status": "pass",
+      "ms": 643
     },
     {
       "vp": "375",
       "group": "pages",
       "name": "404 page /legal/no-such-doc",
-      "status": "skip",
-      "ms": 0,
-      "error": "after failed step \"/catalog 200, no console errors\""
+      "status": "pass",
+      "ms": 622
     },
     {
       "vp": "1440",
       "group": "configurator",
       "name": "open /catalog and accept cookies",
-      "status": "fail",
-      "ms": 15069,
-      "error": "locator.waitFor: Timeout 15000ms exceeded. Call log: - waiting for getByRole('dialog', { name: 'Настройки cookies' }).getByRole('button', { name: 'Принять', exact: true }) to be visible",
-      "screenshot": "/home/user/MED2D/artifacts/qa/final/1440-configurator-open-catalog-and-accept-cookies.png"
+      "status": "pass",
+      "ms": 274
     },
     {
       "vp": "1440",
       "group": "configurator",
       "name": "photo stage shows the default look (Ж, front, pink, exact)",
-      "status": "skip",
-      "ms": 0,
-      "error": "after failed step \"open /catalog and accept cookies\""
+      "status": "pass",
+      "ms": 66,
+      "screenshot": "/home/user/MED2D/artifacts/qa/final/1440-configurator-photo-stage-shows-the-default-look-ж-front-pink-exact.png"
     },
     {
       "vp": "1440",
       "group": "configurator",
       "name": "only anorak, joggers, halat can be tried on (others «Скоро»)",
-      "status": "skip",
-      "ms": 0,
-      "error": "after failed step \"open /catalog and accept cookies\""
+      "status": "pass",
+      "ms": 48
     },
     {
       "vp": "1440",
       "group": "configurator",
       "name": "top colour navy: trousers follow, frame changes",
-      "status": "skip",
-      "ms": 0,
-      "error": "after failed step \"open /catalog and accept cookies\""
+      "status": "pass",
+      "ms": 384
     },
     {
       "vp": "1440",
       "group": "configurator",
       "name": "trousers colour changes the top too",
-      "status": "skip",
-      "ms": 0,
-      "error": "after failed step \"open /catalog and accept cookies\""
+      "status": "pass",
+      "ms": 165
     },
     {
       "vp": "1440",
       "group": "configurator",
       "name": "choose sizes S-M / L-XL",
-      "status": "skip",
-      "ms": 0,
-      "error": "after failed step \"open /catalog and accept cookies\""
+      "status": "pass",
+      "ms": 392
     },
     {
       "vp": "1440",
       "group": "configurator",
       "name": "halat on: coat frame of the same colour",
-      "status": "skip",
-      "ms": 0,
-      "error": "after failed step \"open /catalog and accept cookies\""
+      "status": "pass",
+      "ms": 423,
+      "screenshot": "/home/user/MED2D/artifacts/qa/final/1440-configurator-halat-on-coat-frame-of-the-same-colour.png"
     },
     {
       "vp": "1440",
       "group": "configurator",
       "name": "ИТОГО lists the outfit and sums prices (6 200 ₽)",
-      "status": "skip",
-      "ms": 0,
-      "error": "after failed step \"open /catalog and accept cookies\""
+      "status": "pass",
+      "ms": 22
     },
     {
       "vp": "1440",
       "group": "configurator",
       "name": "switch Ж -> М keeps the outfit, male frame",
-      "status": "skip",
-      "ms": 0,
-      "error": "after failed step \"open /catalog and accept cookies\""
+      "status": "pass",
+      "ms": 420,
+      "screenshot": "/home/user/MED2D/artifacts/qa/final/1440-configurator-switch-ж-м-keeps-the-outfit-male-frame.png"
     },
     {
       "vp": "1440",
       "group": "configurator",
       "name": "switch М -> Ж keeps the outfit, female frame",
-      "status": "skip",
-      "ms": 0,
-      "error": "after failed step \"open /catalog and accept cookies\""
+      "status": "pass",
+      "ms": 361
     },
     {
       "vp": "1440",
       "group": "configurator",
       "name": "zoom + enlarges the photo",
-      "status": "skip",
-      "ms": 0,
-      "error": "after failed step \"open /catalog and accept cookies\""
+      "status": "pass",
+      "ms": 59
     },
     {
       "vp": "1440",
       "group": "configurator",
       "name": "zoom − reduces it back to 1",
-      "status": "skip",
-      "ms": 0,
-      "error": "after failed step \"open /catalog and accept cookies\""
+      "status": "pass",
+      "ms": 95
     },
     {
       "vp": "1440",
       "group": "configurator",
       "name": "back view: back frame, then front again",
-      "status": "skip",
-      "ms": 0,
-      "error": "after failed step \"open /catalog and accept cookies\""
+      "status": "pass",
+      "ms": 220,
+      "screenshot": "/home/user/MED2D/artifacts/qa/final/1440-configurator-back-view-back-frame-then-front-again.png"
     },
     {
       "vp": "1440",
       "group": "configurator",
       "name": "share URL encodes the outfit",
-      "status": "skip",
-      "ms": 0,
-      "error": "after failed step \"open /catalog and accept cookies\""
+      "status": "pass",
+      "ms": 501
     },
     {
       "vp": "1440",
       "group": "configurator",
       "name": "share URL round-trip (fresh tab restores outfit and frame)",
-      "status": "skip",
-      "ms": 0,
-      "error": "after failed step \"open /catalog and accept cookies\""
+      "status": "pass",
+      "ms": 283
     },
     {
       "vp": "1440",
       "group": "configurator",
       "name": "«Снять всё» empties the look, model photo stays",
-      "status": "skip",
-      "ms": 0,
-      "error": "after failed step \"open /catalog and accept cookies\""
+      "status": "pass",
+      "ms": 146,
+      "screenshot": "/home/user/MED2D/artifacts/qa/final/1440-configurator-снять-всё-empties-the-look-model-photo-stays.png"
     },
     {
       "vp": "1440",
       "group": "configurator",
       "name": "reload after «Снять всё» keeps the empty look",
-      "status": "skip",
-      "ms": 0,
-      "error": "after failed step \"open /catalog and accept cookies\""
+      "status": "pass",
+      "ms": 1620
     },
     {
       "vp": "1440",
       "group": "configurator",
       "name": "«Добавить весь образ» with missing size: error on card",
-      "status": "skip",
-      "ms": 0,
-      "error": "after failed step \"open /catalog and accept cookies\""
+      "status": "pass",
+      "ms": 1088,
+      "screenshot": "/home/user/MED2D/artifacts/qa/final/1440-configurator-добавить-весь-образ-with-missing-size-error-on-card.png"
     },
     {
       "vp": "1440",
       "group": "configurator",
       "name": "missing size: keyboard focus moves to the size group",
-      "status": "skip",
-      "ms": 0,
-      "error": "after failed step \"open /catalog and accept cookies\""
+      "status": "pass",
+      "ms": 6
     },
     {
       "vp": "1440",
       "group": "configurator",
       "name": "fix size, add whole look (halat has no price yet)",
-      "status": "skip",
-      "ms": 0,
-      "error": "after failed step \"open /catalog and accept cookies\""
+      "status": "pass",
+      "ms": 74
     },
     {
       "vp": "1440",
       "group": "configurator",
       "name": "add sabo (no photo yet) from its card dialog, size 40",
-      "status": "skip",
-      "ms": 0,
-      "error": "after failed step \"open /catalog and accept cookies\""
+      "status": "pass",
+      "ms": 229
     },
     {
       "vp": "1440",
       "group": "configurator",
       "name": "header cart counter shows 3",
-      "status": "skip",
-      "ms": 0,
-      "error": "after failed step \"open /catalog and accept cookies\""
+      "status": "pass",
+      "ms": 73
     },
     {
       "vp": "1440",
       "group": "configurator",
       "name": "cart shows 3 lines with product images",
-      "status": "skip",
-      "ms": 0,
-      "error": "after failed step \"open /catalog and accept cookies\""
+      "status": "pass",
+      "ms": 155,
+      "screenshot": "/home/user/MED2D/artifacts/qa/final/1440-configurator-cart-shows-3-lines-with-product-images.png"
     },
     {
       "vp": "1440",
       "group": "configurator",
       "name": "cart: change colour",
-      "status": "skip",
-      "ms": 0,
-      "error": "after failed step \"open /catalog and accept cookies\""
+      "status": "pass",
+      "ms": 249
     },
     {
       "vp": "1440",
       "group": "configurator",
       "name": "cart: change size",
-      "status": "skip",
-      "ms": 0,
-      "error": "after failed step \"open /catalog and accept cookies\""
+      "status": "pass",
+      "ms": 226
     },
     {
       "vp": "1440",
       "group": "configurator",
       "name": "cart: change quantity",
-      "status": "skip",
-      "ms": 0,
-      "error": "after failed step \"open /catalog and accept cookies\""
+      "status": "pass",
+      "ms": 234
     },
     {
       "vp": "1440",
       "group": "configurator",
       "name": "cart: server prices and checkout enabled",
-      "status": "skip",
-      "ms": 0,
-      "error": "after failed step \"open /catalog and accept cookies\""
+      "status": "pass",
+      "ms": 129,
+      "screenshot": "/home/user/MED2D/artifacts/qa/final/1440-configurator-cart-server-prices-and-checkout-enabled.png"
     },
     {
       "vp": "1440",
       "group": "configurator",
       "name": "cart survives reload",
-      "status": "skip",
-      "ms": 0,
-      "error": "after failed step \"open /catalog and accept cookies\""
+      "status": "pass",
+      "ms": 84
     },
     {
       "vp": "1440",
       "group": "configurator",
       "name": "open checkout",
-      "status": "skip",
-      "ms": 0,
-      "error": "after failed step \"open /catalog and accept cookies\""
+      "status": "pass",
+      "ms": 377
     },
     {
       "vp": "1440",
       "group": "configurator",
       "name": "checkout: delivery options, payment after call, consent unchecked",
-      "status": "skip",
-      "ms": 0,
-      "error": "after failed step \"open /catalog and accept cookies\""
+      "status": "pass",
+      "ms": 297
     },
     {
       "vp": "1440",
       "group": "configurator",
       "name": "checkout: empty submit shows field errors and focuses first",
-      "status": "skip",
-      "ms": 0,
-      "error": "after failed step \"open /catalog and accept cookies\""
+      "status": "pass",
+      "ms": 352,
+      "screenshot": "/home/user/MED2D/artifacts/qa/final/1440-configurator-checkout-empty-submit-shows-field-errors-and-focuses-first.png"
     },
     {
       "vp": "1440",
       "group": "configurator",
       "name": "checkout: invalid phone/email messages",
-      "status": "skip",
-      "ms": 0,
-      "error": "after failed step \"open /catalog and accept cookies\""
+      "status": "pass",
+      "ms": 55
     },
     {
       "vp": "1440",
       "group": "configurator",
       "name": "checkout: delivery needs an address (error and focus)",
-      "status": "skip",
-      "ms": 0,
-      "error": "after failed step \"open /catalog and accept cookies\""
+      "status": "pass",
+      "ms": 289
     },
     {
       "vp": "1440",
       "group": "configurator",
       "name": "checkout: «Самовывоз» hides address, valid data clears errors",
-      "status": "skip",
-      "ms": 0,
-      "error": "after failed step \"open /catalog and accept cookies\""
+      "status": "pass",
+      "ms": 273,
+      "screenshot": "/home/user/MED2D/artifacts/qa/final/1440-configurator-checkout-самовывоз-hides-address-valid-data-clears-errors.png"
     },
     {
       "vp": "1440",
       "group": "configurator",
       "name": "checkout: submit",
-      "status": "skip",
-      "ms": 0,
-      "error": "after failed step \"open /catalog and accept cookies\""
+      "status": "pass",
+      "ms": 117,
+      "screenshot": "/home/user/MED2D/artifacts/qa/final/1440-configurator-checkout-submit.png"
     },
     {
       "vp": "1440",
       "group": "configurator",
       "name": "no console errors during the flow",
-      "status": "fail",
-      "ms": 46,
-      "error": "HTTP 500 http://127.0.0.1:3499/_next/static/chunks/15mtttfn8bhbi.js || console.error: Failed to load resource: the server responded with a status of 500 (Internal Server Error) @ http://127.0.0.1:3499/_next/static/chunks/15mtttfn8bhbi.js || console.error: Refused to execute script from 'http://127.0.0.1:3499/_next/static/chunks/15mtttfn8bhbi.js' because its MIME type ('text/plain') is not executab",
-      "screenshot": "/home/user/MED2D/artifacts/qa/final/1440-configurator-no-console-errors-during-the-flow.png"
+      "status": "pass",
+      "ms": 0
     },
     {
       "vp": "1440",
       "group": "resilience",
       "name": "failed look photo download keeps /catalog usable",
-      "status": "fail",
-      "ms": 8206,
-      "error": "aria-pressed expected \"true\", got \"false\"",
+      "status": "pass",
+      "ms": 3220,
       "screenshot": "/home/user/MED2D/artifacts/qa/final/1440-resilience-failed-look-photo-download-keeps-catalog-usable.png"
     },
     {
@@ -857,307 +770,275 @@
       "group": "pages",
       "name": "home opens, cookie banner accepted, nav links collected",
       "status": "pass",
-      "ms": 245
+      "ms": 231
     },
     {
       "vp": "1440",
       "group": "pages",
       "name": "home: no console errors",
-      "status": "fail",
-      "ms": 478,
-      "error": "HTTP 500 http://127.0.0.1:3499/_next/static/chunks/15mtttfn8bhbi.js || console.error: Failed to load resource: the server responded with a status of 500 (Internal Server Error) @ http://127.0.0.1:3499/_next/static/chunks/15mtttfn8bhbi.js || console.error: Refused to execute script from 'http://127.0.0.1:3499/_next/static/chunks/15mtttfn8bhbi.js' because its MIME type ('text/plain') is not executab",
-      "screenshot": "/home/user/MED2D/artifacts/qa/final/1440-pages-home-no-console-errors.png"
+      "status": "pass",
+      "ms": 470
     },
     {
       "vp": "1440",
       "group": "pages",
       "name": "no analytics script before consent (Metrika)",
       "status": "pass",
-      "ms": 1134
+      "ms": 687
     },
     {
       "vp": "1440",
       "group": "pages",
       "name": "/about 200, no console errors",
-      "status": "fail",
-      "ms": 646,
-      "error": "HTTP 500 http://127.0.0.1:3499/_next/static/chunks/15mtttfn8bhbi.js || console.error: Failed to load resource: the server responded with a status of 500 (Internal Server Error) @ http://127.0.0.1:3499/_next/static/chunks/15mtttfn8bhbi.js || console.error: Refused to execute script from 'http://127.0.0.1:3499/_next/static/chunks/15mtttfn8bhbi.js' because its MIME type ('text/plain') is not executab",
-      "screenshot": "/home/user/MED2D/artifacts/qa/final/1440-pages-about-200-no-console-errors.png"
+      "status": "pass",
+      "ms": 589
     },
     {
       "vp": "1440",
       "group": "pages",
       "name": "/account 200, no console errors",
-      "status": "fail",
-      "ms": 1033,
-      "error": "HTTP 500 http://127.0.0.1:3499/_next/static/chunks/15mtttfn8bhbi.js || console.error: Failed to load resource: the server responded with a status of 500 (Internal Server Error) @ http://127.0.0.1:3499/_next/static/chunks/15mtttfn8bhbi.js || console.error: Refused to execute script from 'http://127.0.0.1:3499/_next/static/chunks/15mtttfn8bhbi.js' because its MIME type ('text/plain') is not executab",
-      "screenshot": "/home/user/MED2D/artifacts/qa/final/1440-pages-account-200-no-console-errors.png"
+      "status": "pass",
+      "ms": 652
     },
     {
       "vp": "1440",
       "group": "pages",
       "name": "/buyers 200, no console errors",
-      "status": "fail",
-      "ms": 617,
-      "error": "HTTP 500 http://127.0.0.1:3499/_next/static/chunks/15mtttfn8bhbi.js || console.error: Failed to load resource: the server responded with a status of 500 (Internal Server Error) @ http://127.0.0.1:3499/_next/static/chunks/15mtttfn8bhbi.js || console.error: Refused to execute script from 'http://127.0.0.1:3499/_next/static/chunks/15mtttfn8bhbi.js' because its MIME type ('text/plain') is not executab",
-      "screenshot": "/home/user/MED2D/artifacts/qa/final/1440-pages-buyers-200-no-console-errors.png"
+      "status": "pass",
+      "ms": 599
     },
     {
       "vp": "1440",
       "group": "pages",
       "name": "/cart 200, no console errors",
-      "status": "fail",
-      "ms": 883,
-      "error": "HTTP 500 http://127.0.0.1:3499/_next/static/chunks/15mtttfn8bhbi.js || console.error: Failed to load resource: the server responded with a status of 500 (Internal Server Error) @ http://127.0.0.1:3499/_next/static/chunks/15mtttfn8bhbi.js || console.error: Refused to execute script from 'http://127.0.0.1:3499/_next/static/chunks/15mtttfn8bhbi.js' because its MIME type ('text/plain') is not executab",
-      "screenshot": "/home/user/MED2D/artifacts/qa/final/1440-pages-cart-200-no-console-errors.png"
+      "status": "pass",
+      "ms": 656
     },
     {
       "vp": "1440",
       "group": "pages",
       "name": "/catalog 200, no console errors",
-      "status": "fail",
-      "ms": 45603,
-      "error": "PAGE CRASHED (error boundary «Что-то пошло не так»). HTTP 500 http://127.0.0.1:3499/_next/static/chunks/15mtttfn8bhbi.js || console.error: Failed to load resource: the server responded with a status of 500 (Internal Server Error) @ http://127.0.0.1:3499/_next/static/chunks/15mtttfn8bhbi.js || console.error: Refused to execute script from 'http://127.0.0.1:3499/_next/static/chunks/15mtttfn8bhbi.js' because its MIME type ('text/plain') is not executab",
-      "screenshot": "/home/user/MED2D/artifacts/qa/final/1440-pages-catalog-200-no-console-errors.png"
+      "status": "pass",
+      "ms": 46238
     },
     {
       "vp": "1440",
       "group": "pages",
       "name": "/contacts 200, no console errors",
-      "status": "skip",
-      "ms": 0,
-      "error": "after failed step \"/catalog 200, no console errors\""
+      "status": "pass",
+      "ms": 631
     },
     {
       "vp": "1440",
       "group": "pages",
       "name": "/faq 200, no console errors",
-      "status": "skip",
-      "ms": 0,
-      "error": "after failed step \"/catalog 200, no console errors\""
+      "status": "pass",
+      "ms": 594
     },
     {
       "vp": "1440",
       "group": "pages",
       "name": "/legal/consent 200, no console errors",
-      "status": "skip",
-      "ms": 0,
-      "error": "after failed step \"/catalog 200, no console errors\""
+      "status": "pass",
+      "ms": 590
     },
     {
       "vp": "1440",
       "group": "pages",
       "name": "/legal/cookies 200, no console errors",
-      "status": "skip",
-      "ms": 0,
-      "error": "after failed step \"/catalog 200, no console errors\""
+      "status": "pass",
+      "ms": 613
     },
     {
       "vp": "1440",
       "group": "pages",
       "name": "/legal/delivery 200, no console errors",
-      "status": "skip",
-      "ms": 0,
-      "error": "after failed step \"/catalog 200, no console errors\""
+      "status": "pass",
+      "ms": 598
     },
     {
       "vp": "1440",
       "group": "pages",
       "name": "/legal/offer 200, no console errors",
-      "status": "skip",
-      "ms": 0,
-      "error": "after failed step \"/catalog 200, no console errors\""
+      "status": "pass",
+      "ms": 598
     },
     {
       "vp": "1440",
       "group": "pages",
       "name": "/legal/privacy 200, no console errors",
-      "status": "skip",
-      "ms": 0,
-      "error": "after failed step \"/catalog 200, no console errors\""
+      "status": "pass",
+      "ms": 599
     },
     {
       "vp": "1440",
       "group": "pages",
       "name": "/legal/requisites 200, no console errors",
-      "status": "skip",
-      "ms": 0,
-      "error": "after failed step \"/catalog 200, no console errors\""
+      "status": "pass",
+      "ms": 602
     },
     {
       "vp": "1440",
       "group": "pages",
       "name": "/legal/returns 200, no console errors",
-      "status": "skip",
-      "ms": 0,
-      "error": "after failed step \"/catalog 200, no console errors\""
+      "status": "pass",
+      "ms": 586
     },
     {
       "vp": "1440",
       "group": "pages",
       "name": "/team-order 200, no console errors",
-      "status": "skip",
-      "ms": 0,
-      "error": "after failed step \"/catalog 200, no console errors\""
+      "status": "pass",
+      "ms": 594
     },
     {
       "vp": "1440",
       "group": "pages",
       "name": "/product/anorak",
-      "status": "skip",
-      "ms": 0,
-      "error": "after failed step \"/catalog 200, no console errors\""
+      "status": "pass",
+      "ms": 8152,
+      "screenshot": "/home/user/MED2D/artifacts/qa/final/1440-pages-product-anorak.png"
     },
     {
       "vp": "1440",
       "group": "pages",
       "name": "/product/tshirt",
-      "status": "skip",
-      "ms": 0,
-      "error": "after failed step \"/catalog 200, no console errors\""
+      "status": "pass",
+      "ms": 8084
     },
     {
       "vp": "1440",
       "group": "pages",
       "name": "/product/joggers",
-      "status": "skip",
-      "ms": 0,
-      "error": "after failed step \"/catalog 200, no console errors\""
+      "status": "pass",
+      "ms": 8110
     },
     {
       "vp": "1440",
       "group": "pages",
       "name": "/product/halat",
-      "status": "skip",
-      "ms": 0,
-      "error": "after failed step \"/catalog 200, no console errors\""
+      "status": "pass",
+      "ms": 8117
     },
     {
       "vp": "1440",
       "group": "pages",
       "name": "/product/cap",
-      "status": "skip",
-      "ms": 0,
-      "error": "after failed step \"/catalog 200, no console errors\""
+      "status": "pass",
+      "ms": 8095
     },
     {
       "vp": "1440",
       "group": "pages",
       "name": "/product/dokerka",
-      "status": "skip",
-      "ms": 0,
-      "error": "after failed step \"/catalog 200, no console errors\""
+      "status": "pass",
+      "ms": 8082
     },
     {
       "vp": "1440",
       "group": "pages",
       "name": "/product/sabo",
-      "status": "skip",
-      "ms": 0,
-      "error": "after failed step \"/catalog 200, no console errors\""
+      "status": "pass",
+      "ms": 8122
     },
     {
       "vp": "1440",
       "group": "pages",
       "name": "/product/lanyard",
-      "status": "skip",
-      "ms": 0,
-      "error": "after failed step \"/catalog 200, no console errors\""
+      "status": "pass",
+      "ms": 8129
     },
     {
       "vp": "1440",
       "group": "pages",
       "name": "/product/shopper",
-      "status": "skip",
-      "ms": 0,
-      "error": "after failed step \"/catalog 200, no console errors\""
+      "status": "pass",
+      "ms": 8096
     },
     {
       "vp": "1440",
       "group": "pages",
       "name": "404 page /this-page-does-not-exist",
-      "status": "skip",
-      "ms": 0,
-      "error": "after failed step \"/catalog 200, no console errors\""
+      "status": "pass",
+      "ms": 643,
+      "screenshot": "/home/user/MED2D/artifacts/qa/final/1440-pages-404-page-this-page-does-not-exist.png"
     },
     {
       "vp": "1440",
       "group": "pages",
       "name": "404 page /product/no-such-product",
-      "status": "skip",
-      "ms": 0,
-      "error": "after failed step \"/catalog 200, no console errors\""
+      "status": "pass",
+      "ms": 653
     },
     {
       "vp": "1440",
       "group": "pages",
       "name": "404 page /legal/no-such-doc",
-      "status": "skip",
-      "ms": 0,
-      "error": "after failed step \"/catalog 200, no console errors\""
+      "status": "pass",
+      "ms": 660
     },
     {
       "vp": "360",
       "group": "no-h-scroll",
       "name": "/",
       "status": "pass",
-      "ms": 978
+      "ms": 957
     },
     {
       "vp": "360",
       "group": "no-h-scroll",
       "name": "/catalog",
       "status": "pass",
-      "ms": 878
+      "ms": 1549
     },
     {
       "vp": "360",
       "group": "no-h-scroll",
       "name": "/product/anorak",
       "status": "pass",
-      "ms": 1275
+      "ms": 893
     },
     {
       "vp": "360",
       "group": "no-h-scroll",
       "name": "/product/sabo",
       "status": "pass",
-      "ms": 1362
+      "ms": 882
     },
     {
       "vp": "360",
       "group": "no-h-scroll",
       "name": "/cart",
       "status": "pass",
-      "ms": 1158
+      "ms": 1116
     },
     {
       "vp": "360",
       "group": "no-h-scroll",
       "name": "/checkout",
       "status": "pass",
-      "ms": 1195
+      "ms": 1116
     },
     {
       "vp": "360",
       "group": "no-h-scroll",
       "name": "/about",
       "status": "pass",
-      "ms": 1343
+      "ms": 877
     },
     {
       "vp": "360",
       "group": "no-h-scroll",
       "name": "/buyers",
       "status": "pass",
-      "ms": 1349
+      "ms": 883
     },
     {
       "vp": "360",
       "group": "no-h-scroll",
       "name": "/contacts",
       "status": "pass",
-      "ms": 1175
+      "ms": 891
     },
     {
       "vp": "360",
@@ -1171,7 +1052,7 @@
       "group": "no-h-scroll",
       "name": "/this-page-does-not-exist",
       "status": "pass",
-      "ms": 1301
+      "ms": 889
     },
     {
       "vp": "375",
@@ -1185,301 +1066,301 @@
       "group": "no-h-scroll",
       "name": "/catalog",
       "status": "pass",
-      "ms": 1374
+      "ms": 1546
     },
     {
       "vp": "375",
       "group": "no-h-scroll",
       "name": "/product/anorak",
       "status": "pass",
-      "ms": 1332
+      "ms": 925
     },
     {
       "vp": "375",
       "group": "no-h-scroll",
       "name": "/product/sabo",
       "status": "pass",
-      "ms": 1360
+      "ms": 887
     },
     {
       "vp": "375",
       "group": "no-h-scroll",
       "name": "/cart",
       "status": "pass",
-      "ms": 1401
+      "ms": 1125
     },
     {
       "vp": "375",
       "group": "no-h-scroll",
       "name": "/checkout",
       "status": "pass",
-      "ms": 1183
+      "ms": 1126
     },
     {
       "vp": "375",
       "group": "no-h-scroll",
       "name": "/about",
       "status": "pass",
-      "ms": 1205
+      "ms": 874
     },
     {
       "vp": "375",
       "group": "no-h-scroll",
       "name": "/buyers",
       "status": "pass",
-      "ms": 1306
+      "ms": 870
     },
     {
       "vp": "375",
       "group": "no-h-scroll",
       "name": "/contacts",
       "status": "pass",
-      "ms": 867
+      "ms": 882
     },
     {
       "vp": "375",
       "group": "no-h-scroll",
       "name": "/legal/offer",
       "status": "pass",
-      "ms": 1197
+      "ms": 902
     },
     {
       "vp": "375",
       "group": "no-h-scroll",
       "name": "/this-page-does-not-exist",
-      "status": "pass",
-      "ms": 1343
-    },
-    {
-      "vp": "414",
-      "group": "no-h-scroll",
-      "name": "/",
-      "status": "pass",
-      "ms": 938
-    },
-    {
-      "vp": "414",
-      "group": "no-h-scroll",
-      "name": "/catalog",
-      "status": "pass",
-      "ms": 1635
-    },
-    {
-      "vp": "414",
-      "group": "no-h-scroll",
-      "name": "/product/anorak",
       "status": "pass",
       "ms": 894
     },
     {
       "vp": "414",
       "group": "no-h-scroll",
+      "name": "/",
+      "status": "pass",
+      "ms": 948
+    },
+    {
+      "vp": "414",
+      "group": "no-h-scroll",
+      "name": "/catalog",
+      "status": "pass",
+      "ms": 1483
+    },
+    {
+      "vp": "414",
+      "group": "no-h-scroll",
+      "name": "/product/anorak",
+      "status": "pass",
+      "ms": 920
+    },
+    {
+      "vp": "414",
+      "group": "no-h-scroll",
       "name": "/product/sabo",
       "status": "pass",
-      "ms": 1126
+      "ms": 903
     },
     {
       "vp": "414",
       "group": "no-h-scroll",
       "name": "/cart",
       "status": "pass",
-      "ms": 1170
+      "ms": 1132
     },
     {
       "vp": "414",
       "group": "no-h-scroll",
       "name": "/checkout",
       "status": "pass",
-      "ms": 1472
+      "ms": 1135
     },
     {
       "vp": "414",
       "group": "no-h-scroll",
       "name": "/about",
       "status": "pass",
-      "ms": 883
+      "ms": 869
     },
     {
       "vp": "414",
       "group": "no-h-scroll",
       "name": "/buyers",
       "status": "pass",
-      "ms": 1294
+      "ms": 872
     },
     {
       "vp": "414",
       "group": "no-h-scroll",
       "name": "/contacts",
       "status": "pass",
-      "ms": 1177
+      "ms": 885
     },
     {
       "vp": "414",
       "group": "no-h-scroll",
       "name": "/legal/offer",
       "status": "pass",
-      "ms": 868
+      "ms": 869
     },
     {
       "vp": "414",
       "group": "no-h-scroll",
       "name": "/this-page-does-not-exist",
-      "status": "pass",
-      "ms": 1264
-    },
-    {
-      "vp": "768",
-      "group": "no-h-scroll",
-      "name": "/",
-      "status": "pass",
-      "ms": 1225
-    },
-    {
-      "vp": "768",
-      "group": "no-h-scroll",
-      "name": "/catalog",
-      "status": "pass",
-      "ms": 868
-    },
-    {
-      "vp": "768",
-      "group": "no-h-scroll",
-      "name": "/product/anorak",
-      "status": "pass",
-      "ms": 916
-    },
-    {
-      "vp": "768",
-      "group": "no-h-scroll",
-      "name": "/product/sabo",
-      "status": "pass",
-      "ms": 1412
-    },
-    {
-      "vp": "768",
-      "group": "no-h-scroll",
-      "name": "/cart",
-      "status": "pass",
-      "ms": 1451
-    },
-    {
-      "vp": "768",
-      "group": "no-h-scroll",
-      "name": "/checkout",
-      "status": "pass",
-      "ms": 1178
-    },
-    {
-      "vp": "768",
-      "group": "no-h-scroll",
-      "name": "/about",
-      "status": "pass",
-      "ms": 875
-    },
-    {
-      "vp": "768",
-      "group": "no-h-scroll",
-      "name": "/buyers",
-      "status": "pass",
-      "ms": 868
-    },
-    {
-      "vp": "768",
-      "group": "no-h-scroll",
-      "name": "/contacts",
-      "status": "pass",
-      "ms": 868
-    },
-    {
-      "vp": "768",
-      "group": "no-h-scroll",
-      "name": "/legal/offer",
-      "status": "pass",
-      "ms": 877
-    },
-    {
-      "vp": "768",
-      "group": "no-h-scroll",
-      "name": "/this-page-does-not-exist",
-      "status": "pass",
-      "ms": 917
-    },
-    {
-      "vp": "1440",
-      "group": "no-h-scroll",
-      "name": "/",
-      "status": "pass",
-      "ms": 1292
-    },
-    {
-      "vp": "1440",
-      "group": "no-h-scroll",
-      "name": "/catalog",
-      "status": "pass",
-      "ms": 1679
-    },
-    {
-      "vp": "1440",
-      "group": "no-h-scroll",
-      "name": "/product/anorak",
-      "status": "pass",
-      "ms": 1342
-    },
-    {
-      "vp": "1440",
-      "group": "no-h-scroll",
-      "name": "/product/sabo",
       "status": "pass",
       "ms": 893
     },
     {
+      "vp": "768",
+      "group": "no-h-scroll",
+      "name": "/",
+      "status": "pass",
+      "ms": 966
+    },
+    {
+      "vp": "768",
+      "group": "no-h-scroll",
+      "name": "/catalog",
+      "status": "pass",
+      "ms": 1467
+    },
+    {
+      "vp": "768",
+      "group": "no-h-scroll",
+      "name": "/product/anorak",
+      "status": "pass",
+      "ms": 951
+    },
+    {
+      "vp": "768",
+      "group": "no-h-scroll",
+      "name": "/product/sabo",
+      "status": "pass",
+      "ms": 934
+    },
+    {
+      "vp": "768",
+      "group": "no-h-scroll",
+      "name": "/cart",
+      "status": "pass",
+      "ms": 1126
+    },
+    {
+      "vp": "768",
+      "group": "no-h-scroll",
+      "name": "/checkout",
+      "status": "pass",
+      "ms": 1143
+    },
+    {
+      "vp": "768",
+      "group": "no-h-scroll",
+      "name": "/about",
+      "status": "pass",
+      "ms": 899
+    },
+    {
+      "vp": "768",
+      "group": "no-h-scroll",
+      "name": "/buyers",
+      "status": "pass",
+      "ms": 874
+    },
+    {
+      "vp": "768",
+      "group": "no-h-scroll",
+      "name": "/contacts",
+      "status": "pass",
+      "ms": 883
+    },
+    {
+      "vp": "768",
+      "group": "no-h-scroll",
+      "name": "/legal/offer",
+      "status": "pass",
+      "ms": 881
+    },
+    {
+      "vp": "768",
+      "group": "no-h-scroll",
+      "name": "/this-page-does-not-exist",
+      "status": "pass",
+      "ms": 894
+    },
+    {
+      "vp": "1440",
+      "group": "no-h-scroll",
+      "name": "/",
+      "status": "pass",
+      "ms": 965
+    },
+    {
+      "vp": "1440",
+      "group": "no-h-scroll",
+      "name": "/catalog",
+      "status": "pass",
+      "ms": 1562
+    },
+    {
+      "vp": "1440",
+      "group": "no-h-scroll",
+      "name": "/product/anorak",
+      "status": "pass",
+      "ms": 900
+    },
+    {
+      "vp": "1440",
+      "group": "no-h-scroll",
+      "name": "/product/sabo",
+      "status": "pass",
+      "ms": 875
+    },
+    {
       "vp": "1440",
       "group": "no-h-scroll",
       "name": "/cart",
       "status": "pass",
-      "ms": 1391
+      "ms": 1105
     },
     {
       "vp": "1440",
       "group": "no-h-scroll",
       "name": "/checkout",
       "status": "pass",
-      "ms": 1224
+      "ms": 1123
     },
     {
       "vp": "1440",
       "group": "no-h-scroll",
       "name": "/about",
       "status": "pass",
-      "ms": 1115
+      "ms": 871
     },
     {
       "vp": "1440",
       "group": "no-h-scroll",
       "name": "/buyers",
       "status": "pass",
-      "ms": 1276
+      "ms": 882
     },
     {
       "vp": "1440",
       "group": "no-h-scroll",
       "name": "/contacts",
       "status": "pass",
-      "ms": 1365
+      "ms": 882
     },
     {
       "vp": "1440",
       "group": "no-h-scroll",
       "name": "/legal/offer",
       "status": "pass",
-      "ms": 1319
+      "ms": 897
     },
     {
       "vp": "1440",
       "group": "no-h-scroll",
       "name": "/this-page-does-not-exist",
       "status": "pass",
-      "ms": 1215
+      "ms": 908
     }
   ],
   "warnings": []

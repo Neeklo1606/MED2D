@@ -1,8 +1,8 @@
 {
   "base": "http://127.0.0.1:3499",
-  "at": "2026-12-10T18:36:07.511Z",
-  "passed": 2,
-  "failed": 4,
+  "at": "2026-12-10T18:46:04.668Z",
+  "passed": 44,
+  "failed": 0,
   "results": [
     {
       "vp": "375",
@@ -12,15 +12,129 @@
     },
     {
       "vp": "375",
-      "name": "сценарий без исключений",
-      "ok": false,
-      "info": "TimeoutError: page.waitForURL: Timeout 15000ms exceeded."
+      "name": "заказ оформлен",
+      "ok": true,
+      "info": "MF-00001"
+    },
+    {
+      "vp": "375",
+      "name": "без входа /account ведёт на страницу входа",
+      "ok": true,
+      "info": ""
+    },
+    {
+      "vp": "375",
+      "name": "код показан в тестовом режиме",
+      "ok": true,
+      "info": ""
+    },
+    {
+      "vp": "375",
+      "name": "неверный код отклонён",
+      "ok": true,
+      "info": ""
+    },
+    {
+      "vp": "375",
+      "name": "заказ виден в кабинете",
+      "ok": true,
+      "info": ""
+    },
+    {
+      "vp": "375",
+      "name": "статус и шкала этапов",
+      "ok": true,
+      "info": ""
+    },
+    {
+      "vp": "375",
+      "name": "email покупателя в шапке кабинета",
+      "ok": true,
+      "info": ""
+    },
+    {
+      "vp": "375",
+      "name": "нет горизонтальной прокрутки (заказы)",
+      "ok": true,
+      "info": ""
+    },
+    {
+      "vp": "375",
+      "name": "карточка заказа: история статусов",
+      "ok": true,
+      "info": ""
+    },
+    {
+      "vp": "375",
+      "name": "карточка заказа: товары",
+      "ok": true,
+      "info": ""
+    },
+    {
+      "vp": "375",
+      "name": "повтор заказа: товары в корзине",
+      "ok": true,
+      "info": "[{\"slug\":\"anorak\",\"color\":\"pink\",\"size\":\"S-M\",\"qty\":1},{\"slug\":\"joggers\",\"color\":\"pink\",\"size\":\"S-M\",\"qty\":2}]"
+    },
+    {
+      "vp": "375",
+      "name": "профиль подставлен из заказа",
+      "ok": true,
+      "info": ""
+    },
+    {
+      "vp": "375",
+      "name": "профиль сохранён",
+      "ok": true,
+      "info": ""
+    },
+    {
+      "vp": "375",
+      "name": "адрес сохранён",
+      "ok": true,
+      "info": ""
+    },
+    {
+      "vp": "375",
+      "name": "телефон сохранён после перезагрузки",
+      "ok": true,
+      "info": ""
+    },
+    {
+      "vp": "375",
+      "name": "нет горизонтальной прокрутки (профиль)",
+      "ok": true,
+      "info": ""
+    },
+    {
+      "vp": "375",
+      "name": "после выхода кабинет закрыт",
+      "ok": true,
+      "info": ""
+    },
+    {
+      "vp": "375",
+      "name": "заказ на отделение: ошибки без заполнения",
+      "ok": true,
+      "info": ""
+    },
+    {
+      "vp": "375",
+      "name": "заказ на отделение: нет горизонтальной прокрутки",
+      "ok": true,
+      "info": ""
+    },
+    {
+      "vp": "375",
+      "name": "заказ на отделение отправлен",
+      "ok": true,
+      "info": ""
     },
     {
       "vp": "375",
       "name": "нет ошибок в консоли",
-      "ok": false,
-      "info": "Failed to load resource: the server responded with a status of 500 (Internal Server Error) | Refused to execute script from 'http://127.0.0.1:3499/_next/static/chunks/15mtttfn8bhbi.js' because its MIME type ('text/plain') is not executable, and strict MIME type checking is enabled. | Failed to load resource: the server responded with a status of 500 (Internal Server Error)"
+      "ok": true,
+      "info": ""
     },
     {
       "vp": "1440",
@@ -30,15 +144,129 @@
     },
     {
       "vp": "1440",
-      "name": "сценарий без исключений",
-      "ok": false,
-      "info": "TimeoutError: page.waitForURL: Timeout 15000ms exceeded."
+      "name": "заказ оформлен",
+      "ok": true,
+      "info": "MF-00002"
+    },
+    {
+      "vp": "1440",
+      "name": "без входа /account ведёт на страницу входа",
+      "ok": true,
+      "info": ""
+    },
+    {
+      "vp": "1440",
+      "name": "код показан в тестовом режиме",
+      "ok": true,
+      "info": ""
+    },
+    {
+      "vp": "1440",
+      "name": "неверный код отклонён",
+      "ok": true,
+      "info": ""
+    },
+    {
+      "vp": "1440",
+      "name": "заказ виден в кабинете",
+      "ok": true,
+      "info": ""
+    },
+    {
+      "vp": "1440",
+      "name": "статус и шкала этапов",
+      "ok": true,
+      "info": ""
+    },
+    {
+      "vp": "1440",
+      "name": "email покупателя в шапке кабинета",
+      "ok": true,
+      "info": ""
+    },
+    {
+      "vp": "1440",
+      "name": "нет горизонтальной прокрутки (заказы)",
+      "ok": true,
+      "info": ""
+    },
+    {
+      "vp": "1440",
+      "name": "карточка заказа: история статусов",
+      "ok": true,
+      "info": ""
+    },
+    {
+      "vp": "1440",
+      "name": "карточка заказа: товары",
+      "ok": true,
+      "info": ""
+    },
+    {
+      "vp": "1440",
+      "name": "повтор заказа: товары в корзине",
+      "ok": true,
+      "info": "[{\"slug\":\"anorak\",\"color\":\"pink\",\"size\":\"S-M\",\"qty\":1},{\"slug\":\"joggers\",\"color\":\"pink\",\"size\":\"S-M\",\"qty\":2}]"
+    },
+    {
+      "vp": "1440",
+      "name": "профиль подставлен из заказа",
+      "ok": true,
+      "info": ""
+    },
+    {
+      "vp": "1440",
+      "name": "профиль сохранён",
+      "ok": true,
+      "info": ""
+    },
+    {
+      "vp": "1440",
+      "name": "адрес сохранён",
+      "ok": true,
+      "info": ""
+    },
+    {
+      "vp": "1440",
+      "name": "телефон сохранён после перезагрузки",
+      "ok": true,
+      "info": ""
+    },
+    {
+      "vp": "1440",
+      "name": "нет горизонтальной прокрутки (профиль)",
+      "ok": true,
+      "info": ""
+    },
+    {
+      "vp": "1440",
+      "name": "после выхода кабинет закрыт",
+      "ok": true,
+      "info": ""
+    },
+    {
+      "vp": "1440",
+      "name": "заказ на отделение: ошибки без заполнения",
+      "ok": true,
+      "info": ""
+    },
+    {
+      "vp": "1440",
+      "name": "заказ на отделение: нет горизонтальной прокрутки",
+      "ok": true,
+      "info": ""
+    },
+    {
+      "vp": "1440",
+      "name": "заказ на отделение отправлен",
+      "ok": true,
+      "info": ""
     },
     {
       "vp": "1440",
       "name": "нет ошибок в консоли",
-      "ok": false,
-      "info": "Failed to load resource: the server responded with a status of 500 (Internal Server Error) | Refused to execute script from 'http://127.0.0.1:3499/_next/static/chunks/15mtttfn8bhbi.js' because its MIME type ('text/plain') is not executable, and strict MIME type checking is enabled. | Failed to load resource: the server responded with a status of 500 (Internal Server Error)"
+      "ok": true,
+      "info": ""
     }
   ]
 }

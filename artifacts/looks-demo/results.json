@@ -1,6 +1,6 @@
 {
   "base": "http://127.0.0.1:3499",
-  "date": "2026-12-10T18:19:55.754Z",
+  "date": "2026-12-10T18:43:20.228Z",
   "pass": 60,
   "fail": 0,
   "results": [
@@ -26,7 +26,7 @@
       "vp": "375",
       "name": "цвет navy: кадр f_front_navy_nocoat, брюки тёмно-синий, без пустых кадров",
       "ok": true,
-      "info": "blank 0/45"
+      "info": "blank 0/44"
     },
     {
       "vp": "375",
@@ -44,7 +44,7 @@
       "vp": "375",
       "name": "цвет green: кадр f_front_green_nocoat, брюки тёмно-зелёный, без пустых кадров",
       "ok": true,
-      "info": "blank 0/44"
+      "info": "blank 0/45"
     },
     {
       "vp": "375",
@@ -212,7 +212,7 @@
       "vp": "1440",
       "name": "цвет blue: кадр f_front_blue_nocoat, брюки синий, без пустых кадров",
       "ok": true,
-      "info": "blank 0/45"
+      "info": "blank 0/44"
     },
     {
       "vp": "1440",
