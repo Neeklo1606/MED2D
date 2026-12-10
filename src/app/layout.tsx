@@ -10,6 +10,7 @@ import { OG_IMAGE, organizationLd, SITE_NAME, websiteLd } from "@/lib/seo";
 import Header from "@/components/Header";
 import Toast from "@/components/Toast";
 import Footer from "@/components/Footer";
+import { getSeller } from "@/server/seller";
 import CookieBanner from "@/components/CookieBanner";
 import NavigationProgress from "@/features/app-feel/NavigationProgress";
 import ServiceWorker from "@/features/app-feel/ServiceWorker";
@@ -36,12 +37,13 @@ export const generateMetadata = (): Metadata => ({
 
 export const viewport: Viewport = { width: "device-width", initialScale: 1, viewportFit: "cover", themeColor: "#f3f3f3" };
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  const seller = await getSeller();
   return (
     <html lang="ru">
       <body>
         <LiveData content={contentOverrides()} catalog={catalogSnapshot().version === "static" ? null : catalogSnapshot()}>
-          <SiteOnly><JsonLd data={[organizationLd(), websiteLd()]} /></SiteOnly>
+          <SiteOnly><JsonLd data={[organizationLd(seller), websiteLd()]} /></SiteOnly>
           <NavigationProgress />
           <SiteOnly><Header /></SiteOnly>
           {children}

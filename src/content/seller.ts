@@ -6,7 +6,31 @@ export const TBD = "[уточняется]";
 
 export const isTbd = (v: string | null | undefined) => !v || v.includes(TBD);
 
-export const SELLER = {
+/** Сведения о продавце. Статика ниже: запасные значения; на витрине их перекрывают настройки из админки (getSeller). */
+export interface Seller {
+  brand: string;
+  kind: string;
+  fullName: string;
+  shortName: string;
+  inn: string;
+  ogrnip: string;
+  /** КПП: только у ООО, пустая строка, если не задан */
+  kpp: string;
+  legalAddress: string;
+  postalAddress: string;
+  email: string;
+  phone: string;
+  hours: string;
+  bank: { name: string; bik: string; account: string; corrAccount: string };
+  city: string;
+  pickupAddress: string;
+  /** Ссылки на профили (соцсети, мессенджеры) для sameAs */
+  sameAs: string[];
+  /** Реквизиты ещё не подтверждены: на сайте показываем пометку «будут добавлены» */
+  requisitesPending: boolean;
+}
+
+export const SELLER: Seller = {
   /** Бренд на сайте */
   brand: "MEDFORM",
   /** Форма: ИП или ООО (по ТЗ ожидается ИП) */
@@ -17,6 +41,7 @@ export const SELLER = {
   shortName: `ИП ${TBD}`,
   inn: TBD,
   ogrnip: TBD,
+  kpp: "",
   /** Адрес регистрации (юридический) */
   legalAddress: TBD,
   /** Адрес для писем и возвратов */
@@ -34,7 +59,66 @@ export const SELLER = {
   city: TBD,
   /** Адрес самовывоза */
   pickupAddress: TBD,
-} as const;
+  sameAs: [],
+  requisitesPending: true,
+};
+
+/** Настройки из админки, нужные витрине (структурно совместимы с Settings из server/settings). */
+export interface SellerSettingsInput {
+  contacts?: Partial<{ phones: string[]; email: string; address: string; hours: string }>;
+  socials?: Partial<Record<string, string>>;
+  "seller.requisites"?: Partial<{
+    pending: boolean; name: string; inn: string; ogrn: string; kpp: string;
+    legalAddress: string; bank: string; bik: string; account: string; corrAccount: string;
+  }>;
+}
+
+const filled = (v: string | null | undefined): v is string => typeof v === "string" && v.trim() !== "" && !isTbd(v);
+const pick = (v: string | null | undefined, fallback: string) => (filled(v) ? v.trim() : fallback);
+
+/**
+ * Сведения о продавце: непустые поля из настроек админки поверх запасных значений base.
+ * Чистая функция, без БД: её вызывает getSeller() на сервере и юнит-тесты.
+ */
+export function mergeSeller(base: Seller, settings: SellerSettingsInput | null | undefined): Seller {
+  const c = settings?.contacts ?? {};
+  const r = settings?.["seller.requisites"] ?? {};
+  const name = (r.name ?? "").trim();
+  const isLlc = /^(ООО|АО|ПАО|ЗАО|ОАО)\s/i.test(name) || /^Общество\s/i.test(name);
+  const fullName = !name ? base.fullName : name.replace(/^ИП\s+/i, "").replace(/^Индивидуальный предприниматель\s+/i, "");
+  const shortName = !name ? base.shortName : isLlc || /^ИП\s/i.test(name) ? name : `ИП ${fullName}`;
+  const address = pick(c.address, "");
+  const phone = (c.phones ?? []).map((x) => x.trim()).find(filled);
+  const social = Object.values(settings?.socials ?? {}).map((x) => (x ?? "").trim()).filter((x) => /^https:\/\/\S+$/.test(x));
+  const merged: Seller = {
+    ...base,
+    kind: name && isLlc ? "Юридическое лицо" : base.kind,
+    fullName,
+    shortName,
+    inn: pick(r.inn, base.inn),
+    ogrnip: pick(r.ogrn, base.ogrnip),
+    kpp: pick(r.kpp, base.kpp),
+    legalAddress: pick(r.legalAddress, base.legalAddress),
+    postalAddress: address || base.postalAddress,
+    pickupAddress: address || base.pickupAddress,
+    email: pick(c.email, base.email),
+    phone: phone ?? base.phone,
+    hours: pick(c.hours, base.hours),
+    bank: {
+      name: pick(r.bank, base.bank.name),
+      bik: pick(r.bik, base.bank.bik),
+      account: pick(r.account, base.bank.account),
+      corrAccount: pick(r.corrAccount, base.bank.corrAccount),
+    },
+    sameAs: [...new Set([...base.sameAs, ...social])],
+    requisitesPending: base.requisitesPending,
+  };
+  merged.requisitesPending = (r.pending ?? true) || isTbd(merged.inn);
+  return merged;
+}
+
+/** Подпись ОГРН: 13 цифр у юрлица, 15 у ИП. */
+export const ogrnLabel = (s: Pick<Seller, "ogrnip">) => (s.ogrnip.replace(/\D/g, "").length === 13 ? "ОГРН" : "ОГРНИП");
 
 /** Редакция документов: меняется вместе с текстами, сохраняется в заказе (order.offer_version). */
 export const LEGAL_VERSION = "2026-12-15";
@@ -59,19 +143,21 @@ export const MANUAL_DELIVERY_DEFAULTS: ManualDeliverySettings = {
 };
 
 /** Строки для страницы «Реквизиты» и подвала. */
-export function requisiteRows(): [string, string][] {
+export function requisiteRows(seller: Seller = SELLER): [string, string][] {
+  const s = seller;
   return [
-    ["Продавец", SELLER.shortName],
-    ["ИНН", SELLER.inn],
-    ["ОГРНИП", SELLER.ogrnip],
-    ["Адрес регистрации", SELLER.legalAddress],
-    ["Почтовый адрес", SELLER.postalAddress],
-    ["Телефон", SELLER.phone],
-    ["Email", SELLER.email],
-    ["Режим работы", SELLER.hours],
-    ["Банк", SELLER.bank.name],
-    ["БИК", SELLER.bank.bik],
-    ["Расчётный счёт", SELLER.bank.account],
-    ["Корреспондентский счёт", SELLER.bank.corrAccount],
+    ["Продавец", s.shortName],
+    ["ИНН", s.inn],
+    [ogrnLabel(s), s.ogrnip],
+    ...(s.kpp ? [["КПП", s.kpp] as [string, string]] : []),
+    ["Адрес регистрации", s.legalAddress],
+    ["Почтовый адрес", s.postalAddress],
+    ["Телефон", s.phone],
+    ["Email", s.email],
+    ["Режим работы", s.hours],
+    ["Банк", s.bank.name],
+    ["БИК", s.bank.bik],
+    ["Расчётный счёт", s.bank.account],
+    ["Корреспондентский счёт", s.bank.corrAccount],
   ];
 }

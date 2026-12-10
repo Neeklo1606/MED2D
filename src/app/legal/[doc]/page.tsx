@@ -3,10 +3,14 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { LEGAL } from "@/components/nav";
 import JsonLd from "@/components/JsonLd";
-import { LEGAL_DOCS, LEGAL_EDITION, legalBySlug } from "@/content/legal";
+import { LEGAL_DOCS, LEGAL_EDITION, legalBySlug, legalDocs } from "@/content/legal";
 import { isTbd, requisiteRows, TBD } from "@/content/seller";
 import { breadcrumbLd, pageMeta } from "@/lib/seo";
+import { getSeller } from "@/server/seller";
 import { PageTitle, Section } from "@/site/ui";
+
+// реквизиты и контакты берутся из настроек админки: страница пересобирается, а не замораживается на сборке
+export const revalidate = 60;
 
 export function generateStaticParams() { return LEGAL_DOCS.map((d) => ({ doc: d.slug })); }
 
@@ -23,7 +27,9 @@ const Tbd = ({ text }: { text: string }) => {
 
 export default async function LegalPage({ params }: { params: Promise<{ doc: string }> }) {
   const { doc } = await params;
-  const d = legalBySlug.get(doc);
+  if (!legalBySlug.has(doc)) notFound();
+  const seller = await getSeller();
+  const d = legalDocs(seller).find((x) => x.slug === doc);
   if (!d) notFound();
   return (
     <main>
@@ -35,7 +41,7 @@ export default async function LegalPage({ params }: { params: Promise<{ doc: str
             <p className="text-xs text-muted">{LEGAL_EDITION}</p>
             {d.requisites && (
               <dl className="mt-4 divide-y divide-line">
-                {requisiteRows().map(([k, v]) => (
+                {requisiteRows(seller).map(([k, v]) => (
                   <div key={k} className="grid gap-1 py-3 sm:grid-cols-[220px_minmax(0,1fr)] sm:gap-4">
                     <dt className="text-muted">{k}</dt>
                     <dd className={`break-words font-semibold ${isTbd(v) ? "font-normal" : ""}`}><Tbd text={v} /></dd>

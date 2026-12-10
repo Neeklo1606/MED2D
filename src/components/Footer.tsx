@@ -1,10 +1,12 @@
 import Link from "next/link";
 import { getField } from "@/content/registry";
-import { isTbd, SELLER } from "@/content/seller";
+import { ogrnLabel } from "@/content/seller";
+import { getSeller } from "@/server/seller";
 import Logo from "./Logo";
 import { LEGAL, NAV } from "./nav";
 
-export default function Footer() {
+export default async function Footer() {
+  const s = await getSeller();
   return (
     <footer className="mt-8 bg-ink text-white">
       {/* в макете плашки нет: предупреждение тестовой версии живёт в подвале */}
@@ -34,13 +36,13 @@ export default function Footer() {
         <div>
           <p className="text-xs font-semibold uppercase tracking-wider text-white/50">{getField("global.footer.seller")}</p>
           <address className="mt-3 space-y-1 text-sm not-italic text-white/75" data-footer-requisites>
-            <p className="font-semibold text-white">{SELLER.shortName}</p>
-            <p>ИНН {SELLER.inn}, ОГРНИП {SELLER.ogrnip}</p>
-            <p>{SELLER.legalAddress}</p>
-            <p>{SELLER.phone}, {SELLER.email}</p>
+            <p className="font-semibold text-white">{s.shortName}</p>
+            <p>ИНН {s.inn}, {ogrnLabel(s)} {s.ogrnip}</p>
+            <p>{s.legalAddress}</p>
+            <p>{s.phone}, {s.email}</p>
           </address>
           <Link href="/legal/requisites" className="mt-1 inline-flex min-h-10 items-center text-sm underline underline-offset-2">Все реквизиты</Link>
-          {isTbd(SELLER.inn) && <p className="mt-1 text-xs text-white/50">{getField("global.footer.requisitesPending")}</p>}
+          {s.requisitesPending && <p className="mt-1 text-xs text-white/50">{getField("global.footer.requisitesPending")}</p>}
           <p className="mt-3 text-sm text-white/75">{getField("contacts.info.hours")}</p>
         </div>
       </div>

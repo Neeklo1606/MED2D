@@ -1,7 +1,9 @@
 import { llmsTxt } from "@/content/llms";
+import { getSeller } from "@/server/seller";
 
-export const dynamic = "force-static";
+// данные продавца из админки: пересборка раз в минуту вместо заморозки на сборке
+export const revalidate = 60;
 
-export function GET() {
-  return new Response(llmsTxt(), { headers: { "content-type": "text/plain; charset=utf-8", "cache-control": "public, max-age=3600" } });
+export async function GET() {
+  return new Response(llmsTxt(await getSeller()), { headers: { "content-type": "text/plain; charset=utf-8", "cache-control": "public, max-age=3600" } });
 }

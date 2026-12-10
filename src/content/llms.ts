@@ -5,9 +5,9 @@
 import { COLORS, PRODUCTS, formatRub } from "@/catalog/data";
 import { APP_URL } from "@/lib/env";
 import { FAQ } from "./faq";
-import { LEGAL_DOCS } from "./legal";
+import { legalDocs } from "./legal";
 import { PRODUCT_FACTS } from "./product-facts";
-import { CLAIM_DAYS, isTbd, RETURN_DAYS, SELLER } from "./seller";
+import { CLAIM_DAYS, isTbd, ogrnLabel, RETURN_DAYS, SELLER, type Seller } from "./seller";
 
 const u = (path: string) => `${APP_URL.replace(/\/$/, "")}${path}`;
 const known = (label: string, v: string) => (isTbd(v) ? [] : [`- ${label}: ${v}`]);
@@ -19,7 +19,7 @@ function productLine(slug: string) {
   return `- [${f?.fullName ?? p.title}](${u(`/product/${slug}`)}): ${f?.description ?? p.short} Цвета: ${p.colors.map((c) => COLORS[c]?.name).join(", ")}. ${price}.`;
 }
 
-export function llmsTxt(): string {
+export function llmsTxt(seller: Seller = SELLER): string {
   return [
     "# MEDFORM",
     "",
@@ -43,10 +43,10 @@ export function llmsTxt(): string {
     `- [Частые вопросы](${u("/faq")}): размеры, уход, доставка, оплата, возврат, заказы для клиник.`,
     `- [Условия доставки и оплаты](${u("/legal/delivery")})`,
     `- [Возврат и обмен](${u("/legal/returns")})`,
-    `- [Контакты](${u("/contacts")}): вопросы о размерах, наличии и заказах. ${SELLER.hours}.`,
+    `- [Контакты](${u("/contacts")}): вопросы о размерах, наличии и заказах. ${seller.hours}.`,
     "",
     "## Документы",
-    ...LEGAL_DOCS.map((d) => `- [${d.title}](${u(`/legal/${d.slug}`)}): ${d.description}`),
+    ...legalDocs(seller).map((d) => `- [${d.title}](${u(`/legal/${d.slug}`)}): ${d.description}`),
     "",
     "## Optional",
     `- [Полная версия для ИИ](${u("/llms-full.txt")}): характеристики всех товаров и ответы на вопросы.`,
@@ -55,7 +55,7 @@ export function llmsTxt(): string {
   ].join("\n");
 }
 
-export function llmsFullTxt(): string {
+export function llmsFullTxt(seller: Seller = SELLER): string {
   const products = PRODUCTS.flatMap((p) => {
     const f = PRODUCT_FACTS[p.slug];
     return [
@@ -69,16 +69,16 @@ export function llmsFullTxt(): string {
     ];
   });
   return [
-    llmsTxt().split("## Каталог")[0].trimEnd(),
+    llmsTxt(seller).split("## Каталог")[0].trimEnd(),
     "",
     "## Продавец",
-    `- Бренд: ${SELLER.brand}`,
-    ...known("Продавец", SELLER.shortName),
-    ...known("ИНН", SELLER.inn),
-    ...known("ОГРНИП", SELLER.ogrnip),
-    ...known("Телефон", SELLER.phone),
-    ...known("Email", SELLER.email),
-    `- Режим работы: ${SELLER.hours}`,
+    `- Бренд: ${seller.brand}`,
+    ...known("Продавец", seller.shortName),
+    ...known("ИНН", seller.inn),
+    ...known(ogrnLabel(seller), seller.ogrnip),
+    ...known("Телефон", seller.phone),
+    ...known("Email", seller.email),
+    `- Режим работы: ${seller.hours}`,
     `- Сайт: ${u("/")}`,
     "",
     "## Товары",

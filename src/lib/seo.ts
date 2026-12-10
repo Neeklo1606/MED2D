@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { APP_URL } from "./env";
-import { isTbd, SELLER } from "@/content/seller";
+import { isTbd, SELLER, type Seller } from "@/content/seller";
 
 export const SITE_NAME = "MEDFORM";
 export const OG_IMAGE = { url: "/og/default.jpg", width: 1200, height: 630, alt: "MEDFORM: медицинская одежда унисекс" };
@@ -18,14 +18,17 @@ export function pageMeta({ title, description, path, image, type = "website" }: 
   };
 }
 
-/** sameAs: профили бренда из env BRAND_SAME_AS (через запятую). */
-export function sameAs(): string[] {
-  return (process.env.BRAND_SAME_AS ?? "").split(",").map((s) => s.trim()).filter((s) => /^https:\/\//.test(s));
+/** sameAs: профили бренда из env BRAND_SAME_AS (через запятую) плюс ссылки на соцсети из админки. */
+export function sameAs(extra: readonly string[] = []): string[] {
+  const env = (process.env.BRAND_SAME_AS ?? "").split(",");
+  return [...new Set([...env, ...extra].map((s) => s.trim()).filter((s) => /^https:\/\//.test(s)))];
 }
 
 const known = (v: string) => (isTbd(v) ? undefined : v);
 
-export function organizationLd() {
+export function organizationLd(seller: Seller = SELLER) {
+  const S = seller;
+  const links = sameAs(S.sameAs);
   return {
     "@context": "https://schema.org",
     "@type": ["Organization", "Store"],
@@ -36,16 +39,16 @@ export function organizationLd() {
     logo: abs("/icons/icon-512.png"),
     image: abs(OG_IMAGE.url),
     description: "Интернет-магазин медицинской одежды унисекс: хирургические рубашки анорак, брюки джоггеры, халаты, шапочки, сабо. Доставка СДЭК по России.",
-    legalName: known(SELLER.shortName),
-    taxID: known(SELLER.inn),
-    email: known(SELLER.email),
-    telephone: known(SELLER.phone),
-    address: known(SELLER.legalAddress) ? { "@type": "PostalAddress", streetAddress: SELLER.legalAddress, addressCountry: "RU" } : { "@type": "PostalAddress", addressCountry: "RU" },
+    legalName: known(S.shortName),
+    taxID: known(S.inn),
+    email: known(S.email),
+    telephone: known(S.phone),
+    address: known(S.legalAddress) ? { "@type": "PostalAddress", streetAddress: S.legalAddress, addressCountry: "RU" } : { "@type": "PostalAddress", addressCountry: "RU" },
     openingHours: "Mo-Fr 10:00-19:00",
     currenciesAccepted: "RUB",
     paymentAccepted: "Банковская карта, СБП",
     areaServed: { "@type": "Country", name: "Россия" },
-    sameAs: sameAs().length ? sameAs() : undefined,
+    sameAs: links.length ? links : undefined,
   };
 }
 
