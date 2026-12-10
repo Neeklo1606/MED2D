@@ -1,25 +1,29 @@
-// Critical path: 3D configurator -> share link -> add look -> cart -> checkout.
-import { acceptCookies, assert, canvasShot, imageDiff, newContext, norm, scenario, waitScene, waitToast, watchPage } from "./lib.mjs";
+// Critical path: photo fitting room -> share link -> add look -> cart -> checkout.
+// The fitting room shows ready photos of looks ([data-look-photo]): a frame is gender + view + suit colour + coat.
+// Only anorak, joggers and halat can be tried on; top and trousers share one colour.
+import { acceptCookies, assert, newContext, norm, scenario, waitToast, watchPage } from "./lib.mjs";
 
 const card = (page, slug) => page.locator(`article[data-card="${slug}"]:visible`);
 const wearBtn = (page, slug) => card(page, slug).locator("button[aria-pressed]");
 const radio = (scope, name) => scope.getByRole("radio", { name, exact: true });
 const totalBlock = (page) => page.locator("div.bg-accent:visible").filter({ hasText: "Добавить весь образ в корзину" });
+const stage = (page) => page.locator("[data-look-photo]:visible");
+const genderBtn = (page, g) => page.locator(`button[aria-label="${g === "m" ? "Мужская модель" : "Женская модель"}"]:visible`);
 
-async function ensureWorn(page, slug) {
-  const b = wearBtn(page, slug);
-  if ((await b.getAttribute("aria-pressed")) !== "true") await b.click();
-  await waitAttr(b, "aria-pressed", "true");
-}
 async function waitAttr(loc, attr, value, timeout = 5000) {
   const t0 = Date.now();
   let cur;
   while (Date.now() - t0 < timeout) {
-    cur = await loc.getAttribute(attr);
+    cur = await loc.getAttribute(attr).catch(() => undefined);
     if (cur === value) return;
     await new Promise((r) => setTimeout(r, 100));
   }
   throw new Error(`${attr} expected "${value}", got "${cur}"`);
+}
+async function ensureWorn(page, slug) {
+  const b = wearBtn(page, slug);
+  if ((await b.getAttribute("aria-pressed")) !== "true") await b.click();
+  await waitAttr(b, "aria-pressed", "true");
 }
 async function pick(page, slug, radioName) {
   const r = radio(card(page, slug), radioName);
@@ -35,38 +39,51 @@ async function waitUrl(page, re, timeout = 3000) {
     if (re.test(decodeURIComponent(page.url()))) return;
     await page.waitForTimeout(100);
   }
-  throw new Error(`URL ${page.url()} does not match ${re}`);
+  throw new Error(`URL ${decodeURIComponent(page.url())} does not match ${re}`);
 }
 async function cartItems(page) {
   return page.evaluate(() => {
     try { return JSON.parse(localStorage.getItem("medform-cart") ?? "null")?.state?.items ?? []; } catch { return []; }
   });
 }
-function glbOk(log, files) {
-  const bad = files.filter((f) => log.glb.get(f) !== 200);
-  assert(!bad.length, `GLB not loaded (status): ${bad.map((f) => `${f}=${log.glb.get(f) ?? "not requested"}`).join(", ")}`);
-}
 async function inViewport(page, loc) {
   const box = await loc.boundingBox();
   const vp = page.viewportSize();
   return !!box && box.x < vp.width && box.x + box.width > 0 && box.y < vp.height && box.y + box.height > 0;
 }
+/** The stage shows `key` and the photo for it is decoded and fully faded in. */
+async function waitFrame(page, key, timeout = 10000) {
+  await waitAttr(stage(page), "data-frame", key, timeout);
+  await page.waitForFunction((k) => {
+    const el = [...document.querySelectorAll("[data-look-photo]")].find((e) => e.offsetParent !== null);
+    return !!el && [...el.querySelectorAll("img")].some((i) => i.getAttribute("src")?.includes(k) && i.complete && i.naturalWidth > 0 && Number(getComputedStyle(i).opacity) > 0.99);
+  }, key, { timeout });
+}
+const zoomOf = async (page) => Number(await stage(page).getAttribute("data-zoom"));
+async function waitZoom(page, pred, timeout = 3000) {
+  const t0 = Date.now();
+  let z;
+  while (Date.now() - t0 < timeout) {
+    z = await zoomOf(page);
+    if (pred(z)) return z;
+    await page.waitForTimeout(80);
+  }
+  throw new Error(`data-zoom ${z} did not reach the expected value`);
+}
 
-/** Outfit built by the scenario; also what the share URL must restore. */
+/** Outfit built by the scenario; also what the share URL must restore. Trousers follow the top colour. */
 const OUTFIT = [
-  { slug: "tshirt", color: "чёрный", size: "M", q: "top=tshirt.black.M" },
-  { slug: "joggers", color: "тёмно-синий", size: "L", q: "bottom=joggers.navy.L" },
-  { slug: "sabo", color: "серый", size: "40", q: "feet=sabo.grey.40" },
-  { slug: "cap", color: "тёмно-синий", size: null, q: "head=cap.navy" },
-  { slug: "lanyard", color: "чёрный", size: null, q: "accessory=lanyard.black" },
+  { slug: "anorak", color: "тёмно-синий", size: "S-M", q: "top=anorak.navy.S-M" },
+  { slug: "joggers", color: "тёмно-синий", size: "L-XL", q: "bottom=joggers.navy.L-XL" },
+  { slug: "halat", color: "белый", size: "XS", q: "coat=halat.white.XS" },
 ];
-const MODELS = ["mannequin", "top_tshirt", "bottom_joggers", "feet_sabo", "head_cap", "acc_lanyard"];
+const frameOf = (g, view = "front", coat = true) => `${g}_${view}_navy_${coat ? "coat" : "nocoat"}`;
 
 async function verifyOutfit(page) {
   for (const o of OUTFIT) {
     await waitAttr(wearBtn(page, o.slug), "aria-pressed", "true");
     await waitAttr(radio(card(page, o.slug), o.color), "aria-checked", "true");
-    if (o.size) await waitAttr(radio(card(page, o.slug), o.size), "aria-checked", "true");
+    await waitAttr(radio(card(page, o.slug), o.size), "aria-checked", "true");
   }
   const rows = await totalRows(page);
   assert(rows.length === OUTFIT.length, `ИТОГО has ${rows.length} rows, expected ${OUTFIT.length}: ${rows.join(" | ")}`);
@@ -84,7 +101,8 @@ export async function runConfigurator({ browser, base, vpKey, vpDef, results, db
   const s = scenario(results, { vp, group: "configurator", page });
   const step = s.step;
   const gender = vpKey === "mobile" ? "m" : "f"; // exercise both genders across the two runs
-  let before;
+  const threeD = [];
+  page.on("request", (r) => { if (/\/3d\/|\.glb(\?|$)/.test(r.url())) threeD.push(r.url()); });
 
   await step("open /catalog and accept cookies", async () => {
     const r = await page.goto(`${base}/catalog`, { waitUntil: "domcontentloaded" });
@@ -92,119 +110,111 @@ export async function runConfigurator({ browser, base, vpKey, vpDef, results, db
     await acceptCookies(page);
   }, { fatal: true });
 
-  await step("3D canvas renders (non-blank pixels)", async () => {
-    await waitScene(page, browser);
-    const st = await canvasShot(page, browser);
-    assert(st.nonBlank > 0.03, `canvas looks blank: ${(st.nonBlank * 100).toFixed(2)}% non-background pixels`);
-    glbOk(log, ["mannequin_f.glb", "top_anorak_f.glb", "bottom_joggers_f.glb", "feet_sabo_f.glb"]);
+  await step("photo stage shows the default look (Ж, front, pink, exact)", async () => {
+    await waitFrame(page, "f_front_pink_nocoat", 20000);
+    assert((await stage(page).getAttribute("data-exact")) === "1", "default frame is not exact");
+    assert((await page.locator("[data-look-soon]:visible").count()) === 0, "«скоро» banner on an exact frame");
+    assert((await page.locator("canvas").count()) === 0, "a canvas is rendered: 3D should be off");
+    assert(!threeD.length, `3D assets requested: ${threeD.slice(0, 3).join(", ")}`);
   }, { fatal: true, shot: true });
 
-  await step("wear top (t-shirt replaces default top)", async () => {
-    await wearBtn(page, "tshirt").click();
-    await waitAttr(wearBtn(page, "tshirt"), "aria-pressed", "true");
-    await waitAttr(wearBtn(page, "anorak"), "aria-pressed", "false");
-    const rows = await totalRows(page);
-    assert(rows.some((r) => r.includes("Футболка")) && !rows.some((r) => r.includes("Медицинский верх")), `ИТОГО: ${rows.join(" | ")}`);
-    before = await waitScene(page, browser);
-    glbOk(log, ["top_tshirt_f.glb"]);
-  }, { fatal: true });
-
-  await step("change top colour (model recoloured)", async () => {
-    await pick(page, "tshirt", "чёрный");
-    const after = await waitScene(page, browser);
-    const d = await imageDiff(browser, before, after);
-    assert(d > 0.5, `canvas did not change after colour switch (diff ${d.toFixed(2)})`);
-    await waitUrl(page, /top=tshirt\.black/);
+  await step("only anorak, joggers, halat can be tried on (others «Скоро»)", async () => {
+    for (const slug of ["anorak", "joggers", "halat"]) assert((await wearBtn(page, slug).count()) === 1, `${slug}: no try-on button`);
+    for (const slug of ["tshirt", "sabo", "cap", "dokerka", "lanyard", "shopper"]) {
+      const b = card(page, slug).locator("button[data-soon]");
+      assert((await b.count()) === 1 && (await b.isDisabled()) && norm(await b.innerText()) === "Скоро", `${slug}: no disabled «Скоро» button`);
+      assert((await wearBtn(page, slug).count()) === 0, `${slug}: has a try-on button`);
+    }
   });
 
-  await step("choose top size", async () => {
-    await pick(page, "tshirt", "M");
-    await waitUrl(page, /top=tshirt\.black\.M/);
+  await step("top colour navy: trousers follow, frame changes", async () => {
+    await ensureWorn(page, "anorak");
+    await pick(page, "anorak", "тёмно-синий");
+    await waitAttr(radio(card(page, "joggers"), "тёмно-синий"), "aria-checked", "true");
+    await waitFrame(page, "f_front_navy_nocoat");
+    await waitUrl(page, /bottom=joggers\.navy/);
+    await waitUrl(page, /top=anorak\.navy/);
   });
 
-  await step("wear trousers, colour + size", async () => {
-    await ensureWorn(page, "joggers");
+  await step("trousers colour changes the top too", async () => {
+    await pick(page, "joggers", "изумрудный");
+    await waitAttr(radio(card(page, "anorak"), "изумрудный"), "aria-checked", "true");
+    await waitFrame(page, "f_front_emerald_nocoat");
     await pick(page, "joggers", "тёмно-синий");
-    await pick(page, "joggers", "L");
-    await waitUrl(page, /bottom=joggers\.navy\.L/);
+    await waitAttr(radio(card(page, "anorak"), "тёмно-синий"), "aria-checked", "true");
+    await waitFrame(page, "f_front_navy_nocoat");
   });
 
-  await step("wear shoes + size", async () => {
-    await ensureWorn(page, "sabo");
-    await pick(page, "sabo", "серый");
-    await pick(page, "sabo", "40");
-    await waitUrl(page, /feet=sabo\.grey\.40/);
+  await step("choose sizes S-M / L-XL", async () => {
+    const sizes = async (slug) => card(page, slug).getByRole("radiogroup", { name: /^Размер/ }).getByRole("radio").allInnerTexts();
+    assert(JSON.stringify(await sizes("anorak")) === '["S-M","L-XL"]', `anorak sizes ${await sizes("anorak")}`);
+    assert(JSON.stringify(await sizes("joggers")) === '["S-M","L-XL"]', `joggers sizes ${await sizes("joggers")}`);
+    await pick(page, "anorak", "S-M");
+    await ensureWorn(page, "joggers");
+    await pick(page, "joggers", "L-XL");
+    await waitUrl(page, /top=anorak\.navy\.S-M/);
+    await waitUrl(page, /bottom=joggers\.navy\.L-XL/);
   });
 
-  await step("wear cap", async () => {
-    await ensureWorn(page, "cap");
-    await pick(page, "cap", "тёмно-синий");
-    await waitUrl(page, /head=cap\.navy/);
-  });
-
-  await step("wear lanyard", async () => {
-    await ensureWorn(page, "lanyard");
-    await waitUrl(page, /accessory=lanyard\.black/);
-    await waitScene(page, browser);
-    glbOk(log, ["head_cap_f.glb", "acc_lanyard_f.glb"]);
+  await step("halat on: coat frame of the same colour", async () => {
+    const sizes = await card(page, "halat").getByRole("radiogroup", { name: /^Размер/ }).getByRole("radio").allInnerTexts();
+    assert(JSON.stringify(sizes) === '["XS","S-M","L-XL"]', `halat sizes ${sizes}`);
+    await ensureWorn(page, "halat");
+    await pick(page, "halat", "XS");
+    await waitFrame(page, frameOf("f"));
+    assert((await stage(page).getAttribute("data-exact")) === "1", "coat frame is not exact");
+    await waitUrl(page, /coat=halat\.white\.XS/);
   }, { shot: true });
 
-  await step("ИТОГО lists the outfit and sums prices (8 200 ₽)", async () => {
+  await step("ИТОГО lists the outfit and sums prices (6 200 ₽)", async () => {
     await verifyOutfit(page);
     const txt = norm(await totalBlock(page).innerText());
-    assert(/Итого\s*8 200 ₽/i.test(txt), `ИТОГО header: ${txt.slice(0, 80)}`);
+    assert(/Итого\s*6 200 ₽/i.test(txt), `ИТОГО header: ${txt.slice(0, 80)}`);
   });
 
-  const genderBtn = (g) => page.locator(`button[aria-label="${g === "m" ? "Мужская модель" : "Женская модель"}"]:visible`);
-  await step("switch Ж -> М keeps the outfit", async () => {
-    await genderBtn("m").click();
-    await waitAttr(genderBtn("m"), "aria-pressed", "true");
+  await step("switch Ж -> М keeps the outfit, male frame", async () => {
+    await genderBtn(page, "m").click();
+    await waitAttr(genderBtn(page, "m"), "aria-pressed", "true");
     await waitUrl(page, /g=m/);
     await verifyOutfit(page);
-    const st = await waitScene(page, browser).then(() => canvasShot(page, browser));
-    assert(st.nonBlank > 0.03, `canvas blank after gender switch (${(st.nonBlank * 100).toFixed(2)}%)`);
-    glbOk(log, MODELS.map((m) => `${m}_m.glb`));
-    before = st.buf;
+    await waitFrame(page, frameOf("m"));
   }, { shot: true });
 
   if (gender === "f") {
-    await step("switch М -> Ж keeps the outfit", async () => {
-      await genderBtn("f").click();
-      await waitAttr(genderBtn("f"), "aria-pressed", "true");
+    await step("switch М -> Ж keeps the outfit, female frame", async () => {
+      await genderBtn(page, "f").click();
+      await waitAttr(genderBtn(page, "f"), "aria-pressed", "true");
       await waitUrl(page, /g=f/);
       await verifyOutfit(page);
-      before = await waitScene(page, browser);
+      await waitFrame(page, frameOf("f"));
     });
   }
 
-  await step("zoom + changes the view", async () => {
+  await step("zoom + enlarges the photo", async () => {
+    assert((await zoomOf(page)) === 1, `start zoom ${await zoomOf(page)}`);
+    const img = stage(page).locator('[role="img"]');
+    const before = await img.evaluate((e) => e.style.transform);
     await page.locator('button[aria-label="Приблизить"]:visible').click();
-    const after = await waitScene(page, browser);
-    const d = await imageDiff(browser, before, after);
-    assert(d > 0.5, `no visible zoom (diff ${d.toFixed(2)})`);
-    before = after;
+    await page.locator('button[aria-label="Приблизить"]:visible').click();
+    await waitZoom(page, (z) => z > 1.7);
+    const after = await img.evaluate((e) => e.style.transform);
+    assert(before !== after, `transform unchanged: ${after}`);
   });
 
-  await step("zoom − changes the view", async () => {
+  await step("zoom − reduces it back to 1", async () => {
+    await page.locator('button[aria-label="Отдалить"]:visible').click();
+    await waitZoom(page, (z) => z > 1 && z < 1.5);
     await page.locator('button[aria-label="Отдалить"]:visible').click();
     await page.locator('button[aria-label="Отдалить"]:visible').click();
-    const after = await waitScene(page, browser);
-    const d = await imageDiff(browser, before, after);
-    assert(d > 0.5, `no visible zoom out (diff ${d.toFixed(2)})`);
-    before = after;
+    await waitZoom(page, (z) => z === 1);
   });
 
-  await step("drag rotates the view", async () => {
-    // в макете нет кнопки поворота: модель вращают перетаскиванием
-    const box = await page.locator("canvas:visible").first().boundingBox();
-    const cx = box.x + box.width / 2, cy = box.y + box.height / 2;
-    await page.mouse.move(cx, cy);
-    await page.mouse.down();
-    for (let i = 1; i <= 8; i++) await page.mouse.move(cx + i * 18, cy, { steps: 2 });
-    await page.mouse.up();
-    const after = await waitScene(page, browser);
-    const d = await imageDiff(browser, before, after);
-    assert(d > 0.5, `no visible rotation (diff ${d.toFixed(2)})`);
+  await step("back view: back frame, then front again", async () => {
+    await page.getByRole("button", { name: "Вид сзади" }).locator("visible=true").click();
+    await waitFrame(page, frameOf(gender, "back"));
+    assert((await stage(page).getAttribute("data-exact")) === "1", "back frame is not exact");
+    await page.getByRole("button", { name: "Вид спереди" }).locator("visible=true").click();
+    await waitFrame(page, frameOf(gender));
   }, { shot: true });
 
   let shareUrl = "";
@@ -216,7 +226,7 @@ export async function runConfigurator({ browser, base, vpKey, vpDef, results, db
     assert(!missing.length, `URL ${q} lacks ${missing.join(", ")}`);
   });
 
-  await step("share URL round-trip (fresh tab restores outfit)", async () => {
+  await step("share URL round-trip (fresh tab restores outfit and frame)", async () => {
     assert(shareUrl, "no share URL");
     const p2 = await ctx.newPage();
     const log2 = watchPage(p2, base);
@@ -224,11 +234,8 @@ export async function runConfigurator({ browser, base, vpKey, vpDef, results, db
     try {
       await p2.goto(shareUrl, { waitUntil: "domcontentloaded" });
       await verifyOutfit(p2);
-      const g = p2.locator(`button[aria-label="${gender === "m" ? "Мужская модель" : "Женская модель"}"]:visible`);
-      await waitAttr(g, "aria-pressed", "true");
-      await waitScene(p2, browser);
-      const st = await canvasShot(p2, browser);
-      assert(st.nonBlank > 0.03, "canvas blank on restored look");
+      await waitAttr(genderBtn(p2, gender), "aria-pressed", "true");
+      await waitFrame(p2, frameOf(gender));
       const errs = log2.take();
       assert(!errs.length, `console errors on restored page: ${errs.join(" || ")}`);
     } finally {
@@ -236,52 +243,77 @@ export async function runConfigurator({ browser, base, vpKey, vpDef, results, db
     }
   });
 
-  await step("«Снять всё» empties the look, model stays", async () => {
+  await step("«Снять всё» empties the look, model photo stays", async () => {
     await page.locator("button:visible", { hasText: "Снять всё" }).click();
     await totalBlock(page).getByText("Наденьте вещи из списка").waitFor({ timeout: 3000 });
     for (const o of OUTFIT) await waitAttr(wearBtn(page, o.slug), "aria-pressed", "false");
-    const g = page.locator(`button[aria-label="${gender === "m" ? "Мужская модель" : "Женская модель"}"]:visible`);
-    await waitAttr(g, "aria-pressed", "true");
-    const st = await waitScene(page, browser).then(() => canvasShot(page, browser));
-    assert(st.nonBlank > 0.01, "mannequin vanished after «Снять всё»");
+    await waitAttr(genderBtn(page, gender), "aria-pressed", "true");
+    // no suit worn: nearest frame without a coat, same gender and view
+    const key = await stage(page).getAttribute("data-frame");
+    assert(new RegExp(`^${gender}_front_\\w+_nocoat$`).test(key ?? ""), `frame after «Снять всё»: ${key}`);
+    await waitFrame(page, key);
   }, { shot: true });
 
   await step("reload after «Снять всё» keeps the empty look", async () => {
     await page.waitForTimeout(500);
     await page.reload({ waitUntil: "domcontentloaded" });
-    await page.waitForTimeout(1500);
+    await stage(page).waitFor({ timeout: 10000 });
+    await page.waitForTimeout(1000);
     const rows = await totalRows(page);
     assert(rows.length === 0, `after reload ИТОГО shows ${rows.length} items (${rows.join(" | ")}); URL ${decodeURIComponent(page.url())}`);
   });
 
   /* ---- add whole look with a missing size ---- */
   await step("«Добавить весь образ» with missing size: error on card", async () => {
-    await page.goto(`${base}/catalog?g=f&top=anorak.navy.M&bottom=joggers.navy&feet=sabo.grey.40`, { waitUntil: "domcontentloaded" });
+    await page.goto(`${base}/catalog?g=f&top=anorak.navy.S-M&bottom=joggers.navy&coat=halat.white.XS`, { waitUntil: "domcontentloaded" });
     await waitAttr(wearBtn(page, "joggers"), "aria-pressed", "true");
+    await waitFrame(page, "f_front_navy_coat");
     await totalBlock(page).getByRole("button", { name: "Добавить весь образ в корзину" }).click();
     await waitToast(page, /Выберите размер у отмеченных вещей/);
     const c = card(page, "joggers");
     await c.getByRole("alert").filter({ hasText: "Выберите размер" }).waitFor({ timeout: 3000 });
     await page.waitForTimeout(800); // smooth scroll
     assert(await inViewport(page, c), "flagged card was not scrolled into view");
-    assert(!(await card(page, "anorak").getByRole("alert").count()), "card with a size is flagged too");
+    for (const slug of ["anorak", "halat"]) assert(!(await card(page, slug).getByRole("alert").count()), `${slug} with a size is flagged too`);
     assert((await cartItems(page)).length === 0, "items were added despite a missing size");
   }, { shot: true });
 
   await step("missing size: keyboard focus moves to the size group", async () => {
-    const inside = await card(page, "joggers").evaluate((el) => el.contains(document.activeElement));
+    const inside = await card(page, "joggers").evaluate((el) => {
+      const a = document.activeElement;
+      return el.contains(a) && !!a?.closest('[role="radiogroup"][aria-label^="Размер"]');
+    });
     const active = await page.evaluate(() => `${document.activeElement?.tagName} ${document.activeElement?.getAttribute("aria-label") ?? document.activeElement?.textContent?.slice(0, 30)}`);
     assert(inside, `focus stays on «${norm(active)}», spec 2.5 requires focus on the size group of the flagged card`);
   });
 
-  await step("fix size, add whole look", async () => {
-    await pick(page, "joggers", "L");
+  await step("fix size, add whole look (halat has no price yet)", async () => {
+    await pick(page, "joggers", "L-XL");
     assert(!(await card(page, "joggers").getByRole("alert").count()), "error stays after choosing size");
     await totalBlock(page).getByRole("button", { name: "Добавить весь образ в корзину" }).click();
-    await waitToast(page, /Образ добавлен в корзину/);
-    const items = await cartItems(page);
-    const keys = items.map((i) => `${i.slug}.${i.color}.${i.size}`).sort();
-    assert(JSON.stringify(keys) === JSON.stringify(["anorak.navy.M", "joggers.navy.L", "sabo.grey.40"]), `cart: ${keys.join(", ")}`);
+    // halat price is «уточняется»: priced items go to the cart, the toast explains the rest
+    await waitToast(page, /Образ добавлен в корзину|уточняется/);
+    const keys = (await cartItems(page)).map((i) => `${i.slug}.${i.color}.${i.size}`).sort();
+    assert(JSON.stringify(keys) === JSON.stringify(["anorak.navy.S-M", "joggers.navy.L-XL"]), `cart: ${keys.join(", ")}`);
+  });
+
+  await step("add sabo (no photo yet) from its card dialog, size 40", async () => {
+    const c = card(page, "sabo");
+    await c.scrollIntoViewIfNeeded();
+    await c.getByRole("button", { name: "Подробное описание и фото" }).click();
+    const dlg = page.getByRole("dialog", { name: "Сабо" });
+    await dlg.waitFor({ timeout: 5000 });
+    const sizes = await dlg.getByRole("radiogroup", { name: /^Размер/ }).getByRole("radio").allInnerTexts();
+    assert(sizes.join(",") === "36,37,38,39,40,41,42,43,44,45", `sabo sizes ${sizes}`);
+    assert(await dlg.getByRole("button", { name: "Примерка этой вещи скоро появится" }).isDisabled(), "sabo try-on is not disabled in the dialog");
+    await radio(dlg, "серый").click();
+    await radio(dlg, "40").click();
+    await dlg.getByRole("button", { name: "В корзину", exact: true }).click();
+    await waitToast(page, /Добавлено в корзину/);
+    await dlg.getByRole("button", { name: "Закрыть" }).click().catch(() => page.keyboard.press("Escape"));
+    await dlg.waitFor({ state: "hidden", timeout: 3000 });
+    const keys = (await cartItems(page)).map((i) => `${i.slug}.${i.color}.${i.size}`).sort();
+    assert(JSON.stringify(keys) === JSON.stringify(["anorak.navy.S-M", "joggers.navy.L-XL", "sabo.grey.40"]), `cart: ${keys.join(", ")}`);
   });
 
   await step("header cart counter shows 3", async () => {
@@ -308,8 +340,7 @@ export async function runConfigurator({ browser, base, vpKey, vpDef, results, db
   }, { shot: true });
 
   await step("cart: change colour", async () => {
-    const l = line("Медицинский верх");
-    await radio(l, "розовый").click();
+    await radio(line("Медицинский верх"), "розовый").click();
     await page.waitForTimeout(200);
     const it = (await cartItems(page)).find((i) => i.slug === "anorak");
     assert(it?.color === "pink", `anorak colour ${it?.color}`);
@@ -317,10 +348,10 @@ export async function runConfigurator({ browser, base, vpKey, vpDef, results, db
   });
 
   await step("cart: change size", async () => {
-    await radio(line("Медицинский верх"), "L").click();
+    await radio(line("Медицинский верх"), "L-XL").click();
     await page.waitForTimeout(200);
     const it = (await cartItems(page)).find((i) => i.slug === "anorak");
-    assert(it?.size === "L", `anorak size ${it?.size}`);
+    assert(it?.size === "L-XL", `anorak size ${it?.size}`);
   });
 
   await step("cart: change quantity", async () => {
@@ -334,9 +365,8 @@ export async function runConfigurator({ browser, base, vpKey, vpDef, results, db
   await step(db === "ok" ? "cart: server prices and checkout enabled" : "cart: no DB -> graceful price error", async () => {
     if (db === "ok") {
       // anorak 3200×2 + joggers 3000 + sabo 3000 = 12 400 ₽
-      await page.waitForFunction(() => /12\s?400\s?₽/.test(document.querySelector("aside")?.textContent?.replace(/[  ]/g, " ") ?? ""), null, { timeout: 10000 });
-      const link = page.locator('a[href="/checkout"]:visible');
-      await waitAttr(link, "aria-disabled", "false");
+      await page.waitForFunction(() => /12\s?400\s?₽/.test(document.querySelector("aside")?.textContent?.replace(/[  ]/g, " ") ?? ""), null, { timeout: 10000 });
+      await waitAttr(page.locator('a[href="/checkout"]:visible'), "aria-disabled", "false");
     } else {
       await page.getByRole("alert").filter({ hasText: "Не удалось обновить цены" }).waitFor({ timeout: 10000 });
       await waitAttr(page.locator('a[href="/checkout"]:visible'), "aria-disabled", "true");
@@ -347,6 +377,8 @@ export async function runConfigurator({ browser, base, vpKey, vpDef, results, db
     await page.reload({ waitUntil: "domcontentloaded" });
     await page.locator("main li h3").first().waitFor({ timeout: 10000 });
     assert((await page.locator("main ul > li").count()) === 3, "lines lost after reload");
+    const keys = (await cartItems(page)).map((i) => `${i.slug}.${i.color}.${i.size}.${i.qty}`).sort();
+    assert(JSON.stringify(keys) === JSON.stringify(["anorak.pink.L-XL.2", "joggers.navy.L-XL.1", "sabo.grey.40.1"]), `cart: ${keys.join(", ")}`);
   });
 
   /* ---- checkout ---- */
@@ -357,11 +389,26 @@ export async function runConfigurator({ browser, base, vpKey, vpDef, results, db
     await page.locator("#name").waitFor({ timeout: 10000 });
   }, { fatal: true });
 
+  await step("checkout: delivery options, payment after call, consent unchecked", async () => {
+    await page.locator('input[name="deliveryMethod"]').first().waitFor({ timeout: 10000 });
+    const methods = await page.locator('input[name="deliveryMethod"]').evaluateAll((els) => els.map((e) => e.value));
+    assert(methods.includes("manual") && methods.includes("self"), `delivery methods: ${methods.join(",")}`);
+    const labels = norm(await page.locator("#deliveryMethod").innerText());
+    assert(/Доставка по России/.test(labels) && /Самовывоз/.test(labels), `delivery labels: ${labels.slice(0, 160)}`);
+    const pay = norm(await page.locator("[data-payment]").innerText());
+    if (await page.locator('input[name="paymentMethod"]').count()) assert(/Перейти к оплате/.test(await page.locator('button[type="submit"]:visible').innerText()), "online payment without «Перейти к оплате»");
+    else assert(/Оплата после звонка/.test(pay), `payment block: ${pay.slice(0, 120)}`);
+    assert(!(await page.locator("#consentPd").isChecked()), "consent is pre-checked");
+  });
+
   const submit = () => page.locator('button[type="submit"]:visible').click();
   await step("checkout: empty submit shows field errors and focuses first", async () => {
+    // first delivery option («Доставка по России») needs an address
+    await page.locator('input[name="deliveryMethod"]').first().check();
     for (const id of ["name", "phone", "email", "city", "address"]) await page.locator(`#${id}`).fill("");
     await submit();
-    const expected = ["Введите имя", "Введите телефон, например +7 900 000-00-00", "Проверьте email, например name@mail.ru", "Укажите город", "Укажите адрес или пункт выдачи", "Нужно согласие на обработку персональных данных"];
+    // the address error («Укажите адрес или пункт выдачи») is checked on the next submit: the schema adds it only once the base fields are valid
+    const expected = ["Введите имя", "Введите телефон, например +7 900 000-00-00", "Проверьте email, например name@mail.ru", "Укажите город", "Нужно согласие на обработку персональных данных"];
     for (const t of expected) await page.getByText(t, { exact: true }).first().waitFor({ timeout: 3000 });
     await page.waitForTimeout(200);
     const focused = await page.evaluate(() => document.activeElement?.id);
@@ -380,24 +427,39 @@ export async function runConfigurator({ browser, base, vpKey, vpDef, results, db
     assert(!(await page.getByText("Введите имя", { exact: true }).count()), "name error remains for a valid name");
   });
 
-  await step("checkout: valid data clears errors", async () => {
+  await step("checkout: delivery needs an address (error and focus)", async () => {
     await page.locator("#phone").fill("+7 900 000-00-00");
     await page.locator("#email").fill("qa@example.com");
-    await page.locator("#address").fill("ул. Тестовая, д. 1");
     await page.locator("#consentPd").check();
-    await page.locator("#address").blur();
+    await submit();
+    await page.getByText("Укажите адрес или пункт выдачи", { exact: true }).waitFor({ timeout: 3000 });
+    await page.waitForTimeout(200);
+    const focused = await page.evaluate(() => document.activeElement?.id);
+    assert(focused === "address", `focus on #${focused}, expected #address`);
+    assert(/\/checkout$/.test(page.url()), `navigated away: ${page.url()}`);
+  });
+
+  await step("checkout: «Самовывоз» hides address, valid data clears errors", async () => {
+    await page.locator('input[name="deliveryMethod"][value="self"]').check();
+    await page.locator("#address").waitFor({ state: "detached", timeout: 3000 });
+    if (!(await page.locator("#consentPd").isChecked())) await page.locator("#consentPd").check();
+    await page.locator("#email").blur();
     await page.waitForTimeout(200);
     const left = await page.locator("main p.text-red-700, main [role=alert]").allInnerTexts();
     assert(!left.length, `errors still shown: ${left.join(" | ")}`);
-  });
+  }, { shot: true });
 
   await step("checkout: submit", async () => {
     if (readonly) throw Object.assign(new Error("read-only target"), { skip: true });
     allowed.push(/\/api\/orders/);
     await submit();
     if (db === "ok") {
-      await page.waitForURL(/\/order\//, { timeout: 15000 });
-      await page.getByText(/MF-\d{5}/).first().waitFor({ timeout: 5000 });
+      await page.waitForURL(/\/order\/|\/pay\//, { timeout: 15000 });
+      if (/\/order\//.test(page.url())) {
+        await page.getByText(/MF-\d{5}/).first().waitFor({ timeout: 5000 });
+        assert((await page.locator("main").innerText()).includes("Самовывоз"), "order page does not show «Самовывоз»");
+      }
+      assert((await cartItems(page)).length === 0, "cart not cleared after the order");
     } else {
       const box = page.locator("main [role=alert]").filter({ hasText: /Не удалось|Нет соединения/ });
       await box.waitFor({ timeout: 10000 });
@@ -410,6 +472,7 @@ export async function runConfigurator({ browser, base, vpKey, vpDef, results, db
   await step("no console errors during the flow", async () => {
     const errs = log.take();
     assert(!errs.length, errs.slice(0, 6).join(" || "));
+    assert(!threeD.length, `3D assets requested: ${threeD.slice(0, 3).join(", ")}`);
   }, { always: true });
 
   results.warnings ??= [];
@@ -417,19 +480,25 @@ export async function runConfigurator({ browser, base, vpKey, vpDef, results, db
   await ctx.close();
 }
 
-/** A single failed model download (flaky mobile network) must not take the page down. */
-export async function runGlbFailure({ browser, base, vpDef, results }) {
+/** A failed look photo download (flaky mobile network) must not take the page down. */
+export async function runPhotoFailure({ browser, base, vpDef, results }) {
   const vp = vpDef.label;
   const ctx = await newContext(browser, vpDef);
   await ctx.addInitScript(() => { try { localStorage.setItem("medform-consent", JSON.stringify({ analytics: false, at: "2026-11-23T00:00:00Z" })); } catch { /* ignore */ } });
   const page = await ctx.newPage();
   const s = scenario(results, { vp, group: "resilience", page });
-  await page.route((u) => u.pathname.endsWith("/head_cap_f.glb"), (r) => r.abort("connectionreset"));
-  await s.step("failed GLB download keeps /catalog usable", async () => {
-    await page.goto(`${base}/catalog?g=f&top=anorak.navy.M&head=cap.navy`, { waitUntil: "domcontentloaded" });
-    await page.waitForTimeout(8000);
-    assert(!(await page.getByText("Что-то пошло не так").count()), "whole page replaced by the error boundary («500 Что-то пошло не так») after one model failed to download");
+  await page.route((u) => u.pathname.includes("/looks/") && u.pathname.includes("f_front_navy_coat"), (r) => r.abort("connectionreset"));
+  await s.step("failed look photo download keeps /catalog usable", async () => {
+    await page.goto(`${base}/catalog?g=f&top=anorak.navy.S-M&coat=halat.white.XS`, { waitUntil: "domcontentloaded" });
+    await page.waitForTimeout(3000);
+    assert(!(await page.getByText("Что-то пошло не так").count()), "whole page replaced by the error boundary after one look photo failed to download");
     await waitAttr(wearBtn(page, "anorak"), "aria-pressed", "true");
+    await waitAttr(stage(page), "data-frame", "f_front_navy_coat");
+    // the page still reacts: another colour shows its own photo
+    await pick(page, "anorak", "розовый");
+    await waitFrame(page, "f_front_pink_coat");
   }, { shot: true });
   await ctx.close();
 }
+/** run.mjs imports the old name of the resilience check. */
+export const runGlbFailure = runPhotoFailure;
