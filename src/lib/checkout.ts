@@ -9,8 +9,29 @@ export const cartLineSchema = z.object({
 });
 export type CartLine = z.infer<typeof cartLineSchema>;
 
-export const DELIVERY_METHODS = ["pickup", "courier"] as const;
+/**
+ * Способы получения:
+ * pickup / courier: СДЭК до пункта выдачи / до двери (только с ключами СДЭК);
+ * self: самовывоз; city: курьер по городу продавца (цены из настроек);
+ * manual: доставка по России, стоимость сообщает менеджер (когда СДЭК не подключён или не ответил).
+ */
+export const DELIVERY_METHODS = ["pickup", "courier", "self", "city", "manual"] as const;
 export type DeliveryMethod = (typeof DELIVERY_METHODS)[number];
+
+export const DELIVERY_LABELS: Record<DeliveryMethod, string> = {
+  pickup: "Пункт выдачи СДЭК",
+  courier: "Курьер СДЭК до двери",
+  self: "Самовывоз",
+  city: "Доставка курьером по городу",
+  manual: "Доставка по России",
+};
+
+/** Способы, где адрес не нужен (покупатель забирает сам). */
+export const NO_ADDRESS: readonly DeliveryMethod[] = ["self"];
+
+export const PAYMENT_METHODS = ["card", "sbp"] as const;
+export type PaymentMethod = (typeof PAYMENT_METHODS)[number];
+export const PAYMENT_LABELS: Record<PaymentMethod, string> = { card: "Банковская карта", sbp: "СБП" };
 
 const phone = z
   .string()
@@ -24,7 +45,10 @@ export const checkoutSchema = z.object({
   email: z.string().trim().max(120).email("Проверьте email, например name@mail.ru"),
   city: z.string().trim().min(2, "Укажите город").max(80),
   deliveryMethod: z.enum(DELIVERY_METHODS, { message: "Выберите способ получения" }),
-  address: z.string().trim().min(5, "Укажите адрес или пункт выдачи").max(240),
+  address: z.string().trim().max(240).optional().default(""),
+  /** код ПВЗ СДЭК для способа pickup */
+  pvzCode: z.string().trim().max(32).optional().default(""),
+  paymentMethod: z.enum(PAYMENT_METHODS).optional(),
   comment: z.string().trim().max(1000).optional().default(""),
   consentPd: z.literal(true, { message: "Нужно согласие на обработку персональных данных" }),
   consentMarketing: z.boolean().optional().default(false),
@@ -33,6 +57,14 @@ export const checkoutSchema = z.object({
   items: z.array(cartLineSchema).min(1, "Корзина пуста").max(50),
   look: z.string().max(500).optional(),
   utm: z.record(z.string(), z.string().max(200)).optional(),
+}).superRefine((v, ctx) => {
+  const method = v.deliveryMethod as DeliveryMethod | undefined;
+  if (method && NO_ADDRESS.includes(method)) return;
+  if (method === "pickup") {
+    if (!v.pvzCode) ctx.addIssue({ code: "custom", path: ["pvzCode"], message: "Выберите пункт выдачи" });
+    return;
+  }
+  if (String(v.address ?? "").length < 5) ctx.addIssue({ code: "custom", path: ["address"], message: "Укажите адрес или пункт выдачи" });
 });
 export type CheckoutInput = z.input<typeof checkoutSchema>;
 

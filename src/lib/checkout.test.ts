@@ -1,0 +1,21 @@
+import { describe, expect, it } from "vitest";
+import { checkoutSchema, fieldErrors } from "./checkout";
+
+const base = { name: "Анна", phone: "+7 900 000-00-00", email: "a@b.ru", city: "Москва", consentPd: true, items: [{ slug: "anorak", color: "navy", size: "M", qty: 1 }] };
+const errors = (v: object) => { const r = checkoutSchema.safeParse(v); return r.success ? {} : fieldErrors(r.error); };
+
+describe("checkout schema: delivery methods", () => {
+  it("self pickup needs no address", () => expect(errors({ ...base, deliveryMethod: "self" })).toEqual({}));
+  it("courier needs an address", () => expect(errors({ ...base, deliveryMethod: "city" })).toEqual({ address: "Укажите адрес или пункт выдачи" }));
+  it("CDEK pickup needs a pickup point", () => {
+    expect(errors({ ...base, deliveryMethod: "pickup" })).toEqual({ pvzCode: "Выберите пункт выдачи" });
+    expect(errors({ ...base, deliveryMethod: "pickup", pvzCode: "MSK1" })).toEqual({});
+  });
+  it("address error is reported together with other field errors", () => {
+    expect(Object.keys(errors({ ...base, name: "", deliveryMethod: "manual" }))).toEqual(["name", "address"]);
+  });
+  it("payment method is optional and limited to card / sbp", () => {
+    expect(errors({ ...base, deliveryMethod: "self", paymentMethod: "sbp" })).toEqual({});
+    expect(errors({ ...base, deliveryMethod: "self", paymentMethod: "cash" })).toHaveProperty("paymentMethod");
+  });
+});

@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
-import type { CartLine } from "@/lib/checkout";
+import type { CartLine, DeliveryMethod } from "@/lib/checkout";
 import { useCart } from "@/configurator/store";
 
 /** Корзина из localStorage без мигания пустого состояния. */
@@ -14,7 +14,30 @@ export function useCartHydrated() {
 }
 
 export interface QuoteLine extends CartLine { title: string; colorName: string; hex: string; priceKop: number | null; sizes: string[]; error: string | null }
-export interface DeliveryOption { id: "pickup" | "courier"; label: string; priceKop: number | null; note: string }
+export interface DeliveryOption { id: DeliveryMethod; label: string; priceKop: number | null; note: string; needsAddress: boolean; needsPvz?: boolean }
+export interface PickupPoint { code: string; name: string; address: string; workTime: string; type: string }
+
+/** Пункты выдачи СДЭК по городу (debounce 400 мс). */
+export function usePickupPoints(city: string, enabled: boolean) {
+  const [state, setState] = useState<{ city: string; points: PickupPoint[]; error: string | null; loading: boolean }>({ city: "", points: [], error: null, loading: false });
+  useEffect(() => {
+    if (!enabled || city.trim().length < 2) return;
+    let alive = true;
+    const id = setTimeout(async () => {
+      setState((s) => ({ ...s, loading: true }));
+      try {
+        const r = await fetch(`/api/delivery/points?city=${encodeURIComponent(city.trim())}`);
+        if (!r.ok) throw new Error(String(r.status));
+        const data = (await r.json()) as { points: PickupPoint[] };
+        if (alive) setState({ city, points: data.points, error: null, loading: false });
+      } catch {
+        if (alive) setState({ city, points: [], error: "Не удалось загрузить пункты выдачи. Попробуйте ещё раз или выберите другой способ.", loading: false });
+      }
+    }, 400);
+    return () => { alive = false; clearTimeout(id); };
+  }, [city, enabled]);
+  return state;
+}
 export interface Quote { lines: QuoteLine[]; itemsTotalKop: number; delivery: DeliveryOption[] }
 
 /** Пересчёт корзины на сервере (debounce 250 мс). */
