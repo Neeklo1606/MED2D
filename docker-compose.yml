@@ -22,6 +22,7 @@ services:
     environment:
       APP_VERSION: ${APP_VERSION:-dev}
       DATABASE_URL: postgres://medform:${POSTGRES_PASSWORD:-change-me}@postgres:5432/medform
+      UPLOADS_DIR: /app/media
     depends_on:
       postgres:
         condition: service_healthy
