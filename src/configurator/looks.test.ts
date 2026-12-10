@@ -64,7 +64,7 @@ describe("looks", () => {
     expect(canTryOn(bySlug.get("cap"))).toBe(false);
   });
 
-  it("manifest.json по схеме и с файлами для каждого цвета Ж спереди", () => {
+  it("manifest.json по схеме и полный: 2 пола × 2 вида × 6 цветов × халат", () => {
     const m = manifest as LookFrame[];
     for (const f of m) {
       expect(f.key).toBe(frameKey(f));
@@ -72,6 +72,9 @@ describe("looks", () => {
       expect(f.srcMobile).toBe(`/looks/${f.key}-m.webp`);
       expect(f.lqip.startsWith("data:image/webp;base64,")).toBe(true);
     }
-    for (const c of ["navy", "blue", "emerald", "green", "lightblue", "pink"]) expect(m.some((f) => f.key === `f_front_${c}_nocoat`)).toBe(true);
+    const keys = new Set(m.map((f) => f.key));
+    for (const g of ["f", "m"]) for (const v of ["front", "back"]) for (const c of ["navy", "blue", "emerald", "green", "lightblue", "pink"]) for (const o of ["coat", "nocoat"])
+      expect(keys.has(`${g}_${v}_${c}_${o}`), `${g}_${v}_${c}_${o}`).toBe(true);
+    expect(m.length).toBe(48);
   });
 });

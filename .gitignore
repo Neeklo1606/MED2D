@@ -9,3 +9,6 @@ artifacts/*.tmp
 
 # рабочие копии агентов Claude Code
 .claude/worktrees/
+
+# черновые генерации образов (выбранные лежат в assets/looks/base)
+assets/looks/gen/

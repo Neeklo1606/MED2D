@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Примерочная на фото образов: проверка демо на 375 и 1440.
 //   node tests/e2e/looks.mjs [baseUrl] [--out=artifacts/looks-demo]
-// Шаги: 6 цветов (брюки = верх), вид сзади, халат (ближайший кадр + плашка), Ж/М, зум + / −,
+// Шаги: 6 цветов (брюки = верх), вид сзади, халат, Ж/М (все кадры точные; ближайший кадр + плашка проверяются юнит-тестами), зум + / −,
 // перетаскивание, щипок (375), двойной тап, «Скоро» у вещей без фото, нет ошибок в консоли, нет пустого кадра при смене.
 import { mkdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
@@ -99,25 +99,47 @@ for (const vp of VPS) {
   await waitFor(async () => (await frame()) === "f_front_emerald_nocoat");
   await sleep(300);
 
-  // 3. халат: точного кадра нет -> ближайший (цвет сохранён) + плашка
+  // 3. халат: точный кадр, цвет костюма сохранён, плашки нет
   await card("halat").getByRole("button", { name: "Примерить" }).click();
-  await waitFor(async () => (await stage.getAttribute("data-exact")) === "0");
-  check(vp.label, "халат: ближайший кадр того же цвета и плашка", (await frame()) === "f_front_emerald_nocoat" && !(await exact()) && (await banner.innerText()).includes("Это сочетание скоро будет в примерочной"));
+  await waitFor(async () => (await frame()) === "f_front_emerald_coat");
+  check(vp.label, "халат: точный кадр того же цвета", (await frame()) === "f_front_emerald_coat" && (await exact()) && (await banner.count()) === 0);
   check(vp.label, "халат: кадр не пустой", (await shown()).length > 0);
   await sleep(260);
-  await shot("04-coat-fallback");
+  await shot("04-coat");
   await card("halat").getByRole("button", { name: "Снять" }).click();
-  await waitFor(async () => exact());
-  check(vp.label, "халат снят: плашка ушла", (await exact()) && (await banner.count()) === 0);
+  await waitFor(async () => (await frame()) === "f_front_emerald_nocoat");
+  check(vp.label, "халат снят", (await exact()) && (await frame()) === "f_front_emerald_nocoat");
 
-  // 4. М: кадров нет -> ближайший, плашка; назад Ж
+  // 4. М: свои кадры для всех цветов, вида сзади и халата
   await page.getByRole("button", { name: "Мужская модель" }).click();
-  await waitFor(async () => (await stage.getAttribute("data-exact")) === "0");
-  check(vp.label, "М: ничего не пустеет, плашка", (await shown()).length > 0 && (await banner.count()) === 1, await frame());
+  await waitFor(async () => (await frame()) === "m_front_emerald_nocoat");
+  check(vp.label, "М: точный кадр, без плашки", (await exact()) && (await banner.count()) === 0 && (await shown()).length > 0, await frame());
+  let mOk = true;
+  for (const [key, name] of COLORS) {
+    await card("anorak").getByRole("radio", { name, exact: true }).click();
+    const want = `m_front_${key}_nocoat`;
+    await waitFor(async () => (await frame()) === want);
+    if (!((await frame()) === want && (await exact()))) mOk = false;
+  }
+  check(vp.label, "М: 6 цветов, все кадры точные", mOk);
   await sleep(260);
-  await shot("05-male-fallback");
+  await shot("05-male-pink");
+  await card("anorak").getByRole("radio", { name: "тёмно-синий", exact: true }).click();
+  await card("halat").getByRole("button", { name: "Примерить" }).click();
+  await waitFor(async () => (await frame()) === "m_front_navy_coat");
+  check(vp.label, "М: халат, точный кадр", (await exact()) && (await frame()) === "m_front_navy_coat");
+  await sleep(260);
+  await shot("06-male-navy-coat");
+  await page.getByRole("button", { name: "Вид сзади" }).locator("visible=true").click();
+  await waitFor(async () => (await frame()) === "m_back_navy_coat");
+  check(vp.label, "М: вид сзади в халате", (await exact()) && (await frame()) === "m_back_navy_coat");
+  await sleep(260);
+  await shot("07-male-back-coat");
+  await page.getByRole("button", { name: "Вид спереди" }).locator("visible=true").click();
+  await card("halat").getByRole("button", { name: "Снять" }).click();
+  await card("anorak").getByRole("radio", { name: "изумрудный", exact: true }).click();
   await page.getByRole("button", { name: "Женская модель" }).click();
-  await waitFor(async () => exact());
+  await waitFor(async () => (await frame()) === "f_front_emerald_nocoat");
   check(vp.label, "Ж снова точный кадр", (await exact()) && (await frame()) === "f_front_emerald_nocoat");
 
   // 5. зум + / −, перетаскивание, двойной тап
@@ -146,7 +168,7 @@ for (const vp of VPS) {
   const after = await stage.locator('[role="img"]').evaluate((e) => e.style.transform);
   check(vp.label, "перетаскивание при зуме", before !== after, after);
   await sleep(250);
-  await shot("06-zoomed-panned");
+  await shot("08-zoomed-panned");
   // двойной тап / двойной клик: сброс
   if (vp.opts.hasTouch) { await page.touchscreen.tap(cx, cy); await sleep(80); await page.touchscreen.tap(cx, cy); }
   else await page.mouse.dblclick(cx, cy);
@@ -183,7 +205,7 @@ for (const vp of VPS) {
   check(vp.label, "кадры Ж предзагружены", preloaded >= 12, `${preloaded} файлов`);
   await page.getByRole("button", { name: "Вид спереди" }).locator("visible=true").click().catch(() => {});
   await sleep(300);
-  await shot("07-final");
+  await shot("09-final");
 
   check(vp.label, "нет ошибок в консоли", errors.length === 0, errors.slice(0, 3).join(" | "));
   await ctx.close();
