@@ -1,8 +1,8 @@
 {
   "base": "http://127.0.0.1:3499",
-  "at": "2026-12-10T18:21:32.664Z",
-  "passed": 11,
-  "failed": 2,
+  "at": "2026-12-10T18:29:29.451Z",
+  "passed": 21,
+  "failed": 4,
   "results": [
     {
       "vp": "375",
@@ -24,9 +24,45 @@
     },
     {
       "vp": "375",
+      "name": "товар добавлен в корзину",
+      "ok": true,
+      "info": ""
+    },
+    {
+      "vp": "375",
+      "name": "без ключей СДЭК только ручные способы",
+      "ok": true,
+      "info": "manual,city,self"
+    },
+    {
+      "vp": "375",
+      "name": "способы оплаты: карта и СБП",
+      "ok": false,
+      "info": ""
+    },
+    {
+      "vp": "375",
+      "name": "согласие ссылается на согласие, политику и оферту",
+      "ok": true,
+      "info": "/legal/consent,/legal/privacy,/legal/offer"
+    },
+    {
+      "vp": "375",
+      "name": "чекбокс согласия не отмечен",
+      "ok": true,
+      "info": ""
+    },
+    {
+      "vp": "375",
+      "name": "самовывоз: поле адреса скрыто",
+      "ok": true,
+      "info": ""
+    },
+    {
+      "vp": "375",
       "name": "сценарий прерван",
       "ok": false,
-      "info": "locator.click: Timeout 30000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('#size-group').getByRole('radio', { name: 'M', exact: true })\u001b[22m\n"
+      "info": "locator.check: Timeout 30000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('input[name=\"paymentMethod\"][value=\"sbp\"]')\u001b[22m\n"
     },
     {
       "vp": "1440",
@@ -48,9 +84,45 @@
     },
     {
       "vp": "1440",
+      "name": "товар добавлен в корзину",
+      "ok": true,
+      "info": ""
+    },
+    {
+      "vp": "1440",
+      "name": "без ключей СДЭК только ручные способы",
+      "ok": true,
+      "info": "manual,city,self"
+    },
+    {
+      "vp": "1440",
+      "name": "способы оплаты: карта и СБП",
+      "ok": false,
+      "info": ""
+    },
+    {
+      "vp": "1440",
+      "name": "согласие ссылается на согласие, политику и оферту",
+      "ok": true,
+      "info": "/legal/consent,/legal/privacy,/legal/offer"
+    },
+    {
+      "vp": "1440",
+      "name": "чекбокс согласия не отмечен",
+      "ok": true,
+      "info": ""
+    },
+    {
+      "vp": "1440",
+      "name": "самовывоз: поле адреса скрыто",
+      "ok": true,
+      "info": ""
+    },
+    {
+      "vp": "1440",
       "name": "сценарий прерван",
       "ok": false,
-      "info": "locator.click: Timeout 30000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('#size-group').getByRole('radio', { name: 'M', exact: true })\u001b[22m\n"
+      "info": "locator.check: Timeout 30000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('input[name=\"paymentMethod\"][value=\"sbp\"]')\u001b[22m\n"
     },
     {
       "vp": "http",
