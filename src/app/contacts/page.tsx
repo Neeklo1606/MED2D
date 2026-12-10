@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
+import { pageMeta } from "@/lib/seo";
 import { getField as t } from "@/content/registry";
 import { PageTitle, Section } from "@/site/ui";
 import QuestionForm from "@/site/QuestionForm";
 
-export const metadata: Metadata = { title: t("contacts.seo.title"), alternates: { canonical: "/contacts" } };
+export const metadata: Metadata = pageMeta({ title: t("contacts.seo.title"), description: t("contacts.seo.description"), path: "/contacts" });
 
 export default function Contacts() {
   return (

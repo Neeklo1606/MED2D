@@ -4,19 +4,19 @@ import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { bySlug, COLORS } from "@/catalog/data";
 import { getField as t } from "@/content/registry";
-import { checkoutSchema, fieldErrors, rub } from "@/lib/checkout";
+import { checkoutSchema, fieldErrors, PAYMENT_LABELS, rub, type DeliveryMethod, type PaymentMethod } from "@/lib/checkout";
 import { useCart, useLook } from "@/configurator/store";
 import { toQuery } from "@/configurator/look";
-import { useCartHydrated, useQuote } from "./hooks";
+import { useCartHydrated, usePickupPoints, useQuote } from "./hooks";
 
 type Form = {
   name: string; phone: string; email: string; city: string;
-  deliveryMethod: "" | "pickup" | "courier"; address: string; comment: string;
+  deliveryMethod: "" | DeliveryMethod; address: string; pvzCode: string; paymentMethod: "" | PaymentMethod; comment: string;
   consentPd: boolean; consentMarketing: boolean; website: string;
 };
-const EMPTY: Form = { name: "", phone: "", email: "", city: "", deliveryMethod: "pickup", address: "", comment: "", consentPd: false, consentMarketing: false, website: "" };
+const EMPTY: Form = { name: "", phone: "", email: "", city: "", deliveryMethod: "", address: "", pvzCode: "", paymentMethod: "", comment: "", consentPd: false, consentMarketing: false, website: "" };
 const DRAFT = "medform-checkout-draft";
-const ORDER: (keyof Form | "items" | "form")[] = ["items", "name", "phone", "email", "city", "deliveryMethod", "address", "consentPd", "form"];
+const ORDER: (keyof Form | "items" | "form")[] = ["items", "name", "phone", "email", "city", "deliveryMethod", "pvzCode", "address", "paymentMethod", "consentPd", "form"];
 
 function loadDraft(): Form {
   try {
@@ -43,7 +43,7 @@ function Field({ id, label, optional, error, hint, children }: { id: string; lab
 const inputCls = (err?: string) =>
   `block min-h-12 w-full rounded-[var(--radius-md)] border bg-surface px-4 text-base outline-none focus:border-ink ${err ? "border-red-600" : "border-line"}`;
 
-export default function CheckoutView() {
+export default function CheckoutView({ paymentMethods = [] }: { paymentMethods?: PaymentMethod[] }) {
   const router = useRouter();
   const hydrated = useCartHydrated();
   const items = useCart((s) => s.items);
@@ -60,7 +60,17 @@ export default function CheckoutView() {
     try { sessionStorage.setItem(DRAFT, JSON.stringify(draft)); } catch { /* приватный режим */ }
   }, [form]);
 
-  const parsed = checkoutSchema.safeParse({ ...form, items });
+  // способ получения по умолчанию: первый из доступных для города
+  const options = quote?.delivery ?? [];
+  const method = options.find((d) => d.id === form.deliveryMethod) ?? options[0];
+  const payMethod = paymentMethods.length ? (paymentMethods.includes(form.paymentMethod as PaymentMethod) ? (form.paymentMethod as PaymentMethod) : paymentMethods[0]) : undefined;
+  const online = !!payMethod;
+  const needsPvz = !!method?.needsPvz;
+  const pvz = usePickupPoints(form.city, needsPvz);
+  const [pvzFilter, setPvzFilter] = useState("");
+  const pvzList = pvz.points.filter((p) => !pvzFilter || `${p.name} ${p.address}`.toLowerCase().includes(pvzFilter.toLowerCase()));
+  const payload = { ...form, deliveryMethod: method?.id ?? form.deliveryMethod, paymentMethod: payMethod, pvzCode: needsPvz && pvz.points.some((p) => p.code === form.pvzCode) ? form.pvzCode : "" };
+  const parsed = checkoutSchema.safeParse({ ...payload, items });
   const clientErrors = parsed.success ? {} : fieldErrors(parsed.error);
   const err = (k: keyof Form) => serverErrors[k] ?? (touched[k] ? clientErrors[k] : undefined);
   const set = <K extends keyof Form>(k: K, v: Form[K]) => {
@@ -75,7 +85,6 @@ export default function CheckoutView() {
   });
 
   const lines = quote && quote.lines.length === items.length ? quote.lines : null;
-  const method = quote?.delivery.find((d) => d.id === form.deliveryMethod);
   // до ответа сервера показываем цены каталога, чтобы итог не «мигал»
   const localItemsKop = items.reduce((sum, it) => sum + (bySlug.get(it.slug)?.priceRub ?? 0) * 100 * it.qty, 0);
   const itemsKop = quote?.itemsTotalKop ?? localItemsKop;
@@ -93,7 +102,7 @@ export default function CheckoutView() {
     try {
       const look = toQuery(useLook.getState().look);
       const utm = Object.fromEntries([...new URLSearchParams(window.location.search)].filter(([k]) => k.startsWith("utm_")));
-      const r = await fetch("/api/orders", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ ...form, items, look, utm }) });
+      const r = await fetch("/api/orders", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ ...payload, items, look, utm }) });
       const data = await r.json().catch(() => ({}));
       if (r.status === 201) {
         useCart.getState().clear();
@@ -156,21 +165,73 @@ export default function CheckoutView() {
             <div role="radiogroup" aria-labelledby="method-label" id="deliveryMethod" tabIndex={-1}>
               <p id="method-label" className="text-sm font-semibold">{t("checkout.field.method")}</p>
               <div className="mt-1.5 grid gap-2 sm:grid-cols-2">
-                {(quote?.delivery ?? [{ id: "pickup", label: "Пункт выдачи СДЭК", priceKop: null, note: "" }, { id: "courier", label: "Курьер до двери", priceKop: null, note: "" }]).map((d) => (
-                  <label key={d.id} className={`press flex min-h-14 cursor-pointer items-start gap-3 rounded-[var(--radius-md)] border p-3 ${form.deliveryMethod === d.id ? "border-ink ring-1 ring-ink" : "border-line"}`}>
-                    <input type="radio" name="deliveryMethod" value={d.id} checked={form.deliveryMethod === d.id} onChange={() => set("deliveryMethod", d.id)} className="mt-1 size-4 accent-[var(--color-accent)]" />
+                {!quote && <p className="text-sm text-muted sm:col-span-2">Считаем варианты доставки…</p>}
+                {options.map((d) => (
+                  <label key={d.id} className={`press flex min-h-14 cursor-pointer items-start gap-3 rounded-[var(--radius-md)] border p-3 ${method?.id === d.id ? "border-ink ring-1 ring-ink" : "border-line"}`}>
+                    <input type="radio" name="deliveryMethod" value={d.id} checked={method?.id === d.id} onChange={() => set("deliveryMethod", d.id)} className="mt-1 size-4 accent-[var(--color-accent)]" />
                     <span className="text-sm">
                       <span className="block font-semibold">{d.label}</span>
-                      <span className="block text-xs text-muted">{d.priceKop === null ? d.note : `${rub(d.priceKop)} · ${d.note}`}</span>
+                      <span className="block text-xs text-muted">{d.priceKop === null ? d.note : `${d.priceKop === 0 ? "Бесплатно" : rub(d.priceKop)} · ${d.note}`}</span>
                     </span>
                   </label>
                 ))}
               </div>
               {err("deliveryMethod") && <p className="mt-1 text-sm text-red-700">{err("deliveryMethod")}</p>}
             </div>
-            <Field id="address" label={t("checkout.field.address")} hint={t("checkout.field.addressHint")} error={err("address")}>
-              <input {...a11y("address", true)} className={inputCls(err("address"))} autoComplete="street-address" enterKeyHint="next" value={form.address} onChange={(e) => set("address", e.target.value)} />
-            </Field>
+            {needsPvz && (
+              <div id="pvzCode" tabIndex={-1} data-pvz-list>
+                <p className="text-sm font-semibold">Пункт выдачи</p>
+                {form.city.trim().length < 2 ? (
+                  <p className="mt-1 text-sm text-muted">Укажите город, чтобы увидеть пункты выдачи.</p>
+                ) : pvz.loading && !pvz.points.length ? (
+                  <p className="mt-1 text-sm text-muted">Загружаем пункты выдачи…</p>
+                ) : pvz.error ? (
+                  <p className="mt-1 text-sm text-red-700">{pvz.error}</p>
+                ) : !pvz.points.length ? (
+                  <p className="mt-1 text-sm text-muted">В этом городе нет пунктов выдачи СДЭК. Выберите курьера или другой способ.</p>
+                ) : (
+                  <>
+                    <input type="search" aria-label="Поиск пункта выдачи по адресу" placeholder="Поиск по улице или названию" value={pvzFilter} onChange={(e) => setPvzFilter(e.target.value)} className={`${inputCls()} mt-1.5`} />
+                    <ul role="radiogroup" aria-label="Пункты выдачи" className="mt-2 max-h-72 space-y-1.5 overflow-y-auto overscroll-contain pr-1">
+                      {pvzList.slice(0, 100).map((p) => (
+                        <li key={p.code}>
+                          <label className={`flex min-h-12 cursor-pointer items-start gap-3 rounded-[var(--radius-md)] border p-3 text-sm ${form.pvzCode === p.code ? "border-ink ring-1 ring-ink" : "border-line"}`}>
+                            <input type="radio" name="pvz" value={p.code} checked={form.pvzCode === p.code} onChange={() => set("pvzCode", p.code)} className="mt-1 size-4 accent-[var(--color-accent)]" />
+                            <span><span className="block font-semibold">{p.address}</span><span className="block text-xs text-muted">{p.name}{p.workTime ? ` · ${p.workTime}` : ""}</span></span>
+                          </label>
+                        </li>
+                      ))}
+                      {!pvzList.length && <li className="text-sm text-muted">Ничего не найдено</li>}
+                    </ul>
+                  </>
+                )}
+                {err("pvzCode") && <p id="pvzCode-error" className="mt-1 text-sm text-red-700">{err("pvzCode")}</p>}
+              </div>
+            )}
+            {(!method || method.needsAddress) && (
+              <Field id="address" label={t("checkout.field.address")} hint={t("checkout.field.addressHint")} error={err("address")}>
+                <input {...a11y("address", true)} className={inputCls(err("address"))} autoComplete="street-address" enterKeyHint="next" value={form.address} onChange={(e) => set("address", e.target.value)} />
+              </Field>
+            )}
+          </div>
+        </fieldset>
+
+        <fieldset className="space-y-3 rounded-[var(--radius-lg)] bg-surface p-5" data-payment>
+          <legend className="float-left mb-3 font-display text-sm font-bold uppercase">{t("checkout.section.payment")}</legend>
+          <div className="clear-both">
+            {online ? (
+              <div role="radiogroup" aria-label={t("checkout.section.payment")} className="grid gap-2 sm:grid-cols-2">
+                {paymentMethods.map((m) => (
+                  <label key={m} className={`press flex min-h-14 cursor-pointer items-start gap-3 rounded-[var(--radius-md)] border p-3 ${payMethod === m ? "border-ink ring-1 ring-ink" : "border-line"}`}>
+                    <input type="radio" name="paymentMethod" value={m} checked={payMethod === m} onChange={() => set("paymentMethod", m)} className="mt-1 size-4 accent-[var(--color-accent)]" />
+                    <span className="text-sm"><span className="block font-semibold">{PAYMENT_LABELS[m]}</span><span className="block text-xs text-muted">{m === "sbp" ? t("checkout.payment.sbpNote") : t("checkout.payment.cardNote")}</span></span>
+                  </label>
+                ))}
+              </div>
+            ) : (
+              <p className="text-sm text-muted">{t("checkout.payment.afterCall")}</p>
+            )}
+            <p className="mt-3 text-xs text-muted">Условия: <Link href="/legal/delivery" className="underline" target="_blank">доставка и оплата</Link>, <Link href="/legal/returns" className="underline" target="_blank">возврат и обмен</Link></p>
           </div>
         </fieldset>
 
@@ -193,7 +254,8 @@ export default function CheckoutView() {
             <input type="checkbox" id="consentPd" checked={form.consentPd} onChange={(e) => set("consentPd", e.target.checked)} onBlur={blur("consentPd")}
               aria-invalid={!!err("consentPd") || undefined} aria-describedby={err("consentPd") ? "consentPd-error" : undefined} className="mt-0.5 size-5 shrink-0 accent-[var(--color-accent)]" />
             <span>
-              {t("checkout.consent.pdBefore")} <Link href="/legal/consent" className="underline" target="_blank">{t("checkout.consent.pdLink")}</Link> {t("checkout.consent.pdAfter")}{" "}
+              {t("checkout.consent.pdBefore")} <Link href="/legal/consent" className="underline" target="_blank">{t("checkout.consent.pdLink")}</Link> {t("checkout.consent.policyBefore")}{" "}
+              <Link href="/legal/privacy" className="underline" target="_blank">{t("checkout.consent.policyLink")}</Link> {t("checkout.consent.pdAfter")}{" "}
               <Link href="/legal/offer" className="underline" target="_blank">{t("checkout.consent.offerLink")}</Link>
             </span>
           </label>
@@ -228,10 +290,10 @@ export default function CheckoutView() {
             <span className="font-display text-sm font-bold uppercase">{t("cart.summary.total")}</span>
             <span className="font-display text-2xl font-black tabular-nums">{rub(totalKop)}</span>
           </div>
-          <p className="mt-2 text-xs text-muted">{t("cart.summary.payNote")}</p>
+          <p className="mt-2 text-xs text-muted">{online ? t("checkout.payment.onlineNote") : t("cart.summary.payNote")}</p>
           <div className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-surface/95 px-4 pt-3 backdrop-blur lg:static lg:bg-transparent lg:backdrop-blur-none lg:mt-4 lg:border-0 lg:p-0" style={{ paddingBottom: "max(12px, env(safe-area-inset-bottom, 0px))" }}>
             <button type="submit" disabled={sending} className="press flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-accent text-base font-semibold text-white disabled:opacity-70">
-              {sending ? <><span className="size-4 animate-spin rounded-full border-2 border-white border-t-transparent" aria-hidden />{t("checkout.form.sending")}</> : <>{t("checkout.form.submit")}{quote && <span className="tabular-nums opacity-90">· {rub(totalKop)}</span>}</>}
+              {sending ? <><span className="size-4 animate-spin rounded-full border-2 border-white border-t-transparent" aria-hidden />{t("checkout.form.sending")}</> : <>{online ? t("checkout.form.submitPay") : t("checkout.form.submit")}{quote && <span className="tabular-nums opacity-90">· {rub(totalKop)}</span>}</>}
             </button>
           </div>
         </div>

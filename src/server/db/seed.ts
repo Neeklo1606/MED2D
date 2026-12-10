@@ -1,5 +1,6 @@
 import { sql } from "drizzle-orm";
 import { COLORS, PRODUCTS } from "@/catalog/data";
+import { LEGAL_VERSION } from "@/content/seller";
 import { db, schema } from "./index";
 
 /** Идемпотентные сиды: временный каталог из src/catalog/data.ts (см. docs/blockers.md). */
@@ -28,7 +29,7 @@ export async function seed() {
   }
 
   const defaults: Record<string, unknown> = {
-    "offer.version": "2026-11-19-draft",
+    "offer.version": LEGAL_VERSION,
     "telegram.chatId": "",
     "telegram.sendContacts": false,
     "payments.enabled": false,

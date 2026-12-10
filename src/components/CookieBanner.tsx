@@ -32,7 +32,7 @@ export default function CookieBanner({ ymId }: { ymId: string }) {
   };
   return (
     <div role="dialog" aria-label="Настройки cookies" className="fixed inset-x-3 bottom-3 z-[55] mx-auto max-w-xl rounded-[var(--radius-lg)] bg-surface p-4 shadow-2xl ring-1 ring-line" style={{ marginBottom: "env(safe-area-inset-bottom, 0px)" }}>
-      <p className="text-sm">{t("global.cookies.text")} <Link href="/legal/cookies" className="underline">{t("global.cookies.more")}</Link></p>
+      <p className="text-sm">{t("global.cookies.text")} <Link href="/legal/cookies" className="underline">{t("global.cookies.more")}</Link>{", "}<Link href="/legal/privacy" className="underline">{t("global.cookies.policy")}</Link></p>
       {settings && (
         <div className="mt-3 space-y-2 text-sm">
           <label className="flex items-start gap-3 text-muted"><input type="checkbox" checked disabled className="mt-0.5 size-5" />{t("global.cookies.necessary")}</label>
