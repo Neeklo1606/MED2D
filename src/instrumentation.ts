@@ -6,4 +6,7 @@ export async function register() {
   } catch (e) {
     console.error("[db] bootstrap failed", e);
   }
+  // очередь уведомлений: Telegram и письма с повторами
+  const { startOutboxWorker } = await import("./server/notify");
+  startOutboxWorker();
 }
