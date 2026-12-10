@@ -283,10 +283,28 @@ export const registry: FieldDef[] = [
   f("global.errors.home", "text", "Ошибка: на главную", "На главную", 20),
 ];
 
-const byId = new Map(registry.map((d) => [`${d.page}.${d.section}.${d.key}`, d]));
+export const fieldId = (d: FieldDef) => `${d.page}.${d.section}.${d.key}`;
+const byId = new Map(registry.map((d) => [fieldId(d), d]));
+
+export const getFieldDef = (id: string) => byId.get(id);
+
+/**
+ * Значения из таблицы content_field (правки в админке) поверх default.
+ * Хранятся в globalThis: на сервере разные слои сборки (RSC, SSR, instrumentation) видят одну карту,
+ * в браузере её заполняет LiveData из корневого layout.
+ */
+const g = globalThis as unknown as { __mfContent?: Map<string, string> };
+const overrides = (g.__mfContent ??= new Map());
+
+export function setContentOverrides(values: Record<string, string>) {
+  overrides.clear();
+  for (const [k, v] of Object.entries(values)) if (byId.has(k)) overrides.set(k, v);
+}
+
+export const contentOverrides = () => Object.fromEntries(overrides);
 
 export function getField(id: string): string {
   const def = byId.get(id);
   if (!def) throw new Error(`Unknown content field: ${id}`);
-  return def.default;
+  return overrides.get(id) ?? def.default;
 }

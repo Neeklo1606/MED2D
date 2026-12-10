@@ -3,7 +3,7 @@ import Link from "next/link";
 import { getField as t } from "@/content/registry";
 import { PageTitle, Section } from "@/site/ui";
 
-export const metadata: Metadata = { title: t("buyers.seo.title"), alternates: { canonical: "/buyers" } };
+export const generateMetadata = (): Metadata => ({ title: t("buyers.seo.title"), alternates: { canonical: "/buyers" } });
 
 const BLOCKS = [
   { id: "delivery", n: "01" },

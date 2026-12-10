@@ -3,7 +3,7 @@ import { getField as t } from "@/content/registry";
 import { PageTitle, Section } from "@/site/ui";
 import QuestionForm from "@/site/QuestionForm";
 
-export const metadata: Metadata = { title: t("contacts.seo.title"), alternates: { canonical: "/contacts" } };
+export const generateMetadata = (): Metadata => ({ title: t("contacts.seo.title"), alternates: { canonical: "/contacts" } });
 
 export default function Contacts() {
   return (

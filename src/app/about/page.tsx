@@ -3,7 +3,7 @@ import { getField as t } from "@/content/registry";
 import HeroModel from "@/site/HeroModel";
 import { ButtonLink, PageTitle, Section } from "@/site/ui";
 
-export const metadata: Metadata = { title: t("about.seo.title"), alternates: { canonical: "/about" } };
+export const generateMetadata = (): Metadata => ({ title: t("about.seo.title"), alternates: { canonical: "/about" } });
 
 export default function About() {
   return (

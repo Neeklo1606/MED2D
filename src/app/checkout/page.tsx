@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { getField } from "@/content/registry";
 import CheckoutView from "@/shop/CheckoutView";
 
-export const metadata: Metadata = { title: getField("checkout.seo.title"), robots: { index: false } };
+export const generateMetadata = (): Metadata => ({ title: getField("checkout.seo.title"), robots: { index: false } });
 
 export default function CheckoutPage() {
   return (

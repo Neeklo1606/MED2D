@@ -1,11 +1,13 @@
 /**
+ * Каталог по умолчанию. Когда в БД есть товары, админка подменяет содержимое PRODUCTS / COLORS / bySlug
+ * на месте через applyCatalog (сервер: src/server/live.ts, браузер: LiveData в корневом layout).
  * Временный каталог до этапа БД (шаг 3). Цены из макета, остальное price_pending.
  * Источник состава и цветов: docs/tz.md. HEX цветов приблизительные (docs/design-tokens.md).
  */
 export type Slot = "top" | "bottom" | "coat" | "head" | "feet" | "accessory";
 export type Gender = "f" | "m";
 
-export const COLORS: Record<string, { name: string; hex: string }> = {
+const STATIC_COLORS: Record<string, { name: string; hex: string }> = {
   white: { name: "белый", hex: "#F4F4F2" },
   lightblue: { name: "голубой", hex: "#81A1D2" },
   navy: { name: "тёмно-синий", hex: "#1F2B5F" },
@@ -29,13 +31,20 @@ export interface Product {
   colors: string[];
   sizes: string[];
   category: "top" | "bottom" | "coat" | "head" | "feet" | "accessory";
+  /** Поля карточки из админки (нет в статическом каталоге). */
+  description?: string;
+  composition?: string;
+  care?: string;
+  country?: string;
+  manufacturer?: string;
+  photos?: { url: string; alt: string; color: string | null }[];
 }
 
 // порядок как в макете «Конфигуратор итог»: тёмно-синий, синий, изумрудный, тёмно-зелёный, голубой, розовый
 const SCRUB = ["navy", "blue", "emerald", "darkgreen", "lightblue", "pink"];
 const CLOTH = ["XS", "S", "M", "L", "XL"];
 
-export const PRODUCTS: Product[] = [
+const STATIC_PRODUCTS: Product[] = [
   // первые четыре карточки, названия и описания — как в макете
   { slug: "tshirt", model: "top_tshirt", slot: "top", category: "top", title: "Футболка", short: "Оверсайз, принт на груди и спине", priceRub: 2200, colors: ["white", "black"], sizes: CLOTH },
   { slug: "anorak", model: "top_anorak", slot: "top", category: "top", title: "Медицинский верх", short: "Оверсайз, V-вырез, карман-кенгуру", priceRub: 3200, colors: SCRUB, sizes: CLOTH },
@@ -48,7 +57,55 @@ export const PRODUCTS: Product[] = [
   { slug: "shopper", model: "acc_shopper", slot: "accessory", category: "accessory", title: "Шопер", short: "Вместительная сумка для смены", priceRub: null, colors: ["silver"], sizes: [] },
 ];
 
-export const bySlug = new Map(PRODUCTS.map((p) => [p.slug, p]));
+/**
+ * Общие объекты в globalThis: на сервере слои сборки (RSC, SSR, route handlers) видят один и тот же каталог.
+ * Ссылки PRODUCTS / COLORS / bySlug не меняются, меняется только содержимое.
+ */
+type Live = { products: Product[]; colors: Record<string, { name: string; hex: string }>; bySlug: Map<string, Product>; version: string };
+const g = globalThis as unknown as { __mfCatalog?: Live };
+const live = (g.__mfCatalog ??= {
+  products: STATIC_PRODUCTS.map((p) => ({ ...p })),
+  colors: { ...STATIC_COLORS },
+  bySlug: new Map(),
+  version: "static",
+});
+if (!live.bySlug.size) for (const p of live.products) live.bySlug.set(p.slug, p);
+
+export const PRODUCTS: Product[] = live.products;
+export const COLORS: Record<string, { name: string; hex: string }> = live.colors;
+export const bySlug: Map<string, Product> = live.bySlug;
+export const STATIC_CATALOG = { products: STATIC_PRODUCTS, colors: STATIC_COLORS };
+
+export interface CatalogSnapshot {
+  version: string;
+  products: Product[];
+  colors: Record<string, { name: string; hex: string }>;
+}
+
+export const catalogVersion = () => live.version;
+export const catalogSnapshot = (): CatalogSnapshot => ({ version: live.version, products: live.products, colors: live.colors });
+
+/** Подменяет каталог на месте. Пустой список товаров = вернуть статический каталог. */
+export function applyCatalog(snap: CatalogSnapshot | null) {
+  const products = snap?.products.length ? snap.products : STATIC_PRODUCTS.map((p) => ({ ...p }));
+  const colors = snap?.products.length ? { ...STATIC_COLORS, ...snap.colors } : STATIC_COLORS;
+  const version = snap?.products.length ? snap.version : "static";
+  if (version === live.version && version !== "static") return;
+  // объекты товаров сохраняем по slug: ссылки, взятые раньше, видят новые значения
+  const prev = new Map(live.products.map((p) => [p.slug, p]));
+  const next = products.map((p) => {
+    const old = prev.get(p.slug);
+    if (!old) return { ...p };
+    for (const k of Object.keys(old) as (keyof Product)[]) if (!(k in p)) delete old[k];
+    return Object.assign(old, p);
+  });
+  live.products.splice(0, live.products.length, ...next);
+  for (const k of Object.keys(live.colors)) if (!(k in colors)) delete live.colors[k];
+  Object.assign(live.colors, colors);
+  live.bySlug.clear();
+  for (const p of live.products) live.bySlug.set(p.slug, p);
+  live.version = version;
+}
 
 export const CATEGORIES: { id: Product["category"]; label: string }[] = [
   { id: "top", label: "Верх" },

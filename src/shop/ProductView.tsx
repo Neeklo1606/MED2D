@@ -49,8 +49,9 @@ export default function ProductView({ p }: { p: Product }) {
 
       <div className="mt-5 lg:mt-0">
         <h1 className="font-display text-[22px] font-black uppercase leading-[1.1] md:text-3xl">{p.title}</h1>
-        <p className="mt-2 font-display text-2xl font-black tabular-nums">{p.priceRub === null ? <span className="text-base text-muted">{t("catalog.card.pricePending")}</span> : formatRub(p.priceRub)}</p>
+        <p className="mt-2 font-display text-2xl font-black tabular-nums" data-price>{p.priceRub === null ? <span className="text-base text-muted">{t("catalog.card.pricePending")}</span> : formatRub(p.priceRub)}</p>
         <p className="mt-3 text-[15px] leading-snug text-muted">{p.short}</p>
+        {p.description && <p className="mt-3 whitespace-pre-line text-[15px] leading-snug" data-description>{p.description}</p>}
 
         <div className="mt-5 space-y-4 rounded-[var(--radius-lg)] bg-surface p-4">
           <div>
@@ -88,10 +89,10 @@ export default function ProductView({ p }: { p: Product }) {
         </div>
 
         <dl className="mt-5 divide-y divide-line rounded-[var(--radius-lg)] bg-surface px-4 text-sm">
-          {[["product.info.composition"], ["product.info.care"], ["product.info.manufacturer"], ["product.info.country"], ["product.info.certificate"]].map(([k]) => (
+          {([["product.info.composition", p.composition], ["product.info.care", p.care], ["product.info.manufacturer", p.manufacturer], ["product.info.country", p.country], ["product.info.certificate", ""]] as const).map(([k, v]) => (
             <div key={k} className="flex justify-between gap-4 py-3">
               <dt className="text-muted">{t(k)}</dt>
-              <dd className="text-right">{t("product.info.pending")}</dd>
+              <dd className="whitespace-pre-line text-right" data-info={k.split(".").pop()}>{v || t("product.info.pending")}</dd>
             </div>
           ))}
         </dl>

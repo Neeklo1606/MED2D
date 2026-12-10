@@ -5,7 +5,7 @@ import { rub } from "@/lib/checkout";
 import { getOrderByToken } from "@/server/orders";
 
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = { title: t("order.seo.title"), robots: { index: false, follow: false } };
+export const generateMetadata = (): Metadata => ({ title: t("order.seo.title"), robots: { index: false, follow: false } });
 
 const STATUS: Record<string, string> = {
   new: "Новая", in_progress: "В работе", contacted: "Менеджер связался", confirmed: "Подтверждена", shipped: "Отправлена",

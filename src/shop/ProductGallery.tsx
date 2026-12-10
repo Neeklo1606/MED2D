@@ -38,6 +38,15 @@ export default function ProductGallery({ p, color, className = "" }: { p: Produc
         { key: "item", label: t("product.gallery.item"), node: <ProductImage slug={p.slug} color={color} className="absolute inset-6" /> },
       ]
     : [{ key: "item", label: t("product.gallery.item"), node: <ProductImage slug={p.slug} color={color} className="absolute inset-6" /> }];
+  // фото из админки идут первыми: сначала снятые в выбранном цвете, затем общие
+  const uploaded = (p.photos ?? []).filter((ph) => !ph.color || ph.color === color);
+  if (uploaded.length) {
+    slides.unshift(...uploaded.map((ph, n) => ({
+      key: `photo-${n}-${ph.url}`, label: ph.alt || name,
+      // eslint-disable-next-line @next/next/no-img-element
+      node: <img src={ph.url} alt={ph.alt || name} className="absolute inset-0 size-full object-cover" loading={n ? "lazy" : "eager"} />,
+    })));
+  }
   const rail = useRef<HTMLDivElement>(null);
   const [i, setI] = useState(0);
   const go = (n: number) => {
@@ -56,7 +65,7 @@ export default function ProductGallery({ p, color, className = "" }: { p: Produc
           </figure>
         ))}
       </div>
-      {!part && <p className="pointer-events-none absolute left-3 top-3 rounded-full bg-white/90 px-3 py-1.5 text-[11.5px] text-muted">{t("product.gallery.pending")}</p>}
+      {!part && !uploaded.length && <p className="pointer-events-none absolute left-3 top-3 rounded-full bg-white/90 px-3 py-1.5 text-[11.5px] text-muted">{t("product.gallery.pending")}</p>}
       {slides.length > 1 && (
         <div className="absolute inset-x-0 bottom-3 flex items-center justify-center gap-3">
           <button type="button" onClick={() => go(i - 1)} disabled={i === 0} aria-label={t("product.gallery.prev")} className="relative grid size-8 place-items-center rounded-full bg-white/90 shadow-sm disabled:opacity-40 after:absolute after:-inset-1.5">‹</button>
