@@ -454,7 +454,10 @@ export async function runConfigurator({ browser, base, vpKey, vpDef, results, db
     allowed.push(/\/api\/orders/);
     await submit();
     if (db === "ok") {
-      await page.waitForURL(/\/order\/|\/pay\//, { timeout: 15000 });
+      const limited = page.locator("main [role=alert]").filter({ hasText: /Слишком много заявок/ });
+      await Promise.race([page.waitForURL(/\/order\/|\/pay\//, { timeout: 15000 }), limited.waitFor({ timeout: 15000 })]);
+      // repeated local runs hit the per-IP order limit (429): not an app failure, restart the server to reset it
+      if (await limited.count()) throw Object.assign(new Error("orders rate-limited (429) after earlier runs"), { skip: true });
       if (/\/order\//.test(page.url())) {
         await page.getByText(/MF-\d{5}/).first().waitFor({ timeout: 5000 });
         assert((await page.locator("main").innerText()).includes("Самовывоз"), "order page does not show «Самовывоз»");
