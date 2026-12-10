@@ -33,19 +33,21 @@ export interface Product {
 
 // порядок как в макете «Конфигуратор итог»: тёмно-синий, синий, изумрудный, тёмно-зелёный, голубой, розовый
 const SCRUB = ["navy", "blue", "emerald", "darkgreen", "lightblue", "pink"];
-const CLOTH = ["XS", "S", "M", "L", "XL"];
+/** Размеры из таблицы заказчика: лекала унисекс, сдвоенные размеры. */
+const CLOTH = ["S-M", "L-XL"];
+const COAT = ["XS", "S-M", "L-XL"];
 
 export const PRODUCTS: Product[] = [
   // первые четыре карточки, названия и описания — как в макете
-  { slug: "tshirt", model: "top_tshirt", slot: "top", category: "top", title: "Футболка", short: "Оверсайз, принт на груди и спине", priceRub: 2200, colors: ["white", "black"], sizes: CLOTH },
-  { slug: "anorak", model: "top_anorak", slot: "top", category: "top", title: "Медицинский верх", short: "Оверсайз, V-вырез, карман-кенгуру", priceRub: 3200, colors: SCRUB, sizes: CLOTH },
-  { slug: "joggers", model: "bottom_joggers", slot: "bottom", category: "bottom", title: "Медицинские брюки", short: "Широкие карго на резинке", priceRub: 3000, colors: SCRUB, sizes: CLOTH },
-  { slug: "sabo", model: "feet_sabo", slot: "feet", category: "feet", title: "Сабо", short: "Лёгкие, 3 цвета, с перфорацией", priceRub: 3000, colors: ["white", "grey", "black"], sizes: ["36", "37", "38", "39", "40", "41", "42", "43", "44", "45"] },
-  { slug: "halat", model: "coat_halat", slot: "coat", category: "coat", title: "Халат медицинский", short: "Унисекс, надевается поверх верха", priceRub: null, colors: ["white"], sizes: CLOTH },
-  { slug: "cap", model: "head_cap", slot: "head", category: "head", title: "Шапочка медицинская", short: "Регулируемая завязка, одна посадка", priceRub: null, colors: SCRUB, sizes: [] },
-  { slug: "dokerka", model: "head_dokerka", slot: "head", category: "head", title: "Докерка", short: "Мягкая трикотажная шапка", priceRub: null, colors: SCRUB, sizes: [] },
-  { slug: "lanyard", model: "acc_lanyard", slot: "accessory", category: "accessory", title: "Шнурок для пропуска", short: "Прочная лента с карабином", priceRub: null, colors: ["black", "grey", "blue"], sizes: [] },
-  { slug: "shopper", model: "acc_shopper", slot: "accessory", category: "accessory", title: "Шопер", short: "Вместительная сумка для смены", priceRub: null, colors: ["silver"], sizes: [] },
+  { slug: "tshirt", model: "top_tshirt", slot: "top", category: "top", title: "Футболка оверсайз", short: "Прямой свободный силуэт, круглый вырез", priceRub: 2200, colors: ["white", "grey", "blue"], sizes: [] },
+  { slug: "anorak", model: "top_anorak", slot: "top", category: "top", title: "Медицинский верх", short: "Анорак без застёжки, V-вырез, карман-кенгуру", priceRub: 3200, colors: SCRUB, sizes: CLOTH },
+  { slug: "joggers", model: "bottom_joggers", slot: "bottom", category: "bottom", title: "Медицинские брюки", short: "Джоггеры: резинка со стоппером, карманы карго", priceRub: 3000, colors: SCRUB, sizes: CLOTH },
+  { slug: "sabo", model: "feet_sabo", slot: "feet", category: "feet", title: "Сабо", short: "Лёгкие, из резины, не боятся влаги", priceRub: 3000, colors: ["white", "grey", "black", "navy", "pink"], sizes: ["36", "37", "38", "39", "40", "41", "42", "43", "44", "45"] },
+  { slug: "halat", model: "coat_halat", slot: "coat", category: "coat", title: "Халат медицинский", short: "Унисекс, прямой, на кнопках", priceRub: null, colors: ["white"], sizes: COAT },
+  { slug: "cap", model: "head_cap", slot: "head", category: "head", title: "Шапочка медицинская", short: "Анатомическая форма, регулировка объёма", priceRub: null, colors: SCRUB, sizes: [] },
+  { slug: "dokerka", model: "head_dokerka", slot: "head", category: "head", title: "Докерка", short: "Без козырька, жёсткий впитывающий отворот", priceRub: null, colors: SCRUB, sizes: [] },
+  { slug: "lanyard", model: "acc_lanyard", slot: "accessory", category: "accessory", title: "Шнурок для телефона и пропуска", short: "Паракорд 4 мм, длина 95–165 см", priceRub: null, colors: ["black", "grey", "blue"], sizes: [] },
+  { slug: "shopper", model: "acc_shopper", slot: "accessory", category: "accessory", title: "Шопер", short: "Непромокаемый, 50 × 35 × 15 см, на молнии", priceRub: null, colors: ["silver"], sizes: [] },
 ];
 
 export const bySlug = new Map(PRODUCTS.map((p) => [p.slug, p]));

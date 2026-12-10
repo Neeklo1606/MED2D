@@ -24,7 +24,7 @@ describe("look", () => {
     expect(missingSizes(l)).toEqual(["bottom"]);
   });
   it("round-trips through the URL and drops invalid parts", () => {
-    let l = wear(emptyLook("m"), { slug: "anorak", color: "navy", size: "L" });
+    let l = wear(emptyLook("m"), { slug: "anorak", color: "navy", size: "L-XL" });
     l = wear(l, { slug: "joggers", color: "navy", size: null });
     expect(fromQuery(toQuery(l))).toEqual(l);
     const bad = fromQuery("g=f&top=anorak.purple.M&feet=anorak.pink&bottom=joggers.pink.XXXL");

@@ -6,6 +6,7 @@ import { getField as t } from "@/content/registry";
 import { emptyLook, toQuery, wear } from "@/configurator/look";
 import { useCart, useToast } from "@/configurator/store";
 import { Stepper } from "./CartView";
+import { DETAILS } from "@/catalog/details";
 import ProductGallery from "./ProductGallery";
 import SizeChart from "./SizeChart";
 
@@ -87,11 +88,28 @@ export default function ProductView({ p }: { p: Product }) {
           )}
         </div>
 
-        <dl className="mt-5 divide-y divide-line rounded-[var(--radius-lg)] bg-surface px-4 text-sm">
-          {[["product.info.composition"], ["product.info.care"], ["product.info.manufacturer"], ["product.info.country"], ["product.info.certificate"]].map(([k]) => (
+        {DETAILS[p.slug] && (
+          <section className="mt-5 rounded-[var(--radius-lg)] bg-surface p-4" aria-labelledby="about-title">
+            <h2 id="about-title" className="font-display text-sm uppercase">{t("product.info.about")}</h2>
+            <p className="mt-2 text-[15px] leading-relaxed text-ink/85">{DETAILS[p.slug].description}</p>
+          </section>
+        )}
+        <dl className="mt-3 divide-y divide-line rounded-[var(--radius-lg)] bg-surface px-4 text-sm">
+          {(DETAILS[p.slug]?.specs ?? []).map(([k, v]) => (
+            <div key={k} className="flex justify-between gap-4 py-3">
+              <dt className="text-muted">{k}</dt>
+              <dd className="text-right">{v}</dd>
+            </div>
+          ))}
+          {([
+            ["product.info.composition", DETAILS[p.slug]?.composition],
+            ["product.info.care", DETAILS[p.slug]?.care],
+            ["product.info.manufacturer", null],
+            ["product.info.country", null],
+          ] as const).map(([k, v]) => (
             <div key={k} className="flex justify-between gap-4 py-3">
               <dt className="text-muted">{t(k)}</dt>
-              <dd className="text-right">{t("product.info.pending")}</dd>
+              <dd className="text-right">{v ?? t("product.info.pending")}</dd>
             </div>
           ))}
         </dl>

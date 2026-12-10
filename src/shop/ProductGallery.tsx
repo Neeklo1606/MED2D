@@ -2,42 +2,37 @@
 import { useRef, useState } from "react";
 import { COLORS, type Product } from "@/catalog/data";
 import { getField as t } from "@/content/registry";
-import type { Look } from "@/configurator/look";
-import { PhotoFigure, type Part } from "@/configurator/renderers/PhotoRenderer";
-import ProductImage from "./ProductImage";
-
-/** Вещи, снятые на фото-модели: показываем реальное фото с перекраской в выбранный цвет. */
-const ON_PHOTO: Record<string, Part> = { anorak: "top", joggers: "bottom", sabo: "feet" };
-/** Кадр фото (доли высоты листа) для крупного плана вещи. */
-const FRAME: Record<Part, { y0: number; y1: number }> = { top: { y0: 0.16, y1: 0.53 }, bottom: { y0: 0.44, y1: 0.96 }, feet: { y0: 0.84, y1: 1 } };
+import { suitColorOf } from "@/configurator/looks";
+import ProductImage, { productViews } from "./ProductImage";
 
 type Slide = { key: string; label: string; node: React.ReactNode };
 
-function Crop({ look, view, part }: { look: Look; view: "front" | "back"; part: Part }) {
-  const f = FRAME[part];
-  const k = 1 / (f.y1 - f.y0);
+/** Кадр примерочной (public/looks) целиком: вещь на модели. */
+function LookShot({ frameKey }: { frameKey: string }) {
   return (
-    <div className="absolute inset-0 overflow-hidden">
-      <div className="absolute left-1/2 -translate-x-1/2" style={{ height: `${k * 100}%`, top: `${-f.y0 * k * 100}%` }}>
-        <PhotoFigure look={look} view={view} only={part} />
-      </div>
-    </div>
+    // eslint-disable-next-line @next/next/no-img-element
+    <img src={`/looks/${frameKey}-m.webp`} alt="" loading="lazy" decoding="async" draggable={false} className="absolute inset-0 h-full w-full object-contain object-bottom pt-3 mix-blend-multiply" />
   );
 }
 
-/** Галерея карточки товара: обычные фото, без 3D. Листается пальцем, точки и стрелки внизу. */
+/** Галерея карточки товара: студийные фото в выбранном цвете (спереди, сзади), затем на моделях Ж и М. */
 export default function ProductGallery({ p, color, className = "" }: { p: Product; color: string; className?: string }) {
-  const part = ON_PHOTO[p.slug];
-  const look: Look = { gender: "f", slots: { [p.slot]: { slug: p.slug, color, size: null } } };
   const name = `${p.title}, ${COLORS[color]?.name}`;
-  const slides: Slide[] = part
-    ? [
-        { key: "front", label: t("product.gallery.front"), node: <Crop look={look} view="front" part={part} /> },
-        { key: "back", label: t("product.gallery.back"), node: <Crop look={look} view="back" part={part} /> },
-        { key: "model", label: t("product.gallery.onModel"), node: <div className="absolute inset-0 flex justify-center pt-3"><PhotoFigure look={look} view="front" only={part} /></div> },
-        { key: "item", label: t("product.gallery.item"), node: <ProductImage slug={p.slug} color={color} className="absolute inset-6" /> },
-      ]
+  const label = (v: string) => (v === "back" ? t("product.gallery.back") : v === "front" ? t("product.gallery.front") : t("product.gallery.item"));
+  const views = productViews(p.slug);
+  const slides: Slide[] = views.length
+    ? views.map((v) => ({ key: v, label: label(v), node: <ProductImage slug={p.slug} color={color} view={v} large className="absolute inset-5 md:inset-8" /> }))
     : [{ key: "item", label: t("product.gallery.item"), node: <ProductImage slug={p.slug} color={color} className="absolute inset-6" /> }];
+  // на модели: костюм в цвете вещи; халат поверх тёмно-синего костюма
+  const suit = p.slug === "halat" ? "navy" : p.slug === "anorak" || p.slug === "joggers" ? suitColorOf(color) : null;
+  if (suit) {
+    const coat = p.slug === "halat" ? "coat" : "nocoat";
+    slides.push(
+      { key: "model-f", label: `${t("product.gallery.onModel")}: Ж`, node: <LookShot frameKey={`f_front_${suit}_${coat}`} /> },
+      { key: "model-m", label: `${t("product.gallery.onModel")}: М`, node: <LookShot frameKey={`m_front_${suit}_${coat}`} /> },
+      { key: "model-back", label: `${t("product.gallery.onModel")}, ${t("product.gallery.back").toLowerCase()}`, node: <LookShot frameKey={`m_back_${suit}_${coat}`} /> },
+    );
+  }
   const rail = useRef<HTMLDivElement>(null);
   const [i, setI] = useState(0);
   const go = (n: number) => {
@@ -47,7 +42,7 @@ export default function ProductGallery({ p, color, className = "" }: { p: Produc
     el.scrollTo({ left: k * el.clientWidth, behavior: "smooth" });
   };
   return (
-    <div className={`relative overflow-hidden rounded-[16px] bg-[#ededed] ${className}`} role="region" aria-roledescription="галерея" aria-label={name}>
+    <div className={`relative overflow-hidden rounded-[16px] bg-[#f1f1f0] ${className}`} role="region" aria-roledescription="галерея" aria-label={name}>
       <div ref={rail} className="no-scrollbar flex h-full snap-x snap-mandatory overflow-x-auto"
         onScroll={(e) => setI(Math.round(e.currentTarget.scrollLeft / e.currentTarget.clientWidth))}>
         {slides.map((s, n) => (
@@ -56,7 +51,6 @@ export default function ProductGallery({ p, color, className = "" }: { p: Produc
           </figure>
         ))}
       </div>
-      {!part && <p className="pointer-events-none absolute left-3 top-3 rounded-full bg-white/90 px-3 py-1.5 text-[11.5px] text-muted">{t("product.gallery.pending")}</p>}
       {slides.length > 1 && (
         <div className="absolute inset-x-0 bottom-3 flex items-center justify-center gap-3">
           <button type="button" onClick={() => go(i - 1)} disabled={i === 0} aria-label={t("product.gallery.prev")} className="relative grid size-8 place-items-center rounded-full bg-white/90 shadow-sm disabled:opacity-40 after:absolute after:-inset-1.5">‹</button>

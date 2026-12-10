@@ -179,6 +179,7 @@ export const registry: FieldDef[] = [
   f("product.dialog.page", "text", "Попап товара: ссылка на страницу", "Открыть страницу товара", 40),
   f("product.buy.add", "text", "Кнопка в корзину", "В корзину", 20),
   f("product.buy.tryOn", "text", "Кнопка примерить на модели", "Примерить на модели", 30),
+  f("product.info.about", "text", "Карточка: заголовок описания", "О товаре", 30),
   f("product.info.composition", "text", "Подпись состава", "Состав", 20),
   f("product.info.care", "text", "Подпись ухода", "Уход", 20),
   f("product.info.manufacturer", "text", "Подпись производителя", "Производитель", 30),

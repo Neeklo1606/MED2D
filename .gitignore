@@ -12,3 +12,4 @@ artifacts/*.tmp
 
 # черновые генерации образов (выбранные лежат в assets/looks/base)
 assets/looks/gen/
+assets/products/gen/*.png

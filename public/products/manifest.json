@@ -1,0 +1,101 @@
+{
+ "anorak": {
+  "back": [
+   "blue",
+   "darkgreen",
+   "emerald",
+   "lightblue",
+   "navy",
+   "pink",
+   "white"
+  ],
+  "front": [
+   "blue",
+   "darkgreen",
+   "emerald",
+   "lightblue",
+   "navy",
+   "pink",
+   "white"
+  ]
+ },
+ "cap": {
+  "main": [
+   "blue",
+   "darkgreen",
+   "emerald",
+   "lightblue",
+   "navy",
+   "pink",
+   "white"
+  ]
+ },
+ "dokerka": {
+  "main": [
+   "blue",
+   "darkgreen",
+   "emerald",
+   "lightblue",
+   "navy",
+   "pink",
+   "white"
+  ]
+ },
+ "halat": {
+  "back": [
+   "white"
+  ],
+  "front": [
+   "white"
+  ]
+ },
+ "joggers": {
+  "back": [
+   "blue",
+   "darkgreen",
+   "emerald",
+   "lightblue",
+   "navy",
+   "pink",
+   "white"
+  ],
+  "front": [
+   "blue",
+   "darkgreen",
+   "emerald",
+   "lightblue",
+   "navy",
+   "pink",
+   "white"
+  ]
+ },
+ "lanyard": {
+  "main": [
+   "black",
+   "blue",
+   "grey"
+  ]
+ },
+ "sabo": {
+  "main": [
+   "black",
+   "grey",
+   "navy",
+   "pink",
+   "white"
+  ]
+ },
+ "shopper": {
+  "main": [
+   "silver"
+  ]
+ },
+ "tshirt": {
+  "front": [
+   "black",
+   "blue",
+   "grey",
+   "white"
+  ]
+ }
+}
