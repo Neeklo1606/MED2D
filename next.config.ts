@@ -1,8 +1,9 @@
 import type { NextConfig } from "next";
 
 const indexing = process.env.INDEXING_ENABLED === "true";
-// Яндекс Метрика разрешена в CSP только если задан счётчик (грузится после согласия на cookies)
-const ym = process.env.YM_COUNTER_ID ? " https://mc.yandex.ru https://mc.yandex.com" : "";
+// Яндекс Метрика разрешена в CSP всегда: заголовки считаются при сборке, а номер счётчика задаётся
+// на сервере уже после неё. Сам скрипт грузится только при заданном YM_COUNTER_ID и после согласия на cookies.
+const ym = " https://mc.yandex.ru https://mc.yandex.com";
 
 const securityHeaders = [
   { key: "X-Content-Type-Options", value: "nosniff" },
