@@ -2,28 +2,28 @@
   "base": "http://127.0.0.1:3499",
   "readonly": false,
   "db": "ok",
-  "at": "2026-12-10T18:25:47.442Z",
+  "at": "2026-12-10T18:34:02.200Z",
   "rows": [
     {
       "vp": "api",
       "group": "health",
       "name": "/api/health 200 + JSON",
       "status": "pass",
-      "ms": 15
+      "ms": 6
     },
     {
       "vp": "api",
       "group": "health",
       "name": "security headers present",
       "status": "pass",
-      "ms": 28
+      "ms": 6
     },
     {
       "vp": "375",
       "group": "configurator",
       "name": "open /catalog and accept cookies",
       "status": "fail",
-      "ms": 15210,
+      "ms": 15202,
       "error": "locator.waitFor: Timeout 15000ms exceeded. Call log: - waiting for getByRole('dialog', { name: 'Настройки cookies' }).getByRole('button', { name: 'Принять', exact: true }) to be visible",
       "screenshot": "/home/user/MED2D/artifacts/qa/final/375-configurator-open-catalog-and-accept-cookies.png"
     },
@@ -296,7 +296,7 @@
       "group": "configurator",
       "name": "no console errors during the flow",
       "status": "fail",
-      "ms": 83,
+      "ms": 69,
       "error": "HTTP 500 http://127.0.0.1:3499/_next/static/chunks/15mtttfn8bhbi.js || console.error: Failed to load resource: the server responded with a status of 500 (Internal Server Error) @ http://127.0.0.1:3499/_next/static/chunks/15mtttfn8bhbi.js || console.error: Refused to execute script from 'http://127.0.0.1:3499/_next/static/chunks/15mtttfn8bhbi.js' because its MIME type ('text/plain') is not executab",
       "screenshot": "/home/user/MED2D/artifacts/qa/final/375-configurator-no-console-errors-during-the-flow.png"
     },
@@ -305,7 +305,7 @@
       "group": "resilience",
       "name": "failed look photo download keeps /catalog usable",
       "status": "fail",
-      "ms": 8291,
+      "ms": 8254,
       "error": "aria-pressed expected \"true\", got \"false\"",
       "screenshot": "/home/user/MED2D/artifacts/qa/final/375-resilience-failed-look-photo-download-keeps-catalog-usable.png"
     },
@@ -314,14 +314,14 @@
       "group": "pages",
       "name": "home opens, cookie banner accepted, nav links collected",
       "status": "pass",
-      "ms": 297
+      "ms": 225
     },
     {
       "vp": "375",
       "group": "pages",
       "name": "home: no console errors",
       "status": "fail",
-      "ms": 954,
+      "ms": 710,
       "error": "HTTP 500 http://127.0.0.1:3499/_next/static/chunks/15mtttfn8bhbi.js || console.error: Failed to load resource: the server responded with a status of 500 (Internal Server Error) @ http://127.0.0.1:3499/_next/static/chunks/15mtttfn8bhbi.js || console.error: Refused to execute script from 'http://127.0.0.1:3499/_next/static/chunks/15mtttfn8bhbi.js' because its MIME type ('text/plain') is not executab",
       "screenshot": "/home/user/MED2D/artifacts/qa/final/375-pages-home-no-console-errors.png"
     },
@@ -330,14 +330,14 @@
       "group": "pages",
       "name": "no analytics script before consent (Metrika)",
       "status": "pass",
-      "ms": 705
+      "ms": 714
     },
     {
       "vp": "375",
       "group": "pages",
       "name": "/about 200, no console errors",
       "status": "fail",
-      "ms": 1076,
+      "ms": 1019,
       "error": "HTTP 500 http://127.0.0.1:3499/_next/static/chunks/15mtttfn8bhbi.js || console.error: Failed to load resource: the server responded with a status of 500 (Internal Server Error) @ http://127.0.0.1:3499/_next/static/chunks/15mtttfn8bhbi.js || console.error: Refused to execute script from 'http://127.0.0.1:3499/_next/static/chunks/15mtttfn8bhbi.js' because its MIME type ('text/plain') is not executab",
       "screenshot": "/home/user/MED2D/artifacts/qa/final/375-pages-about-200-no-console-errors.png"
     },
@@ -346,7 +346,7 @@
       "group": "pages",
       "name": "/account 200, no console errors",
       "status": "fail",
-      "ms": 698,
+      "ms": 663,
       "error": "HTTP 500 http://127.0.0.1:3499/_next/static/chunks/15mtttfn8bhbi.js || console.error: Failed to load resource: the server responded with a status of 500 (Internal Server Error) @ http://127.0.0.1:3499/_next/static/chunks/15mtttfn8bhbi.js || console.error: Refused to execute script from 'http://127.0.0.1:3499/_next/static/chunks/15mtttfn8bhbi.js' because its MIME type ('text/plain') is not executab",
       "screenshot": "/home/user/MED2D/artifacts/qa/final/375-pages-account-200-no-console-errors.png"
     },
@@ -355,7 +355,7 @@
       "group": "pages",
       "name": "/buyers 200, no console errors",
       "status": "fail",
-      "ms": 1135,
+      "ms": 902,
       "error": "HTTP 500 http://127.0.0.1:3499/_next/static/chunks/15mtttfn8bhbi.js || console.error: Failed to load resource: the server responded with a status of 500 (Internal Server Error) @ http://127.0.0.1:3499/_next/static/chunks/15mtttfn8bhbi.js || console.error: Refused to execute script from 'http://127.0.0.1:3499/_next/static/chunks/15mtttfn8bhbi.js' because its MIME type ('text/plain') is not executab",
       "screenshot": "/home/user/MED2D/artifacts/qa/final/375-pages-buyers-200-no-console-errors.png"
     },
@@ -364,7 +364,7 @@
       "group": "pages",
       "name": "/cart 200, no console errors",
       "status": "fail",
-      "ms": 1065,
+      "ms": 630,
       "error": "HTTP 500 http://127.0.0.1:3499/_next/static/chunks/15mtttfn8bhbi.js || console.error: Failed to load resource: the server responded with a status of 500 (Internal Server Error) @ http://127.0.0.1:3499/_next/static/chunks/15mtttfn8bhbi.js || console.error: Refused to execute script from 'http://127.0.0.1:3499/_next/static/chunks/15mtttfn8bhbi.js' because its MIME type ('text/plain') is not executab",
       "screenshot": "/home/user/MED2D/artifacts/qa/final/375-pages-cart-200-no-console-errors.png"
     },
@@ -373,7 +373,7 @@
       "group": "pages",
       "name": "/catalog 200, no console errors",
       "status": "fail",
-      "ms": 45627,
+      "ms": 45631,
       "error": "PAGE CRASHED (error boundary «Что-то пошло не так»). HTTP 500 http://127.0.0.1:3499/_next/static/chunks/15mtttfn8bhbi.js || console.error: Failed to load resource: the server responded with a status of 500 (Internal Server Error) @ http://127.0.0.1:3499/_next/static/chunks/15mtttfn8bhbi.js || console.error: Refused to execute script from 'http://127.0.0.1:3499/_next/static/chunks/15mtttfn8bhbi.js' because its MIME type ('text/plain') is not executab",
       "screenshot": "/home/user/MED2D/artifacts/qa/final/375-pages-catalog-200-no-console-errors.png"
     },
@@ -558,7 +558,7 @@
       "group": "configurator",
       "name": "open /catalog and accept cookies",
       "status": "fail",
-      "ms": 15089,
+      "ms": 15069,
       "error": "locator.waitFor: Timeout 15000ms exceeded. Call log: - waiting for getByRole('dialog', { name: 'Настройки cookies' }).getByRole('button', { name: 'Принять', exact: true }) to be visible",
       "screenshot": "/home/user/MED2D/artifacts/qa/final/1440-configurator-open-catalog-and-accept-cookies.png"
     },
@@ -839,7 +839,7 @@
       "group": "configurator",
       "name": "no console errors during the flow",
       "status": "fail",
-      "ms": 44,
+      "ms": 46,
       "error": "HTTP 500 http://127.0.0.1:3499/_next/static/chunks/15mtttfn8bhbi.js || console.error: Failed to load resource: the server responded with a status of 500 (Internal Server Error) @ http://127.0.0.1:3499/_next/static/chunks/15mtttfn8bhbi.js || console.error: Refused to execute script from 'http://127.0.0.1:3499/_next/static/chunks/15mtttfn8bhbi.js' because its MIME type ('text/plain') is not executab",
       "screenshot": "/home/user/MED2D/artifacts/qa/final/1440-configurator-no-console-errors-during-the-flow.png"
     },
@@ -848,8 +848,8 @@
       "group": "resilience",
       "name": "failed look photo download keeps /catalog usable",
       "status": "fail",
-      "ms": 3098,
-      "error": "PAGE CRASHED (error boundary «Что-то пошло не так»). whole page replaced by the error boundary after one look photo failed to download",
+      "ms": 8206,
+      "error": "aria-pressed expected \"true\", got \"false\"",
       "screenshot": "/home/user/MED2D/artifacts/qa/final/1440-resilience-failed-look-photo-download-keeps-catalog-usable.png"
     },
     {
@@ -857,14 +857,14 @@
       "group": "pages",
       "name": "home opens, cookie banner accepted, nav links collected",
       "status": "pass",
-      "ms": 257
+      "ms": 245
     },
     {
       "vp": "1440",
       "group": "pages",
       "name": "home: no console errors",
       "status": "fail",
-      "ms": 900,
+      "ms": 478,
       "error": "HTTP 500 http://127.0.0.1:3499/_next/static/chunks/15mtttfn8bhbi.js || console.error: Failed to load resource: the server responded with a status of 500 (Internal Server Error) @ http://127.0.0.1:3499/_next/static/chunks/15mtttfn8bhbi.js || console.error: Refused to execute script from 'http://127.0.0.1:3499/_next/static/chunks/15mtttfn8bhbi.js' because its MIME type ('text/plain') is not executab",
       "screenshot": "/home/user/MED2D/artifacts/qa/final/1440-pages-home-no-console-errors.png"
     },
@@ -873,14 +873,14 @@
       "group": "pages",
       "name": "no analytics script before consent (Metrika)",
       "status": "pass",
-      "ms": 1104
+      "ms": 1134
     },
     {
       "vp": "1440",
       "group": "pages",
       "name": "/about 200, no console errors",
       "status": "fail",
-      "ms": 657,
+      "ms": 646,
       "error": "HTTP 500 http://127.0.0.1:3499/_next/static/chunks/15mtttfn8bhbi.js || console.error: Failed to load resource: the server responded with a status of 500 (Internal Server Error) @ http://127.0.0.1:3499/_next/static/chunks/15mtttfn8bhbi.js || console.error: Refused to execute script from 'http://127.0.0.1:3499/_next/static/chunks/15mtttfn8bhbi.js' because its MIME type ('text/plain') is not executab",
       "screenshot": "/home/user/MED2D/artifacts/qa/final/1440-pages-about-200-no-console-errors.png"
     },
@@ -889,7 +889,7 @@
       "group": "pages",
       "name": "/account 200, no console errors",
       "status": "fail",
-      "ms": 956,
+      "ms": 1033,
       "error": "HTTP 500 http://127.0.0.1:3499/_next/static/chunks/15mtttfn8bhbi.js || console.error: Failed to load resource: the server responded with a status of 500 (Internal Server Error) @ http://127.0.0.1:3499/_next/static/chunks/15mtttfn8bhbi.js || console.error: Refused to execute script from 'http://127.0.0.1:3499/_next/static/chunks/15mtttfn8bhbi.js' because its MIME type ('text/plain') is not executab",
       "screenshot": "/home/user/MED2D/artifacts/qa/final/1440-pages-account-200-no-console-errors.png"
     },
@@ -898,7 +898,7 @@
       "group": "pages",
       "name": "/buyers 200, no console errors",
       "status": "fail",
-      "ms": 1137,
+      "ms": 617,
       "error": "HTTP 500 http://127.0.0.1:3499/_next/static/chunks/15mtttfn8bhbi.js || console.error: Failed to load resource: the server responded with a status of 500 (Internal Server Error) @ http://127.0.0.1:3499/_next/static/chunks/15mtttfn8bhbi.js || console.error: Refused to execute script from 'http://127.0.0.1:3499/_next/static/chunks/15mtttfn8bhbi.js' because its MIME type ('text/plain') is not executab",
       "screenshot": "/home/user/MED2D/artifacts/qa/final/1440-pages-buyers-200-no-console-errors.png"
     },
@@ -907,7 +907,7 @@
       "group": "pages",
       "name": "/cart 200, no console errors",
       "status": "fail",
-      "ms": 909,
+      "ms": 883,
       "error": "HTTP 500 http://127.0.0.1:3499/_next/static/chunks/15mtttfn8bhbi.js || console.error: Failed to load resource: the server responded with a status of 500 (Internal Server Error) @ http://127.0.0.1:3499/_next/static/chunks/15mtttfn8bhbi.js || console.error: Refused to execute script from 'http://127.0.0.1:3499/_next/static/chunks/15mtttfn8bhbi.js' because its MIME type ('text/plain') is not executab",
       "screenshot": "/home/user/MED2D/artifacts/qa/final/1440-pages-cart-200-no-console-errors.png"
     },
@@ -916,7 +916,7 @@
       "group": "pages",
       "name": "/catalog 200, no console errors",
       "status": "fail",
-      "ms": 46269,
+      "ms": 45603,
       "error": "PAGE CRASHED (error boundary «Что-то пошло не так»). HTTP 500 http://127.0.0.1:3499/_next/static/chunks/15mtttfn8bhbi.js || console.error: Failed to load resource: the server responded with a status of 500 (Internal Server Error) @ http://127.0.0.1:3499/_next/static/chunks/15mtttfn8bhbi.js || console.error: Refused to execute script from 'http://127.0.0.1:3499/_next/static/chunks/15mtttfn8bhbi.js' because its MIME type ('text/plain') is not executab",
       "screenshot": "/home/user/MED2D/artifacts/qa/final/1440-pages-catalog-200-no-console-errors.png"
     },
@@ -1101,336 +1101,336 @@
       "group": "no-h-scroll",
       "name": "/",
       "status": "pass",
-      "ms": 1452
+      "ms": 978
     },
     {
       "vp": "360",
       "group": "no-h-scroll",
       "name": "/catalog",
       "status": "pass",
-      "ms": 1721
+      "ms": 878
     },
     {
       "vp": "360",
       "group": "no-h-scroll",
       "name": "/product/anorak",
       "status": "pass",
-      "ms": 1285
+      "ms": 1275
     },
     {
       "vp": "360",
       "group": "no-h-scroll",
       "name": "/product/sabo",
       "status": "pass",
-      "ms": 1282
+      "ms": 1362
     },
     {
       "vp": "360",
       "group": "no-h-scroll",
       "name": "/cart",
       "status": "pass",
-      "ms": 1269
+      "ms": 1158
     },
     {
       "vp": "360",
       "group": "no-h-scroll",
       "name": "/checkout",
       "status": "pass",
-      "ms": 1126
+      "ms": 1195
     },
     {
       "vp": "360",
       "group": "no-h-scroll",
       "name": "/about",
       "status": "pass",
-      "ms": 1092
+      "ms": 1343
     },
     {
       "vp": "360",
       "group": "no-h-scroll",
       "name": "/buyers",
       "status": "pass",
-      "ms": 1250
+      "ms": 1349
     },
     {
       "vp": "360",
       "group": "no-h-scroll",
       "name": "/contacts",
       "status": "pass",
-      "ms": 1188
+      "ms": 1175
     },
     {
       "vp": "360",
       "group": "no-h-scroll",
       "name": "/legal/offer",
       "status": "pass",
-      "ms": 1289
+      "ms": 866
     },
     {
       "vp": "360",
       "group": "no-h-scroll",
       "name": "/this-page-does-not-exist",
       "status": "pass",
-      "ms": 1090
+      "ms": 1301
     },
     {
       "vp": "375",
       "group": "no-h-scroll",
       "name": "/",
       "status": "pass",
-      "ms": 1153
+      "ms": 982
     },
     {
       "vp": "375",
       "group": "no-h-scroll",
       "name": "/catalog",
       "status": "pass",
-      "ms": 1186
+      "ms": 1374
     },
     {
       "vp": "375",
       "group": "no-h-scroll",
       "name": "/product/anorak",
-      "status": "pass",
-      "ms": 1269
-    },
-    {
-      "vp": "375",
-      "group": "no-h-scroll",
-      "name": "/product/sabo",
-      "status": "pass",
-      "ms": 1275
-    },
-    {
-      "vp": "375",
-      "group": "no-h-scroll",
-      "name": "/cart",
-      "status": "pass",
-      "ms": 1184
-    },
-    {
-      "vp": "375",
-      "group": "no-h-scroll",
-      "name": "/checkout",
-      "status": "pass",
-      "ms": 1231
-    },
-    {
-      "vp": "375",
-      "group": "no-h-scroll",
-      "name": "/about",
-      "status": "pass",
-      "ms": 1395
-    },
-    {
-      "vp": "375",
-      "group": "no-h-scroll",
-      "name": "/buyers",
-      "status": "pass",
-      "ms": 880
-    },
-    {
-      "vp": "375",
-      "group": "no-h-scroll",
-      "name": "/contacts",
-      "status": "pass",
-      "ms": 870
-    },
-    {
-      "vp": "375",
-      "group": "no-h-scroll",
-      "name": "/legal/offer",
       "status": "pass",
       "ms": 1332
     },
     {
       "vp": "375",
       "group": "no-h-scroll",
+      "name": "/product/sabo",
+      "status": "pass",
+      "ms": 1360
+    },
+    {
+      "vp": "375",
+      "group": "no-h-scroll",
+      "name": "/cart",
+      "status": "pass",
+      "ms": 1401
+    },
+    {
+      "vp": "375",
+      "group": "no-h-scroll",
+      "name": "/checkout",
+      "status": "pass",
+      "ms": 1183
+    },
+    {
+      "vp": "375",
+      "group": "no-h-scroll",
+      "name": "/about",
+      "status": "pass",
+      "ms": 1205
+    },
+    {
+      "vp": "375",
+      "group": "no-h-scroll",
+      "name": "/buyers",
+      "status": "pass",
+      "ms": 1306
+    },
+    {
+      "vp": "375",
+      "group": "no-h-scroll",
+      "name": "/contacts",
+      "status": "pass",
+      "ms": 867
+    },
+    {
+      "vp": "375",
+      "group": "no-h-scroll",
+      "name": "/legal/offer",
+      "status": "pass",
+      "ms": 1197
+    },
+    {
+      "vp": "375",
+      "group": "no-h-scroll",
       "name": "/this-page-does-not-exist",
       "status": "pass",
-      "ms": 1156
+      "ms": 1343
     },
     {
       "vp": "414",
       "group": "no-h-scroll",
       "name": "/",
       "status": "pass",
-      "ms": 1247
+      "ms": 938
     },
     {
       "vp": "414",
       "group": "no-h-scroll",
       "name": "/catalog",
       "status": "pass",
-      "ms": 1476
+      "ms": 1635
     },
     {
       "vp": "414",
       "group": "no-h-scroll",
       "name": "/product/anorak",
       "status": "pass",
-      "ms": 1258
+      "ms": 894
     },
     {
       "vp": "414",
       "group": "no-h-scroll",
       "name": "/product/sabo",
       "status": "pass",
-      "ms": 1193
+      "ms": 1126
     },
     {
       "vp": "414",
       "group": "no-h-scroll",
       "name": "/cart",
       "status": "pass",
-      "ms": 1330
+      "ms": 1170
     },
     {
       "vp": "414",
       "group": "no-h-scroll",
       "name": "/checkout",
       "status": "pass",
-      "ms": 1292
+      "ms": 1472
     },
     {
       "vp": "414",
       "group": "no-h-scroll",
       "name": "/about",
       "status": "pass",
-      "ms": 1379
+      "ms": 883
     },
     {
       "vp": "414",
       "group": "no-h-scroll",
       "name": "/buyers",
       "status": "pass",
-      "ms": 1359
+      "ms": 1294
     },
     {
       "vp": "414",
       "group": "no-h-scroll",
       "name": "/contacts",
       "status": "pass",
-      "ms": 1334
+      "ms": 1177
     },
     {
       "vp": "414",
       "group": "no-h-scroll",
       "name": "/legal/offer",
       "status": "pass",
-      "ms": 891
+      "ms": 868
     },
     {
       "vp": "414",
       "group": "no-h-scroll",
       "name": "/this-page-does-not-exist",
       "status": "pass",
-      "ms": 881
+      "ms": 1264
     },
     {
       "vp": "768",
       "group": "no-h-scroll",
       "name": "/",
-      "status": "pass",
-      "ms": 1415
-    },
-    {
-      "vp": "768",
-      "group": "no-h-scroll",
-      "name": "/catalog",
-      "status": "pass",
-      "ms": 1871
-    },
-    {
-      "vp": "768",
-      "group": "no-h-scroll",
-      "name": "/product/anorak",
-      "status": "pass",
-      "ms": 1357
-    },
-    {
-      "vp": "768",
-      "group": "no-h-scroll",
-      "name": "/product/sabo",
-      "status": "pass",
-      "ms": 1253
-    },
-    {
-      "vp": "768",
-      "group": "no-h-scroll",
-      "name": "/cart",
-      "status": "pass",
-      "ms": 1472
-    },
-    {
-      "vp": "768",
-      "group": "no-h-scroll",
-      "name": "/checkout",
-      "status": "pass",
-      "ms": 1240
-    },
-    {
-      "vp": "768",
-      "group": "no-h-scroll",
-      "name": "/about",
       "status": "pass",
       "ms": 1225
     },
     {
       "vp": "768",
       "group": "no-h-scroll",
+      "name": "/catalog",
+      "status": "pass",
+      "ms": 868
+    },
+    {
+      "vp": "768",
+      "group": "no-h-scroll",
+      "name": "/product/anorak",
+      "status": "pass",
+      "ms": 916
+    },
+    {
+      "vp": "768",
+      "group": "no-h-scroll",
+      "name": "/product/sabo",
+      "status": "pass",
+      "ms": 1412
+    },
+    {
+      "vp": "768",
+      "group": "no-h-scroll",
+      "name": "/cart",
+      "status": "pass",
+      "ms": 1451
+    },
+    {
+      "vp": "768",
+      "group": "no-h-scroll",
+      "name": "/checkout",
+      "status": "pass",
+      "ms": 1178
+    },
+    {
+      "vp": "768",
+      "group": "no-h-scroll",
+      "name": "/about",
+      "status": "pass",
+      "ms": 875
+    },
+    {
+      "vp": "768",
+      "group": "no-h-scroll",
       "name": "/buyers",
       "status": "pass",
-      "ms": 871
+      "ms": 868
     },
     {
       "vp": "768",
       "group": "no-h-scroll",
       "name": "/contacts",
       "status": "pass",
-      "ms": 886
+      "ms": 868
     },
     {
       "vp": "768",
       "group": "no-h-scroll",
       "name": "/legal/offer",
       "status": "pass",
-      "ms": 1292
+      "ms": 877
     },
     {
       "vp": "768",
       "group": "no-h-scroll",
       "name": "/this-page-does-not-exist",
       "status": "pass",
-      "ms": 1188
+      "ms": 917
     },
     {
       "vp": "1440",
       "group": "no-h-scroll",
       "name": "/",
       "status": "pass",
-      "ms": 1307
+      "ms": 1292
     },
     {
       "vp": "1440",
       "group": "no-h-scroll",
       "name": "/catalog",
       "status": "pass",
-      "ms": 1559
+      "ms": 1679
     },
     {
       "vp": "1440",
       "group": "no-h-scroll",
       "name": "/product/anorak",
       "status": "pass",
-      "ms": 929
+      "ms": 1342
     },
     {
       "vp": "1440",
       "group": "no-h-scroll",
       "name": "/product/sabo",
       "status": "pass",
-      "ms": 894
+      "ms": 893
     },
     {
       "vp": "1440",
@@ -1444,42 +1444,42 @@
       "group": "no-h-scroll",
       "name": "/checkout",
       "status": "pass",
-      "ms": 1341
+      "ms": 1224
     },
     {
       "vp": "1440",
       "group": "no-h-scroll",
       "name": "/about",
       "status": "pass",
-      "ms": 888
+      "ms": 1115
     },
     {
       "vp": "1440",
       "group": "no-h-scroll",
       "name": "/buyers",
       "status": "pass",
-      "ms": 1233
+      "ms": 1276
     },
     {
       "vp": "1440",
       "group": "no-h-scroll",
       "name": "/contacts",
       "status": "pass",
-      "ms": 889
+      "ms": 1365
     },
     {
       "vp": "1440",
       "group": "no-h-scroll",
       "name": "/legal/offer",
       "status": "pass",
-      "ms": 1225
+      "ms": 1319
     },
     {
       "vp": "1440",
       "group": "no-h-scroll",
       "name": "/this-page-does-not-exist",
       "status": "pass",
-      "ms": 1148
+      "ms": 1215
     }
   ],
   "warnings": []
