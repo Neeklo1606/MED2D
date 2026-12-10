@@ -12,10 +12,11 @@
     "v": 1796892628
   },
   "anorak_navy.joggers_pink": {
-    "frames": 72,
+    "frames": 144,
     "w": 672,
     "h": 900,
-    "v": 1796890078
+    "v": 1796896401,
+    "rest": 2
   },
   "anorak_pink.joggers_navy": {
     "frames": 72,
