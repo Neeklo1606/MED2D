@@ -97,11 +97,11 @@ for (const vp of VPS) {
       const text = await page.locator("[data-legal-doc]").innerText();
       check(vp.label, `документ /legal/${doc}`, r.status() === 200 && text.length > 150 && (await page.locator("h1").count()) === 1, `${text.length} симв.`);
     }
-    await page.goto(`${base}/legal/requisites`, { waitUntil: "networkidle" });
+    await page.goto(`${base}/legal/requisites`, { waitUntil: "load" });
     check(vp.label, "реквизиты: плейсхолдеры «[уточняется]» видны", (await page.locator("[data-legal-doc] mark").count()) >= 5);
     check(vp.label, "реквизиты: нет горизонтальной прокрутки", await noHScroll(page));
     await shot("04-requisites", true);
-    await page.goto(`${base}/legal/returns`, { waitUntil: "networkidle" });
+    await page.goto(`${base}/legal/returns`, { waitUntil: "load" });
     await shot("05-returns");
     const footer = await page.locator("footer").innerText();
     const footLinks = await page.locator("footer a").evaluateAll((els) => els.map((a) => a.getAttribute("href")));

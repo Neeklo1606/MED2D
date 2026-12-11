@@ -4,7 +4,7 @@
  * мятным цветом (шапочка, шнурок с бейджем, шопер в руке, сабо; или только докерка).
  * Мятные пиксели = вещь; рядом с ней берутся и изменённые светлые пиксели (бейдж, кант).
  * Вещь перекрашивается в цвета каталога с сохранением складок и режется в PNG со своей рамкой.
- *   node tools/looks/acc-extract.mjs <base.jpg> <edit.png> <key: f_front_nocoat> <all|dokerka> <outDir>
+ *   node tools/looks/acc-extract.mjs <base.jpg> <edit.jpg> <key: f_front_nocoat> <all|dokerka> <outDir>
  * -> <outDir>/<key>_<item>_<color>.png и <outDir>/<key>_<items>.json (рамки в долях кадра)
  */
 import { mkdirSync, writeFileSync } from "node:fs";
