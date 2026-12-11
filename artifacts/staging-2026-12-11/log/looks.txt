@@ -1,0 +1,83 @@
+PASS [375] старт: Ж, спереди, розовый, без халата
+PASS [375] нет переключателя 3D / Фото и canvas
+PASS [375] плашки нет на точном кадре
+PASS [375] цвет navy: кадр f_front_navy_nocoat, брюки тёмно-синий, без пустых кадров (blank 0/45)
+PASS [375] цвет blue: кадр f_front_blue_nocoat, брюки синий, без пустых кадров (blank 0/45)
+PASS [375] цвет emerald: кадр f_front_emerald_nocoat, брюки изумрудный, без пустых кадров (blank 0/44)
+PASS [375] цвет white: кадр f_front_white_nocoat, брюки белый, без пустых кадров (blank 0/45)
+PASS [375] цвет lightblue: кадр f_front_lightblue_nocoat, брюки голубой, без пустых кадров (blank 0/44)
+PASS [375] цвет pink: кадр f_front_pink_nocoat, брюки розовый, без пустых кадров (blank 0/45)
+PASS [375] цвет брюк меняет и верх
+PASS [375] в ИТОГО верх и брюки
+PASS [375] вид сзади
+PASS [375] халат: точный кадр того же цвета
+PASS [375] халат: кадр не пустой
+PASS [375] халат снят
+PASS [375] М: точный кадр, без плашки (m_front_emerald_nocoat)
+PASS [375] М: 6 цветов, все кадры точные
+PASS [375] М: халат, точный кадр
+PASS [375] М: вид сзади в халате
+PASS [375] Ж снова точный кадр
+PASS [375] зум + (1.8)
+PASS [375] зум − (1.4)
+PASS [375] перетаскивание при зуме (scale(1.8) translate(20px, 20px))
+PASS [375] двойной тап сбрасывает зум
+PASS [375] щипок приближает (3)
+PASS [375] cap: надевается на модель (/looks/acc/f_front_nocoat_cap_navy.webp)
+PASS [375] lanyard: надевается на модель (/looks/acc/f_front_nocoat_lanyard_black.webp)
+PASS [375] shopper: надевается на модель (/looks/acc/f_front_nocoat_shopper_silver.webp)
+PASS [375] sabo: надевается на модель (/looks/acc/f_front_nocoat_sabo_white.webp)
+PASS [375] сабо: цвет из карточки виден на модели (/looks/acc/f_front_nocoat_sabo_black.webp)
+PASS [375] докерка заменяет шапочку (/looks/acc/f_front_nocoat_dokerka_navy.webp)
+PASS [375] mug: кнопка «Скоро» неактивна
+PASS [375] футболка надевается (f_front_emerald_nocoat_tee-white)
+PASS [375] футболка: цвет меняется на модели (f_front_emerald_nocoat_tee-grey)
+PASS [375] медицинский верх заменяет футболку (f_front_emerald_nocoat)
+PASS [375] 360: режим включён (f_nocoat_emerald:0)
+PASS [375] 360: кадр загружен
+PASS [375] 360: перетаскивание вращает (0 -> 15)
+PASS [375] кадры Ж предзагружены (37 файлов)
+PASS [375] нет ошибок в консоли
+PASS [1440] старт: Ж, спереди, розовый, без халата
+PASS [1440] нет переключателя 3D / Фото и canvas
+PASS [1440] плашки нет на точном кадре
+PASS [1440] цвет navy: кадр f_front_navy_nocoat, брюки тёмно-синий, без пустых кадров (blank 0/45)
+PASS [1440] цвет blue: кадр f_front_blue_nocoat, брюки синий, без пустых кадров (blank 0/44)
+PASS [1440] цвет emerald: кадр f_front_emerald_nocoat, брюки изумрудный, без пустых кадров (blank 0/44)
+PASS [1440] цвет white: кадр f_front_white_nocoat, брюки белый, без пустых кадров (blank 0/44)
+PASS [1440] цвет lightblue: кадр f_front_lightblue_nocoat, брюки голубой, без пустых кадров (blank 0/44)
+PASS [1440] цвет pink: кадр f_front_pink_nocoat, брюки розовый, без пустых кадров (blank 0/44)
+PASS [1440] цвет брюк меняет и верх
+PASS [1440] в ИТОГО верх и брюки
+PASS [1440] вид сзади
+PASS [1440] халат: точный кадр того же цвета
+PASS [1440] халат: кадр не пустой
+PASS [1440] халат снят
+PASS [1440] М: точный кадр, без плашки (m_front_emerald_nocoat)
+PASS [1440] М: 6 цветов, все кадры точные
+PASS [1440] М: халат, точный кадр
+PASS [1440] М: вид сзади в халате
+PASS [1440] Ж снова точный кадр
+PASS [1440] зум + (1.8)
+PASS [1440] зум − (1.4)
+PASS [1440] перетаскивание при зуме (scale(1.8) translate(20px, 20px))
+PASS [1440] двойной тап сбрасывает зум
+PASS [1440] щипок тачпада (ctrl + колесо) приближает (1.82)
+PASS [1440] cap: надевается на модель (/looks/acc/f_front_nocoat_cap_navy.webp)
+PASS [1440] lanyard: надевается на модель (/looks/acc/f_front_nocoat_lanyard_black.webp)
+PASS [1440] shopper: надевается на модель (/looks/acc/f_front_nocoat_shopper_silver.webp)
+PASS [1440] sabo: надевается на модель (/looks/acc/f_front_nocoat_sabo_white.webp)
+PASS [1440] сабо: цвет из карточки виден на модели (/looks/acc/f_front_nocoat_sabo_black.webp)
+PASS [1440] докерка заменяет шапочку (/looks/acc/f_front_nocoat_dokerka_navy.webp)
+PASS [1440] mug: кнопка «Скоро» неактивна
+PASS [1440] футболка надевается (f_front_emerald_nocoat_tee-white)
+PASS [1440] футболка: цвет меняется на модели (f_front_emerald_nocoat_tee-grey)
+PASS [1440] медицинский верх заменяет футболку (f_front_emerald_nocoat)
+PASS [1440] 360: режим включён (f_nocoat_emerald:0)
+PASS [1440] 360: кадр загружен
+PASS [1440] 360: перетаскивание вращает (0 -> 11)
+PASS [1440] кадры Ж предзагружены (37 файлов)
+PASS [1440] нет ошибок в консоли
+
+80/80 PASS, скриншоты: artifacts/staging-2026-12-11/looks
+exit 0
