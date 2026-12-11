@@ -1,6 +1,6 @@
 {
   "base": "http://127.0.0.1:3511",
-  "date": "2026-12-11T05:54:17.021Z",
+  "date": "2026-12-11T07:01:51.851Z",
   "pass": 80,
   "fail": 0,
   "results": [
@@ -26,7 +26,7 @@
       "vp": "375",
       "name": "цвет navy: кадр f_front_navy_nocoat, брюки тёмно-синий, без пустых кадров",
       "ok": true,
-      "info": "blank 0/45"
+      "info": "blank 0/44"
     },
     {
       "vp": "375",
@@ -38,25 +38,25 @@
       "vp": "375",
       "name": "цвет emerald: кадр f_front_emerald_nocoat, брюки изумрудный, без пустых кадров",
       "ok": true,
-      "info": "blank 0/44"
+      "info": "blank 0/45"
     },
     {
       "vp": "375",
       "name": "цвет white: кадр f_front_white_nocoat, брюки белый, без пустых кадров",
       "ok": true,
-      "info": "blank 0/45"
+      "info": "blank 0/44"
     },
     {
       "vp": "375",
       "name": "цвет lightblue: кадр f_front_lightblue_nocoat, брюки голубой, без пустых кадров",
       "ok": true,
-      "info": "blank 0/44"
+      "info": "blank 0/45"
     },
     {
       "vp": "375",
       "name": "цвет pink: кадр f_front_pink_nocoat, брюки розовый, без пустых кадров",
       "ok": true,
-      "info": "blank 0/43"
+      "info": "blank 0/45"
     },
     {
       "vp": "375",
@@ -230,13 +230,13 @@
       "vp": "375",
       "name": "360: перетаскивание вращает",
       "ok": true,
-      "info": "0 -> 10"
+      "info": "0 -> 12"
     },
     {
       "vp": "375",
       "name": "кадры Ж предзагружены",
       "ok": true,
-      "info": "37 файлов"
+      "info": "39 файлов"
     },
     {
       "vp": "375",
@@ -266,31 +266,31 @@
       "vp": "1440",
       "name": "цвет navy: кадр f_front_navy_nocoat, брюки тёмно-синий, без пустых кадров",
       "ok": true,
-      "info": "blank 0/38"
+      "info": "blank 0/39"
     },
     {
       "vp": "1440",
       "name": "цвет blue: кадр f_front_blue_nocoat, брюки синий, без пустых кадров",
       "ok": true,
-      "info": "blank 0/35"
+      "info": "blank 0/41"
     },
     {
       "vp": "1440",
       "name": "цвет emerald: кадр f_front_emerald_nocoat, брюки изумрудный, без пустых кадров",
       "ok": true,
-      "info": "blank 0/42"
+      "info": "blank 0/36"
     },
     {
       "vp": "1440",
       "name": "цвет white: кадр f_front_white_nocoat, брюки белый, без пустых кадров",
       "ok": true,
-      "info": "blank 0/41"
+      "info": "blank 0/37"
     },
     {
       "vp": "1440",
       "name": "цвет lightblue: кадр f_front_lightblue_nocoat, брюки голубой, без пустых кадров",
       "ok": true,
-      "info": "blank 0/43"
+      "info": "blank 0/41"
     },
     {
       "vp": "1440",
@@ -470,7 +470,7 @@
       "vp": "1440",
       "name": "360: перетаскивание вращает",
       "ok": true,
-      "info": "0 -> 12"
+      "info": "0 -> 11"
     },
     {
       "vp": "1440",
