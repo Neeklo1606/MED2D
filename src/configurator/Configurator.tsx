@@ -347,7 +347,7 @@ const ProductCard = memo(function ProductCard({ p, onAddItem, mobile }: { p: Pro
         </button>
         <div className="min-w-0 flex-1 pt-[2px]">
           <div className="flex items-start justify-between gap-2">
-            <h3 id={titleId} className="font-display text-[12.5px] font-bold uppercase leading-[1.15] tracking-[-0.05em] [text-wrap:nowrap]">{p.title}</h3>
+            <h2 id={titleId} className="font-display text-[12.5px] font-bold uppercase leading-[1.15] tracking-[-0.05em] [text-wrap:nowrap]">{p.title}</h2>
             <p className="shrink-0 font-display text-[12.5px] font-bold leading-[1.15] tracking-[-0.045em] tabular-nums text-muted-soft">{p.priceRub === null ? "" : formatRub(p.priceRub)}</p>
           </div>
           <p className="mt-[5px] text-[11.5px] leading-[1.2] text-muted-soft">
@@ -362,7 +362,7 @@ const ProductCard = memo(function ProductCard({ p, onAddItem, mobile }: { p: Pro
         <div role="radiogroup" aria-label={`${t("catalog.card.color")}: ${p.title}`} className="flex flex-wrap gap-[6.5px] max-lg:gap-[7.5px]">
           {p.colors.map((c) => (
             <button key={c} type="button" role="radio" aria-checked={pick.color === c} aria-label={COLORS[c].name} onClick={() => setColor(p.slug, c)}
-              className={`no-press relative size-6 rounded-full after:absolute after:-inset-[5px] max-lg:size-[25px] ${pick.color === c ? "ring-[1.5px] ring-ink ring-offset-[2px] ring-offset-surface" : ""}`}>
+              className={`no-press relative size-6 rounded-full after:absolute after:-inset-[8px] max-lg:size-[25px] ${pick.color === c ? "ring-[1.5px] ring-ink ring-offset-[2px] ring-offset-surface" : ""}`}>
               <span className={`block size-full rounded-full ${c === "white" || c === "silver" ? "border border-[#e2e2e2]" : ""}`} style={{ background: COLORS[c].hex }} />
             </button>
           ))}
@@ -375,7 +375,7 @@ const ProductCard = memo(function ProductCard({ p, onAddItem, mobile }: { p: Pro
           <div role="radiogroup" aria-label={`${t("catalog.card.size")}: ${p.title}`} className="no-scrollbar -my-[6px] -mr-[13px] flex min-w-0 flex-1 gap-1 overflow-x-auto py-[6px] pl-[5px] -ml-[5px] pr-[13px] max-lg:gap-[7.5px]">
             {p.sizes.map((s) => (
               <button key={s} type="button" role="radio" aria-checked={pick.size === s} onClick={() => { setSize(p.slug, s); setNeedSize(false); }}
-                className={`no-press relative grid h-6 min-w-6 shrink-0 place-items-center rounded-[7px] px-1 text-[12px] leading-none tabular-nums after:absolute after:-inset-[5px] max-lg:h-[25px] max-lg:min-w-[25px] ${pick.size === s ? "bg-ink text-white" : invalid ? "border border-red-600/60 bg-surface" : "border border-[#e2e2e2] bg-surface hover:border-ink/30"}`}>{s}</button>
+                className={`no-press relative grid h-6 min-w-6 shrink-0 place-items-center rounded-[7px] px-1 text-[12px] leading-none tabular-nums after:absolute after:-inset-[8px] max-lg:h-[25px] max-lg:min-w-[25px] ${pick.size === s ? "bg-ink text-white" : invalid ? "border border-red-600/60 bg-surface" : "border border-[#e2e2e2] bg-surface hover:border-ink/30"}`}>{s}</button>
             ))}
           </div>
         ) : <span className="text-[12px]">{t("catalog.card.oneSize")}</span>}
@@ -510,7 +510,7 @@ export default function Configurator() {
       <div className="relative mx-auto hidden h-[calc(100svh-68px)] max-h-[900px] min-h-[652px] max-w-[1440px] grid-cols-[minmax(0,1fr)_448px_minmax(0,1fr)] px-6 pb-[26px] lg:grid">
         <section className="flex min-h-0 flex-col justify-between">
           <div className="pt-[50px]">
-            <h1 className="font-display text-[43px] font-bold uppercase leading-[51px] tracking-[-0.04em] [text-wrap:initial]">
+            <h1 className="font-display text-[clamp(30px,3vw,43px)] font-bold uppercase leading-[1.19] tracking-[-0.04em] [text-wrap:initial]">
               {title}<span className="text-accent">{t("catalog.hero.titleAccent")}</span>
             </h1>
             <p className="mt-[27px] max-w-[380px] text-[13.6px] leading-[18px] text-muted-soft">{t("catalog.hero.subtitle")}</p>

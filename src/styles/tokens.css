@@ -15,7 +15,7 @@
   --color-text: #0b0b0b;
   /* #8e8e8e из макета даёт контраст 3:1 на фоне; для текста затемнён до 4.5:1 (WCAG AA) */
   --color-muted: #6f6f6f;
-  --color-muted-soft: #8e8e8e;
+  --color-muted-soft: #707070;
   --color-line: #e4e4e4;
   --color-accent: #0646b0;
   --color-accent-contrast: #ffffff;

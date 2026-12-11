@@ -35,14 +35,14 @@ function decode(url: string): Promise<void> {
   return p;
 }
 
-/** Предзагрузка всех кадров пола после первого экрана, в простое браузера, по очереди. */
+/** Предзагрузка кадров пола и текущего вида после первого экрана, в простое браузера, по очереди. */
 const warmed = new Set<string>();
-function preloadGender(g: Gender, tee: string | null) {
-  const id = `${g}:${tee ?? ""}`;
+function preloadGender(g: Gender, tee: string | null, view: View) {
+  const id = `${g}:${tee ?? ""}:${view}`;
   if (warmed.has(id)) return;
   warmed.add(id);
   // кадры с футболкой грузим только для выбранного цвета футболки: иначе слишком много лишнего
-  const urls = FRAMES.filter((f) => f.gender === g && (f.tee ?? null) === tee).map(urlOf);
+  const urls = FRAMES.filter((f) => f.gender === g && f.view === view && (f.tee ?? null) === tee).map(urlOf);
   const idle = (cb: () => void) => ("requestIdleCallback" in window ? window.requestIdleCallback(cb, { timeout: 1500 }) : setTimeout(cb, 300));
   const next = () => {
     const u = urls.shift();
@@ -109,7 +109,7 @@ const LookPhoto = forwardRef<LookRendererHandle, LookPhotoProps>(function LookPh
     return () => { alive = false; };
   }, [url, sig]);
   // предзагрузка остальных кадров этого пола: после того как первый кадр на экране
-  useEffect(() => { if (ready) preloadGender(look.gender, target.tee); }, [ready, look.gender, target.tee]);
+  useEffect(() => { if (ready) preloadGender(look.gender, target.tee, still); }, [ready, look.gender, target.tee, still]);
 
   /* ---------- обзор 360 ---------- */
   const spin = spinOf(look);

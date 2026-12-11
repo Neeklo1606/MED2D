@@ -121,7 +121,7 @@ export default function ProductView({ p }: { p: Product }) {
           <button type="button" onClick={addToCart} className="min-h-11 shrink-0 rounded-full bg-accent px-4 text-[15px] font-semibold text-white min-[360px]:px-6">{t("product.buy.add")}</button>
         </div>
       )}
-      {chart && <SizeChart onClose={() => setChart(false)} />}
+      {chart && <SizeChart sizes={p.sizes} onClose={() => setChart(false)} />}
     </div>
   );
 }

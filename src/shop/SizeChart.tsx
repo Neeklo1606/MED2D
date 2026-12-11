@@ -6,7 +6,9 @@ import { getField as t } from "@/content/registry";
 const ROWS = [["XS", "84-88", "88-92"], ["S-M", "88-100", "92-104"], ["L-XL", "100-116", "104-120"]];
 
 /** Таблица размеров: модальный dialog (фокус внутри, Esc и тап по фону закрывают). */
-export default function SizeChart({ onClose }: { onClose: () => void }) {
+/** sizes: размеры товара; строки других размеров не показываются. */
+export default function SizeChart({ onClose, sizes }: { onClose: () => void; sizes?: string[] }) {
+  const rows = sizes?.length ? ROWS.filter((r) => sizes.includes(r[0])) : ROWS;
   const ref = useRef<HTMLDialogElement>(null);
   useEffect(() => {
     const d = ref.current;
@@ -34,7 +36,7 @@ export default function SizeChart({ onClose }: { onClose: () => void }) {
             </tr>
           </thead>
           <tbody>
-            {ROWS.map((r) => (
+            {rows.map((r) => (
               <tr key={r[0]} className="border-t border-line">
                 <th scope="row" className="py-2.5 text-left font-semibold">{r[0]}</th><td>{r[1]}</td><td>{r[2]}</td>
               </tr>
