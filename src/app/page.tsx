@@ -1,11 +1,14 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { COLORS, formatRub, PRODUCTS } from "@/catalog/data";
 import { getField as t } from "@/content/registry";
 import HeroModel from "@/site/HeroModel";
 import { ButtonLink, Section } from "@/site/ui";
 import ProductImage from "@/shop/ProductImage";
+import { pageMeta } from "@/lib/seo";
 
 export const dynamic = "force-static";
+export const generateMetadata = (): Metadata => pageMeta({ title: t("home.seo.title"), description: t("home.seo.description"), path: "/" });
 
 const FEATURED = ["anorak", "joggers", "tshirt", "sabo"];
 
@@ -17,7 +20,7 @@ export default function Home() {
       <section className="mx-auto grid max-w-[1440px] items-center gap-6 px-5 md:px-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,560px)] lg:gap-10">
         <div className="pt-5 lg:py-10">
           <p className="text-xs font-semibold uppercase tracking-[0.25em] text-accent">{t("home.hero.eyebrow")}</p>
-          <h1 className="mt-3 font-display text-[28px] font-black uppercase leading-[1.02] min-[390px]:text-[30px] md:text-6xl">
+          <h1 className="mt-3 font-display text-[24px] font-black uppercase leading-[1.02] min-[360px]:text-[28px] min-[390px]:text-[30px] md:text-6xl lg:text-[min(60px,calc((100vw-680px)/11.5))]">
             {t("home.hero.h1Start")} <span className="text-accent">{t("home.hero.h1Accent")}</span>
           </h1>
           <p className="mt-4 max-w-xl text-base text-muted md:text-lg">{t("home.hero.lead")}</p>
@@ -46,21 +49,21 @@ export default function Home() {
       </Section>
 
       {/* товары */}
-      <Section id="featured" title={t("home.products.title")} action={<Link href="/catalog#all-products" className="hidden text-sm underline underline-offset-2 sm:inline">{t("home.products.all")}</Link>}>
+      <Section id="featured" title={t("home.products.title")} action={<Link href="/catalog#all-products" className="hidden min-h-10 items-center text-sm underline underline-offset-2 sm:inline-flex">{t("home.products.all")}</Link>}>
         <ul className="grid grid-cols-2 gap-2.5 sm:gap-3 lg:grid-cols-4">
           {featured.map((p) => (
             <li key={p.slug}>
-              <Link href={`/product/${p.slug}`} className="press press-lg flex h-full flex-col rounded-[var(--radius-card)] border border-line bg-card p-3 transition-colors hover:border-ink/20 md:p-4">
+              <Link href={`/product/${p.slug}`} className="press press-lg flex h-full flex-col rounded-[var(--radius-card)] border border-line bg-card p-2 transition-colors hover:border-ink/20 min-[360px]:p-3 md:p-4">
                 <div className="aspect-square rounded-[12px] bg-bg p-3" aria-hidden>
                   <ProductImage slug={p.slug} color={p.colors[0]} className="h-full w-full" />
                 </div>
-                <h3 className="mt-3 font-display text-[12px] font-bold uppercase leading-[1.2] md:text-[13px]">{p.title}</h3>
+                <h3 className="mt-3 break-words font-display text-[11px] font-bold uppercase leading-[1.2] min-[360px]:text-[12px] md:text-[13px]">{p.title}</h3>
                 <p className="mt-1 text-sm font-semibold">{p.priceRub === null ? <span className="text-muted">{t("catalog.card.pricePending")}</span> : formatRub(p.priceRub)}</p>
               </Link>
             </li>
           ))}
         </ul>
-        <Link href="/catalog#all-products" className="mt-4 inline-block text-sm underline underline-offset-2 sm:hidden">{t("home.products.all")}</Link>
+        <Link href="/catalog#all-products" className="mt-2 inline-flex min-h-11 items-center text-sm underline underline-offset-2 sm:hidden">{t("home.products.all")}</Link>
       </Section>
 
       {/* о бренде + как заказать */}
@@ -78,7 +81,7 @@ export default function Home() {
                 <li key={n} className="flex gap-3"><span className="grid size-7 shrink-0 place-items-center rounded-full bg-accent text-xs font-bold text-white">{n}</span><span>{t(`home.buyers.s${n}`)}</span></li>
               ))}
             </ol>
-            <Link href="/buyers" className="mt-5 inline-block text-sm underline underline-offset-2">{t("home.buyers.link")}</Link>
+            <Link href="/buyers" className="mt-3 inline-flex min-h-11 items-center text-sm underline underline-offset-2">{t("home.buyers.link")}</Link>
           </div>
         </div>
       </Section>

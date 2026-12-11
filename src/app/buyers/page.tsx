@@ -45,7 +45,7 @@ export default function Buyers() {
           ))}
         </div>
         <p className="mt-4 text-sm">
-          <Link href="/contacts" className="underline underline-offset-2">{t("contacts.form.title")}</Link>
+          <Link href="/contacts" className="inline-flex min-h-11 items-center underline underline-offset-2">{t("contacts.form.title")}</Link>
         </p>
       </Section>
     </main>

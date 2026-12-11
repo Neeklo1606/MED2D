@@ -28,11 +28,11 @@ export default function CatalogGrid() {
       <ul className="mt-4 grid grid-cols-2 gap-2.5 sm:gap-3 md:grid-cols-3 lg:grid-cols-4">
         {list.map((p) => (
           <li key={p.slug}>
-            <Link href={`/product/${p.slug}`} className="press press-lg flex h-full flex-col rounded-[var(--radius-card)] border border-line bg-card p-3 transition-colors hover:border-ink/20 md:p-4">
+            <Link href={`/product/${p.slug}`} className="press press-lg flex h-full flex-col rounded-[var(--radius-card)] border border-line bg-card p-2 transition-colors hover:border-ink/20 min-[360px]:p-3 md:p-4">
               <div className="aspect-square rounded-[12px] bg-bg p-3" aria-hidden>
                 <ProductImage slug={p.slug} color={p.colors[0]} className="h-full w-full" />
               </div>
-              <h3 className="mt-3 font-display text-[12px] font-bold uppercase leading-[1.2] md:text-[13px]">{p.title}</h3>
+              <h3 className="mt-3 break-words font-display text-[11px] font-bold uppercase leading-[1.2] min-[360px]:text-[12px] md:text-[13px]">{p.title}</h3>
               <p className="mt-1.5 text-sm font-semibold tabular-nums">{p.priceRub === null ? <span className="text-muted">{t("catalog.card.pricePending")}</span> : formatRub(p.priceRub)}</p>
               <div className="mt-auto flex flex-wrap gap-1 pt-2.5" role="img" aria-label={`Цветов: ${p.colors.length}`}>
                 {p.colors.map((c) => <span key={c} className={`size-3.5 rounded-full ${c === "white" || c === "silver" ? "border border-line" : ""}`} style={{ background: COLORS[c].hex }} />)}
