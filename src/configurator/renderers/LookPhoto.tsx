@@ -5,6 +5,7 @@ import type { Gender } from "@/catalog/data";
 import manifest from "../../../public/looks/manifest.json";
 import type { Look } from "../look";
 import { accLayers, lookTarget, pickFrame, spinOf, type AccRect, type LookFrame, type View } from "../looks";
+import { SpinPlayer } from "./spinPlayer";
 import type { LookRendererHandle } from "./types";
 
 /**
@@ -51,8 +52,10 @@ function preloadGender(g: Gender) {
 interface Acc extends AccRect { src: string; slug: string }
 interface Layer { url: string; accs: Acc[]; sig: string; id: number; on: boolean }
 
-/** Кадры обзора 360 одной последовательности. */
-const spinUrls = (key: string, n: number) => Array.from({ length: n }, (_, i) => `/looks/spin/${key}/${String(i).padStart(2, "0")}.webp`);
+/** Кадр обзора 360. */
+const spinUrl = (key: string, i: number, v: number) => `/looks/spin/${key}/${String(i).padStart(2, "0")}.webp?v=${v}`;
+/** Размер кадров 360 (см. tools/looks/build-extra.mjs). */
+const SPIN_W = 900, SPIN_H = 1200;
 /** Один автоповорот за визит: показать, что модель вращается. */
 let spunOnce = false;
 
@@ -108,36 +111,39 @@ const LookPhoto = forwardRef<LookRendererHandle, LookPhotoProps>(function LookPh
 
   /* ---------- обзор 360 ---------- */
   const spin = spinOf(look);
-  const spinList = spinMode && spin.frames ? spinUrls(spin.key, spin.frames) : [];
+  const spinOn = spinMode && spin.frames > 0;
   const [spinIdx, setSpinIdx] = useState(0);
   const [spinLoaded, setSpinLoaded] = useState(0);
   const [spinTouched, setSpinTouched] = useState(false);
-  const spinRef = useRef({ idx: 0, n: 0 });
-  spinRef.current = { idx: spinIdx, n: spinList.length };
-  useEffect(() => {
-    if (!spinMode || !spin.frames) return;
-    let alive = true, done = 0;
-    setSpinLoaded(0);
-    const urls = spinUrls(spin.key, spin.frames);
-    // первый кадр раньше остальных: модель видна сразу
-    decode(urls[spinRef.current.idx % urls.length]).catch(() => {}).finally(() => {
-      Promise.all(urls.map((u) => decode(u).catch(() => {}).finally(() => { if (alive) setSpinLoaded(++done); }))).then(() => {
-        if (!alive || spunOnce || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-        spunOnce = true;
-        // один плавный оборот за 1,8 с, затем снова вид спереди
-        const t0 = performance.now(), n = urls.length;
-        const step = (now: number) => {
-          if (!alive) return;
-          const k = Math.min(1, (now - t0) / 1800);
-          setSpinIdx(Math.round(k * n) % n);
-          if (k < 1) requestAnimationFrame(step);
-        };
-        requestAnimationFrame(step);
-      });
+  const spinRef = useRef({ n: 0 });
+  spinRef.current = { n: spinOn ? spin.frames : 0 };
+  const canvas = useRef<HTMLCanvasElement>(null);
+  const player = useRef<SpinPlayer | null>(null);
+  if (!player.current && typeof window !== "undefined") {
+    player.current = new SpinPlayer(spinUrl, {
+      onActive: () => {},
+      onFrame: (i) => setSpinIdx(i),
+      onProgress: (ready, total, coarse) => {
+        setSpinLoaded(ready === total ? total : Math.min(ready, total - 1));
+        // один плавный оборот за визит, когда уже есть каждый второй кадр
+        if (coarse && !spunOnce && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+          spunOnce = true;
+          player.current?.play(1, 2600);
+        }
+      },
     });
-    return () => { alive = false; };
-  }, [spinMode, spin.key, spin.frames]);
-  const turn = (by: number) => { const { idx, n } = spinRef.current; if (n) setSpinIdx(((idx + by) % n + n) % n); };
+  }
+  useEffect(() => () => player.current?.destroy(), []);
+  useEffect(() => {
+    const p = player.current;
+    if (!p) return;
+    if (!spinOn) { p.setSpin(null); return; }
+    p.setSpin({ key: spin.key, frames: spin.frames, v: spin.frames, w: SPIN_W, h: SPIN_H });
+    p.attach(canvas.current);
+    p.load();
+  }, [spinOn, spin.key, spin.frames]);
+  /** Стрелки и кнопка поворота: шаг 15 градусов с плавным доворотом. */
+  const turn = (by: number) => { const n = spinRef.current.n; if (n) { player.current?.nudge(by * Math.max(1, Math.round(n / 24))); setSpinTouched(true); } };
 
   /* ---------- приближение и перетаскивание ---------- */
   const box = useRef<HTMLDivElement>(null);
@@ -170,17 +176,19 @@ const LookPhoto = forwardRef<LookRendererHandle, LookPhotoProps>(function LookPh
 
   const pointers = useRef(new Map<number, { x: number; y: number }>());
   const g = useRef<{ dist: number; zoom: number; pan: { x: number; y: number }; start: { x: number; y: number }; t: number; moved: boolean; spin: number } | null>(null);
+  const spinFpp = () => spinRef.current.n / (box.current?.clientWidth || 400);
   const lastTap = useRef<{ t: number; x: number; y: number } | null>(null);
 
   const begin = () => {
     const ps = [...pointers.current.values()];
     g.current = ps.length
-      ? { dist: ps.length > 1 ? Math.hypot(ps[0].x - ps[1].x, ps[0].y - ps[1].y) : 0, zoom: zoomRef.current, pan, start: ps[0], t: performance.now(), moved: g.current?.moved ?? false, spin: spinRef.current.idx }
+      ? { dist: ps.length > 1 ? Math.hypot(ps[0].x - ps[1].x, ps[0].y - ps[1].y) : 0, zoom: zoomRef.current, pan, start: ps[0], t: performance.now(), moved: g.current?.moved ?? false, spin: player.current?.targetPos ?? 0 }
       : null;
   };
   const onDown = (e: React.PointerEvent) => {
     (e.currentTarget as Element).setPointerCapture?.(e.pointerId);
     pointers.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (spinRef.current.n && pointers.current.size === 1 && zoomRef.current === 1) player.current?.dragStart(e.clientX);
     begin();
     if (g.current && pointers.current.size === 1) g.current.moved = false;
     setDragging(true);
@@ -195,11 +203,9 @@ const LookPhoto = forwardRef<LookRendererHandle, LookPhotoProps>(function LookPh
       s.moved = true;
       setZoom((s.zoom * Math.hypot(ps[0].x - ps[1].x, ps[0].y - ps[1].y)) / s.dist, s.pan);
     } else if (spinRef.current.n && zoomRef.current === 1) {
-      // 360: вбок вращает, ширина окна = один оборот
-      const { n } = spinRef.current, w = box.current?.clientWidth || 400;
-      const k = Math.round(((ps[0].x - s.start.x) / w) * n);
-      setSpinIdx((((s.spin - k) % n) + n) % n);
-      if (k) setSpinTouched(true);
+      // 360: вбок вращает, ширина окна = один оборот; модель плавно догоняет палец
+      player.current?.dragTo(ps[0].x, s.start.x, s.spin, spinFpp());
+      if (Math.abs(ps[0].x - s.start.x) > 4) setSpinTouched(true);
     } else if (zoomRef.current > 1) {
       setPan(clamp({ x: s.pan.x + (ps[0].x - s.start.x) / zoomRef.current, y: s.pan.y + (ps[0].y - s.start.y) / zoomRef.current }, zoomRef.current));
     }
@@ -208,6 +214,7 @@ const LookPhoto = forwardRef<LookRendererHandle, LookPhotoProps>(function LookPh
     const s = g.current;
     const p = pointers.current.get(e.pointerId);
     pointers.current.delete(e.pointerId);
+    if (s && p && pointers.current.size === 0 && spinRef.current.n) player.current?.dragEnd(spinFpp());
     if (s && p && pointers.current.size === 0) {
       const dx = p.x - s.start.x, dy = p.y - s.start.y;
       // свайп вбок без приближения: вид спереди / сзади
@@ -241,21 +248,20 @@ const LookPhoto = forwardRef<LookRendererHandle, LookPhotoProps>(function LookPh
   return (
     <div ref={box} data-look-photo data-frame={frame?.key ?? ""} data-exact={exact ? "1" : "0"} data-zoom={zoom.toFixed(2)}
       data-acc={accs.map((a) => a.slug).join(" ")} data-spin={spinMode ? `${spin.key}:${spinIdx}` : undefined}
-      className={`relative h-full w-full touch-none select-none overflow-hidden ${zoom > 1 ? (dragging ? "cursor-grabbing" : "cursor-grab") : spinList.length ? "cursor-ew-resize" : ""}`}
+      className={`relative h-full w-full touch-none select-none overflow-hidden ${zoom > 1 ? (dragging ? "cursor-grabbing" : "cursor-grab") : spinOn ? "cursor-ew-resize" : ""}`}
       onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp}>
       <div
         role="img"
-        tabIndex={spinList.length ? 0 : undefined}
-        onKeyDown={spinList.length ? (e) => { if (e.key === "ArrowLeft") { e.preventDefault(); turn(-1); } else if (e.key === "ArrowRight") { e.preventDefault(); turn(1); } } : undefined}
-        aria-label={`${label}. ${spinList.length ? t("catalog.looks.spin") : still === "front" ? t("catalog.looks.front") : t("catalog.looks.back")}`}
+        tabIndex={spinOn ? 0 : undefined}
+        onKeyDown={spinOn ? (e) => { if (e.key === "ArrowLeft") { e.preventDefault(); turn(-1); } else if (e.key === "ArrowRight") { e.preventDefault(); turn(1); } } : undefined}
+        aria-label={`${label}. ${spinOn ? t("catalog.looks.spin") : still === "front" ? t("catalog.looks.front") : t("catalog.looks.back")}`}
         // фото на белом: multiply убирает белый фон, за моделью виден фон страницы и фирменный знак
         className={`absolute inset-0 mix-blend-multiply outline-none ${dragging ? "" : "transition-transform duration-200 ease-out motion-reduce:transition-none"}`}
         style={{ transform: `scale(${zoom}) translate(${pan.x}px, ${pan.y}px)` }}
       >
-        {spinList.length ? (
-          // 360: все кадры уже декодированы, смена мгновенная
-          // eslint-disable-next-line @next/next/no-img-element
-          <img src={spinList[spinIdx % spinList.length]} alt="" aria-hidden draggable={false} data-spin-frame
+        {spinOn ? (
+          // 360: соседние кадры смешиваются на холсте, поворот непрерывный
+          <canvas ref={canvas} aria-hidden data-spin-frame
             className="absolute left-1/2 top-0 h-full w-auto max-w-none -translate-x-1/2" style={{ aspectRatio: "3 / 4" }} />
         ) : (
           <>
@@ -281,17 +287,17 @@ const LookPhoto = forwardRef<LookRendererHandle, LookPhotoProps>(function LookPh
           </>
         )}
       </div>
-      {spinMode && spinList.length > 0 && spinLoaded < spinList.length && (
+      {spinMode && spinOn && spinLoaded < spin.frames && (
         <div aria-hidden className="pointer-events-none absolute inset-x-[25%] bottom-[46px] h-[3px] overflow-hidden rounded-full bg-ink/10 lg:bottom-6">
-          <div className="h-full bg-ink/45 transition-[width] duration-150" style={{ width: `${(spinLoaded / spinList.length) * 100}%` }} />
+          <div className="h-full bg-ink/45 transition-[width] duration-150" style={{ width: `${(spinLoaded / spin.frames) * 100}%` }} />
         </div>
       )}
-      {spinMode && spinList.length > 0 && (accs.length > 0 ? (
+      {spinMode && spinOn && (accs.length > 0 ? (
         <p role="status" data-spin-note
           className="pointer-events-none absolute inset-x-0 bottom-[42px] mx-auto w-fit max-w-[calc(100%-24px)] rounded-full bg-surface/92 px-3 py-1.5 text-center text-[11.5px] leading-tight text-muted shadow-[0_1px_3px_rgb(0_0_0/0.08)] lg:bottom-auto lg:top-[66px]">
           {t("catalog.looks.spinAcc")}
         </p>
-      ) : spinLoaded === spinList.length && !spinTouched && (
+      ) : spinLoaded === spin.frames && !spinTouched && (
         <p aria-hidden className="pointer-events-none absolute inset-x-0 bottom-[42px] mx-auto w-fit rounded-full bg-surface/92 px-3 py-1.5 text-[11.5px] leading-tight text-muted lg:bottom-auto lg:top-[66px]">
           {t("catalog.looks.spinHint")}
         </p>

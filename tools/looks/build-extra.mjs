@@ -7,7 +7,7 @@
  *    + public/looks/spin.json.
  *   node tools/looks/build-extra.mjs
  */
-import { mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import sharp from "sharp";
 
@@ -45,5 +45,15 @@ for (const look of readdirSync(spinIn).filter((d) => /^[fm]_(coat|nocoat)$/.test
     spin[`${look}_${color}`] = Math.max(spin[`${look}_${color}`] ?? 0, Number(n) + 1);
   }
 }
-writeFileSync("public/looks/spin.json", JSON.stringify(spin));
+// сочетания, снятые отдельным видео (tools/looks/spin-half.mjs, 72 кадра 900x1200): заменяют перекраску
+const fullIn = "assets/looks/spin72";
+for (const key of existsSync(fullIn) ? readdirSync(fullIn).filter((d) => /^[fm]_(coat|nocoat)_[a-z]+$/.test(d)) : []) {
+  const files = readdirSync(path.join(fullIn, key)).filter((f) => /^\d+\.png$/.test(f)).sort();
+  const out = path.join(spinOut, key);
+  rmSync(out, { recursive: true, force: true });
+  mkdirSync(out, { recursive: true });
+  for (const f of files) await sharp(path.join(fullIn, key, f)).webp({ quality: 80, effort: 5 }).toFile(path.join(out, f.replace(".png", ".webp")));
+  spin[key] = files.length;
+}
+writeFileSync("public/looks/spin.json", JSON.stringify(Object.fromEntries(Object.entries(spin).sort())));
 console.log(`spin: ${Object.keys(spin).length} sequences`);

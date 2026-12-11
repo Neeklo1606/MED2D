@@ -13,7 +13,7 @@
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "looks:build": "node tools/looks/build.mjs && node tools/looks/build-extra.mjs",
+    "looks:build": "node tools/looks/build.mjs && node tools/looks/spin-all.mjs && node tools/looks/build-extra.mjs",
     "looks:demo-raw": "node tools/looks/make-demo-raw.mjs",
     "looks:gen": "bash tools/looks/gen-bases.sh",
     "looks:recolor": "bash tools/looks/recolor-all.sh"

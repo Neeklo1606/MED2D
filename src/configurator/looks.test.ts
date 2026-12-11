@@ -80,12 +80,12 @@ describe("looks", () => {
     expect(accLayers(suit("navy", { hand: { slug: "mug", color: "silver", size: null } }), { gender: "m", view: "front", coat: false })).toEqual([]);
   });
 
-  it("обзор 360: 24 кадра на каждое сочетание пола, халата и цвета", () => {
+  it("обзор 360: не меньше 24 кадров на каждое сочетание пола, халата и цвета", () => {
     for (const g of ["f", "m"] as const) for (const coat of [false, true]) for (const c of ["navy", "blue", "emerald", "lightblue", "pink", "white"]) {
       const l = suit(c, coat ? { coat: { slug: "halat", color: "white", size: null } } : {});
       const s = spinOf({ ...l, gender: g });
       expect(s.key).toBe(`${g}_${coat ? "coat" : "nocoat"}_${c}`);
-      expect(s.frames).toBe(24);
+      expect(s.frames).toBeGreaterThanOrEqual(24);
     }
     expect(spinOf({ gender: "m", slots: {} }).key).toBe("m_nocoat_pink");
   });

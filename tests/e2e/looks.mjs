@@ -226,15 +226,16 @@ for (const vp of VPS) {
   const spinAttr = () => stage.getAttribute("data-spin");
   const sp0 = await waitFor(spinAttr);
   check(vp.label, "360: режим включён", !!sp0 && sp0.startsWith("f_nocoat_"), String(sp0));
-  const loaded = await waitFor(() => stage.evaluate((el) => { const i = el.querySelector("img[data-spin-frame]"); return i && i.complete && i.naturalWidth > 0; }), 8000);
+  const loaded = await waitFor(() => stage.evaluate((el) => { const c = el.querySelector("canvas[data-spin-frame]"); if (!c || !c.width) return false; const d = c.getContext("2d").getImageData(c.width / 2, c.height / 2, 1, 1).data; return d[3] > 0; }), 8000);
   check(vp.label, "360: кадр загружен", !!loaded);
-  await sleep(2200); // автоповорот
+  await sleep(3200); // автоповорот
   const box360 = await stage.boundingBox();
   const spinBefore = (await spinAttr()).split(":")[1];
   await page.mouse.move(box360.x + box360.width / 2, box360.y + box360.height / 2);
   await page.mouse.down();
   await page.mouse.move(box360.x + box360.width / 2 - box360.width * 0.3, box360.y + box360.height / 2, { steps: 8 });
   await page.mouse.up();
+  await sleep(700); // модель плавно догоняет палец и встаёт на кадр
   const spinAfter = (await spinAttr()).split(":")[1];
   check(vp.label, "360: перетаскивание вращает", spinBefore !== spinAfter, `${spinBefore} -> ${spinAfter}`);
   await shot("09-360");
