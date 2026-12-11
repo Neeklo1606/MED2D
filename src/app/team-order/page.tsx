@@ -1,12 +1,9 @@
 import type { Metadata } from "next";
 import TeamOrderForm from "@/account/TeamOrderForm";
 import { getField as t } from "@/content/registry";
+import { pageMeta } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: t("team.seo.title"),
-  description: t("team.seo.description"),
-  alternates: { canonical: "/team-order" },
-};
+export const generateMetadata = (): Metadata => pageMeta({ title: t("team.seo.title"), description: t("team.seo.description"), path: "/team-order" });
 
 export default function TeamOrderPage() {
   const benefits = [

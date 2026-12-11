@@ -6,7 +6,7 @@ import { COLORS, PRODUCTS, formatRub } from "@/catalog/data";
 import { APP_URL } from "@/lib/env";
 import { FAQ } from "./faq";
 import { legalDocs } from "./legal";
-import { PRODUCT_FACTS } from "./product-facts";
+import { productInfo } from "./product-facts";
 import { CLAIM_DAYS, isTbd, ogrnLabel, RETURN_DAYS, SELLER, type Seller } from "./seller";
 
 const u = (path: string) => `${APP_URL.replace(/\/$/, "")}${path}`;
@@ -14,10 +14,13 @@ const known = (label: string, v: string) => (isTbd(v) ? [] : [`- ${label}: ${v}`
 
 function productLine(slug: string) {
   const p = PRODUCTS.find((x) => x.slug === slug)!;
-  const f = PRODUCT_FACTS[slug];
+  const f = productInfo(p);
   const price = p.priceRub === null ? "цена уточняется" : formatRub(p.priceRub);
-  return `- [${f?.fullName ?? p.title}](${u(`/product/${slug}`)}): ${f?.description ?? p.short} Цвета: ${p.colors.map((c) => COLORS[c]?.name).join(", ")}. ${price}.`;
+  return `- [${f.fullName}](${u(`/product/${slug}`)}): ${f.description} Цвета: ${p.colors.map((c) => COLORS[c]?.name).join(", ")}. ${price}.`;
 }
+
+/** Цвета медицинских костюмов: по текущему каталогу (анорак), а не списком в тексте. */
+const suitColors = () => (PRODUCTS.find((p) => p.slug === "anorak")?.colors ?? []).map((c) => COLORS[c]?.name ?? c).join(", ");
 
 export function llmsTxt(seller: Seller = SELLER): string {
   return [
@@ -27,7 +30,7 @@ export function llmsTxt(seller: Seller = SELLER): string {
     "",
     "Ключевые факты:",
     "- Лекала унисекс: одна модель подходит мужчинам и женщинам.",
-    "- Цвета медицинских костюмов: тёмно-синий, синий, изумрудный, тёмно-зелёный, голубой, розовый, белый.",
+    `- Цвета медицинских костюмов: ${suitColors()}.`,
     "- Уход за костюмами: машинная стирка до 40 °C, лёгкая глажка.",
     "- Доставка: СДЭК в пункт выдачи или курьером по всей России, курьер по городу продавца, самовывоз.",
     "- Оплата: банковская карта (Мир, Visa, Mastercard) или СБП через ЮKassa, чек 54-ФЗ на email; либо после звонка менеджера.",
@@ -57,14 +60,17 @@ export function llmsTxt(seller: Seller = SELLER): string {
 
 export function llmsFullTxt(seller: Seller = SELLER): string {
   const products = PRODUCTS.flatMap((p) => {
-    const f = PRODUCT_FACTS[p.slug];
+    const f = productInfo(p);
     return [
-      `### ${f?.fullName ?? p.title}`,
+      `### ${f.fullName}`,
       `Страница: ${u(`/product/${p.slug}`)}`,
       `Цена: ${p.priceRub === null ? "уточняется" : formatRub(p.priceRub)}`,
       `Цвета: ${p.colors.map((c) => COLORS[c]?.name).join(", ")}`,
-      `Размеры: ${f?.sizes ?? (p.sizes.join(", ") || "one size")}`,
-      ...(f ? [f.description, ...f.features.map((x) => `- ${x}`), `Состав: ${isTbd(f.composition) ? "уточняется у фабрики" : f.composition}`, `Уход: ${f.care}`] : [p.short]),
+      `Размеры: ${f.sizes}`,
+      f.description,
+      ...f.features.map((x) => `- ${x}`),
+      `Состав: ${f.composition ?? "уточняется у фабрики"}`,
+      `Уход: ${f.care ?? "уточняется"}`,
       "",
     ];
   });

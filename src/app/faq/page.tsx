@@ -6,7 +6,7 @@ import { getField as t } from "@/content/registry";
 import { breadcrumbLd, faqLd, pageMeta } from "@/lib/seo";
 import { PageTitle, Section } from "@/site/ui";
 
-export const metadata: Metadata = pageMeta({ title: t("faq.seo.title"), description: t("faq.seo.description"), path: "/faq" });
+export const generateMetadata = (): Metadata => pageMeta({ title: t("faq.seo.title"), description: t("faq.seo.description"), path: "/faq" });
 
 const TOPICS: [string, string][] = [["sizes", "Размеры"], ["care", "Уход"], ["delivery", "Доставка"], ["payment", "Оплата"], ["returns", "Возврат"], ["teams", "Для клиник"], ["order", "Заказ"]];
 
@@ -25,10 +25,10 @@ export default function FaqPage() {
             </section>
           ))}
         </div>
-        <p className="mt-4 flex flex-wrap gap-x-4 gap-y-1 text-sm">
-          <Link href="/legal/delivery" className="underline underline-offset-2">Условия доставки и оплаты</Link>
-          <Link href="/legal/returns" className="underline underline-offset-2">Возврат и обмен</Link>
-          <Link href="/contacts" className="underline underline-offset-2">{t("contacts.form.title")}</Link>
+        <p className="mt-2 flex flex-wrap gap-x-5 text-sm">
+          <Link href="/legal/delivery" className="inline-flex min-h-11 items-center underline underline-offset-2">Условия доставки и оплаты</Link>
+          <Link href="/legal/returns" className="inline-flex min-h-11 items-center underline underline-offset-2">Возврат и обмен</Link>
+          <Link href="/contacts" className="inline-flex min-h-11 items-center underline underline-offset-2">{t("contacts.form.title")}</Link>
         </p>
       </Section>
     </main>

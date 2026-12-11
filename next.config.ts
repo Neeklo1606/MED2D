@@ -1,6 +1,5 @@
 import type { NextConfig } from "next";
 
-const indexing = process.env.INDEXING_ENABLED === "true";
 // Яндекс Метрика разрешена в CSP всегда: заголовки считаются при сборке, а номер счётчика задаётся
 // на сервере уже после неё. Сам скрипт грузится только при заданном YM_COUNTER_ID и после согласия на cookies.
 const ym = " https://mc.yandex.ru https://mc.yandex.com";
@@ -27,10 +26,9 @@ const nextConfig: NextConfig = {
     proxyClientMaxBodySize: "30mb",
   },
   async headers() {
-    const headers = [...securityHeaders];
-    if (!indexing) headers.push({ key: "X-Robots-Tag", value: "noindex, nofollow" });
+    // X-Robots-Tag ставит src/proxy.ts во время работы (INDEXING_ENABLED): headers() фиксируются при сборке
     return [
-      { source: "/:path*", headers },
+      { source: "/:path*", headers: securityHeaders },
       // 3D-модели с версией (?v=<хэш содержимого> из model-versions.json): файл по такому адресу не меняется
       {
         source: "/3d/:path*",
