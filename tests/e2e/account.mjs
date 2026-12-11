@@ -48,7 +48,7 @@ for (const vp of VPS) {
 
     // 1. заказ через оформление
     await page.evaluate((items) => localStorage.setItem("medform-cart", JSON.stringify({ state: { items }, version: 0 })), CART);
-    await page.goto(`${base}/checkout`, { waitUntil: "networkidle" });
+    await page.goto(`${base}/checkout`, { waitUntil: "load" });
     await page.fill("#name", "Анна Проверка");
     await page.fill("#phone", "+7 900 123-45-67");
     await page.fill("#email", email);
@@ -61,7 +61,7 @@ for (const vp of VPS) {
     check(vp.label, "заказ оформлен", /^MF-\d+$/.test(number), number);
 
     // 2. вход по коду
-    await page.goto(`${base}/account`, { waitUntil: "networkidle" });
+    await page.goto(`${base}/account`, { waitUntil: "load" });
     check(vp.label, "без входа /account ведёт на страницу входа", page.url().includes("/account/login"));
     await shot("01-login");
     await page.fill("#acc-email", email);
@@ -110,7 +110,7 @@ for (const vp of VPS) {
     await shot("05-repeat-cart", false);
 
     // 6. профиль и адреса
-    await page.goto(`${base}/account/profile`, { waitUntil: "networkidle" });
+    await page.goto(`${base}/account/profile`, { waitUntil: "load" });
     check(vp.label, "профиль подставлен из заказа", (await page.inputValue("#p-name")) === "Анна Проверка");
     await page.fill("#p-phone", "+7 900 765-43-21");
     await page.getByRole("button", { name: "Сохранить" }).click();
@@ -122,14 +122,14 @@ for (const vp of VPS) {
     await page.locator("form").filter({ has: page.locator("#a-city") }).getByRole("button", { name: "Добавить адрес" }).click();
     await page.locator("[data-address]").first().waitFor({ timeout: 10000 });
     check(vp.label, "адрес сохранён", (await page.locator("[data-address]").count()) === 1);
-    await page.reload({ waitUntil: "networkidle" });
+    await page.reload({ waitUntil: "load" });
     check(vp.label, "телефон сохранён после перезагрузки", (await page.inputValue("#p-phone")).replace(/\D/g, "") === "79007654321");
     check(vp.label, "нет горизонтальной прокрутки (профиль)", await noOverflow());
     await shot("06-profile");
 
     // 6б. оформление подставляет контакты и адреса из кабинета
     await page.evaluate((items) => { localStorage.setItem("medform-cart", JSON.stringify({ state: { items }, version: 0 })); sessionStorage.removeItem("medform-checkout-draft"); }, CART.slice(0, 1));
-    await page.goto(`${base}/checkout`, { waitUntil: "networkidle" });
+    await page.goto(`${base}/checkout`, { waitUntil: "load" });
     check(vp.label, "оформление: имя, телефон и email из кабинета", (await page.inputValue("#name")) === "Анна Проверка" && (await page.inputValue("#phone")).replace(/\D/g, "") === "79007654321" && (await page.inputValue("#email")) === email);
     const chip = page.locator("[data-saved-addresses] button").first();
     check(vp.label, "оформление: сохранённый адрес можно выбрать", (await chip.count()) === 1 && (await page.inputValue("#city")) === "Казань");
@@ -145,7 +145,7 @@ for (const vp of VPS) {
     check(vp.label, "после выхода кабинет закрыт", page.url().includes("/account/login"));
 
     // 8. заказ на отделение
-    await page.goto(`${base}/team-order`, { waitUntil: "networkidle" });
+    await page.goto(`${base}/team-order`, { waitUntil: "load" });
     await page.getByRole("button", { name: "Отправить заявку" }).click();
     await page.getByText("Укажите организацию или отделение").waitFor({ timeout: 10000 });
     check(vp.label, "заказ на отделение: ошибки без заполнения", (await page.getByText("Нужно согласие").count()) === 1);

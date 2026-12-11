@@ -70,6 +70,9 @@ export default async function ProductAdmin({ params, searchParams }: { params: P
 
         <div className="space-y-4">
           <Card title={`Фото (${photos.length})`}>
+            {photos.length === 0 && (
+              <p className="mb-3 text-sm text-muted">Сейчас на сайте стандартные студийные фото этого товара. Загруженные здесь фото встанут в галерее первыми.</p>
+            )}
             {photos.length > 0 && (
               <ul className="mb-4 grid grid-cols-2 gap-3 md:grid-cols-3">
                 {photos.map((m, n) => (

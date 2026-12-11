@@ -19,11 +19,14 @@ export async function seed() {
  * новые товары ревизии добавляются целиком (цена null = «уточняется»).
  *  2 (10.12.2026): размеры S-M и L-XL, цвета сабо и футболки, названия по таблице; все товары.
  *  3 (11.12.2026): цвета костюма по таблице (белый вместо тёмно-зелёного), новая термокружка.
+ *  4 (11.12.2026): устаревшие варианты (старые размеры и цвета) удаляются, а не только скрываются,
+ *     чтобы в админке остались только актуальные. В заказах позиции остаются (variant_id -> null).
  */
-export const CATALOG_REV = 3;
+export const CATALOG_REV = 4;
 const REV_PRODUCTS: Record<number, string[] | "all"> = {
   2: "all",
   3: ["anorak", "joggers", "cap", "dokerka", "mug"],
+  4: "all",
 };
 /** Товары, которых не было до ревизии: добавляются, если их нет в БД. */
 const REV_NEW: Record<number, string[]> = { 3: ["mug"] };
@@ -56,7 +59,8 @@ async function syncCatalogRevision() {
     const price = existing.find((v) => v.priceKop !== null)?.priceKop ?? (p.priceRub === null ? null : p.priceRub * 100);
     for (const v of existing) {
       const keep = want.has(`${v.colorSlug}|${v.size}`);
-      if (v.available !== keep) await db.update(schema.variant).set({ available: keep }).where(sql`${schema.variant.id} = ${v.id}`);
+      if (!keep && from < 4) await db.delete(schema.variant).where(sql`${schema.variant.id} = ${v.id}`);
+      else if (v.available !== keep) await db.update(schema.variant).set({ available: keep }).where(sql`${schema.variant.id} = ${v.id}`);
     }
     const have = new Set(existing.map((v) => `${v.colorSlug}|${v.size}`));
     const add = [...want].filter((k) => !have.has(k)).map((k) => {

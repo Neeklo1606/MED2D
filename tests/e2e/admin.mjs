@@ -269,6 +269,8 @@ for (const vp of VPS) {
     const sku = `MF-${PRODUCT.toUpperCase()}-NAVY-S-M`;
     const vrow = page.locator(`[data-variant="${sku}"]`);
     const saveVariantRow = async () => { await vrow.getByRole("button", { name: "Сохранить" }).click(); return waitFor(() => vrow.locator("[data-saved]").isVisible(), 10000); };
+    // группа цвета может быть свёрнута, если вариантов много
+    await vrow.evaluate((el) => { const d = el.closest("details"); if (d) d.open = true; });
     await vrow.locator('input[name="stock"]').fill("1");
     await vrow.locator('input[name="trackStock"]').check();
     check(vp.label, "вариант: остаток 1, учёт остатка", await saveVariantRow());
