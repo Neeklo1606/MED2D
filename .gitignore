@@ -16,3 +16,7 @@ assets/products/gen/*.png
 
 # фото из админки при локальном запуске
 uploads/
+# промежуточные файлы примерочной (пересобираются: spin.mjs + recolor.mjs, acc-extract.mjs)
+assets/looks/spin/*/
+!assets/looks/spin/video/
+assets/looks/acc/out/
