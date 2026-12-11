@@ -133,11 +133,32 @@ export async function runHealth({ base, results, request }) {
     const h = r.headers();
     for (const k of ["content-security-policy", "x-content-type-options", "x-frame-options", "referrer-policy"]) assert(h[k], `missing ${k}`);
   });
+  await s.step("canonical and og:url use the site address (not the build-time localhost)", async () => {
+    for (const p of ["/", "/product/mug", "/faq"]) {
+      const html = await (await request.get(`${base}${p}`)).text();
+      const canon = /<link rel="canonical" href="([^"]*)"/.exec(html)?.[1] ?? "";
+      const og = /<meta property="og:url" content="([^"]*)"/.exec(html)?.[1] ?? "";
+      assert(canon.startsWith(base) && og.startsWith(base), `${p}: canonical ${canon}, og:url ${og}`);
+    }
+  });
   return info;
 }
 
-const OVERFLOW_PAGES = ["/", "/catalog", "/product/anorak", "/product/sabo", "/cart", "/checkout", "/about", "/buyers", "/contacts", "/legal/offer", "/this-page-does-not-exist"];
-const WIDTHS = [360, 375, 414, 768, 1440];
+const OVERFLOW_PAGES = ["/", "/catalog", "/product/anorak", "/product/sabo", "/product/lanyard", "/cart", "/checkout", "/faq", "/about", "/buyers", "/contacts", "/legal/offer", "/legal/privacy", "/this-page-does-not-exist"];
+const WIDTHS = [320, 360, 375, 414, 768, 1024, 1440];
+
+/** Заголовки и названия, у которых длинное слово вылезает за свой блок (body скрывает горизонтальную прокрутку). */
+const overflowingText = (page) => page.evaluate(() => {
+  const out = [];
+  for (const el of document.querySelectorAll("main h1, main h2, main h3")) {
+    if (!el.getClientRects().length || el.closest(".truncate, .no-scrollbar")) continue;
+    const r = document.createRange();
+    r.selectNodeContents(el);
+    const over = r.getBoundingClientRect().right - el.getBoundingClientRect().right;
+    if (over > 2) out.push(`<${el.tagName.toLowerCase()}> "${el.textContent.trim().slice(0, 40)}" +${Math.round(over)}px`);
+  }
+  return out;
+});
 
 export async function runOverflow({ browser, base, results }) {
   for (const w of WIDTHS) {
@@ -159,6 +180,11 @@ export async function runOverflow({ browser, base, results }) {
         await page.waitForTimeout(300);
         const o = await noHorizontalScroll(page);
         assert(!o, o ? `page is ${o.over}px wider than viewport (scrollWidth ${o.scrollWidth}); widest: <${o.worst?.tag} class="${o.worst?.cls}"> right=${o.worst?.right}` : "");
+        // текст за краем блока проверяем на телефонах и планшете (на 1024 px заголовок примерочной: известная задача)
+        if (w < 1024) {
+          const t = await overflowingText(page);
+          assert(!t.length, `text wider than its box: ${t.join("; ")}`);
+        }
       });
     }
     await ctx.close();
