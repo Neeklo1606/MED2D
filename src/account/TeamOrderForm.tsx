@@ -5,7 +5,7 @@ import { COLORS } from "@/catalog/data";
 import { getField as t } from "@/content/registry";
 import { inputCls } from "./LoginForm";
 
-const PALETTE = ["navy", "blue", "emerald", "darkgreen", "lightblue", "pink", "white"];
+const PALETTE = ["navy", "blue", "emerald", "lightblue", "pink", "white"];
 
 type Form = { organisation: string; name: string; phone: string; email: string; quantity: string; colors: string[]; comment: string; consentPd: boolean; website: string };
 const EMPTY: Form = { organisation: "", name: "", phone: "", email: "", quantity: "", colors: [], comment: "", consentPd: false, website: "" };

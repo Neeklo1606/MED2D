@@ -118,9 +118,9 @@ export async function runConfigurator({ browser, base, vpKey, vpDef, results, db
     assert(!threeD.length, `3D assets requested: ${threeD.slice(0, 3).join(", ")}`);
   }, { fatal: true, shot: true });
 
-  await step("only anorak, joggers, halat can be tried on (others «Скоро»)", async () => {
+  await step("only tshirt and mug are «Скоро» (no try-on photo)", async () => {
     for (const slug of ["anorak", "joggers", "halat"]) assert((await wearBtn(page, slug).count()) === 1, `${slug}: no try-on button`);
-    for (const slug of ["tshirt", "sabo", "cap", "dokerka", "lanyard", "shopper"]) {
+    for (const slug of ["tshirt", "mug"]) {
       const b = card(page, slug).locator("button[data-soon]");
       assert((await b.count()) === 1 && (await b.isDisabled()) && norm(await b.innerText()) === "Скоро", `${slug}: no disabled «Скоро» button`);
       assert((await wearBtn(page, slug).count()) === 0, `${slug}: has a try-on button`);
@@ -297,7 +297,7 @@ export async function runConfigurator({ browser, base, vpKey, vpDef, results, db
     assert(JSON.stringify(keys) === JSON.stringify(["anorak.navy.S-M", "joggers.navy.L-XL"]), `cart: ${keys.join(", ")}`);
   });
 
-  await step("add sabo (no photo yet) from its card dialog, size 40", async () => {
+  await step("add sabo from its card dialog, size 40", async () => {
     const c = card(page, "sabo");
     await c.scrollIntoViewIfNeeded();
     await c.getByRole("button", { name: "Подробное описание и фото" }).click();
@@ -305,7 +305,7 @@ export async function runConfigurator({ browser, base, vpKey, vpDef, results, db
     await dlg.waitFor({ timeout: 5000 });
     const sizes = await dlg.getByRole("radiogroup", { name: /^Размер/ }).getByRole("radio").allInnerTexts();
     assert(sizes.join(",") === "36,37,38,39,40,41,42,43,44,45", `sabo sizes ${sizes}`);
-    assert(await dlg.getByRole("button", { name: "Примерка этой вещи скоро появится" }).isDisabled(), "sabo try-on is not disabled in the dialog");
+    assert(await dlg.getByRole("button", { name: /^(Примерить|Снять)$/ }).isEnabled(), "sabo try-on is not available in the dialog");
     await radio(dlg, "серый").click();
     await radio(dlg, "40").click();
     await dlg.getByRole("button", { name: "В корзину", exact: true }).click();

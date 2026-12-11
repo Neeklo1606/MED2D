@@ -31,7 +31,7 @@ export const IGNORED_CONSOLE = [
   /mc\.yandex\.ru\/metrika/i,
 ];
 
-export const SLUGS = ["anorak", "tshirt", "joggers", "halat", "cap", "dokerka", "sabo", "lanyard", "shopper"];
+export const SLUGS = ["anorak", "tshirt", "joggers", "halat", "cap", "dokerka", "sabo", "lanyard", "shopper", "mug"];
 
 export const norm = (s) => String(s ?? "").replace(/\u001b\[[0-9;]*m/g, "").replace(/[\s  ]+/g, " ").trim();
 

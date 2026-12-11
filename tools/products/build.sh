@@ -3,7 +3,7 @@
 # -> public/products/<slug>/<view>-<color>.webp (+ -sm) во всех цветах -> public/products/manifest.json
 set -euo pipefail
 cd "$(dirname "$0")/../.."
-SCRUB=navy,blue,emerald,darkgreen,lightblue,pink,white
+SCRUB=navy,blue,emerald,lightblue,pink,white
 R=tools/products/recolor.mjs
 O=public/products
 node $R assets/products/base/anorak_front.jpg  $O/anorak  front $SCRUB
@@ -18,6 +18,7 @@ node $R assets/products/base/lanyard_main.jpg  $O/lanyard main  black,grey,blue
 node $R assets/products/base/halat_front.jpg   $O/halat   front white --keep
 node $R assets/products/base/halat_back.jpg    $O/halat   back  white --keep
 node $R assets/products/base/shopper_main.jpg  $O/shopper main  silver --keep
+node $R assets/products/base/mug_main.jpg      $O/mug     main  silver --keep
 node -e '
 const fs=require("fs"),p="public/products",m={};
 for (const slug of fs.readdirSync(p)) {

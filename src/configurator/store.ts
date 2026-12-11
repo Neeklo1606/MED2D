@@ -2,7 +2,7 @@
 import { create } from "zustand";
 import { persist, createJSONStorage } from "zustand/middleware";
 import { bySlug, PRODUCTS, type Gender, type Slot } from "@/catalog/data";
-import { clearLook, emptyLook, takeOff, wear, type Look } from "./look";
+import { clearLook, emptyLook, lookSlot, takeOff, wear, type Look, type LookSlot } from "./look";
 import { CONFIGURATOR_3D } from "./flags";
 import { canTryOn, normalizeForPhotos, SUIT_PAIR, syncSuit } from "./looks";
 
@@ -11,15 +11,15 @@ interface Pick { color: string; size: string | null }
 interface LookState {
   look: Look;
   picks: Record<string, Pick>;
-  invalid: Slot[];
+  invalid: LookSlot[];
   setLook: (l: Look) => void;
   setGender: (g: Gender) => void;
   toggle: (slug: string) => void;
   setColor: (slug: string, color: string) => void;
   setSize: (slug: string, size: string) => void;
-  remove: (slot: Slot) => void;
+  remove: (slot: LookSlot) => void;
   clear: () => void;
-  setInvalid: (s: Slot[]) => void;
+  setInvalid: (s: LookSlot[]) => void;
   /** Куда навести камеру: меняется счётчик, чтобы повторный фокус тоже срабатывал. */
   focus: { slot: Slot | "full"; n: number };
   focusOn: (slot: Slot | "full") => void;
@@ -59,16 +59,16 @@ export const useLook = create<LookState>()((set, get) => ({
     if (!p) return;
     const { look, picks } = get();
     // камера не двигается сама: ракурс и приближение меняет только пользователь
-    if (look.slots[p.slot]?.slug === slug) set({ look: takeOff(look, p.slot) });
+    if (look.slots[lookSlot(p)]?.slug === slug) set({ look: takeOff(look, lookSlot(p)) });
     else if (!canTryOn(p)) return;
-    else set({ look: wear(look, { slug, ...picks[slug] }), invalid: get().invalid.filter((s) => s !== p.slot) });
+    else set({ look: wear(look, { slug, ...picks[slug] }), invalid: get().invalid.filter((s) => s !== lookSlot(p)) });
   },
   setColor: (slug, color) => {
     const p = bySlug.get(slug);
     if (!p) return;
     const { look, picks } = get();
     const next = { ...picks[slug], color };
-    const worn = look.slots[p.slot]?.slug === slug;
+    const worn = look.slots[lookSlot(p)]?.slug === slug;
     // Выбор цвета у вещи, которую можно примерить, сразу надевает её: изменение видно на модели.
     const show = worn || canTryOn(p);
     const nextPicks = { ...picks, [slug]: next };
@@ -85,11 +85,11 @@ export const useLook = create<LookState>()((set, get) => ({
     if (!p) return;
     const { look, picks, invalid } = get();
     const next = { ...picks[slug], size };
-    const worn = look.slots[p.slot]?.slug === slug;
+    const worn = look.slots[lookSlot(p)]?.slug === slug;
     set({
       picks: { ...picks, [slug]: next },
       look: worn ? wear(look, { slug, ...next }) : look,
-      invalid: invalid.filter((s) => s !== p.slot),
+      invalid: invalid.filter((s) => s !== lookSlot(p)),
     });
   },
   remove: (slot) => set({ look: takeOff(get().look, slot) }),

@@ -13,21 +13,43 @@ export async function seed() {
 }
 
 /**
- * Ревизия каталога: правки данных заказчика после первого сида (10.12.2026: размеры S-M и L-XL,
- * цвета сабо и футболки по таблице). Применяется один раз на ревизию. Не удаляет строки и не трогает цены:
- * варианты не из каталога скрываются (available=false), недостающие добавляются с ценой товара.
+ * Ревизии каталога: правки данных заказчика после первого сида. Каждая применяется один раз
+ * (setting catalog.rev) и только к своим товарам. Не удаляет строки и не трогает цены:
+ * варианты не из каталога скрываются (available=false), недостающие добавляются с ценой товара,
+ * новые товары ревизии добавляются целиком (цена null = «уточняется»).
+ *  2 (10.12.2026): размеры S-M и L-XL, цвета сабо и футболки, названия по таблице; все товары.
+ *  3 (11.12.2026): цвета костюма по таблице (белый вместо тёмно-зелёного), новая термокружка.
  */
-export const CATALOG_REV = 2;
+export const CATALOG_REV = 3;
+const REV_PRODUCTS: Record<number, string[] | "all"> = {
+  2: "all",
+  3: ["anorak", "joggers", "cap", "dokerka", "mug"],
+};
+/** Товары, которых не было до ревизии: добавляются, если их нет в БД. */
+const REV_NEW: Record<number, string[]> = { 3: ["mug"] };
+
 async function syncCatalogRevision() {
   const [rev] = await db.select().from(schema.setting).where(sql`${schema.setting.key} = 'catalog.rev'`);
-  if (Number(rev?.value ?? 1) >= CATALOG_REV) return;
+  const from = Number(rev?.value ?? 1);
+  if (from >= CATALOG_REV) return;
+  const revs = Object.keys(REV_PRODUCTS).map(Number).filter((r) => r > from && r <= CATALOG_REV);
+  const touched = revs.some((r) => REV_PRODUCTS[r] === "all") ? null : new Set(revs.flatMap((r) => REV_PRODUCTS[r] as string[]));
+  const added = new Set(revs.flatMap((r) => REV_NEW[r] ?? []));
   await db.insert(schema.color).values(Object.entries(COLORS).map(([slug, c]) => ({ slug, name: c.name, hex: c.hex })))
     .onConflictDoNothing();
-  for (const p of PRODUCTS) {
-    const [row] = await db.select({ id: schema.product.id }).from(schema.product).where(sql`${schema.product.slug} = ${p.slug}`);
+  for (const [i, p] of PRODUCTS.entries()) {
+    if (touched && !touched.has(p.slug)) continue;
+    let [row] = await db.select({ id: schema.product.id }).from(schema.product).where(sql`${schema.product.slug} = ${p.slug}`);
+    if (!row && added.has(p.slug)) {
+      const [{ max }] = await db.select({ max: sql<number | null>`max(${schema.product.sort})` }).from(schema.product);
+      [row] = await db.insert(schema.product).values({
+        slug: p.slug, type: p.category, slot: p.slot, model: p.model, title: p.title, short: p.short,
+        sort: max === null ? i : Number(max) + 1, pricePending: p.priceRub === null, sizeChartId: null,
+      }).onConflictDoNothing().returning({ id: schema.product.id });
+    }
     if (!row) continue;
     // названия и короткие описания по таблице заказчика (до 10.12 их никто не правил в админке)
-    await db.update(schema.product).set({ title: p.title, short: p.short }).where(sql`${schema.product.id} = ${row.id}`);
+    if (from < 2) await db.update(schema.product).set({ title: p.title, short: p.short }).where(sql`${schema.product.id} = ${row.id}`);
     const existing = await db.select().from(schema.variant).where(sql`${schema.variant.productId} = ${row.id}`);
     const sizes = p.sizes.length ? p.sizes : [""];
     const want = new Set(p.colors.flatMap((c) => sizes.map((sz) => `${c}|${sz}`)));
@@ -43,7 +65,7 @@ async function syncCatalogRevision() {
     });
     if (add.length) await db.insert(schema.variant).values(add).onConflictDoNothing();
   }
-  await db.update(schema.sizeChart).set({
+  if (from < 2) await db.update(schema.sizeChart).set({
     table: [["Размер", "Грудь, см", "Бёдра, см"], ["XS", "84-88", "88-92"], ["S-M", "88-100", "92-104"], ["L-XL", "100-116", "104-120"]],
   });
   await db.insert(schema.setting).values({ key: "catalog.rev", value: CATALOG_REV })

@@ -2,7 +2,6 @@
  "anorak": {
   "back": [
    "blue",
-   "darkgreen",
    "emerald",
    "lightblue",
    "navy",
@@ -11,7 +10,6 @@
   ],
   "front": [
    "blue",
-   "darkgreen",
    "emerald",
    "lightblue",
    "navy",
@@ -22,7 +20,6 @@
  "cap": {
   "main": [
    "blue",
-   "darkgreen",
    "emerald",
    "lightblue",
    "navy",
@@ -33,7 +30,6 @@
  "dokerka": {
   "main": [
    "blue",
-   "darkgreen",
    "emerald",
    "lightblue",
    "navy",
@@ -52,7 +48,6 @@
  "joggers": {
   "back": [
    "blue",
-   "darkgreen",
    "emerald",
    "lightblue",
    "navy",
@@ -61,7 +56,6 @@
   ],
   "front": [
    "blue",
-   "darkgreen",
    "emerald",
    "lightblue",
    "navy",
@@ -74,6 +68,11 @@
    "black",
    "blue",
    "grey"
+  ]
+ },
+ "mug": {
+  "main": [
+   "silver"
   ]
  },
  "sabo": {

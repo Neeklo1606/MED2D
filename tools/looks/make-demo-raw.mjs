@@ -17,8 +17,8 @@ const SRC = path.join(ROOT, "public/photo-model/f");
 const OUT = path.join(ROOT, "assets/looks/raw");
 const force = process.argv.includes("--force");
 
-// HEX как в src/catalog/data.ts (green = darkgreen каталога)
-const COLORS = { navy: "#1F2B5F", blue: "#2738A2", emerald: "#244F56", green: "#28382E", lightblue: "#81A1D2", pink: "#E5B2BB" };
+// HEX как в src/catalog/data.ts
+const COLORS = { navy: "#1F2B5F", blue: "#2738A2", emerald: "#244F56", white: "#F4F4F2", lightblue: "#81A1D2", pink: "#E5B2BB" };
 const W = 1800, H = 2400; // 3:4, с запасом над 1600x2133
 const FIG_H = Math.round(H * 0.94);
 

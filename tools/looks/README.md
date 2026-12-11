@@ -1,8 +1,8 @@
 # Фото образов для примерочной
 
 1. Положить исходники в `assets/looks/raw/`, имя файла = ключ кадра:
-   `{f|m}_{front|back}_{navy|blue|emerald|green|lightblue|pink}_{coat|nocoat}.jpg`
-   (green = тёмно-зелёный каталога). Формат 3:4, белый фон, модель во весь рост, от 1600x2133.
+   `{f|m}_{front|back}_{navy|blue|emerald|white|lightblue|pink}_{coat|nocoat}.jpg`
+   Формат 3:4, белый фон, модель во весь рост, от 1600x2133.
 2. `pnpm looks:build` (= `node tools/looks/build.mjs`): WebP 1600x2133 и 800x1067 (q 82), LQIP 24 px,
    `public/looks/manifest.json`. Файлы с неверным именем пропускаются с предупреждением, устаревшие webp удаляются.
 3. `pnpm test` проверяет схему манифеста. Закоммитить `assets/looks/raw` и `public/looks`.

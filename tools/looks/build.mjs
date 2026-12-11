@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * Сборка фото образов для примерочной.
- *   assets/looks/raw/{f|m}_{front|back}_{navy|blue|emerald|green|lightblue|pink}_{coat|nocoat}.jpg
+ *   assets/looks/raw/{f|m}_{front|back}_{navy|blue|emerald|white|lightblue|pink}_{coat|nocoat}.jpg
  *   -> public/looks/{key}.webp (1600x2133, q82), public/looks/{key}-m.webp (800x1067, q82),
  *      LQIP 24 px (data: URI) и public/looks/manifest.json.
  * Файлы с другим именем пропускаются с предупреждением. Устаревшие webp в public/looks удаляются.
@@ -15,7 +15,7 @@ import sharp from "sharp";
 const ROOT = path.resolve(import.meta.dirname, "../..");
 const RAW = path.join(ROOT, "assets/looks/raw");
 const OUT = path.join(ROOT, "public/looks");
-const KEY = /^(f|m)_(front|back)_(navy|blue|emerald|green|lightblue|pink)_(coat|nocoat)$/;
+const KEY = /^(f|m)_(front|back)_(navy|blue|emerald|white|lightblue|pink)_(coat|nocoat)$/;
 const SIZES = { full: [1600, 2133], mobile: [800, 1067] };
 const QUALITY = 82;
 const BG = { r: 255, g: 255, b: 255 };
@@ -46,6 +46,7 @@ for (const file of files) {
   console.log("ok", key);
 }
 
-for (const f of readdirSync(OUT)) if (!keep.has(f)) { rmSync(path.join(OUT, f)); console.log("удалён устаревший", f); }
+// подпапки (spin, acc) собираются своими скриптами и не трогаются
+for (const f of readdirSync(OUT, { withFileTypes: true }).filter((d) => d.isFile()).map((d) => d.name)) if (!keep.has(f)) { rmSync(path.join(OUT, f)); console.log("удалён устаревший", f); }
 writeFileSync(path.join(OUT, "manifest.json"), JSON.stringify(manifest, null, 2) + "\n");
 console.log(`кадров: ${manifest.length}, ${((Date.now() - t0) / 1000).toFixed(1)} с -> public/looks/manifest.json`);

@@ -1,0 +1,16 @@
+{
+ "assets/looks/base/f_back_nocoat.jpg": "b5cb631f-9a77-43f0-bfa7-6cced7ca0a43",
+ "assets/looks/base/f_front_coat.jpg": "62a618d3-5b6a-4321-8cb1-8a9133e24c29",
+ "assets/looks/base/f_back_coat.jpg": "daaa8493-cb86-4c65-84b3-920d8391766b",
+ "assets/looks/base/m_front_nocoat.jpg": "db8d6b92-a4c2-41fe-9fa7-e5cc84dd0ea0",
+ "assets/looks/base/m_back_nocoat.jpg": "b318f840-4862-4287-91cd-382dd58dbfbe",
+ "assets/looks/base/m_front_coat.jpg": "e3734f71-f7f6-4fd3-a894-0a206abb0d40",
+ "assets/looks/base/m_back_coat.jpg": "1e98eb59-fd1a-492b-ad75-9fb31a2f3fa8",
+ "assets/looks/acc/mask_all_f_back_nocoat.png": "8d87f68e-5e1f-4c22-a6d9-e658edced349",
+ "assets/looks/acc/mask_all_f_front_coat.png": "374d5f59-4b17-47e6-a5c9-cbe26ae2e0dd",
+ "assets/looks/acc/mask_all_f_back_coat.png": "ccfd39d7-48bd-4c21-b244-40d849eb48d9",
+ "assets/looks/acc/mask_all_m_front_nocoat.png": "54e7f7cc-7335-4f6a-bc29-4143a710df81",
+ "assets/looks/acc/mask_all_m_back_nocoat.png": "1070279d-0174-436b-945a-d2026efd2db8",
+ "assets/looks/acc/mask_all_m_front_coat.png": "a929e543-da7d-4aac-9af9-94d1e81e9a03",
+ "assets/looks/acc/mask_all_m_back_coat.png": "9a12ca09-cb15-405a-8338-1c1b521aa97b"
+}

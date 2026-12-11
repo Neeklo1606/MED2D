@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import manifest from "../../public/looks/manifest.json";
-import { canTryOn, frameKey, lookTarget, normalizeForPhotos, pickFrame, syncSuit, type LookFrame } from "./looks";
+import { accLayers, ACC, canTryOn, frameKey, lookTarget, normalizeForPhotos, pickFrame, spinOf, syncSuit, type LookFrame } from "./looks";
 import { bySlug } from "@/catalog/data";
 import type { Look } from "./look";
 
@@ -14,10 +14,11 @@ const suit = (color: string, extra: Look["slots"] = {}): Look => ({
 });
 
 describe("looks", () => {
-  it("ключ кадра по схеме имени файла; тёмно-зелёный = green", () => {
-    const t = lookTarget(suit("darkgreen", { coat: { slug: "halat", color: "white", size: null } }), "back");
-    expect(t).toEqual({ gender: "f", view: "back", suitColor: "green", coat: true });
-    expect(frameKey({ ...t, suitColor: "green" })).toBe("f_back_green_coat");
+  it("ключ кадра по схеме имени файла; белый костюм = white, снятый тёмно-зелёный кадра не имеет", () => {
+    const t = lookTarget(suit("white", { coat: { slug: "halat", color: "white", size: null } }), "back");
+    expect(t).toEqual({ gender: "f", view: "back", suitColor: "white", coat: true });
+    expect(frameKey({ ...t, suitColor: "white" })).toBe("f_back_white_coat");
+    expect(lookTarget(suit("darkgreen"), "back").suitColor).toBeNull();
   });
 
   it("точный кадр", () => {
@@ -51,17 +52,42 @@ describe("looks", () => {
   });
 
   it("ссылка: вещи без фото убираются, брюки берут цвет верха", () => {
-    const l = normalizeForPhotos({ gender: "f", slots: { top: { slug: "anorak", color: "blue", size: "M" }, bottom: { slug: "joggers", color: "pink", size: null }, feet: { slug: "sabo", color: "white", size: null } } });
-    expect(Object.keys(l.slots).sort()).toEqual(["bottom", "top"]);
+    const l = normalizeForPhotos({ gender: "f", slots: { top: { slug: "anorak", color: "blue", size: "M" }, bottom: { slug: "joggers", color: "pink", size: null }, feet: { slug: "sabo", color: "white", size: null }, hand: { slug: "mug", color: "silver", size: null } } });
+    expect(Object.keys(l.slots).sort()).toEqual(["bottom", "feet", "top"]);
     expect(l.slots.bottom?.color).toBe("blue");
   });
 
   it("примерить можно только вещи с фото", () => {
     expect(canTryOn(bySlug.get("anorak"))).toBe(true);
     expect(canTryOn(bySlug.get("halat"))).toBe(true);
-    expect(canTryOn(bySlug.get("sabo"))).toBe(false);
+    for (const slug of ["sabo", "cap", "dokerka", "lanyard", "shopper"]) expect(canTryOn(bySlug.get(slug))).toBe(true);
     expect(canTryOn(bySlug.get("tshirt"))).toBe(false);
-    expect(canTryOn(bySlug.get("cap"))).toBe(false);
+    expect(canTryOn(bySlug.get("mug"))).toBe(false);
+  });
+
+  it("слои аксессуаров есть для всех 8 баз и всех цветов каталога", () => {
+    for (const slug of ["cap", "dokerka", "lanyard", "shopper", "sabo"]) expect(ACC.colors[slug]).toEqual([...bySlug.get(slug)!.colors].sort());
+    for (const g of ["f", "m"]) for (const v of ["front", "back"]) for (const c of ["coat", "nocoat"]) {
+      expect(Object.keys(ACC.frames[`${g}_${v}_${c}`]).sort()).toEqual(["cap", "dokerka", "lanyard", "sabo", "shopper"]);
+    }
+  });
+
+  it("слои аксессуаров: порядок и файлы", () => {
+    const l = suit("navy", { head: { slug: "cap", color: "pink", size: null }, neck: { slug: "lanyard", color: "black", size: null }, hand: { slug: "shopper", color: "silver", size: null }, feet: { slug: "sabo", color: "black", size: "38" } });
+    const a = accLayers(l, { gender: "f", view: "back", coat: true });
+    expect(a.map((x) => x.slug)).toEqual(["sabo", "shopper", "lanyard", "cap"]);
+    expect(a[3].src).toBe("/looks/acc/f_back_coat_cap_pink.webp");
+    expect(accLayers(suit("navy", { hand: { slug: "mug", color: "silver", size: null } }), { gender: "m", view: "front", coat: false })).toEqual([]);
+  });
+
+  it("обзор 360: 24 кадра на каждое сочетание пола, халата и цвета", () => {
+    for (const g of ["f", "m"] as const) for (const coat of [false, true]) for (const c of ["navy", "blue", "emerald", "lightblue", "pink", "white"]) {
+      const l = suit(c, coat ? { coat: { slug: "halat", color: "white", size: null } } : {});
+      const s = spinOf({ ...l, gender: g });
+      expect(s.key).toBe(`${g}_${coat ? "coat" : "nocoat"}_${c}`);
+      expect(s.frames).toBe(24);
+    }
+    expect(spinOf({ gender: "m", slots: {} }).key).toBe("m_nocoat_pink");
   });
 
   it("manifest.json по схеме и полный: 2 пола × 2 вида × 6 цветов × халат", () => {
@@ -73,7 +99,7 @@ describe("looks", () => {
       expect(f.lqip.startsWith("data:image/webp;base64,")).toBe(true);
     }
     const keys = new Set(m.map((f) => f.key));
-    for (const g of ["f", "m"]) for (const v of ["front", "back"]) for (const c of ["navy", "blue", "emerald", "green", "lightblue", "pink"]) for (const o of ["coat", "nocoat"])
+    for (const g of ["f", "m"]) for (const v of ["front", "back"]) for (const c of ["navy", "blue", "emerald", "white", "lightblue", "pink"]) for (const o of ["coat", "nocoat"])
       expect(keys.has(`${g}_${v}_${c}_${o}`), `${g}_${v}_${c}_${o}`).toBe(true);
     expect(m.length).toBe(48);
   });

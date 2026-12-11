@@ -4,7 +4,7 @@ import Link from "next/link";
 import { memo, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { bySlug, COLORS, formatRub, PRODUCTS, type Product, type Slot } from "@/catalog/data";
 import { getField as t } from "@/content/registry";
-import { fromQuery, missingSizes, toQuery, total, wornList } from "./look";
+import { fromQuery, lookSlot, missingSizes, toQuery, total, wornList, type LookSlot } from "./look";
 import { DEFAULT_LOOK, useCart, useLook, useToast } from "./store";
 import ProductGallery from "@/shop/ProductGallery";
 import ProductImage from "@/shop/ProductImage";
@@ -63,7 +63,7 @@ function focusCard(slug: string) {
 const toast = (text: string) => useToast.getState().show(text);
 const addToCart = (items: { slug: string; color: string; size: string | null }[]) => useCart.getState().add(items);
 
-function flag(slots: Slot[]) {
+function flag(slots: LookSlot[]) {
   useLook.getState().setInvalid(slots);
   const first = wornList(useLook.getState().look).find((x) => slots.includes(x.slot));
   if (first) requestAnimationFrame(() => focusCard(first.product.slug));
@@ -79,7 +79,7 @@ function addAll() {
   if (priced.length) addToCart(priced.map((x) => ({ slug: x.worn.slug, color: x.worn.color, size: x.worn.size })));
   toast(priced.length === list.length ? t("catalog.toast.addedLook") : priced.length ? t("catalog.toast.partial") : t("catalog.toast.pending"));
 }
-function addOne(slot: Slot) {
+function addOne(slot: LookSlot) {
   const x = wornList(useLook.getState().look).find((w) => w.slot === slot);
   if (!x) return;
   if (x.product.sizes.length && !x.worn.size) return flag([slot]);
@@ -214,15 +214,16 @@ function ViewToggle({ kind, setKind, webgl }: { kind: RendererKind; setKind: (k:
   );
 }
 
-/** Вид фото образа: спереди / сзади (стоит на месте переключателя «3D / Фото», вёрстка та же). */
-function ViewFlip({ view, setView }: { view: View; setView: (v: View) => void }) {
+/** Вид фото образа: спереди / сзади / обзор 360 (стоит на месте переключателя «3D / Фото», вёрстка та же). */
+function ViewFlip({ view, setView }: { view: View | "360"; setView: (v: View | "360") => void }) {
+  const label = { front: t("catalog.looks.front"), back: t("catalog.looks.back"), "360": t("catalog.looks.spin") };
+  const text = { front: t("catalog.looks.showFront"), back: t("catalog.looks.showBack"), "360": t("catalog.looks.show360") };
   return (
     <div role="group" aria-label={t("catalog.stage.view")} className={`${pill} gap-0.5 !px-[3px]`}>
-      {(["front", "back"] as const).map((v) => (
-        <button key={v} type="button" aria-pressed={view === v} onClick={() => setView(v)}
-          aria-label={v === "front" ? t("catalog.looks.front") : t("catalog.looks.back")}
+      {(["front", "back", "360"] as const).map((v) => (
+        <button key={v} type="button" aria-pressed={view === v} onClick={() => setView(v)} aria-label={label[v]} data-view={v}
           className={`relative h-[25px] rounded-full px-2.5 text-[12px] font-medium transition-colors after:absolute after:-inset-y-[9px] after:inset-x-0 ${view === v ? "bg-ink text-white" : "text-ink"}`}>
-          {v === "front" ? t("catalog.looks.showFront") : t("catalog.looks.showBack")}
+          {text[v]}
         </button>
       ))}
     </div>
@@ -230,7 +231,7 @@ function ViewFlip({ view, setView }: { view: View; setView: (v: View) => void })
 }
 
 function Stage({ kind, setKind, webgl, stage, desktop }: { kind: RendererKind; setKind: (k: RendererKind) => void; webgl: boolean; stage: React.RefObject<LookRendererHandle | null>; desktop: boolean }) {
-  const [view, setView] = useState<View>("front");
+  const [view, setView] = useState<View | "360">("front");
   const look = useLook((s) => s.look);
   const clear = useLook((s) => s.clear);
   const label = wornList(look).map((x) => `${x.product.title}, ${COLORS[x.worn.color]?.name}`).join("; ") || t("catalog.total.empty");
@@ -244,7 +245,7 @@ function Stage({ kind, setKind, webgl, stage, desktop }: { kind: RendererKind; s
       <BrandMark />
       <div className="absolute inset-0">
         {!CONFIGURATOR_3D
-          ? <LookPhoto ref={stage} look={look} label={label} view={view} onFlip={() => setView((v) => (v === "front" ? "back" : "front"))} />
+          ? <LookPhoto ref={stage} look={look} label={label} view={view} onFlip={() => setView((v) => (v === "front" ? "back" : v === "back" ? "front" : v))} />
           : kind === "three" ? <ThreeRenderer ref={stage} look={look} label={label} /> : <PhotoRenderer ref={stage} look={look} label={label} />}
       </div>
       {CONFIGURATOR_3D && kind === "three" && <GestureHint />}
@@ -269,7 +270,7 @@ function Stage({ kind, setKind, webgl, stage, desktop }: { kind: RendererKind; s
 function ProductDialog({ p, onClose, onAddItem }: { p: Product; onClose: () => void; onAddItem: (slug: string) => boolean }) {
   const ref = useRef<HTMLDialogElement>(null);
   const pick = useLook((s) => s.picks[p.slug]);
-  const worn = useLook((s) => s.look.slots[p.slot]?.slug === p.slug);
+  const worn = useLook((s) => s.look.slots[lookSlot(p)]?.slug === p.slug);
   const { toggle, setColor, setSize } = useLook.getState();
   const [needSize, setNeedSize] = useState(false);
   useEffect(() => { ref.current?.showModal(); }, []);
@@ -328,8 +329,8 @@ function ProductDialog({ p, onClose, onAddItem }: { p: Product; onClose: () => v
 
 const ProductCard = memo(function ProductCard({ p, onAddItem, mobile }: { p: Product; onAddItem: (slug: string) => boolean; mobile?: boolean }) {
   const pick = useLook((s) => s.picks[p.slug]);
-  const worn = useLook((s) => s.look.slots[p.slot]?.slug === p.slug);
-  const flagged = useLook((s) => s.invalid.includes(p.slot) && s.look.slots[p.slot]?.slug === p.slug);
+  const worn = useLook((s) => s.look.slots[lookSlot(p)]?.slug === p.slug);
+  const flagged = useLook((s) => s.invalid.includes(lookSlot(p)) && s.look.slots[lookSlot(p)]?.slug === p.slug);
   const [needSize, setNeedSize] = useState(false);
   const invalid = flagged || (needSize && !pick.size);
   const { toggle, setColor, setSize } = useLook.getState();
@@ -407,7 +408,7 @@ function CardRail({ onAddItem }: { onAddItem: (slug: string) => boolean }) {
     if (!el) return;
     const id = setTimeout(() => {
       const slots = useLook.getState().look.slots;
-      const first = PRODUCTS.find((p) => slots[p.slot]?.slug === p.slug && p.slot !== "feet");
+      const first = PRODUCTS.find((p) => slots[lookSlot(p)]?.slug === p.slug && p.slot !== "feet");
       const card = first && el.querySelector<HTMLElement>(`[data-card="${first.slug}"]`);
       if (card) el.scrollLeft = card.offsetLeft - el.offsetLeft - (el.clientWidth - card.clientWidth) / 2;
     }, 50);
@@ -426,7 +427,7 @@ const IconCircleX = () => (
   <svg viewBox="0 0 20 20" className="size-[26px] lg:size-[22px]" fill="none" stroke="currentColor" strokeWidth="1.2" aria-hidden><circle cx="10" cy="10" r="9.2" /><path d="M6.6 6.6l6.8 6.8M13.4 6.6l-6.8 6.8" /></svg>
 );
 
-function TotalRow({ slot, onAdd }: { slot: Slot; onAdd: (s: Slot) => void }) {
+function TotalRow({ slot, onAdd }: { slot: LookSlot; onAdd: (s: LookSlot) => void }) {
   const worn = useLook((s) => s.look.slots[slot]);
   const remove = useLook((s) => s.remove);
   const product = worn ? bySlug.get(worn.slug) : undefined;
@@ -444,7 +445,7 @@ function TotalRow({ slot, onAdd }: { slot: Slot; onAdd: (s: Slot) => void }) {
 }
 
 /** ИТОГО: на десктопе чёрный блок, на телефоне синий (как в макете); верхний правый угол скруглён сильнее. */
-function TotalBlock({ onAdd, onAddAll }: { onAdd: (s: Slot) => void; onAddAll: () => void }) {
+function TotalBlock({ onAdd, onAddAll }: { onAdd: (s: LookSlot) => void; onAddAll: () => void }) {
   const look = useLook((s) => s.look);
   // порядок строк как в каталоге (в макете: футболка, верх, брюки, сабо)
   const list = wornList(look).sort((a, b) => PRODUCTS.indexOf(a.product) - PRODUCTS.indexOf(b.product));

@@ -1,9 +1,16 @@
 import { bySlug, type Gender, type Product, type Slot } from "@/catalog/data";
 
-export const SLOT_ORDER: Slot[] = ["feet", "bottom", "top", "coat", "head", "accessory"];
+/**
+ * Слоты образа. Аксессуары каталога делятся на два места на модели: шнурок на шее, шопер / кружка в руке,
+ * поэтому шнурок и шопер можно надеть вместе.
+ */
+export type LookSlot = Exclude<Slot, "accessory"> | "neck" | "hand";
+export const lookSlot = (p: Pick<Product, "slot" | "slug">): LookSlot =>
+  p.slot === "accessory" ? (p.slug === "lanyard" ? "neck" : "hand") : p.slot;
+export const SLOT_ORDER: LookSlot[] = ["feet", "bottom", "top", "coat", "neck", "head", "hand"];
 
 export interface Worn { slug: string; color: string; size: string | null }
-export interface Look { gender: Gender; slots: Partial<Record<Slot, Worn>> }
+export interface Look { gender: Gender; slots: Partial<Record<LookSlot, Worn>> }
 
 export const emptyLook = (gender: Gender = "f"): Look => ({ gender, slots: {} });
 
@@ -11,10 +18,10 @@ export const emptyLook = (gender: Gender = "f"): Look => ({ gender, slots: {} })
 export function wear(look: Look, w: Worn): Look {
   const p = bySlug.get(w.slug);
   if (!p) return look;
-  return { ...look, slots: { ...look.slots, [p.slot]: w } };
+  return { ...look, slots: { ...look.slots, [lookSlot(p)]: w } };
 }
 
-export function takeOff(look: Look, slot: Slot): Look {
+export function takeOff(look: Look, slot: LookSlot): Look {
   const slots = { ...look.slots };
   delete slots[slot];
   return { ...look, slots };
@@ -22,7 +29,7 @@ export function takeOff(look: Look, slot: Slot): Look {
 
 export const clearLook = (look: Look): Look => ({ gender: look.gender, slots: {} });
 
-export function wornList(look: Look): { slot: Slot; worn: Worn; product: Product }[] {
+export function wornList(look: Look): { slot: LookSlot; worn: Worn; product: Product }[] {
   return SLOT_ORDER.flatMap((slot) => {
     const worn = look.slots[slot];
     const product = worn && bySlug.get(worn.slug);
@@ -35,7 +42,7 @@ export function total(look: Look): number {
 }
 
 /** Вещи, которым нужен размер, но он не выбран. */
-export function missingSizes(look: Look): Slot[] {
+export function missingSizes(look: Look): LookSlot[] {
   return wornList(look).filter((x) => x.product.sizes.length > 0 && !x.worn.size).map((x) => x.slot);
 }
 
@@ -57,7 +64,7 @@ export function fromQuery(search: string): Look {
     if (!raw) continue;
     const [slug, color, size] = raw.split(".");
     const p = bySlug.get(slug);
-    if (!p || p.slot !== slot || !p.colors.includes(color)) continue;
+    if (!p || lookSlot(p) !== slot || !p.colors.includes(color)) continue;
     look = wear(look, { slug, color, size: size && p.sizes.includes(size) ? size : null });
   }
   return look;

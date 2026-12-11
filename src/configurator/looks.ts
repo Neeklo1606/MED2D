@@ -1,13 +1,15 @@
 import { bySlug, type Gender, type Product } from "@/catalog/data";
 import { CONFIGURATOR_3D } from "./flags";
-import { wear, type Look } from "./look";
+import accManifest from "../../public/looks/acc.json";
+import spinManifest from "../../public/looks/spin.json";
+import { lookSlot, wear, type Look, type LookSlot } from "./look";
 
 /**
  * Примерочная на готовых фото образов (public/looks, собирает tools/looks/build.mjs).
  * Кадр определяется полом, видом, цветом костюма (верх = брюки) и тем, надет ли халат.
  */
 export type View = "front" | "back";
-export type SuitColor = "navy" | "blue" | "emerald" | "green" | "lightblue" | "pink";
+export type SuitColor = "navy" | "blue" | "emerald" | "white" | "lightblue" | "pink";
 
 export interface LookFrame {
   key: string;
@@ -22,15 +24,22 @@ export interface LookFrame {
 
 export interface LookTarget { gender: Gender; view: View; suitColor: SuitColor | null; coat: boolean }
 
-/** Вещи, которые есть на фото образов. Остальные: «Скоро». */
-export const PHOTO_SLUGS = new Set(["anorak", "joggers", "halat"]);
+/** Слои аксессуаров (tools/looks/build-extra.mjs): рамки в долях кадра для каждой базы и цвета каждой вещи. */
+export interface AccRect { x: number; y: number; w: number; h: number }
+export interface AccManifest { colors: Record<string, string[]>; frames: Record<string, Record<string, AccRect>> }
+export const ACC = accManifest as AccManifest;
+/** Обзор 360: последовательность кадров на пол + халат + цвет костюма, значение = число кадров. */
+export const SPIN = spinManifest as Record<string, number>;
+
+/** Вещи, которые есть на фото образов (костюм и халат в кадре, аксессуары слоями). Остальные: «Скоро». */
+export const PHOTO_SLUGS = new Set(["anorak", "joggers", "halat", ...Object.keys(ACC.colors)]);
 /** Демо-правило: брюки всегда в цвет верха. */
 export const SUIT_PAIR = ["anorak", "joggers"] as const;
 /** Цвет кадра, если костюм не надет (как в макете). */
 export const FALLBACK_SUIT: SuitColor = "pink";
 
-/** Цвет каталога -> цвет в имени файла (в каталоге тёмно-зелёный = darkgreen). */
-const TO_SUIT: Record<string, SuitColor> = { navy: "navy", blue: "blue", emerald: "emerald", darkgreen: "green", lightblue: "lightblue", pink: "pink" };
+/** Цвет каталога -> цвет в имени файла кадра. */
+const TO_SUIT: Record<string, SuitColor> = { navy: "navy", blue: "blue", emerald: "emerald", white: "white", lightblue: "lightblue", pink: "pink" };
 export const suitColorOf = (catalogColor: string | undefined): SuitColor | null => (catalogColor && TO_SUIT[catalogColor]) || null;
 
 /** Можно ли примерить вещь в текущем режиме. */
@@ -68,7 +77,7 @@ export function syncSuit(look: Look, color: string): Look {
   let out = look;
   for (const slug of SUIT_PAIR) {
     const p = bySlug.get(slug);
-    const w = p && out.slots[p.slot];
+    const w = p && out.slots[lookSlot(p)];
     if (p && w?.slug === slug && w.color !== color && p.colors.includes(color)) out = wear(out, { ...w, color });
   }
   return out;
@@ -81,4 +90,26 @@ export function normalizeForPhotos(look: Look): Look {
   const out: Look = { ...look, slots };
   const lead = out.slots.top?.slug === "anorak" ? out.slots.top.color : out.slots.bottom?.slug === "joggers" ? out.slots.bottom.color : null;
   return lead ? syncSuit(out, lead) : out;
+}
+
+/** Порядок слоёв аксессуаров поверх кадра: сабо, шопер, шнурок, головной убор сверху. */
+const ACC_SLOTS: LookSlot[] = ["feet", "hand", "neck", "head"];
+
+/** Слои аксессуаров для кадра: файл и рамка. Вещи без слоя (или в цвете без слоя) пропускаются. */
+export function accLayers(look: Look, frame: Pick<LookFrame, "gender" | "view" | "coat">): (AccRect & { src: string; slug: string })[] {
+  const base = `${frame.gender}_${frame.view}_${frame.coat ? "coat" : "nocoat"}`;
+  const rects = ACC.frames[base];
+  if (!rects) return [];
+  return ACC_SLOTS.flatMap((slot) => {
+    const w = look.slots[slot];
+    const r = w && rects[w.slug];
+    return w && r && ACC.colors[w.slug]?.includes(w.color) ? [{ ...r, slug: w.slug, src: `/looks/acc/${base}_${w.slug}_${w.color}.webp` }] : [];
+  });
+}
+
+/** Ключ обзора 360 и число кадров (0, если обзора для этого сочетания нет). */
+export function spinOf(look: Look): { key: string; frames: number } {
+  const t = lookTarget(look, "front");
+  const key = `${look.gender}_${t.coat ? "coat" : "nocoat"}_${t.suitColor ?? FALLBACK_SUIT}`;
+  return { key, frames: SPIN[key] ?? 0 };
 }

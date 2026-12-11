@@ -1,7 +1,7 @@
 {
   "base": "http://127.0.0.1:3499",
-  "date": "2026-12-10T18:43:20.228Z",
-  "pass": 60,
+  "date": "2026-12-11T00:59:22.137Z",
+  "pass": 76,
   "fail": 0,
   "results": [
     {
@@ -26,7 +26,7 @@
       "vp": "375",
       "name": "цвет navy: кадр f_front_navy_nocoat, брюки тёмно-синий, без пустых кадров",
       "ok": true,
-      "info": "blank 0/44"
+      "info": "blank 0/45"
     },
     {
       "vp": "375",
@@ -42,9 +42,9 @@
     },
     {
       "vp": "375",
-      "name": "цвет green: кадр f_front_green_nocoat, брюки тёмно-зелёный, без пустых кадров",
+      "name": "цвет white: кадр f_front_white_nocoat, брюки белый, без пустых кадров",
       "ok": true,
-      "info": "blank 0/45"
+      "info": "blank 0/44"
     },
     {
       "vp": "375",
@@ -156,21 +156,69 @@
     },
     {
       "vp": "375",
-      "name": "sabo: кнопка «Скоро» неактивна",
+      "name": "cap: надевается на модель",
       "ok": true,
-      "info": ""
+      "info": "/looks/acc/f_front_nocoat_cap_navy.webp"
     },
     {
       "vp": "375",
-      "name": "cap: кнопка «Скоро» неактивна",
+      "name": "lanyard: надевается на модель",
       "ok": true,
-      "info": ""
+      "info": "/looks/acc/f_front_nocoat_lanyard_black.webp"
+    },
+    {
+      "vp": "375",
+      "name": "shopper: надевается на модель",
+      "ok": true,
+      "info": "/looks/acc/f_front_nocoat_shopper_silver.webp"
+    },
+    {
+      "vp": "375",
+      "name": "sabo: надевается на модель",
+      "ok": true,
+      "info": "/looks/acc/f_front_nocoat_sabo_white.webp"
+    },
+    {
+      "vp": "375",
+      "name": "сабо: цвет из карточки виден на модели",
+      "ok": true,
+      "info": "/looks/acc/f_front_nocoat_sabo_black.webp"
+    },
+    {
+      "vp": "375",
+      "name": "докерка заменяет шапочку",
+      "ok": true,
+      "info": "/looks/acc/f_front_nocoat_dokerka_navy.webp"
     },
     {
       "vp": "375",
       "name": "tshirt: кнопка «Скоро» неактивна",
       "ok": true,
       "info": ""
+    },
+    {
+      "vp": "375",
+      "name": "mug: кнопка «Скоро» неактивна",
+      "ok": true,
+      "info": ""
+    },
+    {
+      "vp": "375",
+      "name": "360: режим включён",
+      "ok": true,
+      "info": "f_nocoat_emerald:0"
+    },
+    {
+      "vp": "375",
+      "name": "360: кадр загружен",
+      "ok": true,
+      "info": ""
+    },
+    {
+      "vp": "375",
+      "name": "360: перетаскивание вращает",
+      "ok": true,
+      "info": "0 -> 7"
     },
     {
       "vp": "375",
@@ -218,13 +266,13 @@
       "vp": "1440",
       "name": "цвет emerald: кадр f_front_emerald_nocoat, брюки изумрудный, без пустых кадров",
       "ok": true,
-      "info": "blank 0/44"
+      "info": "blank 0/43"
     },
     {
       "vp": "1440",
-      "name": "цвет green: кадр f_front_green_nocoat, брюки тёмно-зелёный, без пустых кадров",
+      "name": "цвет white: кадр f_front_white_nocoat, брюки белый, без пустых кадров",
       "ok": true,
-      "info": "blank 0/44"
+      "info": "blank 0/45"
     },
     {
       "vp": "1440",
@@ -336,21 +384,69 @@
     },
     {
       "vp": "1440",
-      "name": "sabo: кнопка «Скоро» неактивна",
+      "name": "cap: надевается на модель",
       "ok": true,
-      "info": ""
+      "info": "/looks/acc/f_front_nocoat_cap_navy.webp"
     },
     {
       "vp": "1440",
-      "name": "cap: кнопка «Скоро» неактивна",
+      "name": "lanyard: надевается на модель",
       "ok": true,
-      "info": ""
+      "info": "/looks/acc/f_front_nocoat_lanyard_black.webp"
+    },
+    {
+      "vp": "1440",
+      "name": "shopper: надевается на модель",
+      "ok": true,
+      "info": "/looks/acc/f_front_nocoat_shopper_silver.webp"
+    },
+    {
+      "vp": "1440",
+      "name": "sabo: надевается на модель",
+      "ok": true,
+      "info": "/looks/acc/f_front_nocoat_sabo_white.webp"
+    },
+    {
+      "vp": "1440",
+      "name": "сабо: цвет из карточки виден на модели",
+      "ok": true,
+      "info": "/looks/acc/f_front_nocoat_sabo_black.webp"
+    },
+    {
+      "vp": "1440",
+      "name": "докерка заменяет шапочку",
+      "ok": true,
+      "info": "/looks/acc/f_front_nocoat_dokerka_navy.webp"
     },
     {
       "vp": "1440",
       "name": "tshirt: кнопка «Скоро» неактивна",
       "ok": true,
       "info": ""
+    },
+    {
+      "vp": "1440",
+      "name": "mug: кнопка «Скоро» неактивна",
+      "ok": true,
+      "info": ""
+    },
+    {
+      "vp": "1440",
+      "name": "360: режим включён",
+      "ok": true,
+      "info": "f_nocoat_emerald:0"
+    },
+    {
+      "vp": "1440",
+      "name": "360: кадр загружен",
+      "ok": true,
+      "info": ""
+    },
+    {
+      "vp": "1440",
+      "name": "360: перетаскивание вращает",
+      "ok": true,
+      "info": "0 -> 7"
     },
     {
       "vp": "1440",

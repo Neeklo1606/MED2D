@@ -7,7 +7,7 @@
  *
  *   node tools/looks/recolor.mjs <base.jpg> <outDir> <prefix> [--masks]
  *   prefix: f_front | m_back | ...; в конце имени: _coat или _nocoat по флагу --coat
- *   -> <outDir>/<prefix>_{navy|blue|emerald|green|lightblue|pink}_{coat|nocoat}.jpg
+ *   -> <outDir>/<prefix>_{navy|blue|emerald|white|lightblue|pink}_{coat|nocoat}.jpg
  */
 import { mkdirSync } from "node:fs";
 import path from "node:path";
@@ -17,8 +17,8 @@ const args = process.argv.slice(2);
 const [src, outDir, prefix] = args.filter((a) => !a.startsWith("--"));
 const coat = args.includes("--coat");
 const debug = args.includes("--masks");
-// HEX как в src/catalog/data.ts (green = darkgreen каталога)
-const COLORS = { navy: "#1F2B5F", blue: "#2738A2", emerald: "#244F56", green: "#28382E", lightblue: "#81A1D2", pink: "#E5B2BB" };
+// HEX как в src/catalog/data.ts
+const COLORS = { navy: "#1F2B5F", blue: "#2738A2", emerald: "#244F56", white: "#F4F4F2", lightblue: "#81A1D2", pink: "#E5B2BB" };
 
 const { data, info } = await sharp(src).removeAlpha().raw().toBuffer({ resolveWithObject: true });
 const { width: W, height: H } = info;
@@ -31,7 +31,8 @@ for (let i = 0; i < N; i++) {
   if (d > 1e-6) h = mx === r ? ((g - b) / d) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4;
   hue[i] = (h * 60 + 360) % 360; sat[i] = mx > 0 ? d / mx : 0; val[i] = mx; lum[i] = 0.2126 * r + 0.7152 * g + 0.0722 * b;
 }
-const isPink = (i) => (hue[i] >= 300 || hue[i] < 8) && sat[i] > 0.07 && val[i] > 0.2;
+// ткань 300-360°, кожа рук и пальцев 0-10°: тёплые оттенки не берём, иначе пальцы перекрашиваются вместе с карманом
+const isPink = (i) => hue[i] >= 300 && sat[i] > 0.07 && val[i] > 0.2;
 const isBlue = (i) => hue[i] >= 180 && hue[i] < 250 && sat[i] > 0.07 && val[i] > 0.15;
 
 function build(test) {
@@ -100,18 +101,25 @@ const aTop = alpha(top, isPink), aBot = alpha(bottom, isBlue);
 function refLum(m) { const v = []; for (let i = 0; i < N; i += 7) if (m[i]) v.push(lum[i]); v.sort((a, b) => a - b); return v[Math.floor(v.length * 0.92)] || 1; }
 const refT = refLum(top), refB = refLum(bottom);
 
+const WHITE_LIFT = Number(process.env.WHITE_LIFT ?? 0.12), WHITE_GAMMA = Number(process.env.WHITE_GAMMA ?? 1);
+const WARM = [1, 0.997, 0.99];
+
 mkdirSync(outDir, { recursive: true });
 const suffix = coat ? "coat" : "nocoat";
 for (const [name, hex] of Object.entries(COLORS)) {
   const c = [1, 3, 5].map((k) => parseInt(hex.slice(k, k + 2), 16));
   const out = Buffer.from(data);
+  // белый: ткань чуть ниже 255 (иначе блики выгорают), складки сжаты к светлому (иначе серая ткань),
+  // тени чуть тёплые, как у хлопка в студийном свете
+  const white = name === "white";
+  const tone = white ? (s) => Math.min(1.035, WHITE_LIFT + (1 - WHITE_LIFT) * Math.pow(s, WHITE_GAMMA)) : (s) => Math.min(1.08, s);
   for (let i = 0; i < N; i++) {
     const at = aTop[i], ab = aBot[i];
     if (!at && !ab) continue;
     const a = Math.max(at, ab), ref = at >= ab ? refT : refB;
-    const sh = Math.min(1.08, lum[i] / ref);
+    const sh = tone(lum[i] / ref);
     for (let k = 0; k < 3; k++) {
-      const v = Math.min(255, c[k] * sh);
+      const v = Math.min(255, c[k] * sh * (white ? WARM[k] : 1));
       out[i * 3 + k] = Math.round(data[i * 3 + k] * (1 - a) + v * a);
     }
   }

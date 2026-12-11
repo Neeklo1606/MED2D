@@ -14,7 +14,7 @@ const base = (args.find((a) => !a.startsWith("--")) ?? "http://localhost:3400").
 const out = path.resolve(args.find((a) => a.startsWith("--out="))?.slice(6) ?? "artifacts/looks-demo");
 mkdirSync(out, { recursive: true });
 
-const COLORS = [["navy", "тёмно-синий"], ["blue", "синий"], ["emerald", "изумрудный"], ["green", "тёмно-зелёный"], ["lightblue", "голубой"], ["pink", "розовый"]];
+const COLORS = [["navy", "тёмно-синий"], ["blue", "синий"], ["emerald", "изумрудный"], ["white", "белый"], ["lightblue", "голубой"], ["pink", "розовый"]];
 const VPS = [
   { label: "375", opts: { viewport: { width: 375, height: 812 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true } },
   { label: "1440", opts: { viewport: { width: 1440, height: 900 }, deviceScaleFactor: 2 } },
@@ -47,7 +47,7 @@ for (const vp of VPS) {
   const frame = () => stage.getAttribute("data-frame");
   const exact = async () => (await stage.getAttribute("data-exact")) === "1";
   const zoom = async () => Number(await stage.getAttribute("data-zoom"));
-  const shown = () => stage.evaluate((el) => [...el.querySelectorAll("img")].filter((i) => i.style.opacity === "1" && i.complete).map((i) => i.getAttribute("src")));
+  const shown = () => stage.evaluate((el) => [...el.querySelectorAll("img")].filter((i) => !i.dataset.accLayer && (i.style.opacity === "1" || i.parentElement?.style.opacity === "1") && i.complete).map((i) => i.getAttribute("src")));
   const card = (slug) => page.locator(`article[data-card="${slug}"]:visible`);
   const banner = page.locator("[data-look-soon]:visible");
   const cookieBtn = page.getByRole("button", { name: /Принять|Понятно|Хорошо/ });
@@ -195,17 +195,58 @@ for (const vp of VPS) {
   else await page.mouse.dblclick(cx, cy);
   await waitFor(async () => (await zoom()) === 1);
 
-  // 6. вещи без фото: «Скоро», неактивна
-  for (const slug of ["sabo", "cap", "tshirt"]) {
+  // 6. аксессуары надеваются слоями, цвет в карточке меняет слой; футболка и кружка: «Скоро»
+  const accSrc = (slug) => stage.evaluate((el, s) => [...el.querySelectorAll(`img[data-acc-layer="${s}"]`)].filter((i) => i.parentElement?.style.opacity === "1" && i.complete && i.naturalWidth > 0).map((i) => i.getAttribute("src")).at(-1) ?? null, slug);
+  for (const slug of ["cap", "lanyard", "shopper", "sabo"]) {
+    const c = card(slug);
+    await c.scrollIntoViewIfNeeded();
+    const tryBtn = c.getByRole("button", { name: "Примерить" });
+    if (await tryBtn.count()) await tryBtn.click();
+    const src = await waitFor(() => accSrc(slug));
+    check(vp.label, `${slug}: надевается на модель`, src && src.startsWith("/looks/acc/f_"), String(src));
+  }
+  {
+    const c = card("sabo");
+    await c.getByRole("radio", { name: "чёрный" }).click();
+    const src = await waitFor(async () => { const v = await accSrc("sabo"); return v?.endsWith("_sabo_black.webp") ? v : null; });
+    check(vp.label, "сабо: цвет из карточки виден на модели", !!src, String(src));
+    await card("dokerka").getByRole("radio", { name: "тёмно-синий" }).click();
+    const dok = await waitFor(async () => { const v = await accSrc("dokerka"); return v?.endsWith("_dokerka_navy.webp") ? v : null; });
+    const capGone = await waitFor(async () => !(await accSrc("cap")));
+    check(vp.label, "докерка заменяет шапочку", !!dok && capGone, String(dok));
+  }
+  await sleep(300);
+  await shot("08-accessories");
+  for (const slug of ["tshirt", "mug"]) {
     const btn = card(slug).locator("button[data-soon]");
     check(vp.label, `${slug}: кнопка «Скоро» неактивна`, (await btn.count()) === 1 && (await btn.isDisabled()) && (await btn.innerText()).trim() === "Скоро");
   }
+  // 7. обзор 360: кнопка, все кадры, вращение перетаскиванием и стрелками
+  await page.locator("button[data-view='360']:visible").click();
+  const spinAttr = () => stage.getAttribute("data-spin");
+  const sp0 = await waitFor(spinAttr);
+  check(vp.label, "360: режим включён", !!sp0 && sp0.startsWith("f_nocoat_"), String(sp0));
+  const loaded = await waitFor(() => stage.evaluate((el) => { const i = el.querySelector("img[data-spin-frame]"); return i && i.complete && i.naturalWidth > 0; }), 8000);
+  check(vp.label, "360: кадр загружен", !!loaded);
+  await sleep(2200); // автоповорот
+  const box360 = await stage.boundingBox();
+  const spinBefore = (await spinAttr()).split(":")[1];
+  await page.mouse.move(box360.x + box360.width / 2, box360.y + box360.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(box360.x + box360.width / 2 - box360.width * 0.3, box360.y + box360.height / 2, { steps: 8 });
+  await page.mouse.up();
+  const spinAfter = (await spinAttr()).split(":")[1];
+  check(vp.label, "360: перетаскивание вращает", spinBefore !== spinAfter, `${spinBefore} -> ${spinAfter}`);
+  await shot("09-360");
+  await page.locator("button[data-view='front']:visible").click();
+  await sleep(300);
+
   // предзагрузка кадров пола
   const preloaded = await page.evaluate(() => performance.getEntriesByType("resource").filter((r) => r.name.includes("/looks/f_")).length);
   check(vp.label, "кадры Ж предзагружены", preloaded >= 12, `${preloaded} файлов`);
   await page.getByRole("button", { name: "Вид спереди" }).locator("visible=true").click().catch(() => {});
   await sleep(300);
-  await shot("09-final");
+  await shot("10-final");
 
   check(vp.label, "нет ошибок в консоли", errors.length === 0, errors.slice(0, 3).join(" | "));
   await ctx.close();
