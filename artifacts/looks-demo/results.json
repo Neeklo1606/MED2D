@@ -1,7 +1,7 @@
 {
-  "base": "http://127.0.0.1:3499",
-  "date": "2026-12-11T01:54:26.969Z",
-  "pass": 76,
+  "base": "http://127.0.0.1:3511",
+  "date": "2026-12-11T05:54:17.021Z",
+  "pass": 80,
   "fail": 0,
   "results": [
     {
@@ -32,7 +32,7 @@
       "vp": "375",
       "name": "цвет blue: кадр f_front_blue_nocoat, брюки синий, без пустых кадров",
       "ok": true,
-      "info": "blank 0/44"
+      "info": "blank 0/45"
     },
     {
       "vp": "375",
@@ -44,7 +44,7 @@
       "vp": "375",
       "name": "цвет white: кадр f_front_white_nocoat, брюки белый, без пустых кадров",
       "ok": true,
-      "info": "blank 0/44"
+      "info": "blank 0/45"
     },
     {
       "vp": "375",
@@ -56,7 +56,7 @@
       "vp": "375",
       "name": "цвет pink: кадр f_front_pink_nocoat, брюки розовый, без пустых кадров",
       "ok": true,
-      "info": "blank 0/45"
+      "info": "blank 0/43"
     },
     {
       "vp": "375",
@@ -192,15 +192,27 @@
     },
     {
       "vp": "375",
-      "name": "tshirt: кнопка «Скоро» неактивна",
+      "name": "mug: кнопка «Скоро» неактивна",
       "ok": true,
       "info": ""
     },
     {
       "vp": "375",
-      "name": "mug: кнопка «Скоро» неактивна",
+      "name": "футболка надевается",
       "ok": true,
-      "info": ""
+      "info": "f_front_emerald_nocoat_tee-white"
+    },
+    {
+      "vp": "375",
+      "name": "футболка: цвет меняется на модели",
+      "ok": true,
+      "info": "f_front_emerald_nocoat_tee-grey"
+    },
+    {
+      "vp": "375",
+      "name": "медицинский верх заменяет футболку",
+      "ok": true,
+      "info": "f_front_emerald_nocoat"
     },
     {
       "vp": "375",
@@ -218,13 +230,13 @@
       "vp": "375",
       "name": "360: перетаскивание вращает",
       "ok": true,
-      "info": "0 -> 16"
+      "info": "0 -> 10"
     },
     {
       "vp": "375",
       "name": "кадры Ж предзагружены",
       "ok": true,
-      "info": "25 файлов"
+      "info": "37 файлов"
     },
     {
       "vp": "375",
@@ -254,37 +266,37 @@
       "vp": "1440",
       "name": "цвет navy: кадр f_front_navy_nocoat, брюки тёмно-синий, без пустых кадров",
       "ok": true,
-      "info": "blank 0/43"
+      "info": "blank 0/38"
     },
     {
       "vp": "1440",
       "name": "цвет blue: кадр f_front_blue_nocoat, брюки синий, без пустых кадров",
       "ok": true,
-      "info": "blank 0/44"
+      "info": "blank 0/35"
     },
     {
       "vp": "1440",
       "name": "цвет emerald: кадр f_front_emerald_nocoat, брюки изумрудный, без пустых кадров",
       "ok": true,
-      "info": "blank 0/43"
+      "info": "blank 0/42"
     },
     {
       "vp": "1440",
       "name": "цвет white: кадр f_front_white_nocoat, брюки белый, без пустых кадров",
       "ok": true,
-      "info": "blank 0/44"
+      "info": "blank 0/41"
     },
     {
       "vp": "1440",
       "name": "цвет lightblue: кадр f_front_lightblue_nocoat, брюки голубой, без пустых кадров",
       "ok": true,
-      "info": "blank 0/44"
+      "info": "blank 0/43"
     },
     {
       "vp": "1440",
       "name": "цвет pink: кадр f_front_pink_nocoat, брюки розовый, без пустых кадров",
       "ok": true,
-      "info": "blank 0/44"
+      "info": "blank 0/38"
     },
     {
       "vp": "1440",
@@ -420,15 +432,27 @@
     },
     {
       "vp": "1440",
-      "name": "tshirt: кнопка «Скоро» неактивна",
+      "name": "mug: кнопка «Скоро» неактивна",
       "ok": true,
       "info": ""
     },
     {
       "vp": "1440",
-      "name": "mug: кнопка «Скоро» неактивна",
+      "name": "футболка надевается",
       "ok": true,
-      "info": ""
+      "info": "f_front_emerald_nocoat_tee-white"
+    },
+    {
+      "vp": "1440",
+      "name": "футболка: цвет меняется на модели",
+      "ok": true,
+      "info": "f_front_emerald_nocoat_tee-grey"
+    },
+    {
+      "vp": "1440",
+      "name": "медицинский верх заменяет футболку",
+      "ok": true,
+      "info": "f_front_emerald_nocoat"
     },
     {
       "vp": "1440",
@@ -446,13 +470,13 @@
       "vp": "1440",
       "name": "360: перетаскивание вращает",
       "ok": true,
-      "info": "0 -> 20"
+      "info": "0 -> 12"
     },
     {
       "vp": "1440",
       "name": "кадры Ж предзагружены",
       "ok": true,
-      "info": "25 файлов"
+      "info": "37 файлов"
     },
     {
       "vp": "1440",

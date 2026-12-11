@@ -2,6 +2,7 @@ import { bySlug, type Gender, type Product } from "@/catalog/data";
 import { CONFIGURATOR_3D } from "./flags";
 import accManifest from "../../public/looks/acc.json";
 import spinManifest from "../../public/looks/spin.json";
+import frameManifest from "../../public/looks/manifest.json";
 import { lookSlot, wear, type Look, type LookSlot } from "./look";
 
 /**
@@ -17,12 +18,14 @@ export interface LookFrame {
   view: View;
   suitColor: SuitColor;
   coat: boolean;
+  /** Цвет футболки, если на кадре футболка вместо медицинского верха (suitColor тогда = цвет брюк). */
+  tee?: string | null;
   src: string;
   srcMobile: string;
   lqip: string;
 }
 
-export interface LookTarget { gender: Gender; view: View; suitColor: SuitColor | null; coat: boolean }
+export interface LookTarget { gender: Gender; view: View; suitColor: SuitColor | null; coat: boolean; tee: string | null }
 
 /** Слои аксессуаров (tools/looks/build-extra.mjs): рамки в долях кадра для каждой базы и цвета каждой вещи. */
 export interface AccRect { x: number; y: number; w: number; h: number }
@@ -31,8 +34,11 @@ export const ACC = accManifest as AccManifest;
 /** Обзор 360: последовательность кадров на пол + халат + цвет костюма, значение = число кадров. */
 export const SPIN = spinManifest as Record<string, number>;
 
+/** Цвета футболки, для которых есть кадры (tools/looks/tee.mjs). */
+export const TEE_COLORS = new Set((frameManifest as LookFrame[]).flatMap((f) => (f.tee ? [f.tee] : [])));
+
 /** Вещи, которые есть на фото образов (костюм и халат в кадре, аксессуары слоями). Остальные: «Скоро». */
-export const PHOTO_SLUGS = new Set(["anorak", "joggers", "halat", ...Object.keys(ACC.colors)]);
+export const PHOTO_SLUGS = new Set(["anorak", "joggers", "halat", ...(TEE_COLORS.size ? ["tshirt"] : []), ...Object.keys(ACC.colors)]);
 /** Демо-правило: брюки всегда в цвет верха. */
 export const SUIT_PAIR = ["anorak", "joggers"] as const;
 /** Цвет кадра, если костюм не надет (как в макете). */
@@ -48,12 +54,19 @@ export function canTryOn(p: Product | undefined): boolean {
   return CONFIGURATOR_3D ? p.model !== null : PHOTO_SLUGS.has(p.slug);
 }
 
-export const frameKey = (t: { gender: Gender; view: View; suitColor: SuitColor; coat: boolean }) =>
-  `${t.gender}_${t.view}_${t.suitColor}_${t.coat ? "coat" : "nocoat"}`;
+export const frameKey = (t: { gender: Gender; view: View; suitColor: SuitColor; coat: boolean; tee?: string | null }) =>
+  `${t.gender}_${t.view}_${t.suitColor}_${t.coat ? "coat" : "nocoat"}${t.tee ? `_tee-${t.tee}` : ""}`;
 
 export function lookTarget(look: Look, view: View): LookTarget {
-  const suit = look.slots.top?.slug === "anorak" ? look.slots.top : look.slots.bottom?.slug === "joggers" ? look.slots.bottom : undefined;
-  return { gender: look.gender, view, suitColor: suitColorOf(suit?.color), coat: look.slots.coat?.slug === "halat" };
+  const top = look.slots.top, bottom = look.slots.bottom;
+  const coat = look.slots.coat?.slug === "halat";
+  // футболка: на кадре футболка, брюки своего цвета (если не надеты, как у кадра без костюма)
+  if (top?.slug === "tshirt") {
+    const pants = bottom?.slug === "joggers" ? suitColorOf(bottom.color) : null;
+    return { gender: look.gender, view, suitColor: pants, coat, tee: top.color };
+  }
+  const suit = top?.slug === "anorak" ? top : bottom?.slug === "joggers" ? bottom : undefined;
+  return { gender: look.gender, view, suitColor: suitColorOf(suit?.color), coat, tee: null };
 }
 
 /**
@@ -64,12 +77,15 @@ export function lookTarget(look: Look, view: View): LookTarget {
 export function pickFrame(frames: LookFrame[], t: LookTarget): { frame: LookFrame | null; exact: boolean } {
   if (!frames.length) return { frame: null, exact: false };
   const color = t.suitColor ?? FALLBACK_SUIT;
+  // верх (футболка или медицинский) важнее цвета брюк, цвет важнее халата
   const score = (f: LookFrame) =>
-    (f.gender === t.gender ? 1000 : 0) + (f.view === t.view ? 100 : 0) + (f.suitColor === color ? 10 : 0) + (f.coat === t.coat ? 1 : 0);
+    (f.gender === t.gender ? 10000 : 0) + (f.view === t.view ? 1000 : 0) + ((f.tee ?? null) === t.tee ? 100 : 0) +
+    (f.suitColor === color ? 10 : 0) + (f.coat === t.coat ? 1 : 0);
   let best = frames[0];
   for (const f of frames) if (score(f) > score(best)) best = f;
-  // без надетого костюма кадр всегда приблизительный
-  return { frame: best, exact: t.suitColor !== null && score(best) === 1111 };
+  // без надетого костюма кадр приблизительный; футболка без брюк точная (брюки на кадре по умолчанию)
+  const full = score(best) === 11111 || (t.tee !== null && t.suitColor === null && score(best) >= 11100);
+  return { frame: best, exact: (t.suitColor !== null || t.tee !== null) && full };
 }
 
 /** Брюки в цвет верха: при смене цвета одной вещи меняется и другая (и надетая тоже). */
@@ -110,6 +126,8 @@ export function accLayers(look: Look, frame: Pick<LookFrame, "gender" | "view" |
 /** Ключ обзора 360 и число кадров (0, если обзора для этого сочетания нет). */
 export function spinOf(look: Look): { key: string; frames: number } {
   const t = lookTarget(look, "front");
+  // 360 с футболкой пока не снят
+  if (t.tee) return { key: `${look.gender}_tee-${t.tee}`, frames: SPIN[`${look.gender}_tee-${t.tee}`] ?? 0 };
   const key = `${look.gender}_${t.coat ? "coat" : "nocoat"}_${t.suitColor ?? FALLBACK_SUIT}`;
   return { key, frames: SPIN[key] ?? 0 };
 }

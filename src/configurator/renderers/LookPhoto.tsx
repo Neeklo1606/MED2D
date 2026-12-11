@@ -36,11 +36,13 @@ function decode(url: string): Promise<void> {
 }
 
 /** Предзагрузка всех кадров пола после первого экрана, в простое браузера, по очереди. */
-const warmed = new Set<Gender>();
-function preloadGender(g: Gender) {
-  if (warmed.has(g)) return;
-  warmed.add(g);
-  const urls = FRAMES.filter((f) => f.gender === g).map(urlOf);
+const warmed = new Set<string>();
+function preloadGender(g: Gender, tee: string | null) {
+  const id = `${g}:${tee ?? ""}`;
+  if (warmed.has(id)) return;
+  warmed.add(id);
+  // кадры с футболкой грузим только для выбранного цвета футболки: иначе слишком много лишнего
+  const urls = FRAMES.filter((f) => f.gender === g && (f.tee ?? null) === tee).map(urlOf);
   const idle = (cb: () => void) => ("requestIdleCallback" in window ? window.requestIdleCallback(cb, { timeout: 1500 }) : setTimeout(cb, 300));
   const next = () => {
     const u = urls.shift();
@@ -107,7 +109,7 @@ const LookPhoto = forwardRef<LookRendererHandle, LookPhotoProps>(function LookPh
     return () => { alive = false; };
   }, [url, sig]);
   // предзагрузка остальных кадров этого пола: после того как первый кадр на экране
-  useEffect(() => { if (ready) preloadGender(look.gender); }, [ready, look.gender]);
+  useEffect(() => { if (ready) preloadGender(look.gender, target.tee); }, [ready, look.gender, target.tee]);
 
   /* ---------- обзор 360 ---------- */
   const spin = spinOf(look);
@@ -302,7 +304,13 @@ const LookPhoto = forwardRef<LookRendererHandle, LookPhotoProps>(function LookPh
           {t("catalog.looks.spinHint")}
         </p>
       ))}
-      {!spinMode && !exact && frame && target.suitColor !== null && (
+      {spinMode && !spinOn && (
+        <p role="status" data-spin-soon
+          className="pointer-events-none absolute inset-x-0 bottom-[42px] mx-auto w-fit max-w-[calc(100%-24px)] rounded-full bg-surface/92 px-3 py-1.5 text-center text-[11.5px] leading-tight text-muted shadow-[0_1px_3px_rgb(0_0_0/0.08)] lg:bottom-auto lg:top-[66px]">
+          {t("catalog.looks.spinSoon")}
+        </p>
+      )}
+      {!spinMode && !exact && frame && (target.suitColor !== null || target.tee !== null) && (
         <p role="status" data-look-soon
           className="pointer-events-none absolute inset-x-0 bottom-[42px] mx-auto w-fit max-w-[calc(100%-24px)] rounded-full bg-surface/92 px-3 py-1.5 text-center text-[11.5px] leading-tight text-muted shadow-[0_1px_3px_rgb(0_0_0/0.08)] lg:bottom-auto lg:top-[66px]">
           {t("catalog.looks.soon")}

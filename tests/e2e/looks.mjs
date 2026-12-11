@@ -195,7 +195,7 @@ for (const vp of VPS) {
   else await page.mouse.dblclick(cx, cy);
   await waitFor(async () => (await zoom()) === 1);
 
-  // 6. аксессуары надеваются слоями, цвет в карточке меняет слой; футболка и кружка: «Скоро»
+  // 6. аксессуары надеваются слоями, цвет в карточке меняет слой; кружка: «Скоро»
   const accSrc = (slug) => stage.evaluate((el, s) => [...el.querySelectorAll(`img[data-acc-layer="${s}"]`)].filter((i) => i.parentElement?.style.opacity === "1" && i.complete && i.naturalWidth > 0).map((i) => i.getAttribute("src")).at(-1) ?? null, slug);
   for (const slug of ["cap", "lanyard", "shopper", "sabo"]) {
     const c = card(slug);
@@ -217,9 +217,27 @@ for (const vp of VPS) {
   }
   await sleep(300);
   await shot("08-accessories");
-  for (const slug of ["tshirt", "mug"]) {
-    const btn = card(slug).locator("button[data-soon]");
-    check(vp.label, `${slug}: кнопка «Скоро» неактивна`, (await btn.count()) === 1 && (await btn.isDisabled()) && (await btn.innerText()).trim() === "Скоро");
+  {
+    const btn = card("mug").locator("button[data-soon]");
+    check(vp.label, "mug: кнопка «Скоро» неактивна", (await btn.count()) === 1 && (await btn.isDisabled()) && (await btn.innerText()).trim() === "Скоро");
+  }
+  // 6б. футболка: кадр с футболкой, смена цвета футболки, брюки своего цвета; потом обратно медицинский верх
+  {
+    const c = card("tshirt");
+    await c.scrollIntoViewIfNeeded();
+    await c.getByRole("button", { name: "Примерить" }).click();
+    const k1 = await waitFor(async () => { const v = await frame(); return v?.includes("_tee-") ? v : null; });
+    check(vp.label, "футболка надевается", !!k1 && (await stage.getAttribute("data-exact")) === "1", String(k1));
+    await c.getByRole("radio", { name: "серый" }).click();
+    const k2 = await waitFor(async () => { const v = await frame(); return v?.endsWith("_tee-grey") ? v : null; });
+    check(vp.label, "футболка: цвет меняется на модели", !!k2, String(k2));
+    await sleep(300);
+    await shot("08b-tshirt");
+    const a = card("anorak");
+    await a.scrollIntoViewIfNeeded();
+    await a.getByRole("button", { name: "Примерить" }).click();
+    const k3 = await waitFor(async () => { const v = await frame(); return v && !v.includes("_tee-") ? v : null; });
+    check(vp.label, "медицинский верх заменяет футболку", !!k3, String(k3));
   }
   // 7. обзор 360: кнопка, все кадры, вращение перетаскиванием и стрелками
   await page.locator("button[data-view='360']:visible").click();

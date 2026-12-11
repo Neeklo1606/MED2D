@@ -16,7 +16,7 @@ const suit = (color: string, extra: Look["slots"] = {}): Look => ({
 describe("looks", () => {
   it("ключ кадра по схеме имени файла; белый костюм = white, снятый тёмно-зелёный кадра не имеет", () => {
     const t = lookTarget(suit("white", { coat: { slug: "halat", color: "white", size: null } }), "back");
-    expect(t).toEqual({ gender: "f", view: "back", suitColor: "white", coat: true });
+    expect(t).toEqual({ gender: "f", view: "back", suitColor: "white", coat: true, tee: null });
     expect(frameKey({ ...t, suitColor: "white" })).toBe("f_back_white_coat");
     expect(lookTarget(suit("darkgreen"), "back").suitColor).toBeNull();
   });
@@ -61,7 +61,7 @@ describe("looks", () => {
     expect(canTryOn(bySlug.get("anorak"))).toBe(true);
     expect(canTryOn(bySlug.get("halat"))).toBe(true);
     for (const slug of ["sabo", "cap", "dokerka", "lanyard", "shopper"]) expect(canTryOn(bySlug.get(slug))).toBe(true);
-    expect(canTryOn(bySlug.get("tshirt"))).toBe(false);
+    expect(canTryOn(bySlug.get("tshirt"))).toBe(true);
     expect(canTryOn(bySlug.get("mug"))).toBe(false);
   });
 
@@ -101,6 +101,27 @@ describe("looks", () => {
     const keys = new Set(m.map((f) => f.key));
     for (const g of ["f", "m"]) for (const v of ["front", "back"]) for (const c of ["navy", "blue", "emerald", "white", "lightblue", "pink"]) for (const o of ["coat", "nocoat"])
       expect(keys.has(`${g}_${v}_${c}_${o}`), `${g}_${v}_${c}_${o}`).toBe(true);
-    expect(m.length).toBe(48);
+    expect(m.filter((f) => !f.tee).length).toBe(48);
+  });
+
+  it("футболка: кадр с футболкой нужного цвета, брюки своего цвета, нет кадра: ближайший с плашкой", () => {
+    const tee = (color: string, pants?: string, view: "front" | "back" = "front", gender: "f" | "m" = "f"): Look => ({
+      gender, slots: { top: { slug: "tshirt", color, size: null }, ...(pants ? { bottom: { slug: "joggers", color: pants, size: null } } : {}) },
+    });
+    const m = manifest as LookFrame[];
+    const t = lookTarget(tee("grey", "navy"), "front");
+    expect(t).toEqual({ gender: "f", view: "front", suitColor: "navy", coat: false, tee: "grey" });
+    expect(pickFrame(m, t)).toEqual({ frame: m.find((f) => f.key === "f_front_navy_nocoat_tee-grey"), exact: true });
+    // без брюк: кадр с футболкой, точный
+    const noPants = pickFrame(m, lookTarget(tee("blue"), "front"));
+    expect(noPants.frame?.tee).toBe("blue");
+    expect(noPants.exact).toBe(true);
+    // футболка с брюками не синхронизирует цвета
+    expect(syncSuit(tee("white", "pink"), "navy").slots.top?.color).toBe("white");
+    // 360 с футболкой пока нет
+    expect(spinOf(tee("white", "navy")).frames).toBe(0);
+    // для каждого цвета брюк и футболки есть кадр спереди у Ж
+    for (const c of ["white", "grey", "blue"]) for (const p of ["navy", "blue", "emerald", "white", "lightblue", "pink"])
+      expect(m.some((f) => f.key === `f_front_${p}_nocoat_tee-${c}`), `${c}/${p}`).toBe(true);
   });
 });
