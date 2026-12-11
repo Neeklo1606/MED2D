@@ -21,6 +21,11 @@ const log = opt("log");
 const out = path.resolve(opt("out", "artifacts/admin"));
 const PRODUCT = opt("product", "joggers");
 const FIELD = "product.buy.add";
+// тест меняет цены, тексты и настройки и возвращает их только в конце: против живого сайта только явно
+if (!/^https?:\/\/(127\.0\.0\.1|localhost)(:|\/|$)/.test(base) && !args.includes("--allow-remote")) {
+  console.error(`admin.mjs меняет данные сайта; для ${base} добавьте --allow-remote`);
+  process.exit(2);
+}
 mkdirSync(out, { recursive: true });
 
 const VPS = [

@@ -31,3 +31,88 @@ PASS [375] витрина: кнопка «Беру 375»
 PASS [375] сводка: новые заказы, заявки, сумма за 7 дней
 PASS [375] сводка: товары без цены (термокружка)
 PASS [375] сводка: без горизонтальной прокрутки (scrollWidth 375)
+PASS [375] leads: без горизонтальной прокрутки (scrollWidth 375)
+PASS [375] settings: без горизонтальной прокрутки (scrollWidth 375)
+PASS [375] audit: без горизонтальной прокрутки (scrollWidth 375)
+PASS [375] catalog/colors: без горизонтальной прокрутки (scrollWidth 375)
+PASS [375] журнал: смена статуса, цены и текста
+PASS [375] текст сброшен к значению по умолчанию
+PASS [375] цена возвращена (3000)
+PASS [375] нет ошибок в консоли
+PASS [1440] заказ для проверки создан (MF-00012)
+PASS [1440] /admin ведёт на вход (https://med.neeklo.ru/admin/login)
+PASS [1440] код получен (плашка или лог) (есть)
+PASS [1440] неверный код отклонён
+PASS [1440] вход: cookie httpOnly
+PASS [1440] поиск по номеру находит заказ
+PASS [1440] заказы: без горизонтальной прокрутки (scrollWidth 1440)
+PASS [1440] статус сменён на «Отправлен»
+PASS [1440] история: статус и автор
+PASS [1440] письмо покупателю о статусе в очереди (блок «Уведомления»)
+PASS [1440] уведомления о новом заказе: Telegram, менеджеру, покупателю (1,1,1)
+PASS [1440] кабинет покупателя: статус «Отправлен»
+PASS [1440] кабинет: способ получения «Самовывоз»
+PASS [1440] статусы: новый, в работе, связались, подтверждён, отправлен, выполнен, отменён (new,in_progress,contacted,confirmed,paid,shipped,completed,cancelled,refunded)
+PASS [1440] заказ: без горизонтальной прокрутки (scrollWidth 1440)
+PASS [1440] каталог: без горизонтальной прокрутки (scrollWidth 1440)
+PASS [1440] цена товара сохранена
+PASS [1440] товар: без горизонтальной прокрутки (scrollWidth 1440)
+PASS [1440] витрина: цена 3 240 ₽ на /product/joggers
+PASS [1440] фото загружено
+PASS [1440] фото отдаётся как WebP (200 image/webp)
+PASS [1440] витрина: фото в галерее товара
+PASS [1440] фото удалено
+PASS [1440] предпросмотр текста
+PASS [1440] текст сохранён
+PASS [1440] тексты: без горизонтальной прокрутки (scrollWidth 1440)
+PASS [1440] витрина: кнопка «Беру 1440»
+PASS [1440] термокружка скрыта
+PASS [1440] витрина: скрытый товар не открывается и не виден в каталоге
+PASS [1440] термокружка снова на сайте
+node:internal/modules/run_main:123
+    triggerUncaughtException(
+    ^
+
+locator.fill: Timeout 30000ms exceeded.
+Call log:
+[2m  - waiting for locator('[data-variant="MF-JOGGERS-NAVY-S-M"]').locator('input[name="stock"]')[22m
+[2m    - locator resolved to <input min="0" value="0" name="stock" type="number" class="block w-full min-h-11 rounded-[var(--radius-sm)] border border-line bg-surface px-3 py-2 text-[15px] text-ink outline-none transition-colors focus:border-accent min-h-10 text-sm"/>[22m
+[2m    - fill("1")[22m
+[2m  - attempting fill action[22m
+[2m    2 × waiting for element to be visible, enabled and editable[22m
+[2m      - element is not visible[22m
+[2m    - retrying fill action[22m
+[2m    - waiting 20ms[22m
+[2m    2 × waiting for element to be visible, enabled and editable[22m
+[2m      - element is not visible[22m
+[2m    - retrying fill action[22m
+[2m      - waiting 100ms[22m
+[2m    59 × waiting for element to be visible, enabled and editable[22m
+[2m       - element is not visible[22m
+[2m     - retrying fill action[22m
+[2m       - waiting 500ms[22m
+
+    at /home/user/MED2D/tests/e2e/admin.mjs:272:47 {
+  log: [
+    `  - waiting for locator('[data-variant="MF-JOGGERS-NAVY-S-M"]').locator('input[name="stock"]')`,
+    '    - locator resolved to <input min="0" value="0" name="stock" type="number" class="block w-full min-h-11 rounded-[var(--radius-sm)] border border-line bg-surface px-3 py-2 text-[15px] text-ink outline-none transition-colors focus:border-accent min-h-10 text-sm"/>',
+    '    - fill("1")',
+    '  - attempting fill action',
+    '    2 × waiting for element to be visible, enabled and editable',
+    '      - element is not visible',
+    '    - retrying fill action',
+    '    - waiting 20ms',
+    '    2 × waiting for element to be visible, enabled and editable',
+    '      - element is not visible',
+    '    - retrying fill action',
+    '      - waiting 100ms',
+    '    59 × waiting for element to be visible, enabled and editable',
+    '       - element is not visible',
+    '     - retrying fill action',
+    '       - waiting 500ms'
+  ],
+  name: 'TimeoutError'
+}
+
+Node.js v22.23.5
+exit 1

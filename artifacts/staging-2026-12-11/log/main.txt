@@ -41,3 +41,492 @@ database: ok
 [PASS] 375   resilience / failed look photo download keeps /catalog usable (3639 ms)
 [PASS] 375   pages / home opens, cookie banner accepted, nav links collected (1621 ms)
 [PASS] 375   pages / home: no console errors (15002 ms)
+[FAIL] 375   pages / no analytics script before consent (Metrika) (7536 ms)  -> Yandex Metrika is injected into the HTML before cookie consent (https://mc.yandex.ru/metrika/tag.js); CSP blocks it -> console error on every page
+[PASS] 375   pages / /about 200, no console errors (1346 ms)
+[PASS] 375   pages / /account 200, no console errors (2044 ms)
+[PASS] 375   pages / /buyers 200, no console errors (1290 ms)
+[PASS] 375   pages / /cart 200, no console errors (1295 ms)
+[PASS] 375   pages / /catalog 200, no console errors (49782 ms)
+[PASS] 375   pages / /contacts 200, no console errors (1366 ms)
+[PASS] 375   pages / /faq 200, no console errors (1341 ms)
+[PASS] 375   pages / /legal/consent 200, no console errors (1318 ms)
+[PASS] 375   pages / /legal/cookies 200, no console errors (2070 ms)
+[PASS] 375   pages / /legal/delivery 200, no console errors (1370 ms)
+[PASS] 375   pages / /legal/offer 200, no console errors (1239 ms)
+[PASS] 375   pages / /legal/privacy 200, no console errors (1249 ms)
+[PASS] 375   pages / /legal/requisites 200, no console errors (1777 ms)
+[PASS] 375   pages / /legal/returns 200, no console errors (1688 ms)
+[PASS] 375   pages / /team-order 200, no console errors (1436 ms)
+[FAIL] 375   pages / /product/anorak (5377 ms)  -> locator.waitFor: Timeout 5000ms exceeded. Call log: - waiting for getByRole('button', { name: 'В корзину', exact: true }).first() to be visible
+[FAIL] 375   pages / /product/tshirt (5401 ms)  -> locator.waitFor: Timeout 5000ms exceeded. Call log: - waiting for getByRole('button', { name: 'В корзину', exact: true }).first() to be visible
+[FAIL] 375   pages / /product/joggers (5428 ms)  -> locator.waitFor: Timeout 5000ms exceeded. Call log: - waiting for getByRole('button', { name: 'В корзину', exact: true }).first() to be visible
+[FAIL] 375   pages / /product/halat (5375 ms)  -> locator.waitFor: Timeout 5000ms exceeded. Call log: - waiting for getByRole('button', { name: 'В корзину', exact: true }).first() to be visible
+[FAIL] 375   pages / /product/cap (5364 ms)  -> locator.waitFor: Timeout 5000ms exceeded. Call log: - waiting for getByRole('button', { name: 'В корзину', exact: true }).first() to be visible
+[FAIL] 375   pages / /product/dokerka (5386 ms)  -> locator.waitFor: Timeout 5000ms exceeded. Call log: - waiting for getByRole('button', { name: 'В корзину', exact: true }).first() to be visible
+[FAIL] 375   pages / /product/sabo (5801 ms)  -> locator.waitFor: Timeout 5000ms exceeded. Call log: - waiting for getByRole('button', { name: 'В корзину', exact: true }).first() to be visible
+[FAIL] 375   pages / /product/lanyard (5405 ms)  -> locator.waitFor: Timeout 5000ms exceeded. Call log: - waiting for getByRole('button', { name: 'В корзину', exact: true }).first() to be visible
+[FAIL] 375   pages / /product/shopper (5491 ms)  -> locator.waitFor: Timeout 5000ms exceeded. Call log: - waiting for getByRole('button', { name: 'В корзину', exact: true }).first() to be visible
+[FAIL] 375   pages / /product/mug (5817 ms)  -> locator.waitFor: Timeout 5000ms exceeded. Call log: - waiting for getByRole('button', { name: 'В корзину', exact: true }).first() to be visible
+[PASS] 375   pages / 404 page /this-page-does-not-exist (1647 ms)
+[PASS] 375   pages / 404 page /product/no-such-product (1551 ms)
+[PASS] 375   pages / 404 page /legal/no-such-doc (1595 ms)
+[PASS] 1440  configurator / open /catalog and accept cookies (1673 ms)
+[PASS] 1440  configurator / photo stage shows the default look (Ж, front, pink, exact) (164 ms)
+[PASS] 1440  configurator / only mug is «Скоро» (no try-on photo) (29 ms)
+[PASS] 1440  configurator / top colour navy: trousers follow, frame changes (376 ms)
+[PASS] 1440  configurator / trousers colour changes the top too (329 ms)
+[PASS] 1440  configurator / choose sizes S-M / L-XL (422 ms)
+[PASS] 1440  configurator / halat on: coat frame of the same colour (1031 ms)
+[FAIL] 1440  configurator / ИТОГО lists the outfit and sums prices (6 200 ₽) (99 ms)  -> ИТОГО header: ИТОГО 6 440 ₽ Медицинский верх , тёмно-синий, S-M 3 200 ₽ Медицинские брюки , тё
+[PASS] 1440  configurator / switch Ж -> М keeps the outfit, male frame (463 ms)
+[PASS] 1440  configurator / switch М -> Ж keeps the outfit, female frame (397 ms)
+[PASS] 1440  configurator / zoom + enlarges the photo (104 ms)
+[PASS] 1440  configurator / zoom − reduces it back to 1 (132 ms)
+[PASS] 1440  configurator / back view: back frame, then front again (410 ms)
+[PASS] 1440  configurator / share URL encodes the outfit (500 ms)
+[PASS] 1440  configurator / share URL round-trip (fresh tab restores outfit and frame) (698 ms)
+[PASS] 1440  configurator / «Снять всё» empties the look, model photo stays (159 ms)
+[PASS] 1440  configurator / reload after «Снять всё» keeps the empty look (1980 ms)
+[PASS] 1440  configurator / «Добавить весь образ» with missing size: error on card (1475 ms)
+[PASS] 1440  configurator / missing size: keyboard focus moves to the size group (14 ms)
+[PASS] 1440  configurator / fix size, add whole look (halat has no price yet) (91 ms)
+[FAIL] 1440  configurator / add sabo from its card dialog, size 40 (30344 ms)  -> locator.click: Timeout 30000ms exceeded. Call log: - waiting for getByRole('dialog', { name: 'Сабо' }).getByRole('button', { name: 'В корзину', exact: true })
+[FAIL] 1440  configurator / header cart counter shows 3 (3090 ms)  -> page.waitForFunction: Timeout 3000ms exceeded.
+[SKIP] 1440  configurator / cart shows 3 lines with product images (0 ms)  (after failed step "header cart counter shows 3")
+[SKIP] 1440  configurator / cart: change colour (0 ms)  (after failed step "header cart counter shows 3")
+[SKIP] 1440  configurator / cart: change size (0 ms)  (after failed step "header cart counter shows 3")
+[SKIP] 1440  configurator / cart: change quantity (0 ms)  (after failed step "header cart counter shows 3")
+[SKIP] 1440  configurator / cart: server prices and checkout enabled (0 ms)  (after failed step "header cart counter shows 3")
+[SKIP] 1440  configurator / cart survives reload (0 ms)  (after failed step "header cart counter shows 3")
+[SKIP] 1440  configurator / open checkout (0 ms)  (after failed step "header cart counter shows 3")
+[SKIP] 1440  configurator / checkout: delivery options, payment after call, consent unchecked (0 ms)  (after failed step "header cart counter shows 3")
+[SKIP] 1440  configurator / checkout: empty submit shows field errors and focuses first (0 ms)  (after failed step "header cart counter shows 3")
+[SKIP] 1440  configurator / checkout: invalid phone/email messages (0 ms)  (after failed step "header cart counter shows 3")
+[SKIP] 1440  configurator / checkout: delivery needs an address (error and focus) (0 ms)  (after failed step "header cart counter shows 3")
+[SKIP] 1440  configurator / checkout: «Самовывоз» hides address, valid data clears errors (0 ms)  (after failed step "header cart counter shows 3")
+[SKIP] 1440  configurator / checkout: submit (0 ms)  (after failed step "header cart counter shows 3")
+[PASS] 1440  configurator / no console errors during the flow (0 ms)
+[PASS] 1440  resilience / failed look photo download keeps /catalog usable (4528 ms)
+[PASS] 1440  pages / home opens, cookie banner accepted, nav links collected (1597 ms)
+[PASS] 1440  pages / home: no console errors (15002 ms)
+[FAIL] 1440  pages / no analytics script before consent (Metrika) (6860 ms)  -> Yandex Metrika is injected into the HTML before cookie consent (https://mc.yandex.ru/metrika/tag.js); CSP blocks it -> console error on every page
+[PASS] 1440  pages / /about 200, no console errors (1836 ms)
+[PASS] 1440  pages / /account 200, no console errors (3055 ms)
+[PASS] 1440  pages / /buyers 200, no console errors (1370 ms)
+[PASS] 1440  pages / /cart 200, no console errors (1281 ms)
+[PASS] 1440  pages / /catalog 200, no console errors (49539 ms)
+[PASS] 1440  pages / /contacts 200, no console errors (8927 ms)
+[PASS] 1440  pages / /faq 200, no console errors (3468 ms)
+[PASS] 1440  pages / /legal/consent 200, no console errors (4429 ms)
+[PASS] 1440  pages / /legal/cookies 200, no console errors (5717 ms)
+[PASS] 1440  pages / /legal/delivery 200, no console errors (3804 ms)
+[PASS] 1440  pages / /legal/offer 200, no console errors (1816 ms)
+[PASS] 1440  pages / /legal/privacy 200, no console errors (1641 ms)
+[PASS] 1440  pages / /legal/requisites 200, no console errors (1657 ms)
+[PASS] 1440  pages / /legal/returns 200, no console errors (1594 ms)
+[PASS] 1440  pages / /team-order 200, no console errors (1534 ms)
+[FAIL] 1440  pages / /product/anorak (5405 ms)  -> locator.waitFor: Timeout 5000ms exceeded. Call log: - waiting for getByRole('button', { name: 'В корзину', exact: true }).first() to be visible
+[FAIL] 1440  pages / /product/tshirt (5372 ms)  -> locator.waitFor: Timeout 5000ms exceeded. Call log: - waiting for getByRole('button', { name: 'В корзину', exact: true }).first() to be visible
+[FAIL] 1440  pages / /product/joggers (5465 ms)  -> locator.waitFor: Timeout 5000ms exceeded. Call log: - waiting for getByRole('button', { name: 'В корзину', exact: true }).first() to be visible
+[FAIL] 1440  pages / /product/halat (5343 ms)  -> locator.waitFor: Timeout 5000ms exceeded. Call log: - waiting for getByRole('button', { name: 'В корзину', exact: true }).first() to be visible
+[FAIL] 1440  pages / /product/cap (5356 ms)  -> locator.waitFor: Timeout 5000ms exceeded. Call log: - waiting for getByRole('button', { name: 'В корзину', exact: true }).first() to be visible
+[FAIL] 1440  pages / /product/dokerka (5341 ms)  -> locator.waitFor: Timeout 5000ms exceeded. Call log: - waiting for getByRole('button', { name: 'В корзину', exact: true }).first() to be visible
+[FAIL] 1440  pages / /product/sabo (5517 ms)  -> locator.waitFor: Timeout 5000ms exceeded. Call log: - waiting for getByRole('button', { name: 'В корзину', exact: true }).first() to be visible
+[FAIL] 1440  pages / /product/lanyard (5438 ms)  -> locator.waitFor: Timeout 5000ms exceeded. Call log: - waiting for getByRole('button', { name: 'В корзину', exact: true }).first() to be visible
+[FAIL] 1440  pages / /product/shopper (5347 ms)  -> locator.waitFor: Timeout 5000ms exceeded. Call log: - waiting for getByRole('button', { name: 'В корзину', exact: true }).first() to be visible
+[FAIL] 1440  pages / /product/mug (5365 ms)  -> locator.waitFor: Timeout 5000ms exceeded. Call log: - waiting for getByRole('button', { name: 'В корзину', exact: true }).first() to be visible
+[PASS] 1440  pages / 404 page /this-page-does-not-exist (2270 ms)
+[PASS] 1440  pages / 404 page /product/no-such-product (2260 ms)
+[PASS] 1440  pages / 404 page /legal/no-such-doc (2071 ms)
+[PASS] 320   no-h-scroll / / (6965 ms)
+[PASS] 320   no-h-scroll / /catalog (4267 ms)
+[PASS] 320   no-h-scroll / /product/anorak (1763 ms)
+[PASS] 320   no-h-scroll / /product/sabo (1584 ms)
+[PASS] 320   no-h-scroll / /product/lanyard (1625 ms)
+[PASS] 320   no-h-scroll / /cart (1663 ms)
+[PASS] 320   no-h-scroll / /checkout (2164 ms)
+[PASS] 320   no-h-scroll / /faq (1567 ms)
+[PASS] 320   no-h-scroll / /about (1599 ms)
+[PASS] 320   no-h-scroll / /buyers (1868 ms)
+[PASS] 320   no-h-scroll / /contacts (1779 ms)
+[PASS] 320   no-h-scroll / /legal/offer (1536 ms)
+[PASS] 320   no-h-scroll / /legal/privacy (1613 ms)
+[PASS] 320   no-h-scroll / /this-page-does-not-exist (1899 ms)
+[PASS] 360   no-h-scroll / / (7002 ms)
+[PASS] 360   no-h-scroll / /catalog (4513 ms)
+[PASS] 360   no-h-scroll / /product/anorak (1828 ms)
+[PASS] 360   no-h-scroll / /product/sabo (1657 ms)
+[PASS] 360   no-h-scroll / /product/lanyard (1601 ms)
+[PASS] 360   no-h-scroll / /cart (1653 ms)
+[PASS] 360   no-h-scroll / /checkout (2872 ms)
+[PASS] 360   no-h-scroll / /faq (1588 ms)
+[PASS] 360   no-h-scroll / /about (1758 ms)
+[PASS] 360   no-h-scroll / /buyers (1970 ms)
+[PASS] 360   no-h-scroll / /contacts (1734 ms)
+[PASS] 360   no-h-scroll / /legal/offer (1576 ms)
+[PASS] 360   no-h-scroll / /legal/privacy (1637 ms)
+[PASS] 360   no-h-scroll / /this-page-does-not-exist (1797 ms)
+[PASS] 375   no-h-scroll / / (6966 ms)
+[PASS] 375   no-h-scroll / /catalog (4099 ms)
+[PASS] 375   no-h-scroll / /product/anorak (1793 ms)
+[PASS] 375   no-h-scroll / /product/sabo (1726 ms)
+[PASS] 375   no-h-scroll / /product/lanyard (1788 ms)
+[PASS] 375   no-h-scroll / /cart (2298 ms)
+[PASS] 375   no-h-scroll / /checkout (1870 ms)
+[PASS] 375   no-h-scroll / /faq (1709 ms)
+[PASS] 375   no-h-scroll / /about (1806 ms)
+[PASS] 375   no-h-scroll / /buyers (2134 ms)
+[PASS] 375   no-h-scroll / /contacts (1766 ms)
+[PASS] 375   no-h-scroll / /legal/offer (1596 ms)
+[PASS] 375   no-h-scroll / /legal/privacy (1589 ms)
+[PASS] 375   no-h-scroll / /this-page-does-not-exist (1770 ms)
+[PASS] 414   no-h-scroll / / (6681 ms)
+[PASS] 414   no-h-scroll / /catalog (3962 ms)
+[PASS] 414   no-h-scroll / /product/anorak (1770 ms)
+[PASS] 414   no-h-scroll / /product/sabo (1632 ms)
+[PASS] 414   no-h-scroll / /product/lanyard (1610 ms)
+[PASS] 414   no-h-scroll / /cart (1630 ms)
+[PASS] 414   no-h-scroll / /checkout (1854 ms)
+[PASS] 414   no-h-scroll / /faq (1557 ms)
+[PASS] 414   no-h-scroll / /about (1942 ms)
+[PASS] 414   no-h-scroll / /buyers (2005 ms)
+[PASS] 414   no-h-scroll / /contacts (1801 ms)
+[PASS] 414   no-h-scroll / /legal/offer (1574 ms)
+[PASS] 414   no-h-scroll / /legal/privacy (1621 ms)
+[PASS] 414   no-h-scroll / /this-page-does-not-exist (1820 ms)
+[PASS] 768   no-h-scroll / / (6784 ms)
+[PASS] 768   no-h-scroll / /catalog (4124 ms)
+[PASS] 768   no-h-scroll / /product/anorak (1870 ms)
+[PASS] 768   no-h-scroll / /product/sabo (1658 ms)
+[PASS] 768   no-h-scroll / /product/lanyard (1664 ms)
+[PASS] 768   no-h-scroll / /cart (1690 ms)
+[PASS] 768   no-h-scroll / /checkout (1865 ms)
+[PASS] 768   no-h-scroll / /faq (1700 ms)
+[PASS] 768   no-h-scroll / /about (1991 ms)
+[PASS] 768   no-h-scroll / /buyers (1916 ms)
+[PASS] 768   no-h-scroll / /contacts (1808 ms)
+[PASS] 768   no-h-scroll / /legal/offer (1597 ms)
+[PASS] 768   no-h-scroll / /legal/privacy (1578 ms)
+[PASS] 768   no-h-scroll / /this-page-does-not-exist (2655 ms)
+[PASS] 1024  no-h-scroll / / (6781 ms)
+[PASS] 1024  no-h-scroll / /catalog (4783 ms)
+[PASS] 1024  no-h-scroll / /product/anorak (1720 ms)
+[PASS] 1024  no-h-scroll / /product/sabo (1679 ms)
+[PASS] 1024  no-h-scroll / /product/lanyard (1669 ms)
+[PASS] 1024  no-h-scroll / /cart (1814 ms)
+[PASS] 1024  no-h-scroll / /checkout (1952 ms)
+[PASS] 1024  no-h-scroll / /faq (1576 ms)
+[PASS] 1024  no-h-scroll / /about (1805 ms)
+[PASS] 1024  no-h-scroll / /buyers (2190 ms)
+[PASS] 1024  no-h-scroll / /contacts (1859 ms)
+[PASS] 1024  no-h-scroll / /legal/offer (1990 ms)
+[PASS] 1024  no-h-scroll / /legal/privacy (1823 ms)
+[PASS] 1024  no-h-scroll / /this-page-does-not-exist (2569 ms)
+[PASS] 1440  no-h-scroll / / (6843 ms)
+[PASS] 1440  no-h-scroll / /catalog (5377 ms)
+[PASS] 1440  no-h-scroll / /product/anorak (1639 ms)
+[PASS] 1440  no-h-scroll / /product/sabo (1644 ms)
+[PASS] 1440  no-h-scroll / /product/lanyard (1654 ms)
+[PASS] 1440  no-h-scroll / /cart (1647 ms)
+[PASS] 1440  no-h-scroll / /checkout (2278 ms)
+[PASS] 1440  no-h-scroll / /faq (1583 ms)
+[PASS] 1440  no-h-scroll / /about (1819 ms)
+[PASS] 1440  no-h-scroll / /buyers (2019 ms)
+[PASS] 1440  no-h-scroll / /contacts (1980 ms)
+[PASS] 1440  no-h-scroll / /legal/offer (1788 ms)
+[PASS] 1440  no-h-scroll / /legal/privacy (1817 ms)
+[PASS] 1440  no-h-scroll / /this-page-does-not-exist (2501 ms)
+
+vp    | group         | check                                                        | result
+--------------------------------------------------------------------------------------------------
+api   | health        | /api/health 200 + JSON                                       | PASS
+api   | health        | security headers present                                     | PASS
+api   | health        | canonical and og:url use the site address (not the build-tim | PASS
+375   | configurator  | open /catalog and accept cookies                             | PASS
+375   | configurator  | photo stage shows the default look (Ж, front, pink, exact)   | PASS
+375   | configurator  | only mug is «Скоро» (no try-on photo)                        | PASS
+375   | configurator  | top colour navy: trousers follow, frame changes              | PASS
+375   | configurator  | trousers colour changes the top too                          | PASS
+375   | configurator  | choose sizes S-M / L-XL                                      | PASS
+375   | configurator  | halat on: coat frame of the same colour                      | PASS
+375   | configurator  | ИТОГО lists the outfit and sums prices (6 200 ₽)             | PASS
+375   | configurator  | switch Ж -> М keeps the outfit, male frame                   | PASS
+375   | configurator  | zoom + enlarges the photo                                    | PASS
+375   | configurator  | zoom − reduces it back to 1                                  | PASS
+375   | configurator  | back view: back frame, then front again                      | PASS
+375   | configurator  | share URL encodes the outfit                                 | PASS
+375   | configurator  | share URL round-trip (fresh tab restores outfit and frame)   | PASS
+375   | configurator  | «Снять всё» empties the look, model photo stays              | PASS
+375   | configurator  | reload after «Снять всё» keeps the empty look                | PASS
+375   | configurator  | «Добавить весь образ» with missing size: error on card       | PASS
+375   | configurator  | missing size: keyboard focus moves to the size group         | PASS
+375   | configurator  | fix size, add whole look (halat has no price yet)            | PASS
+375   | configurator  | add sabo from its card dialog, size 40                       | PASS
+375   | configurator  | header cart counter shows 3                                  | PASS
+375   | configurator  | cart shows 3 lines with product images                       | PASS
+375   | configurator  | cart: change colour                                          | PASS
+375   | configurator  | cart: change size                                            | PASS
+375   | configurator  | cart: change quantity                                        | PASS
+375   | configurator  | cart: server prices and checkout enabled                     | PASS
+375   | configurator  | cart survives reload                                         | PASS
+375   | configurator  | open checkout                                                | PASS
+375   | configurator  | checkout: delivery options, payment after call, consent unch | PASS
+375   | configurator  | checkout: empty submit shows field errors and focuses first  | PASS
+375   | configurator  | checkout: invalid phone/email messages                       | PASS
+375   | configurator  | checkout: delivery needs an address (error and focus)        | PASS
+375   | configurator  | checkout: «Самовывоз» hides address, valid data clears error | PASS
+375   | configurator  | checkout: submit                                             | SKIP
+375   | configurator  | no console errors during the flow                            | PASS
+375   | resilience    | failed look photo download keeps /catalog usable             | PASS
+375   | pages         | home opens, cookie banner accepted, nav links collected      | PASS
+375   | pages         | home: no console errors                                      | PASS
+375   | pages         | no analytics script before consent (Metrika)                 | FAIL
+375   | pages         | /about 200, no console errors                                | PASS
+375   | pages         | /account 200, no console errors                              | PASS
+375   | pages         | /buyers 200, no console errors                               | PASS
+375   | pages         | /cart 200, no console errors                                 | PASS
+375   | pages         | /catalog 200, no console errors                              | PASS
+375   | pages         | /contacts 200, no console errors                             | PASS
+375   | pages         | /faq 200, no console errors                                  | PASS
+375   | pages         | /legal/consent 200, no console errors                        | PASS
+375   | pages         | /legal/cookies 200, no console errors                        | PASS
+375   | pages         | /legal/delivery 200, no console errors                       | PASS
+375   | pages         | /legal/offer 200, no console errors                          | PASS
+375   | pages         | /legal/privacy 200, no console errors                        | PASS
+375   | pages         | /legal/requisites 200, no console errors                     | PASS
+375   | pages         | /legal/returns 200, no console errors                        | PASS
+375   | pages         | /team-order 200, no console errors                           | PASS
+375   | pages         | /product/anorak                                              | FAIL
+375   | pages         | /product/tshirt                                              | FAIL
+375   | pages         | /product/joggers                                             | FAIL
+375   | pages         | /product/halat                                               | FAIL
+375   | pages         | /product/cap                                                 | FAIL
+375   | pages         | /product/dokerka                                             | FAIL
+375   | pages         | /product/sabo                                                | FAIL
+375   | pages         | /product/lanyard                                             | FAIL
+375   | pages         | /product/shopper                                             | FAIL
+375   | pages         | /product/mug                                                 | FAIL
+375   | pages         | 404 page /this-page-does-not-exist                           | PASS
+375   | pages         | 404 page /product/no-such-product                            | PASS
+375   | pages         | 404 page /legal/no-such-doc                                  | PASS
+1440  | configurator  | open /catalog and accept cookies                             | PASS
+1440  | configurator  | photo stage shows the default look (Ж, front, pink, exact)   | PASS
+1440  | configurator  | only mug is «Скоро» (no try-on photo)                        | PASS
+1440  | configurator  | top colour navy: trousers follow, frame changes              | PASS
+1440  | configurator  | trousers colour changes the top too                          | PASS
+1440  | configurator  | choose sizes S-M / L-XL                                      | PASS
+1440  | configurator  | halat on: coat frame of the same colour                      | PASS
+1440  | configurator  | ИТОГО lists the outfit and sums prices (6 200 ₽)             | FAIL
+1440  | configurator  | switch Ж -> М keeps the outfit, male frame                   | PASS
+1440  | configurator  | switch М -> Ж keeps the outfit, female frame                 | PASS
+1440  | configurator  | zoom + enlarges the photo                                    | PASS
+1440  | configurator  | zoom − reduces it back to 1                                  | PASS
+1440  | configurator  | back view: back frame, then front again                      | PASS
+1440  | configurator  | share URL encodes the outfit                                 | PASS
+1440  | configurator  | share URL round-trip (fresh tab restores outfit and frame)   | PASS
+1440  | configurator  | «Снять всё» empties the look, model photo stays              | PASS
+1440  | configurator  | reload after «Снять всё» keeps the empty look                | PASS
+1440  | configurator  | «Добавить весь образ» with missing size: error on card       | PASS
+1440  | configurator  | missing size: keyboard focus moves to the size group         | PASS
+1440  | configurator  | fix size, add whole look (halat has no price yet)            | PASS
+1440  | configurator  | add sabo from its card dialog, size 40                       | FAIL
+1440  | configurator  | header cart counter shows 3                                  | FAIL
+1440  | configurator  | cart shows 3 lines with product images                       | SKIP
+1440  | configurator  | cart: change colour                                          | SKIP
+1440  | configurator  | cart: change size                                            | SKIP
+1440  | configurator  | cart: change quantity                                        | SKIP
+1440  | configurator  | cart: server prices and checkout enabled                     | SKIP
+1440  | configurator  | cart survives reload                                         | SKIP
+1440  | configurator  | open checkout                                                | SKIP
+1440  | configurator  | checkout: delivery options, payment after call, consent unch | SKIP
+1440  | configurator  | checkout: empty submit shows field errors and focuses first  | SKIP
+1440  | configurator  | checkout: invalid phone/email messages                       | SKIP
+1440  | configurator  | checkout: delivery needs an address (error and focus)        | SKIP
+1440  | configurator  | checkout: «Самовывоз» hides address, valid data clears error | SKIP
+1440  | configurator  | checkout: submit                                             | SKIP
+1440  | configurator  | no console errors during the flow                            | PASS
+1440  | resilience    | failed look photo download keeps /catalog usable             | PASS
+1440  | pages         | home opens, cookie banner accepted, nav links collected      | PASS
+1440  | pages         | home: no console errors                                      | PASS
+1440  | pages         | no analytics script before consent (Metrika)                 | FAIL
+1440  | pages         | /about 200, no console errors                                | PASS
+1440  | pages         | /account 200, no console errors                              | PASS
+1440  | pages         | /buyers 200, no console errors                               | PASS
+1440  | pages         | /cart 200, no console errors                                 | PASS
+1440  | pages         | /catalog 200, no console errors                              | PASS
+1440  | pages         | /contacts 200, no console errors                             | PASS
+1440  | pages         | /faq 200, no console errors                                  | PASS
+1440  | pages         | /legal/consent 200, no console errors                        | PASS
+1440  | pages         | /legal/cookies 200, no console errors                        | PASS
+1440  | pages         | /legal/delivery 200, no console errors                       | PASS
+1440  | pages         | /legal/offer 200, no console errors                          | PASS
+1440  | pages         | /legal/privacy 200, no console errors                        | PASS
+1440  | pages         | /legal/requisites 200, no console errors                     | PASS
+1440  | pages         | /legal/returns 200, no console errors                        | PASS
+1440  | pages         | /team-order 200, no console errors                           | PASS
+1440  | pages         | /product/anorak                                              | FAIL
+1440  | pages         | /product/tshirt                                              | FAIL
+1440  | pages         | /product/joggers                                             | FAIL
+1440  | pages         | /product/halat                                               | FAIL
+1440  | pages         | /product/cap                                                 | FAIL
+1440  | pages         | /product/dokerka                                             | FAIL
+1440  | pages         | /product/sabo                                                | FAIL
+1440  | pages         | /product/lanyard                                             | FAIL
+1440  | pages         | /product/shopper                                             | FAIL
+1440  | pages         | /product/mug                                                 | FAIL
+1440  | pages         | 404 page /this-page-does-not-exist                           | PASS
+1440  | pages         | 404 page /product/no-such-product                            | PASS
+1440  | pages         | 404 page /legal/no-such-doc                                  | PASS
+320   | no-h-scroll   | /                                                            | PASS
+320   | no-h-scroll   | /catalog                                                     | PASS
+320   | no-h-scroll   | /product/anorak                                              | PASS
+320   | no-h-scroll   | /product/sabo                                                | PASS
+320   | no-h-scroll   | /product/lanyard                                             | PASS
+320   | no-h-scroll   | /cart                                                        | PASS
+320   | no-h-scroll   | /checkout                                                    | PASS
+320   | no-h-scroll   | /faq                                                         | PASS
+320   | no-h-scroll   | /about                                                       | PASS
+320   | no-h-scroll   | /buyers                                                      | PASS
+320   | no-h-scroll   | /contacts                                                    | PASS
+320   | no-h-scroll   | /legal/offer                                                 | PASS
+320   | no-h-scroll   | /legal/privacy                                               | PASS
+320   | no-h-scroll   | /this-page-does-not-exist                                    | PASS
+360   | no-h-scroll   | /                                                            | PASS
+360   | no-h-scroll   | /catalog                                                     | PASS
+360   | no-h-scroll   | /product/anorak                                              | PASS
+360   | no-h-scroll   | /product/sabo                                                | PASS
+360   | no-h-scroll   | /product/lanyard                                             | PASS
+360   | no-h-scroll   | /cart                                                        | PASS
+360   | no-h-scroll   | /checkout                                                    | PASS
+360   | no-h-scroll   | /faq                                                         | PASS
+360   | no-h-scroll   | /about                                                       | PASS
+360   | no-h-scroll   | /buyers                                                      | PASS
+360   | no-h-scroll   | /contacts                                                    | PASS
+360   | no-h-scroll   | /legal/offer                                                 | PASS
+360   | no-h-scroll   | /legal/privacy                                               | PASS
+360   | no-h-scroll   | /this-page-does-not-exist                                    | PASS
+375   | no-h-scroll   | /                                                            | PASS
+375   | no-h-scroll   | /catalog                                                     | PASS
+375   | no-h-scroll   | /product/anorak                                              | PASS
+375   | no-h-scroll   | /product/sabo                                                | PASS
+375   | no-h-scroll   | /product/lanyard                                             | PASS
+375   | no-h-scroll   | /cart                                                        | PASS
+375   | no-h-scroll   | /checkout                                                    | PASS
+375   | no-h-scroll   | /faq                                                         | PASS
+375   | no-h-scroll   | /about                                                       | PASS
+375   | no-h-scroll   | /buyers                                                      | PASS
+375   | no-h-scroll   | /contacts                                                    | PASS
+375   | no-h-scroll   | /legal/offer                                                 | PASS
+375   | no-h-scroll   | /legal/privacy                                               | PASS
+375   | no-h-scroll   | /this-page-does-not-exist                                    | PASS
+414   | no-h-scroll   | /                                                            | PASS
+414   | no-h-scroll   | /catalog                                                     | PASS
+414   | no-h-scroll   | /product/anorak                                              | PASS
+414   | no-h-scroll   | /product/sabo                                                | PASS
+414   | no-h-scroll   | /product/lanyard                                             | PASS
+414   | no-h-scroll   | /cart                                                        | PASS
+414   | no-h-scroll   | /checkout                                                    | PASS
+414   | no-h-scroll   | /faq                                                         | PASS
+414   | no-h-scroll   | /about                                                       | PASS
+414   | no-h-scroll   | /buyers                                                      | PASS
+414   | no-h-scroll   | /contacts                                                    | PASS
+414   | no-h-scroll   | /legal/offer                                                 | PASS
+414   | no-h-scroll   | /legal/privacy                                               | PASS
+414   | no-h-scroll   | /this-page-does-not-exist                                    | PASS
+768   | no-h-scroll   | /                                                            | PASS
+768   | no-h-scroll   | /catalog                                                     | PASS
+768   | no-h-scroll   | /product/anorak                                              | PASS
+768   | no-h-scroll   | /product/sabo                                                | PASS
+768   | no-h-scroll   | /product/lanyard                                             | PASS
+768   | no-h-scroll   | /cart                                                        | PASS
+768   | no-h-scroll   | /checkout                                                    | PASS
+768   | no-h-scroll   | /faq                                                         | PASS
+768   | no-h-scroll   | /about                                                       | PASS
+768   | no-h-scroll   | /buyers                                                      | PASS
+768   | no-h-scroll   | /contacts                                                    | PASS
+768   | no-h-scroll   | /legal/offer                                                 | PASS
+768   | no-h-scroll   | /legal/privacy                                               | PASS
+768   | no-h-scroll   | /this-page-does-not-exist                                    | PASS
+1024  | no-h-scroll   | /                                                            | PASS
+1024  | no-h-scroll   | /catalog                                                     | PASS
+1024  | no-h-scroll   | /product/anorak                                              | PASS
+1024  | no-h-scroll   | /product/sabo                                                | PASS
+1024  | no-h-scroll   | /product/lanyard                                             | PASS
+1024  | no-h-scroll   | /cart                                                        | PASS
+1024  | no-h-scroll   | /checkout                                                    | PASS
+1024  | no-h-scroll   | /faq                                                         | PASS
+1024  | no-h-scroll   | /about                                                       | PASS
+1024  | no-h-scroll   | /buyers                                                      | PASS
+1024  | no-h-scroll   | /contacts                                                    | PASS
+1024  | no-h-scroll   | /legal/offer                                                 | PASS
+1024  | no-h-scroll   | /legal/privacy                                               | PASS
+1024  | no-h-scroll   | /this-page-does-not-exist                                    | PASS
+1440  | no-h-scroll   | /                                                            | PASS
+1440  | no-h-scroll   | /catalog                                                     | PASS
+1440  | no-h-scroll   | /product/anorak                                              | PASS
+1440  | no-h-scroll   | /product/sabo                                                | PASS
+1440  | no-h-scroll   | /product/lanyard                                             | PASS
+1440  | no-h-scroll   | /cart                                                        | PASS
+1440  | no-h-scroll   | /checkout                                                    | PASS
+1440  | no-h-scroll   | /faq                                                         | PASS
+1440  | no-h-scroll   | /about                                                       | PASS
+1440  | no-h-scroll   | /buyers                                                      | PASS
+1440  | no-h-scroll   | /contacts                                                    | PASS
+1440  | no-h-scroll   | /legal/offer                                                 | PASS
+1440  | no-h-scroll   | /legal/privacy                                               | PASS
+1440  | no-h-scroll   | /this-page-does-not-exist                                    | PASS
+
+Failures:
+- [375] pages / no analytics script before consent (Metrika): Yandex Metrika is injected into the HTML before cookie consent (https://mc.yandex.ru/metrika/tag.js); CSP blocks it -> console error on every page
+    screenshot: artifacts/staging-2026-12-11/main/375-pages-no-analytics-script-before-consent-metrika.png
+- [375] pages / /product/anorak: locator.waitFor: Timeout 5000ms exceeded. Call log: - waiting for getByRole('button', { name: 'В корзину', exact: true }).first() to be visible
+    screenshot: artifacts/staging-2026-12-11/main/375-pages-product-anorak.png
+- [375] pages / /product/tshirt: locator.waitFor: Timeout 5000ms exceeded. Call log: - waiting for getByRole('button', { name: 'В корзину', exact: true }).first() to be visible
+    screenshot: artifacts/staging-2026-12-11/main/375-pages-product-tshirt.png
+- [375] pages / /product/joggers: locator.waitFor: Timeout 5000ms exceeded. Call log: - waiting for getByRole('button', { name: 'В корзину', exact: true }).first() to be visible
+    screenshot: artifacts/staging-2026-12-11/main/375-pages-product-joggers.png
+- [375] pages / /product/halat: locator.waitFor: Timeout 5000ms exceeded. Call log: - waiting for getByRole('button', { name: 'В корзину', exact: true }).first() to be visible
+    screenshot: artifacts/staging-2026-12-11/main/375-pages-product-halat.png
+- [375] pages / /product/cap: locator.waitFor: Timeout 5000ms exceeded. Call log: - waiting for getByRole('button', { name: 'В корзину', exact: true }).first() to be visible
+    screenshot: artifacts/staging-2026-12-11/main/375-pages-product-cap.png
+- [375] pages / /product/dokerka: locator.waitFor: Timeout 5000ms exceeded. Call log: - waiting for getByRole('button', { name: 'В корзину', exact: true }).first() to be visible
+    screenshot: artifacts/staging-2026-12-11/main/375-pages-product-dokerka.png
+- [375] pages / /product/sabo: locator.waitFor: Timeout 5000ms exceeded. Call log: - waiting for getByRole('button', { name: 'В корзину', exact: true }).first() to be visible
+    screenshot: artifacts/staging-2026-12-11/main/375-pages-product-sabo.png
+- [375] pages / /product/lanyard: locator.waitFor: Timeout 5000ms exceeded. Call log: - waiting for getByRole('button', { name: 'В корзину', exact: true }).first() to be visible
+    screenshot: artifacts/staging-2026-12-11/main/375-pages-product-lanyard.png
+- [375] pages / /product/shopper: locator.waitFor: Timeout 5000ms exceeded. Call log: - waiting for getByRole('button', { name: 'В корзину', exact: true }).first() to be visible
+    screenshot: artifacts/staging-2026-12-11/main/375-pages-product-shopper.png
+- [375] pages / /product/mug: locator.waitFor: Timeout 5000ms exceeded. Call log: - waiting for getByRole('button', { name: 'В корзину', exact: true }).first() to be visible
+    screenshot: artifacts/staging-2026-12-11/main/375-pages-product-mug.png
+- [1440] configurator / ИТОГО lists the outfit and sums prices (6 200 ₽): ИТОГО header: ИТОГО 6 440 ₽ Медицинский верх , тёмно-синий, S-M 3 200 ₽ Медицинские брюки , тё
+    screenshot: artifacts/staging-2026-12-11/main/1440-configurator-итого-lists-the-outfit-and-sums-prices-6-200.png
+- [1440] configurator / add sabo from its card dialog, size 40: locator.click: Timeout 30000ms exceeded. Call log: - waiting for getByRole('dialog', { name: 'Сабо' }).getByRole('button', { name: 'В корзину', exact: true })
+    screenshot: artifacts/staging-2026-12-11/main/1440-configurator-add-sabo-from-its-card-dialog-size-40.png
+- [1440] configurator / header cart counter shows 3: page.waitForFunction: Timeout 3000ms exceeded.
+    screenshot: artifacts/staging-2026-12-11/main/1440-configurator-header-cart-counter-shows-3.png
+- [1440] pages / no analytics script before consent (Metrika): Yandex Metrika is injected into the HTML before cookie consent (https://mc.yandex.ru/metrika/tag.js); CSP blocks it -> console error on every page
+    screenshot: artifacts/staging-2026-12-11/main/1440-pages-no-analytics-script-before-consent-metrika.png
+- [1440] pages / /product/anorak: locator.waitFor: Timeout 5000ms exceeded. Call log: - waiting for getByRole('button', { name: 'В корзину', exact: true }).first() to be visible
+    screenshot: artifacts/staging-2026-12-11/main/1440-pages-product-anorak.png
+- [1440] pages / /product/tshirt: locator.waitFor: Timeout 5000ms exceeded. Call log: - waiting for getByRole('button', { name: 'В корзину', exact: true }).first() to be visible
+    screenshot: artifacts/staging-2026-12-11/main/1440-pages-product-tshirt.png
+- [1440] pages / /product/joggers: locator.waitFor: Timeout 5000ms exceeded. Call log: - waiting for getByRole('button', { name: 'В корзину', exact: true }).first() to be visible
+    screenshot: artifacts/staging-2026-12-11/main/1440-pages-product-joggers.png
+- [1440] pages / /product/halat: locator.waitFor: Timeout 5000ms exceeded. Call log: - waiting for getByRole('button', { name: 'В корзину', exact: true }).first() to be visible
+    screenshot: artifacts/staging-2026-12-11/main/1440-pages-product-halat.png
+- [1440] pages / /product/cap: locator.waitFor: Timeout 5000ms exceeded. Call log: - waiting for getByRole('button', { name: 'В корзину', exact: true }).first() to be visible
+    screenshot: artifacts/staging-2026-12-11/main/1440-pages-product-cap.png
+- [1440] pages / /product/dokerka: locator.waitFor: Timeout 5000ms exceeded. Call log: - waiting for getByRole('button', { name: 'В корзину', exact: true }).first() to be visible
+    screenshot: artifacts/staging-2026-12-11/main/1440-pages-product-dokerka.png
+- [1440] pages / /product/sabo: locator.waitFor: Timeout 5000ms exceeded. Call log: - waiting for getByRole('button', { name: 'В корзину', exact: true }).first() to be visible
+    screenshot: artifacts/staging-2026-12-11/main/1440-pages-product-sabo.png
+- [1440] pages / /product/lanyard: locator.waitFor: Timeout 5000ms exceeded. Call log: - waiting for getByRole('button', { name: 'В корзину', exact: true }).first() to be visible
+    screenshot: artifacts/staging-2026-12-11/main/1440-pages-product-lanyard.png
+- [1440] pages / /product/shopper: locator.waitFor: Timeout 5000ms exceeded. Call log: - waiting for getByRole('button', { name: 'В корзину', exact: true }).first() to be visible
+    screenshot: artifacts/staging-2026-12-11/main/1440-pages-product-shopper.png
+- [1440] pages / /product/mug: locator.waitFor: Timeout 5000ms exceeded. Call log: - waiting for getByRole('button', { name: 'В корзину', exact: true }).first() to be visible
+    screenshot: artifacts/staging-2026-12-11/main/1440-pages-product-mug.png
+
+197 passed, 25 failed, 14 skipped in 634 s
+main exit 1
