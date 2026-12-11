@@ -2,21 +2,12 @@
 import Link from "next/link";
 import { COLORS, bySlug } from "@/catalog/data";
 import { getField as t } from "@/content/registry";
-import { rub } from "@/lib/checkout";
+import { rub } from "@/lib/money";
 import { useCart } from "@/configurator/store";
 import { emptyLook, toQuery, wear } from "@/configurator/look";
 import { useCartHydrated, useQuote } from "./hooks";
 import ProductImage from "./ProductImage";
-
-export function Stepper({ value, onChange, label }: { value: number; onChange: (v: number) => void; label: string }) {
-  return (
-    <div className="inline-flex items-center rounded-full border border-line" role="group" aria-label={label}>
-      <button type="button" className="press grid size-11 place-items-center text-lg" aria-label="Меньше" disabled={value <= 1} onClick={() => onChange(value - 1)}>−</button>
-      <span className="min-w-6 text-center text-sm font-semibold tabular-nums" aria-live="polite">{value}</span>
-      <button type="button" className="press grid size-11 place-items-center text-lg" aria-label="Больше" disabled={value >= 20} onClick={() => onChange(value + 1)}>+</button>
-    </div>
-  );
-}
+import { Stepper } from "./Stepper";
 
 function CartSkeleton() {
   return (
@@ -67,7 +58,7 @@ export default function CartView() {
                   <ProductImage slug={it.slug} color={it.color} className="h-full w-full" />
                 </Link>
                 <div className="min-w-0 flex-1">
-                  <h3 className="font-display text-[12px] font-bold uppercase leading-snug md:text-[13px]">{q?.title ?? p?.title}</h3>
+                  <h3 className="break-words font-display text-[11px] font-bold uppercase leading-snug min-[360px]:text-[12px] md:text-[13px]">{q?.title ?? p?.title}</h3>
                   <p className="mt-0.5 text-xs text-muted">{COLORS[it.color]?.name}</p>
                   <p className="mt-1 text-sm font-semibold tabular-nums">
                     {(() => { const k = q ? q.priceKop : localKop(it.slug); return k === null ? <span className="font-normal text-muted">{t("catalog.card.pricePending")}</span> : rub(k * it.qty); })()}

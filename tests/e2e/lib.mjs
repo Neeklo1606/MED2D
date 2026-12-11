@@ -150,8 +150,11 @@ export function watchPage(page, baseUrl) {
 export async function acceptCookies(page) {
   const btn = page.getByRole("dialog", { name: "Настройки cookies" }).getByRole("button", { name: "Принять", exact: true });
   await btn.waitFor({ state: "visible", timeout: 15000 });
-  await btn.click();
-  await btn.waitFor({ state: "detached", timeout: 5000 });
+  // баннер приходит в HTML с сервера: нажатие до гидратации ничего не делает, повторяем, пока он не исчезнет
+  for (let i = 0; ; i++) {
+    await btn.click({ timeout: 5000 }).catch(() => {});
+    try { await btn.waitFor({ state: "detached", timeout: 1000 }); return; } catch (e) { if (i >= 10) throw e; }
+  }
 }
 
 /** Toast text (aria-live region at the top). */

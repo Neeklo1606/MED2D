@@ -20,8 +20,9 @@ export default function ProductGallery({ p, color, className = "" }: { p: Produc
   const name = `${p.title}, ${COLORS[color]?.name}`;
   const label = (v: string) => (v === "back" ? t("product.gallery.back") : v === "front" ? t("product.gallery.front") : t("product.gallery.item"));
   const views = productViews(p.slug);
+  const hasUploaded = (p.photos ?? []).some((ph) => !ph.color || ph.color === color);
   const slides: Slide[] = views.length
-    ? views.map((v) => ({ key: v, label: label(v), node: <ProductImage slug={p.slug} color={color} view={v} large className="absolute inset-5 md:inset-8" /> }))
+    ? views.map((v, n) => ({ key: v, label: label(v), node: <ProductImage slug={p.slug} color={color} view={v} large priority={n === 0 && !hasUploaded} className="absolute inset-5 md:inset-8" /> }))
     : [{ key: "item", label: t("product.gallery.item"), node: <ProductImage slug={p.slug} color={color} className="absolute inset-6" /> }];
   // на модели: костюм в цвете вещи; халат поверх тёмно-синего костюма
   const suit = p.slug === "halat" ? "navy" : p.slug === "anorak" || p.slug === "joggers" ? suitColorOf(color) : null;
@@ -39,7 +40,7 @@ export default function ProductGallery({ p, color, className = "" }: { p: Produc
     slides.unshift(...uploaded.map((ph, n) => ({
       key: `photo-${n}-${ph.url}`, label: ph.alt || name,
       // eslint-disable-next-line @next/next/no-img-element
-      node: <img src={ph.url} alt={ph.alt || name} className="absolute inset-0 size-full object-cover" loading={n ? "lazy" : "eager"} />,
+      node: <img src={ph.url} alt={ph.alt || name} className="absolute inset-0 size-full object-cover" loading={n ? "lazy" : "eager"} fetchPriority={n ? undefined : "high"} />,
     })));
   }
   const rail = useRef<HTMLDivElement>(null);

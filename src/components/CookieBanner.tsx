@@ -2,13 +2,15 @@
 import Link from "next/link";
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { getField as t } from "@/content/registry";
+import { CONSENT_KEY } from "@/lib/consent";
 
 type Consent = { analytics: boolean; at: string };
-const KEY = "medform-consent";
+const KEY = CONSENT_KEY;
 const read = (): Consent | null => { try { return JSON.parse(localStorage.getItem(KEY) ?? "null"); } catch { return null; } };
 let listeners: (() => void)[] = [];
 const subscribe = (cb: () => void) => { listeners.push(cb); return () => { listeners = listeners.filter((l) => l !== cb); }; };
 const snapshot = () => { try { return localStorage.getItem(KEY) ?? ""; } catch { return "x"; } };
+
 
 function loadMetrika(id: string) {
   if (!id || document.getElementById("ym-tag")) return;
@@ -20,7 +22,7 @@ function loadMetrika(id: string) {
 
 /** Cookie-баннер: аналитика (Яндекс Метрика) грузится только после согласия. */
 export default function CookieBanner({ ymId }: { ymId: string }) {
-  const raw = useSyncExternalStore(subscribe, snapshot, () => "x");
+  const raw = useSyncExternalStore(subscribe, snapshot, () => "");
   const [settings, setSettings] = useState(false);
   const [analytics, setAnalytics] = useState(true);
   const consent = raw && raw !== "x" ? read() : null;
@@ -31,7 +33,7 @@ export default function CookieBanner({ ymId }: { ymId: string }) {
     listeners.forEach((l) => l());
   };
   return (
-    <div role="dialog" aria-label="Настройки cookies" className="fixed inset-x-3 bottom-3 z-[55] mx-auto max-w-xl rounded-[var(--radius-lg)] bg-surface p-4 shadow-2xl ring-1 ring-line" style={{ marginBottom: "env(safe-area-inset-bottom, 0px)" }}>
+    <div role="dialog" aria-label="Настройки cookies" data-cookie-banner className="fixed inset-x-3 bottom-3 z-[55] mx-auto max-w-xl rounded-[var(--radius-lg)] bg-surface p-4 shadow-2xl ring-1 ring-line" style={{ marginBottom: "env(safe-area-inset-bottom, 0px)" }}>
       <p className="text-sm">{t("global.cookies.text")} <Link href="/legal/cookies" className="underline">{t("global.cookies.more")}</Link>{", "}<Link href="/legal/privacy" className="underline">{t("global.cookies.policy")}</Link></p>
       {settings && (
         <div className="mt-3 space-y-2 text-sm">
