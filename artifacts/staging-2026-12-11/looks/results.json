@@ -1,6 +1,6 @@
 {
   "base": "https://med.neeklo.ru",
-  "date": "2026-12-11T07:43:40.047Z",
+  "date": "2026-12-11T08:05:15.277Z",
   "pass": 80,
   "fail": 0,
   "results": [
@@ -38,7 +38,7 @@
       "vp": "375",
       "name": "цвет emerald: кадр f_front_emerald_nocoat, брюки изумрудный, без пустых кадров",
       "ok": true,
-      "info": "blank 0/44"
+      "info": "blank 0/45"
     },
     {
       "vp": "375",
@@ -50,13 +50,13 @@
       "vp": "375",
       "name": "цвет lightblue: кадр f_front_lightblue_nocoat, брюки голубой, без пустых кадров",
       "ok": true,
-      "info": "blank 0/44"
+      "info": "blank 0/45"
     },
     {
       "vp": "375",
       "name": "цвет pink: кадр f_front_pink_nocoat, брюки розовый, без пустых кадров",
       "ok": true,
-      "info": "blank 0/45"
+      "info": "blank 0/44"
     },
     {
       "vp": "375",
@@ -230,13 +230,13 @@
       "vp": "375",
       "name": "360: перетаскивание вращает",
       "ok": true,
-      "info": "0 -> 15"
+      "info": "0 -> 23"
     },
     {
       "vp": "375",
       "name": "кадры Ж предзагружены",
       "ok": true,
-      "info": "37 файлов"
+      "info": "40 файлов"
     },
     {
       "vp": "375",
@@ -278,7 +278,7 @@
       "vp": "1440",
       "name": "цвет emerald: кадр f_front_emerald_nocoat, брюки изумрудный, без пустых кадров",
       "ok": true,
-      "info": "blank 0/44"
+      "info": "blank 0/43"
     },
     {
       "vp": "1440",
@@ -470,7 +470,7 @@
       "vp": "1440",
       "name": "360: перетаскивание вращает",
       "ok": true,
-      "info": "0 -> 11"
+      "info": "0 -> 19"
     },
     {
       "vp": "1440",

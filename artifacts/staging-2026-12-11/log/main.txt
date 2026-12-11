@@ -9,3 +9,478 @@ database: ok
 [PASS] 375   configurator / top colour navy: trousers follow, frame changes (357 ms)
 [PASS] 375   configurator / trousers colour changes the top too (312 ms)
 [PASS] 375   configurator / choose sizes S-M / L-XL (428 ms)
+[PASS] 375   configurator / halat on: coat frame of the same colour (569 ms)
+[PASS] 375   configurator / ИТОГО lists the outfit and sums prices (6 200 ₽) (38 ms)
+[PASS] 375   configurator / switch Ж -> М keeps the outfit, male frame (465 ms)
+[PASS] 375   configurator / zoom + enlarges the photo (131 ms)
+[PASS] 375   configurator / zoom − reduces it back to 1 (132 ms)
+[PASS] 375   configurator / back view: back frame, then front again (425 ms)
+[PASS] 375   configurator / share URL encodes the outfit (500 ms)
+[PASS] 375   configurator / share URL round-trip (fresh tab restores outfit and frame) (666 ms)
+[PASS] 375   configurator / «Снять всё» empties the look, model photo stays (144 ms)
+[PASS] 375   configurator / reload after «Снять всё» keeps the empty look (1880 ms)
+[PASS] 375   configurator / «Добавить весь образ» with missing size: error on card (1556 ms)
+[PASS] 375   configurator / missing size: keyboard focus moves to the size group (13 ms)
+[PASS] 375   configurator / fix size, add whole look (halat has no price yet) (99 ms)
+[PASS] 375   configurator / add sabo from its card dialog, size 40 (360 ms)
+[PASS] 375   configurator / header cart counter shows 3 (89 ms)
+[PASS] 375   configurator / cart shows 3 lines with product images (306 ms)
+[PASS] 375   configurator / cart: change colour (259 ms)
+[PASS] 375   configurator / cart: change size (254 ms)
+[PASS] 375   configurator / cart: change quantity (238 ms)
+[PASS] 375   configurator / cart: server prices and checkout enabled (389 ms)
+[PASS] 375   configurator / cart survives reload (302 ms)
+[PASS] 375   configurator / open checkout (1448 ms)
+[PASS] 375   configurator / checkout: delivery options, payment after call, consent unchecked (840 ms)
+[PASS] 375   configurator / checkout: empty submit shows field errors and focuses first (434 ms)
+[PASS] 375   configurator / checkout: invalid phone/email messages (85 ms)
+[PASS] 375   configurator / checkout: delivery needs an address (error and focus) (330 ms)
+[PASS] 375   configurator / checkout: «Самовывоз» hides address, valid data clears errors (321 ms)
+[SKIP] 375   configurator / checkout: submit (1 ms)  (read-only target)
+[PASS] 375   configurator / no console errors during the flow (0 ms)
+[PASS] 375   resilience / failed look photo download keeps /catalog usable (3673 ms)
+[PASS] 375   pages / home opens, cookie banner accepted, nav links collected (1557 ms)
+[PASS] 375   pages / home: no console errors (15002 ms)
+[FAIL] 375   pages / no analytics script before consent (Metrika) (6280 ms)  -> Yandex Metrika is injected into the HTML before cookie consent (https://mc.yandex.ru/metrika/tag.js); CSP blocks it -> console error on every page
+[PASS] 375   pages / /about 200, no console errors (1356 ms)
+[PASS] 375   pages / /account 200, no console errors (2043 ms)
+[PASS] 375   pages / /buyers 200, no console errors (1286 ms)
+[PASS] 375   pages / /cart 200, no console errors (1284 ms)
+[PASS] 375   pages / /catalog 200, no console errors (49700 ms)
+[PASS] 375   pages / /contacts 200, no console errors (1366 ms)
+[PASS] 375   pages / /faq 200, no console errors (1274 ms)
+[PASS] 375   pages / /legal/consent 200, no console errors (1268 ms)
+[PASS] 375   pages / /legal/cookies 200, no console errors (1548 ms)
+[PASS] 375   pages / /legal/delivery 200, no console errors (1298 ms)
+[PASS] 375   pages / /legal/offer 200, no console errors (1272 ms)
+[PASS] 375   pages / /legal/privacy 200, no console errors (1615 ms)
+[PASS] 375   pages / /legal/requisites 200, no console errors (1260 ms)
+[PASS] 375   pages / /legal/returns 200, no console errors (1260 ms)
+[PASS] 375   pages / /team-order 200, no console errors (1489 ms)
+[PASS] 375   pages / /product/anorak (8459 ms)
+[PASS] 375   pages / /product/tshirt (9095 ms)
+[PASS] 375   pages / /product/joggers (8432 ms)
+[PASS] 375   pages / /product/halat (8509 ms)
+[PASS] 375   pages / /product/cap (8349 ms)
+[PASS] 375   pages / /product/dokerka (8495 ms)
+[PASS] 375   pages / /product/sabo (8804 ms)
+[PASS] 375   pages / /product/lanyard (8428 ms)
+[PASS] 375   pages / /product/shopper (8357 ms)
+[PASS] 375   pages / /product/mug (8333 ms)
+[PASS] 375   pages / 404 page /this-page-does-not-exist (1953 ms)
+[PASS] 375   pages / 404 page /product/no-such-product (1508 ms)
+[PASS] 375   pages / 404 page /legal/no-such-doc (1620 ms)
+[PASS] 1440  configurator / open /catalog and accept cookies (1691 ms)
+[PASS] 1440  configurator / photo stage shows the default look (Ж, front, pink, exact) (150 ms)
+[PASS] 1440  configurator / only mug is «Скоро» (no try-on photo) (25 ms)
+[PASS] 1440  configurator / top colour navy: trousers follow, frame changes (406 ms)
+[PASS] 1440  configurator / trousers colour changes the top too (386 ms)
+[PASS] 1440  configurator / choose sizes S-M / L-XL (413 ms)
+[PASS] 1440  configurator / halat on: coat frame of the same colour (484 ms)
+[PASS] 1440  configurator / ИТОГО lists the outfit and sums prices (6 200 ₽) (32 ms)
+[PASS] 1440  configurator / switch Ж -> М keeps the outfit, male frame (438 ms)
+[PASS] 1440  configurator / switch М -> Ж keeps the outfit, female frame (366 ms)
+[PASS] 1440  configurator / zoom + enlarges the photo (122 ms)
+[PASS] 1440  configurator / zoom − reduces it back to 1 (140 ms)
+[PASS] 1440  configurator / back view: back frame, then front again (424 ms)
+[PASS] 1440  configurator / share URL encodes the outfit (501 ms)
+[PASS] 1440  configurator / share URL round-trip (fresh tab restores outfit and frame) (662 ms)
+[PASS] 1440  configurator / «Снять всё» empties the look, model photo stays (135 ms)
+[PASS] 1440  configurator / reload after «Снять всё» keeps the empty look (1848 ms)
+[PASS] 1440  configurator / «Добавить весь образ» with missing size: error on card (1422 ms)
+[PASS] 1440  configurator / missing size: keyboard focus moves to the size group (11 ms)
+[PASS] 1440  configurator / fix size, add whole look (halat has no price yet) (87 ms)
+[PASS] 1440  configurator / add sabo from its card dialog, size 40 (318 ms)
+[PASS] 1440  configurator / header cart counter shows 3 (61 ms)
+[PASS] 1440  configurator / cart shows 3 lines with product images (161 ms)
+[PASS] 1440  configurator / cart: change colour (245 ms)
+[PASS] 1440  configurator / cart: change size (264 ms)
+[PASS] 1440  configurator / cart: change quantity (249 ms)
+[PASS] 1440  configurator / cart: server prices and checkout enabled (352 ms)
+[PASS] 1440  configurator / cart survives reload (336 ms)
+[PASS] 1440  configurator / open checkout (1342 ms)
+[PASS] 1440  configurator / checkout: delivery options, payment after call, consent unchecked (819 ms)
+[PASS] 1440  configurator / checkout: empty submit shows field errors and focuses first (407 ms)
+[PASS] 1440  configurator / checkout: invalid phone/email messages (74 ms)
+[PASS] 1440  configurator / checkout: delivery needs an address (error and focus) (339 ms)
+[PASS] 1440  configurator / checkout: «Самовывоз» hides address, valid data clears errors (302 ms)
+[SKIP] 1440  configurator / checkout: submit (0 ms)  (read-only target)
+[PASS] 1440  configurator / no console errors during the flow (0 ms)
+[PASS] 1440  resilience / failed look photo download keeps /catalog usable (3654 ms)
+[PASS] 1440  pages / home opens, cookie banner accepted, nav links collected (1643 ms)
+[PASS] 1440  pages / home: no console errors (15002 ms)
+[FAIL] 1440  pages / no analytics script before consent (Metrika) (6871 ms)  -> Yandex Metrika is injected into the HTML before cookie consent (https://mc.yandex.ru/metrika/tag.js); CSP blocks it -> console error on every page
+[PASS] 1440  pages / /about 200, no console errors (1385 ms)
+[PASS] 1440  pages / /account 200, no console errors (2514 ms)
+[PASS] 1440  pages / /buyers 200, no console errors (1320 ms)
+[PASS] 1440  pages / /cart 200, no console errors (1291 ms)
+[PASS] 1440  pages / /catalog 200, no console errors (49603 ms)
+[PASS] 1440  pages / /contacts 200, no console errors (3574 ms)
+[PASS] 1440  pages / /faq 200, no console errors (1326 ms)
+[PASS] 1440  pages / /legal/consent 200, no console errors (1767 ms)
+[PASS] 1440  pages / /legal/cookies 200, no console errors (2016 ms)
+[PASS] 1440  pages / /legal/delivery 200, no console errors (1565 ms)
+[PASS] 1440  pages / /legal/offer 200, no console errors (1515 ms)
+[PASS] 1440  pages / /legal/privacy 200, no console errors (1601 ms)
+[PASS] 1440  pages / /legal/requisites 200, no console errors (1561 ms)
+[PASS] 1440  pages / /legal/returns 200, no console errors (1554 ms)
+[PASS] 1440  pages / /team-order 200, no console errors (1345 ms)
+[PASS] 1440  pages / /product/anorak (8464 ms)
+[PASS] 1440  pages / /product/tshirt (8343 ms)
+[PASS] 1440  pages / /product/joggers (8428 ms)
+[PASS] 1440  pages / /product/halat (8367 ms)
+[PASS] 1440  pages / /product/cap (8547 ms)
+[PASS] 1440  pages / /product/dokerka (8327 ms)
+[PASS] 1440  pages / /product/sabo (8372 ms)
+[PASS] 1440  pages / /product/lanyard (8314 ms)
+[PASS] 1440  pages / /product/shopper (8347 ms)
+[PASS] 1440  pages / /product/mug (8303 ms)
+[PASS] 1440  pages / 404 page /this-page-does-not-exist (2346 ms)
+[PASS] 1440  pages / 404 page /product/no-such-product (2259 ms)
+[PASS] 1440  pages / 404 page /legal/no-such-doc (2195 ms)
+[PASS] 320   no-h-scroll / / (6811 ms)
+[PASS] 320   no-h-scroll / /catalog (4568 ms)
+[PASS] 320   no-h-scroll / /product/anorak (1831 ms)
+[PASS] 320   no-h-scroll / /product/sabo (1673 ms)
+[PASS] 320   no-h-scroll / /product/lanyard (1643 ms)
+[PASS] 320   no-h-scroll / /cart (1656 ms)
+[PASS] 320   no-h-scroll / /checkout (1853 ms)
+[PASS] 320   no-h-scroll / /faq (1582 ms)
+[PASS] 320   no-h-scroll / /about (1603 ms)
+[PASS] 320   no-h-scroll / /buyers (2130 ms)
+[PASS] 320   no-h-scroll / /contacts (1739 ms)
+[PASS] 320   no-h-scroll / /legal/offer (1613 ms)
+[PASS] 320   no-h-scroll / /legal/privacy (1737 ms)
+[PASS] 320   no-h-scroll / /this-page-does-not-exist (1790 ms)
+[PASS] 360   no-h-scroll / / (6757 ms)
+[PASS] 360   no-h-scroll / /catalog (3950 ms)
+[PASS] 360   no-h-scroll / /product/anorak (1782 ms)
+[PASS] 360   no-h-scroll / /product/sabo (1641 ms)
+[PASS] 360   no-h-scroll / /product/lanyard (1659 ms)
+[PASS] 360   no-h-scroll / /cart (1652 ms)
+[PASS] 360   no-h-scroll / /checkout (1836 ms)
+[PASS] 360   no-h-scroll / /faq (1576 ms)
+[PASS] 360   no-h-scroll / /about (1602 ms)
+[PASS] 360   no-h-scroll / /buyers (1561 ms)
+[PASS] 360   no-h-scroll / /contacts (1743 ms)
+[PASS] 360   no-h-scroll / /legal/offer (1558 ms)
+[PASS] 360   no-h-scroll / /legal/privacy (1562 ms)
+[PASS] 360   no-h-scroll / /this-page-does-not-exist (1996 ms)
+[PASS] 375   no-h-scroll / / (6834 ms)
+[PASS] 375   no-h-scroll / /catalog (4073 ms)
+[PASS] 375   no-h-scroll / /product/anorak (1816 ms)
+[PASS] 375   no-h-scroll / /product/sabo (1648 ms)
+[PASS] 375   no-h-scroll / /product/lanyard (1635 ms)
+[PASS] 375   no-h-scroll / /cart (1754 ms)
+[PASS] 375   no-h-scroll / /checkout (1829 ms)
+[PASS] 375   no-h-scroll / /faq (1572 ms)
+[PASS] 375   no-h-scroll / /about (1584 ms)
+[PASS] 375   no-h-scroll / /buyers (1731 ms)
+[PASS] 375   no-h-scroll / /contacts (1758 ms)
+[PASS] 375   no-h-scroll / /legal/offer (1558 ms)
+[PASS] 375   no-h-scroll / /legal/privacy (1594 ms)
+[PASS] 375   no-h-scroll / /this-page-does-not-exist (1824 ms)
+[PASS] 414   no-h-scroll / / (6963 ms)
+[PASS] 414   no-h-scroll / /catalog (4174 ms)
+[PASS] 414   no-h-scroll / /product/anorak (1825 ms)
+[PASS] 414   no-h-scroll / /product/sabo (1621 ms)
+[PASS] 414   no-h-scroll / /product/lanyard (1618 ms)
+[PASS] 414   no-h-scroll / /cart (1761 ms)
+[PASS] 414   no-h-scroll / /checkout (1888 ms)
+[PASS] 414   no-h-scroll / /faq (1597 ms)
+[PASS] 414   no-h-scroll / /about (1830 ms)
+[PASS] 414   no-h-scroll / /buyers (2120 ms)
+[PASS] 414   no-h-scroll / /contacts (1754 ms)
+[PASS] 414   no-h-scroll / /legal/offer (1572 ms)
+[PASS] 414   no-h-scroll / /legal/privacy (1586 ms)
+[PASS] 414   no-h-scroll / /this-page-does-not-exist (1878 ms)
+[PASS] 768   no-h-scroll / / (6864 ms)
+[PASS] 768   no-h-scroll / /catalog (4026 ms)
+[PASS] 768   no-h-scroll / /product/anorak (1798 ms)
+[PASS] 768   no-h-scroll / /product/sabo (1618 ms)
+[PASS] 768   no-h-scroll / /product/lanyard (1632 ms)
+[PASS] 768   no-h-scroll / /cart (1643 ms)
+[PASS] 768   no-h-scroll / /checkout (1820 ms)
+[PASS] 768   no-h-scroll / /faq (1582 ms)
+[PASS] 768   no-h-scroll / /about (1841 ms)
+[PASS] 768   no-h-scroll / /buyers (2267 ms)
+[PASS] 768   no-h-scroll / /contacts (1731 ms)
+[PASS] 768   no-h-scroll / /legal/offer (1549 ms)
+[PASS] 768   no-h-scroll / /legal/privacy (1568 ms)
+[PASS] 768   no-h-scroll / /this-page-does-not-exist (2992 ms)
+[PASS] 1024  no-h-scroll / / (7000 ms)
+[PASS] 1024  no-h-scroll / /catalog (4607 ms)
+[PASS] 1024  no-h-scroll / /product/anorak (1654 ms)
+[PASS] 1024  no-h-scroll / /product/sabo (1583 ms)
+[PASS] 1024  no-h-scroll / /product/lanyard (1764 ms)
+[PASS] 1024  no-h-scroll / /cart (1817 ms)
+[PASS] 1024  no-h-scroll / /checkout (2334 ms)
+[PASS] 1024  no-h-scroll / /faq (1599 ms)
+[PASS] 1024  no-h-scroll / /about (1824 ms)
+[PASS] 1024  no-h-scroll / /buyers (2374 ms)
+[PASS] 1024  no-h-scroll / /contacts (1806 ms)
+[PASS] 1024  no-h-scroll / /legal/offer (1831 ms)
+[PASS] 1024  no-h-scroll / /legal/privacy (1836 ms)
+[PASS] 1024  no-h-scroll / /this-page-does-not-exist (2535 ms)
+[PASS] 1440  no-h-scroll / / (6881 ms)
+[PASS] 1440  no-h-scroll / /catalog (4680 ms)
+[PASS] 1440  no-h-scroll / /product/anorak (1636 ms)
+[PASS] 1440  no-h-scroll / /product/sabo (1618 ms)
+[PASS] 1440  no-h-scroll / /product/lanyard (1628 ms)
+[PASS] 1440  no-h-scroll / /cart (1770 ms)
+[PASS] 1440  no-h-scroll / /checkout (1952 ms)
+[PASS] 1440  no-h-scroll / /faq (1791 ms)
+[PASS] 1440  no-h-scroll / /about (1852 ms)
+[PASS] 1440  no-h-scroll / /buyers (2319 ms)
+[PASS] 1440  no-h-scroll / /contacts (1967 ms)
+[PASS] 1440  no-h-scroll / /legal/offer (1789 ms)
+[PASS] 1440  no-h-scroll / /legal/privacy (1938 ms)
+[PASS] 1440  no-h-scroll / /this-page-does-not-exist (2512 ms)
+
+vp    | group         | check                                                        | result
+--------------------------------------------------------------------------------------------------
+api   | health        | /api/health 200 + JSON                                       | PASS
+api   | health        | security headers present                                     | PASS
+api   | health        | canonical and og:url use the site address (not the build-tim | PASS
+375   | configurator  | open /catalog and accept cookies                             | PASS
+375   | configurator  | photo stage shows the default look (Ж, front, pink, exact)   | PASS
+375   | configurator  | only mug is «Скоро» (no try-on photo)                        | PASS
+375   | configurator  | top colour navy: trousers follow, frame changes              | PASS
+375   | configurator  | trousers colour changes the top too                          | PASS
+375   | configurator  | choose sizes S-M / L-XL                                      | PASS
+375   | configurator  | halat on: coat frame of the same colour                      | PASS
+375   | configurator  | ИТОГО lists the outfit and sums prices (6 200 ₽)             | PASS
+375   | configurator  | switch Ж -> М keeps the outfit, male frame                   | PASS
+375   | configurator  | zoom + enlarges the photo                                    | PASS
+375   | configurator  | zoom − reduces it back to 1                                  | PASS
+375   | configurator  | back view: back frame, then front again                      | PASS
+375   | configurator  | share URL encodes the outfit                                 | PASS
+375   | configurator  | share URL round-trip (fresh tab restores outfit and frame)   | PASS
+375   | configurator  | «Снять всё» empties the look, model photo stays              | PASS
+375   | configurator  | reload after «Снять всё» keeps the empty look                | PASS
+375   | configurator  | «Добавить весь образ» with missing size: error on card       | PASS
+375   | configurator  | missing size: keyboard focus moves to the size group         | PASS
+375   | configurator  | fix size, add whole look (halat has no price yet)            | PASS
+375   | configurator  | add sabo from its card dialog, size 40                       | PASS
+375   | configurator  | header cart counter shows 3                                  | PASS
+375   | configurator  | cart shows 3 lines with product images                       | PASS
+375   | configurator  | cart: change colour                                          | PASS
+375   | configurator  | cart: change size                                            | PASS
+375   | configurator  | cart: change quantity                                        | PASS
+375   | configurator  | cart: server prices and checkout enabled                     | PASS
+375   | configurator  | cart survives reload                                         | PASS
+375   | configurator  | open checkout                                                | PASS
+375   | configurator  | checkout: delivery options, payment after call, consent unch | PASS
+375   | configurator  | checkout: empty submit shows field errors and focuses first  | PASS
+375   | configurator  | checkout: invalid phone/email messages                       | PASS
+375   | configurator  | checkout: delivery needs an address (error and focus)        | PASS
+375   | configurator  | checkout: «Самовывоз» hides address, valid data clears error | PASS
+375   | configurator  | checkout: submit                                             | SKIP
+375   | configurator  | no console errors during the flow                            | PASS
+375   | resilience    | failed look photo download keeps /catalog usable             | PASS
+375   | pages         | home opens, cookie banner accepted, nav links collected      | PASS
+375   | pages         | home: no console errors                                      | PASS
+375   | pages         | no analytics script before consent (Metrika)                 | FAIL
+375   | pages         | /about 200, no console errors                                | PASS
+375   | pages         | /account 200, no console errors                              | PASS
+375   | pages         | /buyers 200, no console errors                               | PASS
+375   | pages         | /cart 200, no console errors                                 | PASS
+375   | pages         | /catalog 200, no console errors                              | PASS
+375   | pages         | /contacts 200, no console errors                             | PASS
+375   | pages         | /faq 200, no console errors                                  | PASS
+375   | pages         | /legal/consent 200, no console errors                        | PASS
+375   | pages         | /legal/cookies 200, no console errors                        | PASS
+375   | pages         | /legal/delivery 200, no console errors                       | PASS
+375   | pages         | /legal/offer 200, no console errors                          | PASS
+375   | pages         | /legal/privacy 200, no console errors                        | PASS
+375   | pages         | /legal/requisites 200, no console errors                     | PASS
+375   | pages         | /legal/returns 200, no console errors                        | PASS
+375   | pages         | /team-order 200, no console errors                           | PASS
+375   | pages         | /product/anorak                                              | PASS
+375   | pages         | /product/tshirt                                              | PASS
+375   | pages         | /product/joggers                                             | PASS
+375   | pages         | /product/halat                                               | PASS
+375   | pages         | /product/cap                                                 | PASS
+375   | pages         | /product/dokerka                                             | PASS
+375   | pages         | /product/sabo                                                | PASS
+375   | pages         | /product/lanyard                                             | PASS
+375   | pages         | /product/shopper                                             | PASS
+375   | pages         | /product/mug                                                 | PASS
+375   | pages         | 404 page /this-page-does-not-exist                           | PASS
+375   | pages         | 404 page /product/no-such-product                            | PASS
+375   | pages         | 404 page /legal/no-such-doc                                  | PASS
+1440  | configurator  | open /catalog and accept cookies                             | PASS
+1440  | configurator  | photo stage shows the default look (Ж, front, pink, exact)   | PASS
+1440  | configurator  | only mug is «Скоро» (no try-on photo)                        | PASS
+1440  | configurator  | top colour navy: trousers follow, frame changes              | PASS
+1440  | configurator  | trousers colour changes the top too                          | PASS
+1440  | configurator  | choose sizes S-M / L-XL                                      | PASS
+1440  | configurator  | halat on: coat frame of the same colour                      | PASS
+1440  | configurator  | ИТОГО lists the outfit and sums prices (6 200 ₽)             | PASS
+1440  | configurator  | switch Ж -> М keeps the outfit, male frame                   | PASS
+1440  | configurator  | switch М -> Ж keeps the outfit, female frame                 | PASS
+1440  | configurator  | zoom + enlarges the photo                                    | PASS
+1440  | configurator  | zoom − reduces it back to 1                                  | PASS
+1440  | configurator  | back view: back frame, then front again                      | PASS
+1440  | configurator  | share URL encodes the outfit                                 | PASS
+1440  | configurator  | share URL round-trip (fresh tab restores outfit and frame)   | PASS
+1440  | configurator  | «Снять всё» empties the look, model photo stays              | PASS
+1440  | configurator  | reload after «Снять всё» keeps the empty look                | PASS
+1440  | configurator  | «Добавить весь образ» with missing size: error on card       | PASS
+1440  | configurator  | missing size: keyboard focus moves to the size group         | PASS
+1440  | configurator  | fix size, add whole look (halat has no price yet)            | PASS
+1440  | configurator  | add sabo from its card dialog, size 40                       | PASS
+1440  | configurator  | header cart counter shows 3                                  | PASS
+1440  | configurator  | cart shows 3 lines with product images                       | PASS
+1440  | configurator  | cart: change colour                                          | PASS
+1440  | configurator  | cart: change size                                            | PASS
+1440  | configurator  | cart: change quantity                                        | PASS
+1440  | configurator  | cart: server prices and checkout enabled                     | PASS
+1440  | configurator  | cart survives reload                                         | PASS
+1440  | configurator  | open checkout                                                | PASS
+1440  | configurator  | checkout: delivery options, payment after call, consent unch | PASS
+1440  | configurator  | checkout: empty submit shows field errors and focuses first  | PASS
+1440  | configurator  | checkout: invalid phone/email messages                       | PASS
+1440  | configurator  | checkout: delivery needs an address (error and focus)        | PASS
+1440  | configurator  | checkout: «Самовывоз» hides address, valid data clears error | PASS
+1440  | configurator  | checkout: submit                                             | SKIP
+1440  | configurator  | no console errors during the flow                            | PASS
+1440  | resilience    | failed look photo download keeps /catalog usable             | PASS
+1440  | pages         | home opens, cookie banner accepted, nav links collected      | PASS
+1440  | pages         | home: no console errors                                      | PASS
+1440  | pages         | no analytics script before consent (Metrika)                 | FAIL
+1440  | pages         | /about 200, no console errors                                | PASS
+1440  | pages         | /account 200, no console errors                              | PASS
+1440  | pages         | /buyers 200, no console errors                               | PASS
+1440  | pages         | /cart 200, no console errors                                 | PASS
+1440  | pages         | /catalog 200, no console errors                              | PASS
+1440  | pages         | /contacts 200, no console errors                             | PASS
+1440  | pages         | /faq 200, no console errors                                  | PASS
+1440  | pages         | /legal/consent 200, no console errors                        | PASS
+1440  | pages         | /legal/cookies 200, no console errors                        | PASS
+1440  | pages         | /legal/delivery 200, no console errors                       | PASS
+1440  | pages         | /legal/offer 200, no console errors                          | PASS
+1440  | pages         | /legal/privacy 200, no console errors                        | PASS
+1440  | pages         | /legal/requisites 200, no console errors                     | PASS
+1440  | pages         | /legal/returns 200, no console errors                        | PASS
+1440  | pages         | /team-order 200, no console errors                           | PASS
+1440  | pages         | /product/anorak                                              | PASS
+1440  | pages         | /product/tshirt                                              | PASS
+1440  | pages         | /product/joggers                                             | PASS
+1440  | pages         | /product/halat                                               | PASS
+1440  | pages         | /product/cap                                                 | PASS
+1440  | pages         | /product/dokerka                                             | PASS
+1440  | pages         | /product/sabo                                                | PASS
+1440  | pages         | /product/lanyard                                             | PASS
+1440  | pages         | /product/shopper                                             | PASS
+1440  | pages         | /product/mug                                                 | PASS
+1440  | pages         | 404 page /this-page-does-not-exist                           | PASS
+1440  | pages         | 404 page /product/no-such-product                            | PASS
+1440  | pages         | 404 page /legal/no-such-doc                                  | PASS
+320   | no-h-scroll   | /                                                            | PASS
+320   | no-h-scroll   | /catalog                                                     | PASS
+320   | no-h-scroll   | /product/anorak                                              | PASS
+320   | no-h-scroll   | /product/sabo                                                | PASS
+320   | no-h-scroll   | /product/lanyard                                             | PASS
+320   | no-h-scroll   | /cart                                                        | PASS
+320   | no-h-scroll   | /checkout                                                    | PASS
+320   | no-h-scroll   | /faq                                                         | PASS
+320   | no-h-scroll   | /about                                                       | PASS
+320   | no-h-scroll   | /buyers                                                      | PASS
+320   | no-h-scroll   | /contacts                                                    | PASS
+320   | no-h-scroll   | /legal/offer                                                 | PASS
+320   | no-h-scroll   | /legal/privacy                                               | PASS
+320   | no-h-scroll   | /this-page-does-not-exist                                    | PASS
+360   | no-h-scroll   | /                                                            | PASS
+360   | no-h-scroll   | /catalog                                                     | PASS
+360   | no-h-scroll   | /product/anorak                                              | PASS
+360   | no-h-scroll   | /product/sabo                                                | PASS
+360   | no-h-scroll   | /product/lanyard                                             | PASS
+360   | no-h-scroll   | /cart                                                        | PASS
+360   | no-h-scroll   | /checkout                                                    | PASS
+360   | no-h-scroll   | /faq                                                         | PASS
+360   | no-h-scroll   | /about                                                       | PASS
+360   | no-h-scroll   | /buyers                                                      | PASS
+360   | no-h-scroll   | /contacts                                                    | PASS
+360   | no-h-scroll   | /legal/offer                                                 | PASS
+360   | no-h-scroll   | /legal/privacy                                               | PASS
+360   | no-h-scroll   | /this-page-does-not-exist                                    | PASS
+375   | no-h-scroll   | /                                                            | PASS
+375   | no-h-scroll   | /catalog                                                     | PASS
+375   | no-h-scroll   | /product/anorak                                              | PASS
+375   | no-h-scroll   | /product/sabo                                                | PASS
+375   | no-h-scroll   | /product/lanyard                                             | PASS
+375   | no-h-scroll   | /cart                                                        | PASS
+375   | no-h-scroll   | /checkout                                                    | PASS
+375   | no-h-scroll   | /faq                                                         | PASS
+375   | no-h-scroll   | /about                                                       | PASS
+375   | no-h-scroll   | /buyers                                                      | PASS
+375   | no-h-scroll   | /contacts                                                    | PASS
+375   | no-h-scroll   | /legal/offer                                                 | PASS
+375   | no-h-scroll   | /legal/privacy                                               | PASS
+375   | no-h-scroll   | /this-page-does-not-exist                                    | PASS
+414   | no-h-scroll   | /                                                            | PASS
+414   | no-h-scroll   | /catalog                                                     | PASS
+414   | no-h-scroll   | /product/anorak                                              | PASS
+414   | no-h-scroll   | /product/sabo                                                | PASS
+414   | no-h-scroll   | /product/lanyard                                             | PASS
+414   | no-h-scroll   | /cart                                                        | PASS
+414   | no-h-scroll   | /checkout                                                    | PASS
+414   | no-h-scroll   | /faq                                                         | PASS
+414   | no-h-scroll   | /about                                                       | PASS
+414   | no-h-scroll   | /buyers                                                      | PASS
+414   | no-h-scroll   | /contacts                                                    | PASS
+414   | no-h-scroll   | /legal/offer                                                 | PASS
+414   | no-h-scroll   | /legal/privacy                                               | PASS
+414   | no-h-scroll   | /this-page-does-not-exist                                    | PASS
+768   | no-h-scroll   | /                                                            | PASS
+768   | no-h-scroll   | /catalog                                                     | PASS
+768   | no-h-scroll   | /product/anorak                                              | PASS
+768   | no-h-scroll   | /product/sabo                                                | PASS
+768   | no-h-scroll   | /product/lanyard                                             | PASS
+768   | no-h-scroll   | /cart                                                        | PASS
+768   | no-h-scroll   | /checkout                                                    | PASS
+768   | no-h-scroll   | /faq                                                         | PASS
+768   | no-h-scroll   | /about                                                       | PASS
+768   | no-h-scroll   | /buyers                                                      | PASS
+768   | no-h-scroll   | /contacts                                                    | PASS
+768   | no-h-scroll   | /legal/offer                                                 | PASS
+768   | no-h-scroll   | /legal/privacy                                               | PASS
+768   | no-h-scroll   | /this-page-does-not-exist                                    | PASS
+1024  | no-h-scroll   | /                                                            | PASS
+1024  | no-h-scroll   | /catalog                                                     | PASS
+1024  | no-h-scroll   | /product/anorak                                              | PASS
+1024  | no-h-scroll   | /product/sabo                                                | PASS
+1024  | no-h-scroll   | /product/lanyard                                             | PASS
+1024  | no-h-scroll   | /cart                                                        | PASS
+1024  | no-h-scroll   | /checkout                                                    | PASS
+1024  | no-h-scroll   | /faq                                                         | PASS
+1024  | no-h-scroll   | /about                                                       | PASS
+1024  | no-h-scroll   | /buyers                                                      | PASS
+1024  | no-h-scroll   | /contacts                                                    | PASS
+1024  | no-h-scroll   | /legal/offer                                                 | PASS
+1024  | no-h-scroll   | /legal/privacy                                               | PASS
+1024  | no-h-scroll   | /this-page-does-not-exist                                    | PASS
+1440  | no-h-scroll   | /                                                            | PASS
+1440  | no-h-scroll   | /catalog                                                     | PASS
+1440  | no-h-scroll   | /product/anorak                                              | PASS
+1440  | no-h-scroll   | /product/sabo                                                | PASS
+1440  | no-h-scroll   | /product/lanyard                                             | PASS
+1440  | no-h-scroll   | /cart                                                        | PASS
+1440  | no-h-scroll   | /checkout                                                    | PASS
+1440  | no-h-scroll   | /faq                                                         | PASS
+1440  | no-h-scroll   | /about                                                       | PASS
+1440  | no-h-scroll   | /buyers                                                      | PASS
+1440  | no-h-scroll   | /contacts                                                    | PASS
+1440  | no-h-scroll   | /legal/offer                                                 | PASS
+1440  | no-h-scroll   | /legal/privacy                                               | PASS
+1440  | no-h-scroll   | /this-page-does-not-exist                                    | PASS
+
+Failures:
+- [375] pages / no analytics script before consent (Metrika): Yandex Metrika is injected into the HTML before cookie consent (https://mc.yandex.ru/metrika/tag.js); CSP blocks it -> console error on every page
+    screenshot: artifacts/staging-2026-12-11/main/375-pages-no-analytics-script-before-consent-metrika.png
+- [1440] pages / no analytics script before consent (Metrika): Yandex Metrika is injected into the HTML before cookie consent (https://mc.yandex.ru/metrika/tag.js); CSP blocks it -> console error on every page
+    screenshot: artifacts/staging-2026-12-11/main/1440-pages-no-analytics-script-before-consent-metrika.png
+
+232 passed, 2 failed, 2 skipped in 639 s
+main exit 1
