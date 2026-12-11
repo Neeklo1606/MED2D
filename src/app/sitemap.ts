@@ -2,6 +2,7 @@ import type { MetadataRoute } from "next";
 import { PRODUCTS } from "@/catalog/data";
 import { LEGAL_DOCS } from "@/content/legal";
 import { abs } from "@/lib/seo";
+import { productImages } from "@/shop/ProductImage";
 
 export const dynamic = "force-dynamic";
 
@@ -25,11 +26,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   return [
     page("/", 1, "daily"),
     page("/catalog", 0.9, "daily"),
-    ...PRODUCTS.filter((p) => !hidden.has(p.slug)).map((p) => ({ ...page(`/product/${p.slug}`, 0.8), images: [abs(`/products/${p.slug}.webp`)] })),
+    ...PRODUCTS.filter((p) => !hidden.has(p.slug)).map((p) => ({ ...page(`/product/${p.slug}`, 0.8), images: productImages(p).map((i) => abs(i.url)) })),
     page("/faq", 0.6, "monthly"),
     page("/buyers", 0.5, "monthly"),
     page("/about", 0.5, "monthly"),
     page("/contacts", 0.5, "monthly"),
+    page("/team-order", 0.5, "monthly"),
     ...LEGAL_DOCS.map((d) => page(`/legal/${d.slug}`, 0.3, "yearly")),
   ];
 }

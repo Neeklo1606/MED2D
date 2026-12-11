@@ -78,4 +78,4 @@ export const fieldErrors = (e: z.ZodError) => {
   return out;
 };
 
-export const rub = (kop: number) => new Intl.NumberFormat("ru-RU").format(Math.round(kop / 100)) + " ₽";
+export { rub } from "./money";

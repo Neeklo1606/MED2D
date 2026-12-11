@@ -3,7 +3,8 @@
  * Источник: таблица заказчика «МедФорм для сайта» (assets/drive/sheets/medform-dlya-saita.csv, docs/drive-inventory.md).
  * Состав ткани в таблице не заполнен: TBD до данных фабрики. Каталог (цены, цвета, размеры) остаётся в src/catalog/data.ts.
  */
-import { TBD } from "./seller";
+import type { Product } from "@/catalog/data";
+import { isTbd, TBD } from "./seller";
 
 export interface ProductFacts {
   /** Полное название из таблицы заказчика */
@@ -59,24 +60,40 @@ export const PRODUCT_FACTS: Record<string, ProductFacts> = {
     fullName: "Сабо медицинские",
     description: "Лёгкие влагостойкие сабо из резины, легко моются.",
     features: ["Материал: резина", "Лёгкие и влагостойкие", "Легко моются"],
-    composition: "Резина", care: "Мыть тёплой водой с мягким средством, сушить вдали от нагревательных приборов.", sizes: "36-45",
+    composition: "Резина", care: "Легко чистятся и быстро сохнут.", sizes: "36-45",
   },
   lanyard: {
     fullName: "Шнурок для телефона и пропуска",
     description: "Плетёный шнурок из паракорда с регулируемой длиной, фирменным брелоком и металлическим держателем для чехла телефона.",
     features: ["Материал: паракорд 4 мм", "Длина: регулируется", "В комплекте: фирменный брелок и металлический держатель для чехла"],
-    composition: "Паракорд", care: "Ручная стирка.", sizes: "one size",
+    composition: "Паракорд", care: TBD, sizes: "one size",
   },
   shopper: {
     fullName: "Шопер",
     description: "Вместительная непромокаемая сумка для смены: молния, три внутренних кармана, усиленные ручки.",
     features: ["Материал: непромокаемый полипропилен", "Размер: 50×35×15 см", "Застёжка: молния", "Три внутренних кармана", "Усиленные ручки"],
-    composition: "Полипропилен", care: "Протирать влажной тканью.", sizes: "one size",
+    composition: "Полипропилен", care: "Протирать влажной салфеткой.", sizes: "one size",
   },
   mug: {
     fullName: "Термокружка",
     description: "Термокружка из пищевой нержавеющей стали с двойными стенками и вакуумной изоляцией: тепло до 4 часов, холод до 8 часов.",
     features: ["Материал: пищевая нержавеющая сталь, пищевой пластик", "Двойные стенки с вакуумной изоляцией", "Тепло до 4 часов, холод до 8 часов", "Корпус не нагревается и не запотевает", "В комплекте многоразовая трубочка"],
-    composition: "Нержавеющая сталь, пищевой пластик", care: "Мыть вручную тёплой водой.", sizes: "one size",
+    composition: "Нержавеющая сталь, пищевой пластик", care: TBD, sizes: "one size",
   },
 };
+
+/** Сведения о товаре для страницы, FAQ и llms.txt: непустые поля из админки поверх таблицы заказчика. Неизвестное = null. */
+export interface ProductInfo { fullName: string; description: string; features: string[]; composition: string | null; care: string | null; sizes: string }
+
+export function productInfo(p: Pick<Product, "slug" | "title" | "short" | "sizes" | "description" | "composition" | "care">): ProductInfo {
+  const f = PRODUCT_FACTS[p.slug];
+  const known = (...v: (string | null | undefined)[]) => v.map((x) => x?.trim()).find((x): x is string => !!x && !isTbd(x)) ?? null;
+  return {
+    fullName: f?.fullName ?? p.title,
+    description: known(p.description?.split("\n")[0], f?.description) ?? p.short,
+    features: f?.features ?? [],
+    composition: known(p.composition, f?.composition),
+    care: known(p.care, f?.care),
+    sizes: f?.sizes ?? (p.sizes.length ? p.sizes.join(", ") : "one size"),
+  };
+}

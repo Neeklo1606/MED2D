@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import { preload } from "react-dom";
 import "./globals.css";
 import { APP_URL, INDEXING_ENABLED } from "@/lib/env";
 import { catalogSnapshot } from "@/catalog/data";
@@ -12,6 +13,7 @@ import Toast from "@/components/Toast";
 import Footer from "@/components/Footer";
 import { getSeller } from "@/server/seller";
 import CookieBanner from "@/components/CookieBanner";
+import { CONSENT_SCRIPT } from "@/lib/consent";
 import NavigationProgress from "@/features/app-feel/NavigationProgress";
 import ServiceWorker from "@/features/app-feel/ServiceWorker";
 
@@ -22,9 +24,8 @@ export const generateMetadata = (): Metadata => ({
   metadataBase: new URL(APP_URL),
   title: getField("home.seo.title"),
   description: getField("home.seo.description"),
-  alternates: { canonical: "/" },
   applicationName: SITE_NAME,
-  openGraph: { type: "website", locale: "ru_RU", siteName: SITE_NAME, url: "/", title: getField("home.seo.title"), description: getField("home.seo.description"), images: [OG_IMAGE] },
+  openGraph: { type: "website", locale: "ru_RU", siteName: SITE_NAME, title: getField("home.seo.title"), description: getField("home.seo.description"), images: [OG_IMAGE] },
   twitter: { card: "summary_large_image", title: getField("home.seo.title"), description: getField("home.seo.description"), images: [OG_IMAGE.url] },
   verification: {
     ...(process.env.GOOGLE_VERIFICATION ? { google: process.env.GOOGLE_VERIFICATION } : {}),
@@ -39,8 +40,13 @@ export const viewport: Viewport = { width: "device-width", initialScale: 1, view
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const seller = await getSeller();
+  // шрифты нужны на каждой странице (латиница: пробелы, цифры, знаки): грузим параллельно с CSS, а не после него
+  for (const f of ["unbounded-cyrillic", "inter-cyrillic"]) preload(`/fonts/${f}.woff2`, { as: "font", type: "font/woff2", crossOrigin: "anonymous" });
   return (
-    <html lang="ru">
+    <html lang="ru" suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: CONSENT_SCRIPT }} />
+      </head>
       <body>
         <LiveData content={contentOverrides()} catalog={catalogSnapshot().version === "static" ? null : catalogSnapshot()}>
           <SiteOnly><JsonLd data={[organizationLd(seller), websiteLd()]} /></SiteOnly>

@@ -5,7 +5,7 @@ import { COLORS, formatRub, type Product } from "@/catalog/data";
 import { getField as t } from "@/content/registry";
 import { emptyLook, toQuery, wear } from "@/configurator/look";
 import { useCart, useToast } from "@/configurator/store";
-import { Stepper } from "./CartView";
+import { Stepper } from "./Stepper";
 import { DETAILS } from "@/catalog/details";
 import ProductGallery from "./ProductGallery";
 import SizeChart from "./SizeChart";
@@ -117,8 +117,8 @@ export default function ProductView({ p }: { p: Product }) {
       </div>
       {buyHidden && (
         <div className="fade-up fixed inset-x-3 z-40 mx-auto flex max-w-[560px] items-center gap-3 rounded-full bg-surface py-1.5 pl-5 pr-1.5 shadow-[0_8px_24px_rgb(0_0_0/0.14)] ring-1 ring-line lg:hidden" style={{ bottom: "max(12px, env(safe-area-inset-bottom, 0px))" }}>
-          <span className="min-w-0 flex-1 truncate font-display text-[15px] tabular-nums">{p.priceRub === null ? t("catalog.card.pricePending") : formatRub(p.priceRub)}</span>
-          <button type="button" onClick={addToCart} className="min-h-11 shrink-0 rounded-full bg-accent px-6 text-[15px] font-semibold text-white">{t("product.buy.add")}</button>
+          <span className="min-w-0 flex-1 truncate font-display text-[13px] tabular-nums min-[360px]:text-[15px]">{p.priceRub === null ? t("catalog.card.pricePending") : formatRub(p.priceRub)}</span>
+          <button type="button" onClick={addToCart} className="min-h-11 shrink-0 rounded-full bg-accent px-4 text-[15px] font-semibold text-white min-[360px]:px-6">{t("product.buy.add")}</button>
         </div>
       )}
       {chart && <SizeChart onClose={() => setChart(false)} />}

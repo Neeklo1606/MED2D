@@ -25,12 +25,12 @@ export default function Header() {
         <CartButton label={getField("global.header.cart")} round />
       </header>
       <header className="relative mx-auto hidden h-[68px] max-w-[1440px] items-center justify-between px-6 lg:flex">
-        <Link href="/catalog" className="text-[13px] leading-none text-accent">{getField("global.header.tagline")}</Link>
-        <Link href="/catalog" aria-label={getField("global.header.home")} className="absolute left-1/2 top-[26px] -translate-x-1/2">
+        <Link href="/catalog" className="-my-3.5 py-3.5 text-[13px] leading-none text-accent">{getField("global.header.tagline")}</Link>
+        <Link href="/catalog" aria-label={getField("global.header.home")} className="absolute left-1/2 top-3 -translate-x-1/2 py-3.5">
           <Logo className="h-[15.4px] w-auto" />
         </Link>
         <div className="flex items-center gap-[18px]">
-          <Link href="/account" data-account-link className="text-[12.5px] leading-none text-accent">{getField("global.header.account")}</Link>
+          <Link href="/account" data-account-link className="-my-3.5 py-3.5 text-[12.5px] leading-none text-accent">{getField("global.header.account")}</Link>
           <CartButton label={getField("global.header.cart")} />
         </div>
       </header>

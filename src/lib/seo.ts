@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { APP_URL } from "./env";
-import { isTbd, SELLER, type Seller } from "@/content/seller";
+import { isTbd, RETURN_DAYS, SELLER, type Seller } from "@/content/seller";
 
 export const SITE_NAME = "MEDFORM";
 export const OG_IMAGE = { url: "/og/default.jpg", width: 1200, height: 630, alt: "MEDFORM: медицинская одежда унисекс" };
@@ -26,6 +26,15 @@ export function sameAs(extra: readonly string[] = []): string[] {
 
 const known = (v: string) => (isTbd(v) ? undefined : v);
 
+const DAYS: Record<string, string> = { пн: "Mo", вт: "Tu", ср: "We", чт: "Th", пт: "Fr", сб: "Sa", вс: "Su" };
+/** «Пн-пт, 10:00-19:00 мск» (часы из админки) -> «Mo-Fr 10:00-19:00» для schema.org; не разобрали: undefined. */
+export function openingHoursLd(hours: string): string | undefined {
+  const m = /(пн|вт|ср|чт|пт|сб|вс)\s*[-–]\s*(пн|вт|ср|чт|пт|сб|вс)[^\d]*(\d{1,2})[:.](\d{2})\s*[-–]\s*(\d{1,2})[:.](\d{2})/i.exec(hours);
+  if (!m) return undefined;
+  const t = (h: string, mm: string) => `${h.padStart(2, "0")}:${mm}`;
+  return `${DAYS[m[1].toLowerCase()]}-${DAYS[m[2].toLowerCase()]} ${t(m[3], m[4])}-${t(m[5], m[6])}`;
+}
+
 export function organizationLd(seller: Seller = SELLER) {
   const S = seller;
   const links = sameAs(S.sameAs);
@@ -44,7 +53,7 @@ export function organizationLd(seller: Seller = SELLER) {
     email: known(S.email),
     telephone: known(S.phone),
     address: known(S.legalAddress) ? { "@type": "PostalAddress", streetAddress: S.legalAddress, addressCountry: "RU" } : { "@type": "PostalAddress", addressCountry: "RU" },
-    openingHours: "Mo-Fr 10:00-19:00",
+    openingHours: openingHoursLd(S.hours),
     currenciesAccepted: "RUB",
     paymentAccepted: "Банковская карта, СБП",
     areaServed: { "@type": "Country", name: "Россия" },
@@ -72,7 +81,7 @@ export function faqLd(items: { q: string; a: string }[]) {
   };
 }
 
-export function productLd(p: { slug: string; title: string; description: string; priceRub: number | null; colors: string[]; image: string; material?: string; sku?: string }) {
+export function productLd(p: { slug: string; title: string; description: string; priceRub: number | null; colors: string[]; images: string[]; material?: string; sku?: string }) {
   const url = abs(`/product/${p.slug}`);
   return {
     "@context": "https://schema.org",
@@ -81,7 +90,7 @@ export function productLd(p: { slug: string; title: string; description: string;
     name: p.title,
     description: p.description,
     url,
-    image: [abs(p.image)],
+    image: p.images.map(abs),
     sku: p.sku ?? `MF-${p.slug.toUpperCase()}`,
     brand: { "@type": "Brand", name: SITE_NAME },
     color: p.colors.join(", "),
@@ -96,8 +105,8 @@ export function productLd(p: { slug: string; title: string; description: string;
         availability: "https://schema.org/InStock",
         itemCondition: "https://schema.org/NewCondition",
         seller: { "@id": abs("/#org") },
-        hasMerchantReturnPolicy: { "@type": "MerchantReturnPolicy", applicableCountry: "RU", returnPolicyCategory: "https://schema.org/MerchantReturnFiniteReturnWindow", merchantReturnDays: 7, returnMethod: "https://schema.org/ReturnByMail" },
-        shippingDetails: { "@type": "OfferShippingDetails", shippingDestination: { "@type": "DefinedRegion", addressCountry: "RU" } },
+        hasMerchantReturnPolicy: { "@type": "MerchantReturnPolicy", applicableCountry: "RU", returnPolicyCategory: "https://schema.org/MerchantReturnFiniteReturnWindow", merchantReturnDays: RETURN_DAYS, returnMethod: "https://schema.org/ReturnByMail" },
+        // shippingDetails не указываем: стоимость доставки считается при оформлении (СДЭК), без shippingRate разметка неполная
       },
     } : {}),
   };
