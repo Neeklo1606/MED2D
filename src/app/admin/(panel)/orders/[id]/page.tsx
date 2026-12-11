@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { asc, desc, eq } from "drizzle-orm";
+import { asc, desc, eq, sql } from "drizzle-orm";
 import { requireAdmin } from "@/server/admin/auth";
 import { DELIVERY_LABELS, dt, MANAGER_STATUSES, rub, STATUS_LABELS } from "@/server/admin/labels";
 import { db, schema } from "@/server/db";
@@ -17,10 +17,16 @@ export default async function OrderPage({ params }: { params: Promise<{ id: stri
   if (!Number.isInteger(id)) notFound();
   const [o] = await db.select().from(schema.order).where(eq(schema.order.id, id));
   if (!o) notFound();
-  const [items, events] = await Promise.all([
+  const [items, events, outbox] = await Promise.all([
     db.select().from(schema.orderItem).where(eq(schema.orderItem.orderId, id)).orderBy(asc(schema.orderItem.id)),
     db.select().from(schema.orderEvent).where(eq(schema.orderEvent.orderId, id)).orderBy(desc(schema.orderEvent.at), desc(schema.orderEvent.id)),
+    // уведомления по заказу из очереди: видно, ушло ли письмо и сообщение в Telegram
+    db.select().from(schema.notificationOutbox)
+      .where(sql`(${schema.notificationOutbox.payload}->'order'->>'orderId') = ${String(id)}`)
+      .orderBy(desc(schema.notificationOutbox.id)).limit(30),
   ]);
+  const KIND: Record<string, string> = { "order.created": "новый заказ", "order.status": "статус" };
+  const PAY_STATUS: Record<string, string> = { pending: "ожидает оплаты", succeeded: "оплачен", canceled: "отменён или не прошёл", refunded: "возврат", amount_mismatch: "сумма не совпала, проверьте в ЮKassa" };
   const statuses = MANAGER_STATUSES.includes(o.status) ? MANAGER_STATUSES : [o.status, ...MANAGER_STATUSES];
   const tel = o.customer.phone.replace(/[^\d+]/g, "");
 
@@ -100,6 +106,30 @@ export default async function OrderPage({ params }: { params: Promise<{ id: stri
             <ActionForm action={saveOrderNote.bind(null, o.id)}>
               <textarea name="note" rows={3} maxLength={2000} defaultValue={o.managerNote ?? ""} className={input} aria-label="Заметка менеджера" />
             </ActionForm>
+          </Card>
+          {o.paymentId && (
+            <Card title="Оплата">
+              <dl className="space-y-1.5 text-sm" data-testid="payment">
+                <div><dt className="text-muted">Статус платежа</dt><dd className="font-medium">{PAY_STATUS[o.paymentStatus ?? ""] ?? o.paymentStatus ?? "нет"}</dd></div>
+                <div><dt className="text-muted">ID платежа</dt><dd className="break-all text-[13px]">{o.paymentId}</dd></div>
+              </dl>
+            </Card>
+          )}
+          <Card title="Уведомления">
+            {outbox.length === 0 ? <p className="text-sm text-muted">Нет</p> : (
+              <ul className="space-y-2 text-sm" data-testid="outbox">
+                {outbox.map((n) => {
+                  const p = n.payload as { kind?: string; to?: string; order?: { status?: string } };
+                  const who = n.channel === "telegram" ? "Telegram" : p.to === "manager" ? "письмо менеджеру" : "письмо покупателю";
+                  const state = n.status === "sent" ? "отправлено" : n.status === "pending" ? `в очереди${n.attempts ? `, попыток ${n.attempts}` : ""}` : (n.lastError ?? "").startsWith("skipped") ? "канал не подключён" : "ошибка";
+                  return (
+                    <li key={n.id} data-outbox={`${n.channel}:${p.to ?? "chat"}:${p.order?.status ?? p.kind}`} data-outbox-status={n.status}>
+                      <span className="font-medium">{who}</span> <span className="text-muted">· {KIND[p.kind ?? ""] ?? p.kind}{p.order?.status ? ` «${STATUS_LABELS[p.order.status as keyof typeof STATUS_LABELS] ?? p.order.status}»` : ""} · {state}</span>
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
           </Card>
           <Card title="История">
             <ol className="space-y-3 text-sm" data-testid="history">

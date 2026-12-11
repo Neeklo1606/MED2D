@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { getField } from "@/content/registry";
-import { ogrnLabel } from "@/content/seller";
+import { ogrnLabel, SELLER } from "@/content/seller";
 import { getSeller } from "@/server/seller";
 import Logo from "./Logo";
 import { LEGAL, NAV } from "./nav";
@@ -43,7 +43,7 @@ export default async function Footer() {
           </address>
           <Link href="/legal/requisites" className="mt-1 inline-flex min-h-10 items-center text-sm underline underline-offset-2">Все реквизиты</Link>
           {s.requisitesPending && <p className="mt-1 text-xs text-white/50">{getField("global.footer.requisitesPending")}</p>}
-          <p className="mt-3 text-sm text-white/75">{getField("contacts.info.hours")}</p>
+          <p className="mt-3 text-sm text-white/75" data-footer-hours>{s.hours !== SELLER.hours ? s.hours : getField("contacts.info.hours")}</p>
         </div>
       </div>
       <div className="border-t border-white/10">

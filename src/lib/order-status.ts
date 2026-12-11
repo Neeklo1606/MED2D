@@ -17,9 +17,14 @@ export const statusLabel = (s: string) => ORDER_STATUS_LABEL[s] ?? s;
 /** Статусы, о которых покупатель получает письмо. */
 export const CUSTOMER_NOTIFY_STATUSES = new Set(["confirmed", "shipped", "completed", "cancelled", "paid", "refunded"]);
 
-/** Кнопки в Telegram: статус и подпись. */
+/** Кнопки в Telegram: статус и подпись (по ТЗ: взять в работу, связались, отменить; плюс подтвердить и отправлен). row: ряд клавиатуры. */
 export const TELEGRAM_STATUS_BUTTONS = [
-  { status: "confirmed", label: "Подтвердить" },
-  { status: "cancelled", label: "Отменить" },
-  { status: "shipped", label: "Отправлен" },
+  { status: "in_progress", label: "В работу", row: 0 },
+  { status: "contacted", label: "Связались", row: 0 },
+  { status: "confirmed", label: "Подтвердить", row: 0 },
+  { status: "shipped", label: "Отправлен", row: 1 },
+  { status: "cancelled", label: "Отменить", row: 1 },
 ] as const;
+
+/** Статусы, о которых менеджеры узнают отдельным сообщением: их ставит платёжная система, а не менеджер. */
+export const MANAGER_NOTIFY_STATUSES = new Set(["paid", "refunded"]);

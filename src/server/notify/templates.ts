@@ -57,7 +57,8 @@ export function telegramOrderText(o: OrderSummary, opts: { appUrl: string; statu
 
 export function telegramStatusKeyboard(orderId: number | undefined) {
   if (!orderId) return undefined;
-  return { inline_keyboard: [TELEGRAM_STATUS_BUTTONS.map((b) => ({ text: b.label, callback_data: `st:${orderId}:${b.status}` }))] };
+  const rows = [...new Set(TELEGRAM_STATUS_BUTTONS.map((b) => b.row))];
+  return { inline_keyboard: rows.map((r) => TELEGRAM_STATUS_BUTTONS.filter((b) => b.row === r).map((b) => ({ text: b.label, callback_data: `st:${orderId}:${b.status}` }))) };
 }
 
 /** callback_data кнопки статуса: st:<id заказа>:<статус>. */
@@ -72,6 +73,18 @@ export function parseStatusCallback(data: unknown): { orderId: number; status: s
 export function statusNote(status: string, who: string, at = new Date()) {
   return `${statusLabel(status)} (${who}, ${time(at)})`;
 }
+
+/** Короткое сообщение менеджерам о статусе, который поставила платёжная система (оплачен, возврат). */
+export function telegramManagerStatusText(o: { orderId?: number; number: string; status: string; totalKop?: number }, appUrl: string) {
+  return [
+    `<b>Заказ ${esc(o.number)}: ${esc(statusLabel(o.status).toLowerCase())}</b>`,
+    o.totalKop != null ? `Сумма: <b>${rub(o.totalKop)}</b>` : null,
+    o.orderId ? `<a href="${esc(appUrl)}/admin/orders/${o.orderId}">Открыть в админке</a>` : null,
+  ].filter(Boolean).join("\n");
+}
+
+/** Проверочное сообщение из настроек админки. */
+export const telegramTestText = (who: string) => `<b>Проверка уведомлений MEDFORM</b>\nСообщение отправлено из админки (${esc(who)}). Если вы его видите, заявки будут приходить в этот чат.`;
 
 const LEAD_TITLE: Record<string, string> = { question: "Вопрос с сайта", size: "Подбор размера", team: "Заказ на отделение" };
 const LEAD_FIELD: Record<string, string> = {
@@ -160,6 +173,18 @@ ${itemsTable(o)}
 ${o.orderId ? button(`${appUrl}/admin/orders/${o.orderId}`, "Открыть в админке") : ""}`;
   const text = `${title}\n${o.name}, ${o.city ?? ""}\n${o.phone ?? ""} ${o.email ?? ""}\n\n${textItems(o)}\nИтого: ${rub(o.totalKop)}`;
   return { subject: `MEDFORM: новая заявка ${o.number} на ${rub(o.totalKop)}`, html: layout(title, body, appUrl), text };
+}
+
+export function emailManagerStatus(o: { orderId?: number; number: string; status: string; totalKop?: number }, appUrl: string): Email {
+  const label = statusLabel(o.status).toLowerCase();
+  const title = `Заказ ${o.number}: ${label}`;
+  const body = `<p style="margin:0">Статус заказа ${esc(o.number)} изменила платёжная система: <b>${esc(label)}</b>.${o.totalKop != null ? ` Сумма ${rub(o.totalKop)}.` : ""}</p>${o.orderId ? button(`${appUrl}/admin/orders/${o.orderId}`, "Открыть в админке") : ""}`;
+  return { subject: `MEDFORM: заказ ${o.number}, ${label}`, html: layout(title, body, appUrl), text: `${title}${o.totalKop != null ? `\nСумма: ${rub(o.totalKop)}` : ""}` };
+}
+
+export function emailTest(who: string, appUrl: string): Email {
+  const title = "Проверка уведомлений";
+  return { subject: "MEDFORM: проверка уведомлений", html: layout(title, `<p style="margin:0">Письмо отправлено из админки (${esc(who)}). Заявки и вопросы с сайта будут приходить на этот адрес.</p>`, appUrl), text: `${title}\nОтправлено из админки (${who}).` };
 }
 
 export function emailLeadManager(l: LeadSummary, appUrl: string): Email {

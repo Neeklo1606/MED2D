@@ -14,7 +14,7 @@ const questionSchema = z.object({
   contact: z.string().trim().min(5, "Укажите телефон или email").max(120),
   message: z.string().trim().min(3, "Напишите вопрос").max(2000),
   consentPd: z.literal(true, { message: "Нужно согласие на обработку персональных данных" }),
-  website: z.string().max(0).optional().default(""),
+  website: z.string().max(200).optional().default(""),
 });
 
 const leadSchema = z.discriminatedUnion("kind", [questionSchema, teamOrderSchema]);
@@ -37,7 +37,8 @@ export async function POST(req: Request) {
   if (body && typeof body === "object" && !("kind" in body)) (body as Record<string, unknown>).kind = "question";
   const parsed = leadSchema.safeParse(body);
   if (!parsed.success) return Response.json({ errors: fieldErrors(parsed.error) }, { status: 422 });
-  if (parsed.data.website) return Response.json({ errors: { form: "Не удалось отправить" } }, { status: 422 });
+  // honeypot: поле видят только боты; ответ без подробностей
+  if (parsed.data.website) return Response.json({ errors: { form: "Не удалось отправить. Позвоните нам или напишите на почту." } }, { status: 422 });
   const { kind } = parsed.data;
   const data = leadData(parsed.data);
   try {

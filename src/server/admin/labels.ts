@@ -1,3 +1,5 @@
+import { DELIVERY_LABELS as CHECKOUT_DELIVERY_LABELS } from "@/lib/checkout";
+
 /** Подписи для админки (общие для сервера и клиента). */
 export type OrderStatus =
   | "new" | "in_progress" | "contacted" | "confirmed" | "shipped" | "completed" | "cancelled"
@@ -17,7 +19,7 @@ export const STATUS_LABELS: Record<OrderStatus, string> = {
 };
 
 /** Статусы, которые менеджер ставит руками (completed = «выполнен»). */
-export const MANAGER_STATUSES: OrderStatus[] = ["new", "confirmed", "paid", "shipped", "completed", "cancelled"];
+export const MANAGER_STATUSES: OrderStatus[] = ["new", "in_progress", "contacted", "confirmed", "paid", "shipped", "completed", "cancelled", "refunded"];
 export const ALL_STATUSES = Object.keys(STATUS_LABELS) as OrderStatus[];
 
 export const STATUS_TONE: Record<OrderStatus, string> = {
@@ -36,7 +38,8 @@ export const STATUS_TONE: Record<OrderStatus, string> = {
 export const LEAD_STATUSES: Record<string, string> = { new: "Новая", in_progress: "В работе", done: "Закрыта" };
 export const LEAD_KINDS: Record<string, string> = { question: "Вопрос", size: "Размер", team: "Заказ на отделение" };
 
-export const DELIVERY_LABELS: Record<string, string> = { pickup: "Пункт выдачи СДЭК", courier: "Курьер до двери" };
+/** Подписи способов получения: те же, что в оформлении заказа (СДЭК, самовывоз, курьер по городу, доставка с менеджером). */
+export const DELIVERY_LABELS: Record<string, string> = CHECKOUT_DELIVERY_LABELS;
 
 export const ACTION_LABELS: Record<string, string> = {
   "auth.login": "Вход",
@@ -57,9 +60,11 @@ export const ACTION_LABELS: Record<string, string> = {
   "content.update": "Текст изменён",
   "content.reset": "Текст сброшен",
   "settings.update": "Настройки",
+  "settings.notifyTest": "Проверка уведомлений",
   "admin.add": "Админ добавлен",
   "admin.remove": "Админ удалён",
   "export.csv": "Экспорт CSV",
+  "catalog.import": "Импорт цен и остатков",
 };
 
 export const rub = (kop: number | null | undefined) =>

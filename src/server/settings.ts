@@ -1,6 +1,7 @@
 import "server-only";
 import { inArray } from "drizzle-orm";
 import { z } from "zod";
+import { MANUAL_DELIVERY_DEFAULTS } from "@/content/seller";
 import { db, hasDb, schema } from "./db";
 
 /**
@@ -38,6 +39,19 @@ export const settingSchemas = {
   "notify.emails": z.array(z.string().trim().email("Неверный email").max(120)).max(10).default([]),
   "telegram.chatId": z.string().trim().max(40).default(""),
   "telegram.sendContacts": z.boolean().default(false),
+  /** Самовывоз и курьер по городу (оформление заказа читает их через manualDeliverySettings). */
+  "delivery.self": z.object({
+    enabled: z.boolean().default(MANUAL_DELIVERY_DEFAULTS.self.enabled),
+    priceKop: z.number().int().min(0).max(10_000_000).default(MANUAL_DELIVERY_DEFAULTS.self.priceKop),
+    address: str(300),
+    note: z.string().trim().max(200).default(MANUAL_DELIVERY_DEFAULTS.self.note),
+  }),
+  "delivery.city": z.object({
+    enabled: z.boolean().default(MANUAL_DELIVERY_DEFAULTS.city.enabled),
+    priceKop: z.number().int().min(0).max(10_000_000).default(MANUAL_DELIVERY_DEFAULTS.city.priceKop),
+    city: str(80),
+    note: z.string().trim().max(200).default(MANUAL_DELIVERY_DEFAULTS.city.note),
+  }),
 } as const;
 
 export type SettingKey = keyof typeof settingSchemas;
@@ -45,6 +59,7 @@ export type Settings = { [K in SettingKey]: z.output<(typeof settingSchemas)[K]>
 
 const EMPTY: Record<SettingKey, unknown> = {
   contacts: {}, socials: {}, "seller.requisites": {}, "notify.emails": [], "telegram.chatId": "", "telegram.sendContacts": false,
+  "delivery.self": {}, "delivery.city": {},
 };
 
 function parse<K extends SettingKey>(key: K, raw: unknown): Settings[K] {

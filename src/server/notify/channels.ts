@@ -1,11 +1,36 @@
 import "server-only";
 import type { Transporter } from "nodemailer";
+import { getSettings } from "../settings";
 import type { SendResult } from "./outbox-core";
 import type { Email } from "./templates";
 
+// ---------- получатели: настройки админки поверх переменных окружения ----------
+
+const splitList = (v: string | undefined) => (v ?? "").split(/[\s,;]+/).map((x) => x.trim()).filter(Boolean);
+
+/**
+ * Куда слать уведомления менеджерам. Chat id и email из админки («Настройки», блок «Уведомления о заказах»)
+ * важнее переменных TELEGRAM_CHAT_ID и MANAGER_EMAIL; без них работают переменные (как раньше).
+ */
+export async function notifyTargets(): Promise<{ chatId: string; managerEmails: string[] }> {
+  let fromAdmin: { chatId: string; emails: string[] } = { chatId: "", emails: [] };
+  try {
+    const st = await getSettings();
+    fromAdmin = { chatId: st["telegram.chatId"].trim(), emails: st["notify.emails"] };
+  } catch (e) {
+    console.error("[notify] settings read failed, using env", e);
+  }
+  const envEmails = splitList(process.env.MANAGER_EMAIL);
+  const emails = [...new Set([...fromAdmin.emails, ...envEmails].map((x) => x.toLowerCase()))];
+  return {
+    chatId: fromAdmin.chatId || process.env.TELEGRAM_CHAT_ID?.trim() || "",
+    managerEmails: emails.length ? emails : splitList(process.env.ADMIN_BOOTSTRAP_EMAIL),
+  };
+}
+
 // ---------- Telegram ----------
 
-export const telegramConfigured = () => Boolean(process.env.TELEGRAM_BOT_TOKEN && process.env.TELEGRAM_CHAT_ID);
+export const telegramConfigured = (chatId = process.env.TELEGRAM_CHAT_ID) => Boolean(process.env.TELEGRAM_BOT_TOKEN && chatId);
 
 type TgResponse<T = unknown> = { ok: boolean; result?: T; description?: string; error_code?: number };
 
@@ -31,9 +56,10 @@ export async function telegramApi<T = unknown>(method: string, body: Record<stri
 }
 
 export async function sendTelegram(text: string, replyMarkup?: unknown): Promise<SendResult> {
-  if (!telegramConfigured()) return { ok: false, skipped: "TELEGRAM_BOT_TOKEN or TELEGRAM_CHAT_ID is not set" };
+  const { chatId } = await notifyTargets();
+  if (!telegramConfigured(chatId)) return { ok: false, skipped: "TELEGRAM_BOT_TOKEN or chat id (TELEGRAM_CHAT_ID / settings) is not set" };
   const r = await telegramApi("sendMessage", {
-    chat_id: process.env.TELEGRAM_CHAT_ID,
+    chat_id: chatId,
     text,
     parse_mode: "HTML",
     link_preview_options: { is_disabled: true },
@@ -45,7 +71,8 @@ export async function sendTelegram(text: string, replyMarkup?: unknown): Promise
 // ---------- Email (SMTP через nodemailer) ----------
 
 export const mailConfigured = () => Boolean(process.env.SMTP_HOST && (process.env.SMTP_FROM || process.env.SMTP_USER));
-export const managerEmail = () => process.env.MANAGER_EMAIL || process.env.ADMIN_BOOTSTRAP_EMAIL || "";
+/** Адреса менеджеров одной строкой для поля To. */
+export const managerEmail = async () => (await notifyTargets()).managerEmails.join(", ");
 
 const g = globalThis as unknown as { __mailer?: Transporter };
 

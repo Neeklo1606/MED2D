@@ -7,6 +7,7 @@ import { audit } from "@/server/admin/audit";
 import { requireAdmin } from "@/server/admin/auth";
 import { ALL_STATUSES, LEAD_STATUSES, STATUS_LABELS, type OrderStatus } from "@/server/admin/labels";
 import { db, schema } from "@/server/db";
+import { restockOnStatusChange } from "@/server/stock";
 import type { ActionState } from "../_ui/ActionForm";
 
 const statusInput = z.object({
@@ -26,6 +27,7 @@ export async function setOrderStatus(orderId: number, _prev: ActionState, fd: Fo
   await db.transaction(async (tx) => {
     await tx.update(schema.order).set({ status, updatedAt: new Date() }).where(eq(schema.order.id, orderId));
     await tx.insert(schema.orderEvent).values({ orderId, status, actor: admin.email, comment: comment || null });
+    await restockOnStatusChange(tx, orderId, o.status, status);
     // письмо покупателю и копия в Telegram через общую очередь
     if (o.status !== status) await notify("order.status", { orderId, number: o.number, token: o.token, status, name: o.customer.name, email: o.customer.email }, tx);
   });

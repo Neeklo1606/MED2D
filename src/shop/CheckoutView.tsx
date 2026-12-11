@@ -43,7 +43,9 @@ function Field({ id, label, optional, error, hint, children }: { id: string; lab
 const inputCls = (err?: string) =>
   `block min-h-12 w-full rounded-[var(--radius-md)] border bg-surface px-4 text-base outline-none focus:border-ink ${err ? "border-red-600" : "border-line"}`;
 
-export default function CheckoutView({ paymentMethods = [] }: { paymentMethods?: PaymentMethod[] }) {
+export interface Prefill { name: string; phone: string; email: string; city: string; address: string; addresses: { label: string; city: string; address: string }[] }
+
+export default function CheckoutView({ paymentMethods = [], prefill = null }: { paymentMethods?: PaymentMethod[]; prefill?: Prefill | null }) {
   const router = useRouter();
   const hydrated = useCartHydrated();
   const items = useCart((s) => s.items);
@@ -51,10 +53,15 @@ export default function CheckoutView({ paymentMethods = [] }: { paymentMethods?:
   const [touched, setTouched] = useState<Record<string, boolean>>({});
   const [serverErrors, setServerErrors] = useState<Record<string, string>>({});
   const [sending, setSending] = useState(false);
-  const { quote } = useQuote(items, hydrated && items.length > 0, form.city);
+  const { quote, error: quoteError } = useQuote(items, hydrated && items.length > 0, form.city);
   const errorBox = useRef<HTMLDivElement>(null);
 
-  useEffect(() => { setForm(loadDraft()); }, []); // eslint-disable-line react-hooks/set-state-in-effect
+  useEffect(() => {
+    // черновик формы важнее профиля: подставляем из кабинета только пустые поля
+    const draft = loadDraft();
+    const fill = (k: "name" | "phone" | "email" | "city" | "address") => draft[k] || prefill?.[k] || "";
+    setForm({ ...draft, name: fill("name"), phone: fill("phone"), email: fill("email"), city: fill("city"), address: fill("address") }); // eslint-disable-line react-hooks/set-state-in-effect
+  }, [prefill]);
   useEffect(() => {
     const { consentPd: _a, consentMarketing: _b, website: _c, ...draft } = form;
     try { sessionStorage.setItem(DRAFT, JSON.stringify(draft)); } catch { /* приватный режим */ }
@@ -85,6 +92,8 @@ export default function CheckoutView({ paymentMethods = [] }: { paymentMethods?:
   });
 
   const lines = quote && quote.lines.length === items.length ? quote.lines : null;
+  // позиции без цены, без размера или без остатка: оформить нельзя, ведём в корзину
+  const badLines = lines?.filter((l) => l.error) ?? [];
   // до ответа сервера показываем цены каталога, чтобы итог не «мигал»
   const localItemsKop = items.reduce((sum, it) => sum + (bySlug.get(it.slug)?.priceRub ?? 0) * 100 * it.qty, 0);
   const itemsKop = quote?.itemsTotalKop ?? localItemsKop;
@@ -93,6 +102,7 @@ export default function CheckoutView({ paymentMethods = [] }: { paymentMethods?:
   async function submit(e: React.FormEvent) {
     e.preventDefault();
     setTouched(Object.fromEntries(Object.keys(EMPTY).map((k) => [k, true])));
+    if (badLines.length) { requestAnimationFrame(() => errorBox.current?.focus()); return; }
     if (!parsed.success) {
       const first = ORDER.find((k) => clientErrors[k]);
       requestAnimationFrame(() => (first && first !== "items" ? document.getElementById(first)?.focus() : errorBox.current?.focus()));
@@ -134,6 +144,17 @@ export default function CheckoutView({ paymentMethods = [] }: { paymentMethods?:
   return (
     <form noValidate onSubmit={submit} className="lg:grid lg:grid-cols-[minmax(0,1fr)_360px] lg:gap-6">
       <div className="space-y-6">
+        {(badLines.length > 0 || (quoteError && !quote)) && !topErrors.length && (
+          <div ref={errorBox} tabIndex={-1} role="alert" data-cart-errors className="rounded-[var(--radius-md)] border border-red-600 bg-red-50 p-4 text-sm text-red-800">
+            {badLines.length > 0 ? (
+              <>
+                <p className="font-semibold">{t("checkout.errors.cart")}</p>
+                <ul className="mt-1 list-disc pl-5">{badLines.map((l, i) => <li key={i}>{l.title}{l.size ? `, ${l.size}` : ""}: {l.error}</li>)}</ul>
+                <Link href="/cart" className="mt-2 inline-flex min-h-11 items-center font-semibold underline underline-offset-2">{t("checkout.errors.cartLink")}</Link>
+              </>
+            ) : <p>{t("checkout.errors.quote")}</p>}
+          </div>
+        )}
         {topErrors.length > 0 && (
           <div ref={errorBox} tabIndex={-1} role="alert" className="rounded-[var(--radius-md)] border border-red-600 bg-red-50 p-4 text-sm text-red-800">
             {topErrors.some(([k]) => k === "items") && <p className="font-semibold">{t("checkout.errors.title")}</p>}
@@ -159,6 +180,20 @@ export default function CheckoutView({ paymentMethods = [] }: { paymentMethods?:
         <fieldset className="space-y-4 rounded-[var(--radius-lg)] bg-surface p-5">
           <legend className="float-left mb-3 font-display text-sm font-bold uppercase">{t("checkout.section.delivery")}</legend>
           <div className="clear-both space-y-4">
+            {prefill && prefill.addresses.length > 0 && (
+              <div data-saved-addresses>
+                <p className="text-sm font-semibold">{t("checkout.field.savedAddresses")}</p>
+                <div className="mt-1.5 flex flex-wrap gap-2">
+                  {prefill.addresses.map((a, i) => {
+                    const on = form.city === a.city && form.address === a.address;
+                    return (
+                      <button key={i} type="button" aria-pressed={on} onClick={() => { set("city", a.city); set("address", a.address); }}
+                        className={`press min-h-11 max-w-full truncate rounded-full border px-4 text-sm ${on ? "border-ink bg-ink text-white" : "border-line"}`}>{a.label}: {a.address}</button>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
             <Field id="city" label={t("checkout.field.city")} error={err("city")}>
               <input {...a11y("city")} className={inputCls(err("city"))} autoComplete="address-level2" enterKeyHint="next" value={form.city} onChange={(e) => set("city", e.target.value)} />
             </Field>
@@ -278,21 +313,22 @@ export default function CheckoutView({ paymentMethods = [] }: { paymentMethods?:
               <li key={i} className="flex gap-2">
                 <span className="mt-1 size-3 shrink-0 rounded-full border border-line" style={{ background: COLORS[it.color]?.hex }} />
                 <span className="min-w-0 flex-1">{lines?.[i]?.title ?? bySlug.get(it.slug)?.title ?? it.slug}<span className="block text-xs text-muted">{COLORS[it.color]?.name}{it.size ? `, ${it.size}` : ""} · {it.qty} шт.</span></span>
-                <span className="shrink-0 tabular-nums">{(() => { const k = lines?.[i] ? lines[i].priceKop : (bySlug.get(it.slug)?.priceRub ?? null) === null ? null : bySlug.get(it.slug)!.priceRub! * 100; return k === null ? "—" : rub(k * it.qty); })()}</span>
+                <span className="shrink-0 tabular-nums">{(() => { const k = lines?.[i] ? lines[i].priceKop : (bySlug.get(it.slug)?.priceRub ?? null) === null ? null : bySlug.get(it.slug)!.priceRub! * 100; return k === null ? <span className="text-muted">{t("checkout.summary.pricePending")}</span> : rub(k * it.qty); })()}</span>
               </li>
             ))}
           </ul>
           <dl className="mt-4 space-y-1.5 border-t border-line pt-3 text-sm">
             <div className="flex justify-between"><dt>{t("cart.summary.items")}</dt><dd className="tabular-nums">{rub(itemsKop)}</dd></div>
-            <div className="flex justify-between gap-3"><dt>{t("cart.summary.delivery")}</dt><dd className="text-right text-muted">{method?.priceKop != null ? rub(method.priceKop) : "сообщит менеджер"}</dd></div>
+            <div className="flex justify-between gap-3"><dt>{t("cart.summary.delivery")}</dt><dd className="text-right text-muted" data-delivery-price>{method?.priceKop == null ? t("checkout.summary.deliveryManager") : method.priceKop === 0 ? t("checkout.summary.free") : rub(method.priceKop)}</dd></div>
           </dl>
           <div className="mt-3 flex items-baseline justify-between border-t border-line pt-3">
             <span className="font-display text-sm font-bold uppercase">{t("cart.summary.total")}</span>
             <span className="font-display text-2xl font-black tabular-nums">{rub(totalKop)}</span>
           </div>
           <p className="mt-2 text-xs text-muted">{online ? t("checkout.payment.onlineNote") : t("cart.summary.payNote")}</p>
+          {online && method && method.priceKop == null && <p className="mt-1 text-xs text-muted" data-delivery-later>{t("checkout.payment.deliveryLater")}</p>}
           <div className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-surface/95 px-4 pt-3 backdrop-blur lg:static lg:bg-transparent lg:backdrop-blur-none lg:mt-4 lg:border-0 lg:p-0" style={{ paddingBottom: "max(12px, env(safe-area-inset-bottom, 0px))" }}>
-            <button type="submit" disabled={sending} className="press flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-accent text-base font-semibold text-white disabled:opacity-70">
+            <button type="submit" disabled={sending} aria-disabled={badLines.length > 0 || undefined} className="press flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-accent text-base font-semibold text-white disabled:opacity-70">
               {sending ? <><span className="size-4 animate-spin rounded-full border-2 border-white border-t-transparent" aria-hidden />{t("checkout.form.sending")}</> : <>{online ? t("checkout.form.submitPay") : t("checkout.form.submit")}{quote && <span className="tabular-nums opacity-90">· {rub(totalKop)}</span>}</>}
             </button>
           </div>

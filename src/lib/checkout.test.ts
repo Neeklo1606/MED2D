@@ -27,3 +27,17 @@ describe("адрес проверяется сразу", () => {
     expect(e.address).toBeTruthy();
   });
 });
+
+describe("сообщения об ошибках на русском, цена клиента не принимается", () => {
+  it("количество, способ оплаты и пустая корзина", () => {
+    expect(errors({ ...base, deliveryMethod: "self", items: [{ ...base.items[0], qty: 21 }] }).items).toBe("Не больше 20 шт. одной позиции");
+    expect(errors({ ...base, deliveryMethod: "self", paymentMethod: "cash" }).paymentMethod).toBe("Выберите способ оплаты");
+    expect(errors({ ...base, deliveryMethod: "self", items: [] }).items).toBe("Корзина пуста");
+  });
+  it("honeypot проходит схему (отказ без подробностей даёт сервер), лишние поля цены отбрасываются", () => {
+    expect(errors({ ...base, deliveryMethod: "self", website: "spam" })).toEqual({});
+    const r = checkoutSchema.parse({ ...base, deliveryMethod: "self", totalKop: 1, items: [{ ...base.items[0], priceKop: 1 }] });
+    expect(r).not.toHaveProperty("totalKop");
+    expect(r.items[0]).not.toHaveProperty("priceKop");
+  });
+});
