@@ -1,0 +1,464 @@
+{
+  "base": "https://med.neeklo.ru",
+  "date": "2026-12-11T01:15:45.649Z",
+  "pass": 76,
+  "fail": 0,
+  "results": [
+    {
+      "vp": "375",
+      "name": "старт: Ж, спереди, розовый, без халата",
+      "ok": true,
+      "info": ""
+    },
+    {
+      "vp": "375",
+      "name": "нет переключателя 3D / Фото и canvas",
+      "ok": true,
+      "info": ""
+    },
+    {
+      "vp": "375",
+      "name": "плашки нет на точном кадре",
+      "ok": true,
+      "info": ""
+    },
+    {
+      "vp": "375",
+      "name": "цвет navy: кадр f_front_navy_nocoat, брюки тёмно-синий, без пустых кадров",
+      "ok": true,
+      "info": "blank 0/45"
+    },
+    {
+      "vp": "375",
+      "name": "цвет blue: кадр f_front_blue_nocoat, брюки синий, без пустых кадров",
+      "ok": true,
+      "info": "blank 0/44"
+    },
+    {
+      "vp": "375",
+      "name": "цвет emerald: кадр f_front_emerald_nocoat, брюки изумрудный, без пустых кадров",
+      "ok": true,
+      "info": "blank 0/45"
+    },
+    {
+      "vp": "375",
+      "name": "цвет white: кадр f_front_white_nocoat, брюки белый, без пустых кадров",
+      "ok": true,
+      "info": "blank 0/45"
+    },
+    {
+      "vp": "375",
+      "name": "цвет lightblue: кадр f_front_lightblue_nocoat, брюки голубой, без пустых кадров",
+      "ok": true,
+      "info": "blank 0/45"
+    },
+    {
+      "vp": "375",
+      "name": "цвет pink: кадр f_front_pink_nocoat, брюки розовый, без пустых кадров",
+      "ok": true,
+      "info": "blank 0/45"
+    },
+    {
+      "vp": "375",
+      "name": "цвет брюк меняет и верх",
+      "ok": true,
+      "info": ""
+    },
+    {
+      "vp": "375",
+      "name": "в ИТОГО верх и брюки",
+      "ok": true,
+      "info": ""
+    },
+    {
+      "vp": "375",
+      "name": "вид сзади",
+      "ok": true,
+      "info": ""
+    },
+    {
+      "vp": "375",
+      "name": "халат: точный кадр того же цвета",
+      "ok": true,
+      "info": ""
+    },
+    {
+      "vp": "375",
+      "name": "халат: кадр не пустой",
+      "ok": true,
+      "info": ""
+    },
+    {
+      "vp": "375",
+      "name": "халат снят",
+      "ok": true,
+      "info": ""
+    },
+    {
+      "vp": "375",
+      "name": "М: точный кадр, без плашки",
+      "ok": true,
+      "info": "m_front_emerald_nocoat"
+    },
+    {
+      "vp": "375",
+      "name": "М: 6 цветов, все кадры точные",
+      "ok": true,
+      "info": ""
+    },
+    {
+      "vp": "375",
+      "name": "М: халат, точный кадр",
+      "ok": true,
+      "info": ""
+    },
+    {
+      "vp": "375",
+      "name": "М: вид сзади в халате",
+      "ok": true,
+      "info": ""
+    },
+    {
+      "vp": "375",
+      "name": "Ж снова точный кадр",
+      "ok": true,
+      "info": ""
+    },
+    {
+      "vp": "375",
+      "name": "зум +",
+      "ok": true,
+      "info": "1.8"
+    },
+    {
+      "vp": "375",
+      "name": "зум −",
+      "ok": true,
+      "info": "1.4"
+    },
+    {
+      "vp": "375",
+      "name": "перетаскивание при зуме",
+      "ok": true,
+      "info": "scale(1.8) translate(20px, 20px)"
+    },
+    {
+      "vp": "375",
+      "name": "двойной тап сбрасывает зум",
+      "ok": true,
+      "info": ""
+    },
+    {
+      "vp": "375",
+      "name": "щипок приближает",
+      "ok": true,
+      "info": "3"
+    },
+    {
+      "vp": "375",
+      "name": "cap: надевается на модель",
+      "ok": true,
+      "info": "/looks/acc/f_front_nocoat_cap_navy.webp"
+    },
+    {
+      "vp": "375",
+      "name": "lanyard: надевается на модель",
+      "ok": true,
+      "info": "/looks/acc/f_front_nocoat_lanyard_black.webp"
+    },
+    {
+      "vp": "375",
+      "name": "shopper: надевается на модель",
+      "ok": true,
+      "info": "/looks/acc/f_front_nocoat_shopper_silver.webp"
+    },
+    {
+      "vp": "375",
+      "name": "sabo: надевается на модель",
+      "ok": true,
+      "info": "/looks/acc/f_front_nocoat_sabo_white.webp"
+    },
+    {
+      "vp": "375",
+      "name": "сабо: цвет из карточки виден на модели",
+      "ok": true,
+      "info": "/looks/acc/f_front_nocoat_sabo_black.webp"
+    },
+    {
+      "vp": "375",
+      "name": "докерка заменяет шапочку",
+      "ok": true,
+      "info": "/looks/acc/f_front_nocoat_dokerka_navy.webp"
+    },
+    {
+      "vp": "375",
+      "name": "tshirt: кнопка «Скоро» неактивна",
+      "ok": true,
+      "info": ""
+    },
+    {
+      "vp": "375",
+      "name": "mug: кнопка «Скоро» неактивна",
+      "ok": true,
+      "info": ""
+    },
+    {
+      "vp": "375",
+      "name": "360: режим включён",
+      "ok": true,
+      "info": "f_nocoat_emerald:0"
+    },
+    {
+      "vp": "375",
+      "name": "360: кадр загружен",
+      "ok": true,
+      "info": ""
+    },
+    {
+      "vp": "375",
+      "name": "360: перетаскивание вращает",
+      "ok": true,
+      "info": "19 -> 21"
+    },
+    {
+      "vp": "375",
+      "name": "кадры Ж предзагружены",
+      "ok": true,
+      "info": "25 файлов"
+    },
+    {
+      "vp": "375",
+      "name": "нет ошибок в консоли",
+      "ok": true,
+      "info": ""
+    },
+    {
+      "vp": "1440",
+      "name": "старт: Ж, спереди, розовый, без халата",
+      "ok": true,
+      "info": ""
+    },
+    {
+      "vp": "1440",
+      "name": "нет переключателя 3D / Фото и canvas",
+      "ok": true,
+      "info": ""
+    },
+    {
+      "vp": "1440",
+      "name": "плашки нет на точном кадре",
+      "ok": true,
+      "info": ""
+    },
+    {
+      "vp": "1440",
+      "name": "цвет navy: кадр f_front_navy_nocoat, брюки тёмно-синий, без пустых кадров",
+      "ok": true,
+      "info": "blank 0/43"
+    },
+    {
+      "vp": "1440",
+      "name": "цвет blue: кадр f_front_blue_nocoat, брюки синий, без пустых кадров",
+      "ok": true,
+      "info": "blank 0/43"
+    },
+    {
+      "vp": "1440",
+      "name": "цвет emerald: кадр f_front_emerald_nocoat, брюки изумрудный, без пустых кадров",
+      "ok": true,
+      "info": "blank 0/44"
+    },
+    {
+      "vp": "1440",
+      "name": "цвет white: кадр f_front_white_nocoat, брюки белый, без пустых кадров",
+      "ok": true,
+      "info": "blank 0/44"
+    },
+    {
+      "vp": "1440",
+      "name": "цвет lightblue: кадр f_front_lightblue_nocoat, брюки голубой, без пустых кадров",
+      "ok": true,
+      "info": "blank 0/44"
+    },
+    {
+      "vp": "1440",
+      "name": "цвет pink: кадр f_front_pink_nocoat, брюки розовый, без пустых кадров",
+      "ok": true,
+      "info": "blank 0/44"
+    },
+    {
+      "vp": "1440",
+      "name": "цвет брюк меняет и верх",
+      "ok": true,
+      "info": ""
+    },
+    {
+      "vp": "1440",
+      "name": "в ИТОГО верх и брюки",
+      "ok": true,
+      "info": ""
+    },
+    {
+      "vp": "1440",
+      "name": "вид сзади",
+      "ok": true,
+      "info": ""
+    },
+    {
+      "vp": "1440",
+      "name": "халат: точный кадр того же цвета",
+      "ok": true,
+      "info": ""
+    },
+    {
+      "vp": "1440",
+      "name": "халат: кадр не пустой",
+      "ok": true,
+      "info": ""
+    },
+    {
+      "vp": "1440",
+      "name": "халат снят",
+      "ok": true,
+      "info": ""
+    },
+    {
+      "vp": "1440",
+      "name": "М: точный кадр, без плашки",
+      "ok": true,
+      "info": "m_front_emerald_nocoat"
+    },
+    {
+      "vp": "1440",
+      "name": "М: 6 цветов, все кадры точные",
+      "ok": true,
+      "info": ""
+    },
+    {
+      "vp": "1440",
+      "name": "М: халат, точный кадр",
+      "ok": true,
+      "info": ""
+    },
+    {
+      "vp": "1440",
+      "name": "М: вид сзади в халате",
+      "ok": true,
+      "info": ""
+    },
+    {
+      "vp": "1440",
+      "name": "Ж снова точный кадр",
+      "ok": true,
+      "info": ""
+    },
+    {
+      "vp": "1440",
+      "name": "зум +",
+      "ok": true,
+      "info": "1.8"
+    },
+    {
+      "vp": "1440",
+      "name": "зум −",
+      "ok": true,
+      "info": "1.4"
+    },
+    {
+      "vp": "1440",
+      "name": "перетаскивание при зуме",
+      "ok": true,
+      "info": "scale(1.8) translate(20px, 20px)"
+    },
+    {
+      "vp": "1440",
+      "name": "двойной тап сбрасывает зум",
+      "ok": true,
+      "info": ""
+    },
+    {
+      "vp": "1440",
+      "name": "щипок тачпада (ctrl + колесо) приближает",
+      "ok": true,
+      "info": "1.82"
+    },
+    {
+      "vp": "1440",
+      "name": "cap: надевается на модель",
+      "ok": true,
+      "info": "/looks/acc/f_front_nocoat_cap_navy.webp"
+    },
+    {
+      "vp": "1440",
+      "name": "lanyard: надевается на модель",
+      "ok": true,
+      "info": "/looks/acc/f_front_nocoat_lanyard_black.webp"
+    },
+    {
+      "vp": "1440",
+      "name": "shopper: надевается на модель",
+      "ok": true,
+      "info": "/looks/acc/f_front_nocoat_shopper_silver.webp"
+    },
+    {
+      "vp": "1440",
+      "name": "sabo: надевается на модель",
+      "ok": true,
+      "info": "/looks/acc/f_front_nocoat_sabo_white.webp"
+    },
+    {
+      "vp": "1440",
+      "name": "сабо: цвет из карточки виден на модели",
+      "ok": true,
+      "info": "/looks/acc/f_front_nocoat_sabo_black.webp"
+    },
+    {
+      "vp": "1440",
+      "name": "докерка заменяет шапочку",
+      "ok": true,
+      "info": "/looks/acc/f_front_nocoat_dokerka_navy.webp"
+    },
+    {
+      "vp": "1440",
+      "name": "tshirt: кнопка «Скоро» неактивна",
+      "ok": true,
+      "info": ""
+    },
+    {
+      "vp": "1440",
+      "name": "mug: кнопка «Скоро» неактивна",
+      "ok": true,
+      "info": ""
+    },
+    {
+      "vp": "1440",
+      "name": "360: режим включён",
+      "ok": true,
+      "info": "f_nocoat_emerald:0"
+    },
+    {
+      "vp": "1440",
+      "name": "360: кадр загружен",
+      "ok": true,
+      "info": ""
+    },
+    {
+      "vp": "1440",
+      "name": "360: перетаскивание вращает",
+      "ok": true,
+      "info": "17 -> 19"
+    },
+    {
+      "vp": "1440",
+      "name": "кадры Ж предзагружены",
+      "ok": true,
+      "info": "25 файлов"
+    },
+    {
+      "vp": "1440",
+      "name": "нет ошибок в консоли",
+      "ok": true,
+      "info": ""
+    }
+  ]
+}
