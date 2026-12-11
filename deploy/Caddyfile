@@ -3,5 +3,8 @@ med.neeklo.ru {
     encode zstd gzip
     header Strict-Transport-Security "max-age=31536000; includeSubDomains"
     header X-Robots-Tag "noindex, nofollow"
-    reverse_proxy 127.0.0.1:3010
+    # X-Real-IP перезаписывается адресом клиента: по нему работают лимиты частоты и проверка IP уведомлений ЮKassa
+    reverse_proxy 127.0.0.1:3010 {
+        header_up X-Real-IP {remote_host}
+    }
 }

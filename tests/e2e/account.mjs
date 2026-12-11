@@ -94,6 +94,8 @@ for (const vp of VPS) {
     await page.locator("[data-timeline]").waitFor();
     check(vp.label, "карточка заказа: история статусов", (await page.locator("[data-timeline] li").count()) >= 1);
     check(vp.label, "карточка заказа: товары", (await page.getByText("Медицинские брюки").count()) >= 1);
+    const deliv = await page.locator("[data-delivery]").first().innerText().catch(() => "");
+    check(vp.label, "карточка заказа: способ получения подписан верно", /^(Доставка по России|Доставка курьером по городу|Самовывоз)/.test(deliv), deliv.slice(0, 60));
     await shot("04-order-detail");
 
     // 5. повтор заказа
@@ -125,7 +127,18 @@ for (const vp of VPS) {
     check(vp.label, "нет горизонтальной прокрутки (профиль)", await noOverflow());
     await shot("06-profile");
 
+    // 6б. оформление подставляет контакты и адреса из кабинета
+    await page.evaluate((items) => { localStorage.setItem("medform-cart", JSON.stringify({ state: { items }, version: 0 })); sessionStorage.removeItem("medform-checkout-draft"); }, CART.slice(0, 1));
+    await page.goto(`${base}/checkout`, { waitUntil: "networkidle" });
+    check(vp.label, "оформление: имя, телефон и email из кабинета", (await page.inputValue("#name")) === "Анна Проверка" && (await page.inputValue("#phone")).replace(/\D/g, "") === "79007654321" && (await page.inputValue("#email")) === email);
+    const chip = page.locator("[data-saved-addresses] button").first();
+    check(vp.label, "оформление: сохранённый адрес можно выбрать", (await chip.count()) === 1 && (await page.inputValue("#city")) === "Казань");
+    await chip.click();
+    check(vp.label, "оформление: адрес подставлен", (await page.inputValue("#address")) === "ул. Карла Маркса, 10");
+    await page.evaluate(() => { localStorage.setItem("medform-cart", JSON.stringify({ state: { items: [] }, version: 0 })); sessionStorage.removeItem("medform-checkout-draft"); });
+
     // 7. выход
+    await page.goto(`${base}/account`, { waitUntil: "domcontentloaded" });
     await page.getByRole("button", { name: "Выйти" }).click();
     await page.waitForURL(/\/account\/login/, { timeout: 10000 });
     await page.goto(`${base}/account`, { waitUntil: "domcontentloaded" });

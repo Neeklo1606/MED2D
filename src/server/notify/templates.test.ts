@@ -23,10 +23,10 @@ describe("telegram", () => {
   });
   it("adds status buttons that round-trip through callback data", () => {
     const kb = telegramStatusKeyboard(7)!;
-    const labels = kb.inline_keyboard[0].map((b) => b.text);
-    expect(labels).toEqual(["Подтвердить", "Отменить", "Отправлен"]);
-    for (const b of kb.inline_keyboard[0]) expect(parseStatusCallback(b.callback_data)?.orderId).toBe(7);
-    expect(parseStatusCallback(kb.inline_keyboard[0][2].callback_data)?.status).toBe("shipped");
+    const labels = kb.inline_keyboard.map((row) => row.map((b) => b.text));
+    expect(labels).toEqual([["В работу", "Связались", "Подтвердить"], ["Отправлен", "Отменить"]]);
+    for (const b of kb.inline_keyboard.flat()) expect(parseStatusCallback(b.callback_data)?.orderId).toBe(7);
+    expect(kb.inline_keyboard.flat().map((b) => parseStatusCallback(b.callback_data)?.status)).toEqual(["in_progress", "contacted", "confirmed", "shipped", "cancelled"]);
   });
   it("rejects unknown callback data", () => {
     expect(parseStatusCallback("st:7:refunded")).toBeNull();

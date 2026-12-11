@@ -2,7 +2,7 @@ import "server-only";
 import { timingSafeEqual } from "node:crypto";
 import { APP_URL } from "@/lib/env";
 import { statusLabel } from "@/lib/order-status";
-import { telegramApi } from "./channels";
+import { notifyTargets, telegramApi } from "./channels";
 import { orderSummaryFromDb, setOrderStatus } from "./index";
 import { parseStatusCallback, statusNote, telegramOrderText, telegramStatusKeyboard } from "./templates";
 
@@ -24,7 +24,7 @@ export function checkWebhookSecret(header: string | null) {
 const who = (u: TgUser) => (u.username ? `@${u.username}` : [u.first_name, u.last_name].filter(Boolean).join(" ") || `id${u.id}`);
 
 export async function handleTelegramUpdate(update: TgUpdate) {
-  const chatId = process.env.TELEGRAM_CHAT_ID;
+  const { chatId } = await notifyTargets();
 
   // /chatid в чате с ботом: помогает узнать TELEGRAM_CHAT_ID при настройке
   if (update.message?.text?.startsWith("/chatid")) {
@@ -36,7 +36,8 @@ export async function handleTelegramUpdate(update: TgUpdate) {
   if (!cb) return { ok: true, action: "ignored" };
   const answer = (text: string) => telegramApi("answerCallbackQuery", { callback_query_id: cb.id, text });
 
-  if (chatId && String(cb.message?.chat.id) !== String(chatId)) {
+  // без настроенного чата кнопки не принимаем: сообщения с кнопками бот шлёт только в чат менеджеров
+  if (!chatId || String(cb.message?.chat.id) !== String(chatId)) {
     await answer("Этот чат не подключён к магазину");
     return { ok: false, action: "foreign-chat" };
   }

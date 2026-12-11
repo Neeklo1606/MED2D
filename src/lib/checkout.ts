@@ -5,7 +5,7 @@ export const cartLineSchema = z.object({
   slug: z.string().min(1).max(64),
   color: z.string().min(1).max(32),
   size: z.string().max(8).nullable(),
-  qty: z.number().int().min(1).max(20),
+  qty: z.number({ message: "Количество: число" }).int("Количество: целое число").min(1, "Количество: от 1").max(20, "Не больше 20 шт. одной позиции"),
 });
 export type CartLine = z.infer<typeof cartLineSchema>;
 
@@ -48,13 +48,13 @@ export const checkoutSchema = z.object({
   address: z.string().trim().max(240).optional().default(""),
   /** код ПВЗ СДЭК для способа pickup */
   pvzCode: z.string().trim().max(32).optional().default(""),
-  paymentMethod: z.enum(PAYMENT_METHODS).optional(),
+  paymentMethod: z.enum(PAYMENT_METHODS, { message: "Выберите способ оплаты" }).optional(),
   comment: z.string().trim().max(1000).optional().default(""),
   consentPd: z.literal(true, { message: "Нужно согласие на обработку персональных данных" }),
   consentMarketing: z.boolean().optional().default(false),
   /** honeypot: люди это поле не видят */
-  website: z.string().max(0).optional().default(""),
-  items: z.array(cartLineSchema).min(1, "Корзина пуста").max(50),
+  website: z.string().max(200).optional().default(""),
+  items: z.array(cartLineSchema).min(1, "Корзина пуста").max(50, "Слишком много позиций в корзине"),
   look: z.string().max(500).optional(),
   utm: z.record(z.string(), z.string().max(200)).optional(),
 })

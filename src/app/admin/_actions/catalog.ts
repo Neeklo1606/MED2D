@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 import { audit } from "@/server/admin/audit";
 import { requireAdmin } from "@/server/admin/auth";
+import { parseCsv, planCatalogImport } from "@/server/admin/csv";
 import { parseRub } from "@/server/admin/labels";
 import { db, schema } from "@/server/db";
 import { publishLive } from "@/server/live";
@@ -234,4 +235,33 @@ export async function deleteColor(slug: string, _prev: ActionState): Promise<Act
   await after();
   revalidatePath("/admin/catalog/colors");
   return { ok: "Удалено" };
+}
+
+/** Импорт цен и остатков из CSV (формат «Скачать CSV»): обновляет варианты по артикулу, товары и фото не трогает. */
+export async function importCatalogCsv(_prev: ActionState, fd: FormData): Promise<ActionState> {
+  const admin = await requireAdmin("catalog");
+  const file = fd.get("file");
+  if (!(file instanceof File) || !file.size) return { error: "Выберите файл CSV" };
+  if (file.size > 2_000_000) return { error: "Файл больше 2 МБ" };
+  const { updates, errors } = planCatalogImport(parseCsv(await file.text()));
+  if (errors.length) return { error: `Ничего не изменено. ${errors.slice(0, 5).join("; ")}${errors.length > 5 ? ` и ещё ${errors.length - 5}` : ""}` };
+  if (!updates.length) return { error: "В файле нет строк с артикулами" };
+  const missing: string[] = [];
+  const touched = new Set<number>();
+  await db.transaction(async (tx) => {
+    for (const u of updates) {
+      const { sku, ...patch } = u;
+      const [v] = await tx.update(schema.variant).set(patch).where(eq(schema.variant.sku, sku)).returning({ productId: schema.variant.productId });
+      if (v) touched.add(v.productId); else missing.push(sku);
+    }
+    // товар продаётся, если у какого-то варианта есть цена; иначе «цена уточняется»
+    for (const id of touched) {
+      await tx.update(schema.product)
+        .set({ pricePending: sql`not exists (select 1 from variant where product_id = ${id} and price_kop is not null)` })
+        .where(eq(schema.product.id, id));
+    }
+  });
+  await audit(admin.email, "catalog.import", file.name.slice(0, 120), { rows: updates.length, missing: missing.slice(0, 20) });
+  await after();
+  return { ok: `Обновлено вариантов: ${updates.length - missing.length}${missing.length ? `. Не найдены артикулы: ${missing.slice(0, 5).join(", ")}${missing.length > 5 ? "…" : ""}` : ""}` };
 }

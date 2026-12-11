@@ -116,7 +116,7 @@ export default function CartView() {
         <div className="rounded-[var(--radius-lg)] bg-surface p-5">
           <dl className="space-y-2 text-sm">
             <div className="flex justify-between"><dt>{t("cart.summary.items")}, {count} шт.</dt><dd className="tabular-nums">{rub(itemsKop)}</dd></div>
-            <div className="flex justify-between"><dt>{t("cart.summary.delivery")}</dt><dd className="text-muted">по тарифу СДЭК</dd></div>
+            <div className="flex justify-between"><dt>{t("cart.summary.delivery")}</dt><dd className="text-muted">{t("cart.summary.deliveryValue")}</dd></div>
           </dl>
           <p className="mt-2 text-xs text-muted">{t("cart.summary.deliveryNote")}</p>
           <div className="mt-4 flex items-baseline justify-between border-t border-line pt-4">

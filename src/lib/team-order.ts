@@ -15,6 +15,6 @@ export const teamOrderSchema = z.object({
   colors: z.array(z.string().max(32)).max(12).default([]),
   comment: z.string().trim().max(2000).optional().default(""),
   consentPd: z.literal(true, { message: "Нужно согласие на обработку персональных данных" }),
-  website: z.string().max(0).optional().default(""),
+  website: z.string().max(200).optional().default(""),
 });
 export type TeamOrderInput = z.input<typeof teamOrderSchema>;

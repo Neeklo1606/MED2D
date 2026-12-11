@@ -4,6 +4,10 @@ import { revalidatePath } from "next/cache";
 import { audit } from "@/server/admin/audit";
 import { requireAdmin } from "@/server/admin/auth";
 import { isEmail, normalizeEmail } from "@/server/admin/codes";
+import { parseRub } from "@/server/admin/labels";
+import { notify } from "@/server/notify";
+import { mailConfigured, notifyTargets, telegramConfigured } from "@/server/notify/channels";
+import { rateLimit } from "@/server/rate-limit";
 import { db, schema } from "@/server/db";
 import { saveSetting, settingSchemas } from "@/server/settings";
 import type { ActionState } from "../_ui/ActionForm";
@@ -11,7 +15,14 @@ import type { ActionState } from "../_ui/ActionForm";
 const s = (fd: FormData, k: string) => String(fd.get(k) ?? "");
 const lines = (v: string) => v.split(/[\n,;]+/).map((x) => x.trim()).filter(Boolean);
 
-type Group = "contacts" | "socials" | "requisites" | "notify";
+type Group = "contacts" | "socials" | "requisites" | "notify" | "delivery";
+
+/** Цена в рублях из формы -> копейки; пусто = 0 (бесплатно). */
+function kop(v: string, label: string) {
+  const p = parseRub(v);
+  if (p === "bad") throw new Error(`${label}: число в рублях`);
+  return p ?? 0;
+}
 
 /** Сохранить группу настроек. Юр. страницы и подвал читают их через getSettings(). */
 export async function saveSettings(group: Group, _prev: ActionState, fd: FormData): Promise<ActionState> {
@@ -35,6 +46,10 @@ export async function saveSettings(group: Group, _prev: ActionState, fd: FormDat
       parse("notify.emails", lines(s(fd, "emails")));
       parse("telegram.chatId", s(fd, "chatId"));
       parse("telegram.sendContacts", fd.get("sendContacts") === "on");
+    }
+    if (group === "delivery") {
+      parse("delivery.self", { enabled: fd.get("selfEnabled") === "on", priceKop: kop(s(fd, "selfPrice"), "Самовывоз"), address: s(fd, "selfAddress"), note: s(fd, "selfNote") });
+      parse("delivery.city", { enabled: fd.get("cityEnabled") === "on", priceKop: kop(s(fd, "cityPrice"), "Курьер по городу"), city: s(fd, "cityCity"), note: s(fd, "cityNote") });
     }
   } catch (e) {
     return { error: e instanceof Error ? e.message : "Проверьте поля" };
@@ -67,4 +82,17 @@ export async function removeAdmin(id: number, _prev: ActionState): Promise<Actio
   await audit(admin.email, "admin.remove", u.email);
   revalidatePath("/admin/settings");
   return { ok: "Удалён" };
+}
+
+/** «Отправить проверку»: сообщение в Telegram и письмо менеджерам через ту же очередь, что и заказы. */
+export async function sendTestNotification(_prev: ActionState): Promise<ActionState> {
+  void _prev;
+  const admin = await requireAdmin("settings");
+  if (!rateLimit(`notify-test:${admin.id}`, 3, 10 * 60_000)) return { error: "Не чаще 3 раз за 10 минут" };
+  const { chatId, managerEmails } = await notifyTargets();
+  await notify("notify.test", { by: admin.email });
+  await audit(admin.email, "settings.notifyTest", "notify");
+  const tg = telegramConfigured(chatId) ? "Telegram: отправлено" : "Telegram не подключён (нет токена бота или chat id)";
+  const mail = !mailConfigured() ? "почта не подключена (нет SMTP)" : managerEmails.length ? `письмо: ${managerEmails.join(", ")}` : "нет email менеджеров";
+  return { ok: `Поставлено в очередь. ${tg}; ${mail}.` };
 }

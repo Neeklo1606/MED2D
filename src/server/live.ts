@@ -31,7 +31,8 @@ type Row = {
 /** Товар из БД в форму витрины. Без вариантов товар не показываем. */
 export function toProduct({ p, variants, photos }: Row): Product | null {
   if (!p.published || !variants.length) return null;
-  const sellable = variants.filter((v) => v.available);
+  // в продаже: отмечен «в наличии» и, если включён учёт остатка, остаток больше нуля
+  const sellable = variants.filter((v) => v.available && (!v.trackStock || v.stock > 0));
   const use = sellable.length ? sellable : variants;
   const colors = [...new Set(use.map((v) => v.colorSlug))];
   const sizes = sortSizes([...new Set(use.map((v) => v.size).filter(Boolean))]);

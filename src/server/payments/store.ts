@@ -34,7 +34,7 @@ export const dbPaymentRepo: PaymentRepo = {
   async notify(order, kind) {
     // письмо покупателю о смене статуса и копия менеджеру идут через общую очередь уведомлений
     const [o] = await db.select({ customer: schema.order.customer }).from(schema.order).where(eq(schema.order.id, order.id)).limit(1);
-    await notify("order.status", { orderId: order.id, number: order.number, token: order.token, status: kind, name: o?.customer.name ?? "", email: o?.customer.email ?? "" });
+    await notify("order.status", { orderId: order.id, number: order.number, token: order.token, status: kind, name: o?.customer.name ?? "", email: o?.customer.email ?? "", totalKop: order.totalKop, manager: true });
   },
 };
 

@@ -9,6 +9,7 @@ export const dynamic = "force-dynamic";
 export default async function PanelLayout({ children }: { children: React.ReactNode }) {
   const admin = await requireAdmin();
   const items = [
+    { href: "/admin/dashboard", label: "Сводка" },
     { href: "/admin/orders", label: "Заказы" },
     { href: "/admin/leads", label: "Заявки" },
     { href: "/admin/catalog", label: "Каталог" },

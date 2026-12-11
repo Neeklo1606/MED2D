@@ -1,10 +1,14 @@
 import type { Metadata } from "next";
 import { asc } from "drizzle-orm";
 import { requireAdmin } from "@/server/admin/auth";
-import { dt } from "@/server/admin/labels";
+import { dt, kopToRubInput } from "@/server/admin/labels";
+import { INDEXING_ENABLED } from "@/lib/env";
+import { mailConfigured, notifyTargets, telegramConfigured } from "@/server/notify/channels";
+import { deliveryProvider } from "@/server/providers/delivery";
+import { paymentProvider } from "@/server/providers/payment";
 import { db, schema } from "@/server/db";
 import { getSettings } from "@/server/settings";
-import { addAdmin, removeAdmin, saveSettings } from "../../_actions/settings";
+import { addAdmin, removeAdmin, saveSettings, sendTestNotification } from "../../_actions/settings";
 import ActionForm from "../../_ui/ActionForm";
 import { btn, Card, Field, input, PageHead } from "../../_ui/ui";
 
@@ -13,12 +17,34 @@ export const metadata: Metadata = { title: "Настройки" };
 export default async function SettingsPage() {
   const me = await requireAdmin("settings");
   const [st, admins] = await Promise.all([getSettings(), db.select().from(schema.adminUser).orderBy(asc(schema.adminUser.id))]);
-  const c = st.contacts, so = st.socials, r = st["seller.requisites"];
+  const c = st.contacts, so = st.socials, r = st["seller.requisites"], ds = st["delivery.self"], dc = st["delivery.city"];
+  const targets = await notifyTargets();
+  const PAY: Record<string, string> = { yookassa: "ЮKassa (карты и СБП)", test: "тестовая оплата (деньги не списываются)", mock: "заглушка", none: "после звонка менеджера" };
+  const DELIV: Record<string, string> = { cdek: "СДЭК (расчёт и пункты выдачи)", mock: "тестовый расчёт", none: "вручную: самовывоз, курьер по городу, с менеджером" };
+  const integrations: [string, string, boolean][] = [
+    ["Оплата", PAY[paymentProvider().name] ?? paymentProvider().name, paymentProvider().name === "yookassa"],
+    ["Доставка", DELIV[deliveryProvider().name] ?? deliveryProvider().name, deliveryProvider().name === "cdek"],
+    ["Telegram", telegramConfigured(targets.chatId) ? "подключён" : "не подключён", telegramConfigured(targets.chatId)],
+    ["Почта (SMTP)", mailConfigured() ? `подключена${targets.managerEmails.length ? `, менеджерам: ${targets.managerEmails.join(", ")}` : ""}` : "не подключена", mailConfigured()],
+    ["Индексация поисковиками", INDEXING_ENABLED ? "открыта" : "закрыта (тестовый сайт)", INDEXING_ENABLED],
+  ];
 
   return (
     <>
-      <PageHead title="Настройки" lead="Контакты, соцсети, реквизиты продавца и получатели уведомлений." />
+      <PageHead title="Настройки" lead="Контакты, соцсети, реквизиты продавца, доставка и получатели уведомлений." />
       <div className="grid gap-4 xl:grid-cols-2">
+        <Card title="Подключения" className="xl:col-span-2">
+          <dl className="grid gap-x-6 gap-y-2 text-sm md:grid-cols-2" data-testid="integrations">
+            {integrations.map(([k, v, on]) => (
+              <div key={k} className="flex flex-wrap gap-x-2">
+                <dt className="text-muted">{k}:</dt>
+                <dd className={on ? "font-medium text-[#1d6b3d]" : "font-medium"}>{v}</dd>
+              </div>
+            ))}
+          </dl>
+          <p className="mt-3 text-[13px] text-muted">Ключи ЮKassa, СДЭК, Telegram и почты задаются на сервере (переменные окружения) и здесь не показываются.</p>
+        </Card>
+
         <Card title="Контакты">
           <ActionForm action={saveSettings.bind(null, "contacts")} testId="settings-contacts">
             <div className="grid gap-3 md:grid-cols-2">
@@ -66,6 +92,25 @@ export default async function SettingsPage() {
               <Field label="Email менеджеров, по одному в строке"><textarea name="emails" rows={2} defaultValue={st["notify.emails"].join("\n")} className={input} /></Field>
               <Field label="Telegram chat id" hint="Чат, куда бот присылает заявки"><input name="chatId" defaultValue={st["telegram.chatId"]} className={input} placeholder="-1001234567890" /></Field>
               <label className="flex min-h-11 items-center gap-2 text-sm"><input type="checkbox" name="sendContacts" defaultChecked={st["telegram.sendContacts"]} className="size-5 accent-[var(--color-accent)]" /> Присылать телефон и email покупателя в Telegram</label>
+            </div>
+          </ActionForm>
+          <div className="mt-4 border-t border-line pt-4">
+            <p className="text-[13px] text-muted">Проверка: сообщение в Telegram и письмо менеджерам через очередь уведомлений.</p>
+            <ActionForm action={sendTestNotification} submit="Отправить проверку" testId="notify-test" />
+          </div>
+        </Card>
+
+        <Card title="Самовывоз и курьер по городу">
+          <ActionForm action={saveSettings.bind(null, "delivery")} testId="settings-delivery">
+            <div className="grid gap-3 md:grid-cols-2">
+              <label className="flex min-h-11 items-center gap-2 text-sm font-medium md:col-span-2"><input type="checkbox" name="selfEnabled" defaultChecked={ds.enabled} className="size-5 accent-[var(--color-accent)]" /> Самовывоз</label>
+              <Field label="Адрес самовывоза" hint="Пусто: адрес из контактов" className="md:col-span-2"><input name="selfAddress" defaultValue={ds.address} className={input} /></Field>
+              <Field label="Цена, ₽" hint="0: бесплатно"><input name="selfPrice" inputMode="decimal" defaultValue={kopToRubInput(ds.priceKop)} className={input} /></Field>
+              <Field label="Пояснение"><input name="selfNote" defaultValue={ds.note} maxLength={200} className={input} /></Field>
+              <label className="mt-2 flex min-h-11 items-center gap-2 text-sm font-medium md:col-span-2"><input type="checkbox" name="cityEnabled" defaultChecked={dc.enabled} className="size-5 accent-[var(--color-accent)]" /> Курьер по городу</label>
+              <Field label="Город" hint="Курьер показывается покупателям из этого города"><input name="cityCity" defaultValue={dc.city} className={input} /></Field>
+              <Field label="Цена, ₽"><input name="cityPrice" inputMode="decimal" defaultValue={kopToRubInput(dc.priceKop)} className={input} /></Field>
+              <Field label="Пояснение" className="md:col-span-2"><input name="cityNote" defaultValue={dc.note} maxLength={200} className={input} /></Field>
             </div>
           </ActionForm>
         </Card>

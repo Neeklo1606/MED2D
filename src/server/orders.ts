@@ -8,6 +8,9 @@ import { db, schema } from "./db";
 import { notify } from "./notify";
 import { deliveryOptions, deliveryProvider } from "./providers/delivery";
 import { paymentProvider } from "./providers/payment";
+import { getSeller } from "./seller";
+import { getSettings } from "./settings";
+import { OutOfStockError, reserveStock } from "./stock";
 
 /** Вес единицы товара для расчёта доставки, если у варианта он не заполнен. */
 const DEFAULT_WEIGHT_G = 400;
@@ -20,6 +23,7 @@ export interface QuotedLine extends CartLine {
   variantId: number | null;
   weightG: number;
   sizes: string[];
+  trackStock: boolean;
   error: string | null;
 }
 
@@ -37,10 +41,10 @@ export async function quoteLines(lines: CartLine[]): Promise<QuotedLine[]> {
     const forProduct = rows.filter((r) => r.p.slug === l.slug);
     const sizes = [...new Set(forProduct.filter((r) => r.v.colorSlug === l.color).map((r) => r.v.size).filter(Boolean))];
     const hit = forProduct.find((r) => r.v.colorSlug === l.color && r.v.size === (l.size ?? ""));
-    const base = { ...l, sizes, weightG: hit?.v.weightG ?? DEFAULT_WEIGHT_G, title: forProduct[0]?.p.title ?? l.slug, colorName: hit?.c.name ?? l.color, hex: hit?.c.hex ?? "#ccc" };
+    const base = { ...l, sizes, trackStock: hit?.v.trackStock ?? false, weightG: hit?.v.weightG ?? DEFAULT_WEIGHT_G, title: forProduct[0]?.p.title ?? l.slug, colorName: hit?.c.name ?? l.color, hex: hit?.c.hex ?? "#ccc" };
     if (!forProduct.length) return { ...base, priceKop: null, variantId: null, error: "Товар больше не продаётся" };
     if (!hit) return { ...base, priceKop: null, variantId: null, error: sizes.length && !l.size ? "Выберите размер" : "Нет такого варианта" };
-    if (!hit.v.available) return { ...base, priceKop: null, variantId: hit.v.id, error: "Нет в наличии" };
+    if (!hit.v.available || (hit.v.trackStock && hit.v.stock <= 0)) return { ...base, priceKop: null, variantId: hit.v.id, error: "Нет в наличии" };
     if (hit.v.priceKop === null || hit.p.pricePending) return { ...base, priceKop: null, variantId: hit.v.id, error: "Цена уточняется" };
     if (hit.v.trackStock && hit.v.stock < l.qty) return { ...base, priceKop: hit.v.priceKop, variantId: hit.v.id, error: `В наличии ${hit.v.stock} шт.` };
     return { ...base, priceKop: hit.v.priceKop, variantId: hit.v.id, error: null };
@@ -60,13 +64,16 @@ async function getSetting<T>(key: string, fallback: T): Promise<T> {
   return (row?.value as T) ?? fallback;
 }
 
-/** Самовывоз и курьер по городу: значения по умолчанию из src/content/seller.ts, поверх них настройки из БД. */
+/**
+ * Самовывоз и курьер по городу: значения по умолчанию из src/content/seller.ts, поверх них настройки из админки
+ * («Настройки», блок «Самовывоз и курьер по городу»). Адрес самовывоза без настройки берётся из контактов продавца.
+ */
 export async function manualDeliverySettings(): Promise<ManualDeliverySettings> {
-  const rows = await db.select().from(schema.setting).where(inArray(schema.setting.key, ["delivery.self", "delivery.city"]));
-  const get = (k: string) => (rows.find((r) => r.key === k)?.value ?? {}) as object;
+  const [st, seller] = await Promise.all([getSettings(), getSeller()]);
+  const self = st["delivery.self"], city = st["delivery.city"];
   return {
-    self: { ...MANUAL_DELIVERY_DEFAULTS.self, ...get("delivery.self") },
-    city: { ...MANUAL_DELIVERY_DEFAULTS.city, ...get("delivery.city") },
+    self: { ...MANUAL_DELIVERY_DEFAULTS.self, ...self, address: self.address || seller.pickupAddress },
+    city: { ...MANUAL_DELIVERY_DEFAULTS.city, ...city, city: city.city || seller.city },
   };
 }
 
@@ -78,7 +85,8 @@ export async function createOrder(raw: unknown): Promise<CreateResult> {
   const parsed = checkoutSchema.safeParse(raw);
   if (!parsed.success) return { ok: false, status: 422, errors: fieldErrors(parsed.error) };
   const input = parsed.data;
-  if (input.website) return { ok: false, status: 422, errors: { form: "Не удалось отправить заявку" } };
+  // honeypot: поле видят только боты; ответ без подробностей
+  if (input.website) return { ok: false, status: 422, errors: { form: "Не удалось отправить заявку. Позвоните нам или напишите на почту." } };
 
   const { lines, itemsTotalKop, delivery } = await quoteCart(input.items, input.city);
   const bad = lines.find((l) => l.error);
@@ -108,6 +116,7 @@ export async function createOrder(raw: unknown): Promise<CreateResult> {
   const totalKop = itemsTotalKop + (deliveryKop ?? 0);
 
   const created = await db.transaction(async (tx) => {
+    await reserveStock(tx, lines);
     const [o] = await tx.insert(schema.order).values({
       number: `tmp-${token}`, token, customer: { name: input.name, phone: input.phone, email: input.email },
       city: input.city, address, deliveryMethod: input.deliveryMethod, comment: input.comment || null,
@@ -131,7 +140,13 @@ export async function createOrder(raw: unknown): Promise<CreateResult> {
       },
     }, tx);
     return { id: o.id, number };
+  }).catch(async (e) => {
+    if (!(e instanceof OutOfStockError)) throw e;
+    const [v] = await db.select({ stock: schema.variant.stock }).from(schema.variant).where(eq(schema.variant.id, e.variantId));
+    const line = lines.find((l) => l.variantId === e.variantId);
+    return { error: `${line?.title ?? "Товар"}: ${v && v.stock > 0 ? `в наличии ${v.stock} шт.` : "нет в наличии"}` };
   });
+  if ("error" in created) return { ok: false, status: 422, errors: { items: created.error } };
 
   if (!payMethod) return { ok: true, number: created.number, token, redirectUrl: `/order/${token}` };
   const pay = await startPayment({
@@ -151,11 +166,13 @@ async function startPayment(o: StartInput): Promise<string | null> {
     const pay = await paymentProvider().createPayment(o);
     if (!pay) return null;
     await db.transaction(async (tx) => {
-      const rows = await tx.update(schema.order)
+      const [cur] = await tx.select({ status: schema.order.status }).from(schema.order).where(eq(schema.order.id, o.id)).for("update");
+      if (!cur || !["new", "awaiting_payment"].includes(cur.status)) return;
+      await tx.update(schema.order)
         .set({ paymentId: pay.paymentId, paymentStatus: "pending", status: "awaiting_payment", channel: "paid", updatedAt: new Date() })
-        .where(and(eq(schema.order.id, o.id), inArray(schema.order.status, ["new", "awaiting_payment"])))
-        .returning({ status: schema.order.status });
-      if (rows.length) await tx.insert(schema.orderEvent).values({ orderId: o.id, status: "awaiting_payment", actor: "system" });
+        .where(eq(schema.order.id, o.id));
+      // повторная попытка оплаты не дублирует событие «ожидает оплаты» в истории
+      if (cur.status !== "awaiting_payment") await tx.insert(schema.orderEvent).values({ orderId: o.id, status: "awaiting_payment", actor: "system" });
     });
     return pay.redirectUrl;
   } catch (e) {

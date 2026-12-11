@@ -5,7 +5,7 @@ import AccountShell from "@/account/AccountShell";
 import RepeatOrderButton from "@/account/RepeatOrderButton";
 import { fmtDate, StatusHistory, StatusPill, StatusSteps } from "@/account/StatusTimeline";
 import { getField as t } from "@/content/registry";
-import { rub } from "@/lib/checkout";
+import { DELIVERY_LABELS, rub } from "@/lib/checkout";
 import { getCustomer } from "@/server/account/auth";
 import { getOrder } from "@/server/account/data";
 
@@ -36,6 +36,9 @@ export default async function AccountOrderPage({ params }: { params: Promise<{ n
               <StatusPill status={o.status} />
             </div>
             <div className="mt-4"><StatusSteps status={o.status} /></div>
+            {o.status === "awaiting_payment" && (
+              <Link href={`/order/${o.token}`} data-pay-link className="press mt-4 inline-flex min-h-12 items-center rounded-full bg-accent px-6 font-semibold text-white">{t("order.pay.button")} · {rub(o.totalKop)}</Link>
+            )}
           </section>
 
           <section className="rounded-[var(--radius-lg)] bg-surface p-5">
@@ -52,7 +55,7 @@ export default async function AccountOrderPage({ params }: { params: Promise<{ n
               <div className="flex justify-between"><dt>Доставка</dt><dd className="text-muted">{o.deliveryKop === null ? "сообщит менеджер" : rub(o.deliveryKop)}</dd></div>
               <div className="flex justify-between pt-1 font-semibold"><dt>Итого</dt><dd className="tabular-nums">{rub(o.totalKop)}</dd></div>
             </dl>
-            <p className="mt-3 text-xs text-muted">{o.deliveryMethod === "courier" ? "Курьер" : "Пункт выдачи"}: {o.city}, {o.address}</p>
+            <p className="mt-3 text-xs text-muted" data-delivery={o.deliveryMethod}>{DELIVERY_LABELS[o.deliveryMethod as keyof typeof DELIVERY_LABELS] ?? o.deliveryMethod}: {o.city}{o.address ? `, ${o.address}` : ""}</p>
             {o.trackingNumber && <p className="mt-1 text-xs">Трек-номер: <strong>{o.trackingNumber}</strong></p>}
             <div className="mt-4"><RepeatOrderButton number={o.number} /></div>
           </section>

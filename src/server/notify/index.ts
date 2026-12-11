@@ -1,12 +1,15 @@
 import "server-only";
 import { eq, sql } from "drizzle-orm";
+import { DELIVERY_LABELS } from "@/lib/checkout";
 import { APP_URL } from "@/lib/env";
 import { db, schema } from "../db";
+import { restockOnStatusChange } from "../stock";
 import { managerEmail, sendEmail, sendTelegram } from "./channels";
+import { outboxRows, type NotifyEvent, type NotifyEvents } from "./events";
 import { OUTBOX_LEASE_MS, processOutbox, type OutboxRow, type OutboxStore, type SendResult } from "./outbox-core";
 import {
-  emailLeadManager, emailOrderManager, emailOrderReceived, emailOrderStatus, telegramLeadText, telegramOrderText, telegramStatusKeyboard,
-  type LeadSummary, type OrderSummary,
+  emailLeadManager, emailManagerStatus, emailOrderManager, emailOrderReceived, emailOrderStatus, emailTest, telegramLeadText, telegramManagerStatusText,
+  telegramOrderText, telegramStatusKeyboard, telegramTestText, type LeadSummary, type OrderSummary,
 } from "./templates";
 
 /**
@@ -14,47 +17,11 @@ import {
  * воркер (startOutboxWorker, запускается из src/instrumentation.ts) отправляет их с повторами.
  */
 
-export interface NotifyEvents {
-  /** Новый заказ. order: полная сводка с контактами; showContacts: показывать ли телефон и email в Telegram-чате. */
-  "order.created": { order: OrderSummary & { orderId: number }; showContacts?: boolean };
-  /** Смена статуса заказа: письмо покупателю (если статус из CUSTOMER_NOTIFY_STATUSES). */
-  "order.status": { orderId: number; number: string; token?: string; status: string; name?: string; email: string };
-  /** Новая заявка (вопрос, подбор размера, заказ на отделение). */
-  "lead.created": { lead: LeadSummary };
-}
-export type NotifyEvent = keyof NotifyEvents;
+export { outboxRows, type NotifyEvent, type NotifyEvents } from "./events";
 
 type Db = typeof db;
 /** db или транзакция drizzle. */
 export type Executor = Pick<Db, "insert">;
-
-type Row = { channel: "telegram" | "email"; payload: Record<string, unknown> };
-
-export function outboxRows<E extends NotifyEvent>(event: E, p: NotifyEvents[E]): Row[] {
-  switch (event) {
-    case "order.created": {
-      const { order, showContacts } = p as NotifyEvents["order.created"];
-      const forChat: OrderSummary = showContacts ? order : { ...order, phone: undefined, email: undefined };
-      const rows: Row[] = [
-        { channel: "telegram", payload: { kind: event, order: forChat } },
-        { channel: "email", payload: { kind: event, to: "manager", order } },
-      ];
-      if (order.email) rows.push({ channel: "email", payload: { kind: event, to: "customer", email: order.email, order } });
-      return rows;
-    }
-    case "order.status": {
-      const s = p as NotifyEvents["order.status"];
-      return emailOrderStatus(s, APP_URL) ? [{ channel: "email", payload: { kind: event, to: "customer", email: s.email, order: s } }] : [];
-    }
-    case "lead.created":
-      return [
-        { channel: "telegram", payload: { kind: event, lead: (p as NotifyEvents["lead.created"]).lead } },
-        { channel: "email", payload: { kind: event, to: "manager", lead: (p as NotifyEvents["lead.created"]).lead } },
-      ];
-    default:
-      return [];
-  }
-}
 
 /** Ставит уведомления о событии в очередь. Передайте tx, чтобы запись шла в одной транзакции с заказом или заявкой. */
 export async function notify<E extends NotifyEvent>(event: E, payload: NotifyEvents[E], tx: Executor = db) {
@@ -67,7 +34,7 @@ export async function notify<E extends NotifyEvent>(event: E, payload: NotifyEve
 // ---------- отправка одной строки ----------
 
 type Payload = {
-  kind?: string; to?: string; email?: string; template?: string; number?: string;
+  kind?: string; to?: string; email?: string; template?: string; number?: string; by?: string;
   order?: OrderSummary & { status?: string }; lead?: LeadSummary;
 } & Partial<OrderSummary>;
 
@@ -77,6 +44,8 @@ export async function sendRow(row: OutboxRow): Promise<SendResult> {
   const order = p.order ?? (p.kind ? undefined : (p as OrderSummary));
   if (row.channel === "telegram") {
     if (p.kind === "lead.created" && p.lead) return sendTelegram(telegramLeadText(p.lead));
+    if (p.kind === "notify.test") return sendTelegram(telegramTestText(p.by ?? ""));
+    if (p.kind === "order.status" && p.order?.status) return sendTelegram(telegramManagerStatusText({ ...p.order, status: p.order.status }, APP_URL));
     if ((p as { type?: string }).type === "lead") {
       const legacy = p as unknown as { id?: number; kind: string; name?: string; message?: string };
       return sendTelegram(telegramLeadText({ leadId: legacy.id, kind: legacy.kind, data: { name: legacy.name ?? "", message: legacy.message ?? "" } }));
@@ -85,8 +54,10 @@ export async function sendRow(row: OutboxRow): Promise<SendResult> {
     return { ok: false, error: "unknown telegram payload", retry: false };
   }
   if (row.channel === "email") {
-    const to = p.to === "manager" ? managerEmail() : p.to === "customer" ? (p.email ?? "") : (p.to ?? "");
+    const to = p.to === "manager" ? await managerEmail() : p.to === "customer" ? (p.email ?? "") : (p.to ?? "");
     if (p.kind === "lead.created" && p.lead) return sendEmail(to, emailLeadManager(p.lead, APP_URL));
+    if (p.kind === "notify.test") return sendEmail(to, emailTest(p.by ?? "", APP_URL));
+    if (p.kind === "order.status" && p.to === "manager" && p.order?.status) return sendEmail(to, emailManagerStatus({ ...p.order, status: p.order.status }, APP_URL));
     if (p.kind === "order.status" && p.order?.status) {
       const mail = emailOrderStatus({ ...p.order, status: p.order.status }, APP_URL);
       return mail ? sendEmail(to, mail) : { ok: false, skipped: `no email for status ${p.order.status}` };
@@ -160,7 +131,6 @@ export function kickOutbox(delayMs = 400) {
 
 // ---------- заказ из БД (для Telegram после смены статуса) ----------
 
-export const DELIVERY_LABEL: Record<string, string> = { pickup: "Пункт выдачи", courier: "Курьер" };
 
 export async function orderSummaryFromDb(orderId: number, opts: { showContacts?: boolean } = {}): Promise<(OrderSummary & { orderId: number; status: string }) | null> {
   const [o] = await db.select().from(schema.order).where(eq(schema.order.id, orderId));
@@ -168,7 +138,7 @@ export async function orderSummaryFromDb(orderId: number, opts: { showContacts?:
   const items = await db.select().from(schema.orderItem).where(eq(schema.orderItem.orderId, o.id));
   return {
     orderId: o.id, number: o.number, token: o.token, status: o.status, totalKop: o.totalKop, itemsTotalKop: o.itemsTotalKop,
-    deliveryKop: o.deliveryKop, delivery: DELIVERY_LABEL[o.deliveryMethod] ?? o.deliveryMethod, name: o.customer.name, city: o.city,
+    deliveryKop: o.deliveryKop, delivery: DELIVERY_LABELS[o.deliveryMethod as keyof typeof DELIVERY_LABELS] ?? o.deliveryMethod, name: o.customer.name, city: o.city,
     address: o.address, comment: o.comment,
     items: items.map((i) => ({ title: i.titleSnapshot, color: i.colorSnapshot, size: i.sizeSnapshot, qty: i.qty, priceKop: i.priceSnapshotKop })),
     ...(opts.showContacts ? { phone: o.customer.phone, email: o.customer.email } : {}),
@@ -185,6 +155,7 @@ export async function setOrderStatus(orderId: number, status: OrderStatus, actor
     if (o.status === status) return { changed: false as const, order: o };
     await tx.update(schema.order).set({ status, updatedAt: new Date() }).where(eq(schema.order.id, orderId));
     await tx.insert(schema.orderEvent).values({ orderId, status, actor });
+    await restockOnStatusChange(tx, orderId, o.status, status);
     await notify("order.status", { orderId, number: o.number, token: o.token, status, name: o.customer.name, email: o.customer.email }, tx);
     return { changed: true as const, order: { ...o, status } };
   });

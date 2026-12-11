@@ -5,7 +5,7 @@ import { CATEGORIES } from "@/catalog/data";
 import { requireAdmin } from "@/server/admin/auth";
 import { rub } from "@/server/admin/labels";
 import { db, schema } from "@/server/db";
-import { createProduct } from "../../_actions/catalog";
+import { createProduct, importCatalogCsv } from "../../_actions/catalog";
 import ActionForm from "../../_ui/ActionForm";
 import { btn, Card, Empty, Field, input, Notice, PageHead } from "../../_ui/ui";
 
@@ -48,6 +48,13 @@ export default async function CatalogAdmin({ searchParams }: { searchParams: Pro
           ))}
         </ul>
       )}
+
+      <Card title="Импорт цен и остатков" className="mt-6 max-w-[720px]">
+        <p className="mb-3 text-[13px] text-muted">Скачайте CSV, поправьте в Excel колонки «Цена, ₽», «Остаток», «В наличии», «Учёт остатка» и загрузите обратно. Строки ищутся по артикулу; пустая цена значит «цена уточняется». При ошибке в файле ничего не меняется.</p>
+        <ActionForm action={importCatalogCsv} submit="Загрузить" testId="import-csv">
+          <Field label="Файл CSV"><input type="file" name="file" accept=".csv,text/csv" required className="block w-full text-sm file:mr-3 file:min-h-10 file:rounded-full file:border-0 file:bg-ink file:px-4 file:text-white" /></Field>
+        </ActionForm>
+      </Card>
 
       <Card title="Новый товар" className="mt-6 max-w-[720px]">
         <ActionForm action={createProduct} submit="Создать" testId="create-product">
