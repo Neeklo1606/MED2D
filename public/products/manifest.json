@@ -8,7 +8,23 @@
    "pink",
    "white"
   ],
+  "detail": [
+   "blue",
+   "emerald",
+   "lightblue",
+   "navy",
+   "pink",
+   "white"
+  ],
   "front": [
+   "blue",
+   "emerald",
+   "lightblue",
+   "navy",
+   "pink",
+   "white"
+  ],
+  "side": [
    "blue",
    "emerald",
    "lightblue",
@@ -18,7 +34,23 @@
   ]
  },
  "cap": {
+  "back": [
+   "blue",
+   "emerald",
+   "lightblue",
+   "navy",
+   "pink",
+   "white"
+  ],
   "main": [
+   "blue",
+   "emerald",
+   "lightblue",
+   "navy",
+   "pink",
+   "white"
+  ],
+  "side": [
    "blue",
    "emerald",
    "lightblue",
@@ -28,7 +60,23 @@
   ]
  },
  "dokerka": {
+  "back": [
+   "blue",
+   "emerald",
+   "lightblue",
+   "navy",
+   "pink",
+   "white"
+  ],
   "main": [
+   "blue",
+   "emerald",
+   "lightblue",
+   "navy",
+   "pink",
+   "white"
+  ],
+  "side": [
    "blue",
    "emerald",
    "lightblue",
@@ -41,12 +89,26 @@
   "back": [
    "white"
   ],
+  "detail": [
+   "white"
+  ],
   "front": [
+   "white"
+  ],
+  "side": [
    "white"
   ]
  },
  "joggers": {
   "back": [
+   "blue",
+   "emerald",
+   "lightblue",
+   "navy",
+   "pink",
+   "white"
+  ],
+  "detail": [
    "blue",
    "emerald",
    "lightblue",
@@ -61,9 +123,27 @@
    "navy",
    "pink",
    "white"
+  ],
+  "side": [
+   "blue",
+   "emerald",
+   "lightblue",
+   "navy",
+   "pink",
+   "white"
   ]
  },
  "lanyard": {
+  "detail": [
+   "black",
+   "blue",
+   "grey"
+  ],
+  "flat": [
+   "black",
+   "blue",
+   "grey"
+  ],
   "main": [
    "black",
    "blue",
@@ -71,6 +151,9 @@
   ]
  },
  "mug": {
+  "lid": [
+   "silver"
+  ],
   "main": [
    "silver"
   ]
@@ -82,16 +165,52 @@
    "navy",
    "pink",
    "white"
+  ],
+  "side": [
+   "black",
+   "grey",
+   "navy",
+   "pink",
+   "white"
+  ],
+  "sole": [
+   "black",
+   "grey",
+   "navy",
+   "pink",
+   "white"
+  ],
+  "top": [
+   "black",
+   "grey",
+   "navy",
+   "pink",
+   "white"
   ]
  },
  "shopper": {
   "main": [
    "silver"
+  ],
+  "open": [
+   "silver"
+  ],
+  "side": [
+   "silver"
   ]
  },
  "tshirt": {
+  "back": [
+   "blue",
+   "grey",
+   "white"
+  ],
+  "detail": [
+   "blue",
+   "grey",
+   "white"
+  ],
   "front": [
-   "black",
    "blue",
    "grey",
    "white"

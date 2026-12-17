@@ -1,3 +1,4 @@
+import { typo } from "@/lib/typo";
 /**
  * Реестр полей контента (см. раздел 4.1 мастер-промпта).
  * На этапе 0-1 значения берутся только из default. С этапа 7 поверх них
@@ -186,6 +187,13 @@ export const registry: FieldDef[] = [
   f("product.gallery.pending", "text", "Подпись вместо фото", "Фото появятся после съёмки образцов", 60),
   f("product.gallery.front", "text", "Галерея: кадр спереди", "Вид спереди", 30),
   f("product.gallery.back", "text", "Галерея: кадр сзади", "Вид сзади", 30),
+  f("product.gallery.side", "text", "Галерея: кадр сбоку", "Вид сбоку", 30),
+  f("product.gallery.top", "text", "Галерея: кадр сверху", "Вид сверху", 30),
+  f("product.gallery.sole", "text", "Галерея: подошва", "Подошва", 30),
+  f("product.gallery.open", "text", "Галерея: в открытом виде", "В открытом виде", 30),
+  f("product.gallery.flat", "text", "Галерея: целиком", "Целиком", 30),
+  f("product.gallery.lid", "text", "Галерея: крышка", "Крышка и трубочка", 30),
+  f("product.gallery.detail", "text", "Галерея: деталь крупно", "Деталь крупно", 30),
   f("product.gallery.onModel", "text", "Галерея: на модели", "На модели", 30),
   f("product.gallery.item", "text", "Галерея: фото изделия", "Изделие", 30),
   f("product.gallery.prev", "text", "Галерея: назад", "Предыдущее фото", 30),
@@ -408,5 +416,7 @@ export const contentOverrides = () => Object.fromEntries(overrides);
 export function getField(id: string): string {
   const def = byId.get(id);
   if (!def) throw new Error(`Unknown content field: ${id}`);
-  return overrides.get(id) ?? def.default;
+  const v = overrides.get(id) ?? def.default;
+  // в текстах короткие предлоги и союзы не висят в конце строки (неразрывный пробел)
+  return def.type === "text" || def.type === "richtext" ? typo(v) : v;
 }

@@ -3,12 +3,14 @@ import manifest from "../../public/products/manifest.json";
 
 /** Фото товаров (tools/products/build.sh): вид -> цвета, файлы /products/<slug>/<view>-<color>.webp */
 export const PRODUCT_PHOTOS = manifest as Record<string, Record<string, string[]>>;
-const VIEW_ORDER = ["front", "main", "back"];
+/** Порядок кадров в галерее: основной, сзади, сбоку, остальные ракурсы, деталь крупно в конце. */
+const VIEW_ORDER = ["front", "main", "back", "side", "top", "open", "flat", "sole", "lid", "detail"];
 
 /** Виды товара в порядке показа (спереди / основной, затем сзади). */
 export function productViews(slug: string): string[] {
   const v = PRODUCT_PHOTOS[slug];
-  return v ? Object.keys(v).sort((a, b) => VIEW_ORDER.indexOf(a) - VIEW_ORDER.indexOf(b)) : [];
+  const rank = (x: string) => (VIEW_ORDER.includes(x) ? VIEW_ORDER.indexOf(x) : VIEW_ORDER.length);
+  return v ? Object.keys(v).sort((a, b) => rank(a) - rank(b)) : [];
 }
 
 /** Адрес фото товара в цвете; если этого цвета нет, первый доступный. */

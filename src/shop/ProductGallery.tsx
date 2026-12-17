@@ -2,8 +2,11 @@
 import { useRef, useState } from "react";
 import { COLORS, type Product } from "@/catalog/data";
 import { getField as t } from "@/content/registry";
-import { suitColorOf } from "@/configurator/looks";
+import { ACC, TEE_COLORS, suitColorOf } from "@/configurator/looks";
 import ProductImage, { productViews } from "./ProductImage";
+
+/** Ракурсы с подписью в реестре текстов (product.gallery.<вид>); остальные подписываются «Изделие». */
+const VIEW_LABEL = ["front", "back", "side", "top", "sole", "open", "flat", "lid", "detail"];
 
 type Slide = { key: string; label: string; node: React.ReactNode };
 
@@ -15,10 +18,42 @@ function LookShot({ frameKey }: { frameKey: string }) {
   );
 }
 
-/** Галерея карточки товара: студийные фото в выбранном цвете (спереди, сзади), затем на моделях Ж и М. */
+/**
+ * Аксессуар на модели без новых съёмок: кадр примерочной + слой вещи из public/looks/acc (рамка в долях кадра 3:4).
+ * Обёртка держит пропорцию кадра, поэтому слой ложится точно, как в примерочной.
+ */
+function AccShot({ frame, slug, color, suit }: { frame: string; slug: string; color: string; suit: string }) {
+  const r = ACC.frames[frame]?.[slug];
+  const [g, view, coat] = frame.split("_");
+  return (
+    <div className="absolute inset-x-0 bottom-0 top-3 flex items-end justify-center">
+      <div className="relative aspect-[3/4] h-full max-w-full mix-blend-multiply">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={`/looks/${g}_${view}_${suit}_${coat}-m.webp`} alt="" loading="lazy" decoding="async" draggable={false} className="absolute inset-0 size-full" />
+        {r && (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={`/looks/acc/${frame}_${slug}_${color}.webp`} alt="" loading="lazy" decoding="async" draggable={false}
+            className="absolute" style={{ left: `${r.x * 100}%`, top: `${r.y * 100}%`, width: `${r.w * 100}%`, height: `${r.h * 100}%` }} />
+        )}
+      </div>
+    </div>
+  );
+}
+
+/** Ракурсы «на модели» для аксессуаров: шапочка и докерка видны и сзади, остальное спереди. */
+const ACC_FRAMES: Record<string, string[]> = {
+  cap: ["f_front_nocoat", "m_front_nocoat", "m_back_nocoat"],
+  dokerka: ["f_front_nocoat", "m_front_nocoat", "m_back_nocoat"],
+  sabo: ["f_front_nocoat", "m_front_nocoat"],
+  lanyard: ["f_front_nocoat", "m_front_nocoat"],
+  shopper: ["f_front_nocoat", "m_front_nocoat"],
+};
+const FRAME_LABEL: Record<string, string> = { f_front_nocoat: "Ж", m_front_nocoat: "М", m_back_nocoat: "М, сзади" };
+
+/** Галерея карточки товара: студийные фото в выбранном цвете (все ракурсы), затем на моделях Ж и М. */
 export default function ProductGallery({ p, color, className = "" }: { p: Product; color: string; className?: string }) {
   const name = `${p.title}, ${COLORS[color]?.name}`;
-  const label = (v: string) => (v === "back" ? t("product.gallery.back") : v === "front" ? t("product.gallery.front") : t("product.gallery.item"));
+  const label = (v: string) => (VIEW_LABEL.includes(v) ? t(`product.gallery.${v}`) : t("product.gallery.item"));
   const views = productViews(p.slug);
   const hasUploaded = (p.photos ?? []).some((ph) => !ph.color || ph.color === color);
   const slides: Slide[] = views.length
@@ -32,6 +67,22 @@ export default function ProductGallery({ p, color, className = "" }: { p: Produc
       { key: "model-f", label: `${t("product.gallery.onModel")}: Ж`, node: <LookShot frameKey={`f_front_${suit}_${coat}`} /> },
       { key: "model-m", label: `${t("product.gallery.onModel")}: М`, node: <LookShot frameKey={`m_front_${suit}_${coat}`} /> },
       { key: "model-back", label: `${t("product.gallery.onModel")}, ${t("product.gallery.back").toLowerCase()}`, node: <LookShot frameKey={`m_back_${suit}_${coat}`} /> },
+    );
+  }
+  // аксессуары на модели: слой примерочной в цвете вещи; костюм тёмно-синий (к тёмно-синей вещи — голубой)
+  if (ACC_FRAMES[p.slug] && ACC.colors[p.slug]?.includes(color)) {
+    const suitFor = color === "navy" ? "lightblue" : "navy";
+    for (const frame of ACC_FRAMES[p.slug]) {
+      if (!ACC.frames[frame]?.[p.slug]) continue;
+      slides.push({ key: `model-${frame}`, label: `${t("product.gallery.onModel")}: ${FRAME_LABEL[frame]}`, node: <AccShot frame={frame} slug={p.slug} color={color} suit={suitFor} /> });
+    }
+  }
+  // футболка на модели: кадры примерочной с футболкой поверх тёмно-синих брюк
+  if (p.slug === "tshirt" && TEE_COLORS.has(color)) {
+    slides.push(
+      { key: "model-f", label: `${t("product.gallery.onModel")}: Ж`, node: <LookShot frameKey={`f_front_navy_nocoat_tee-${color}`} /> },
+      { key: "model-m", label: `${t("product.gallery.onModel")}: М`, node: <LookShot frameKey={`m_front_navy_nocoat_tee-${color}`} /> },
+      { key: "model-back", label: `${t("product.gallery.onModel")}, ${t("product.gallery.back").toLowerCase()}`, node: <LookShot frameKey={`m_back_navy_nocoat_tee-${color}`} /> },
     );
   }
   // фото из админки идут первыми: сначала снятые в выбранном цвете, затем общие

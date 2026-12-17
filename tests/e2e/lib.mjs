@@ -160,7 +160,9 @@ export async function acceptCookies(page) {
 /** Toast text (aria-live region at the top). */
 export async function waitToast(page, re, timeout = 5000) {
   const toast = page.locator('div[aria-live="polite"].fixed');
-  await toast.filter({ hasText: re }).waitFor({ state: "visible", timeout });
+  // тексты из реестра идут с неразрывными пробелами после коротких слов (src/lib/typo.ts): пробел в шаблоне = любой пробел
+  const loose = new RegExp(re.source.replace(/ /g, "\\s"), re.flags);
+  await toast.filter({ hasText: loose }).waitFor({ state: "visible", timeout });
   return norm(await toast.innerText());
 }
 
