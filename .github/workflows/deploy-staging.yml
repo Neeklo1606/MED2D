@@ -9,7 +9,8 @@ name: Deploy staging (med.neeklo.ru)
 # доступ к Docker Hub и npm (из РФ они могут быть недоступны).
 on:
   push:
-    branches: [main, claude/festive-clarke-rnf8vy]
+    # выкладка только из общей ветки main; остальные ветки черновики
+    branches: [main]
     # документы, скриншоты и диагностика не перезапускают сайт
     paths-ignore:
       - "docs/**"
@@ -33,6 +34,20 @@ jobs:
         run: echo "::warning::STAGING_SSH_HOST / STAGING_SSH_USER / STAGING_SSH_KEY are not set, deploy skipped"
       - uses: actions/checkout@v4
         if: env.HAS_SECRETS == 'true'
+        with:
+          fetch-depth: 0
+      - name: Server matches git history
+        # Правило студии: на сервер выкладывают и мимо GitHub. Если на стейдже коммит, которого нет
+        # в истории выкладываемой ветки, деплой останавливается: сначала забрать серверную версию в git.
+        if: env.HAS_SECRETS == 'true'
+        run: |
+          deployed=$(curl -fsS -m 15 https://med.neeklo.ru/api/health | sed -n 's/.*"version":"\([0-9a-f]\{7,40\}\)".*/\1/p' || true)
+          echo "на стейдже: ${deployed:-неизвестно}, выкладываем: ${{ github.sha }}"
+          if [ -z "$deployed" ]; then echo "::warning::версия стейджа не прочитана (сайт недоступен?), проверка пропущена"; exit 0; fi
+          if ! git cat-file -e "$deployed^{commit}" 2>/dev/null || ! git merge-base --is-ancestor "$deployed" "${{ github.sha }}"; then
+            echo "::error::на стейдже $deployed, его нет в истории ${{ github.ref_name }}. Сначала забрать серверную версию в git."
+            exit 1
+          fi
       - name: Build image and publish to release staging-build
         if: env.HAS_SECRETS == 'true'
         env:
