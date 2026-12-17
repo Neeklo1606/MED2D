@@ -24,7 +24,8 @@ const t0 = Date.now();
 mkdirSync(OUT, { recursive: true });
 const files = readdirSync(RAW).filter((f) => /\.jpe?g$/i.test(f)).sort();
 const manifest = [];
-const keep = new Set(["manifest.json"]);
+// acc.json и spin.json пишет build-extra.mjs: их не трогаем, даже если исходников слоёв нет в этой копии
+const keep = new Set(["manifest.json", "acc.json", "spin.json"]);
 
 for (const file of files) {
   const key = file.replace(/\.jpe?g$/i, "");
