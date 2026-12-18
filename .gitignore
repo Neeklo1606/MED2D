@@ -19,5 +19,6 @@ uploads/
 # промежуточные файлы примерочной (пересобираются: spin.mjs + recolor.mjs, acc-extract.mjs)
 assets/looks/spin/*/
 !assets/looks/spin/video/
+!assets/looks/spin/src/
 assets/looks/acc/out/
 assets/looks/spin72/
