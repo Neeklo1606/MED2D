@@ -8,6 +8,7 @@
  *   node tools/looks/recolor.mjs <base.jpg> <outDir> <prefix> [--masks]
  *   prefix: f_front | m_back | ...; в конце имени: _coat или _nocoat по флагу --coat
  *   -> <outDir>/<prefix>_{navy|blue|emerald|white|lightblue|pink}_{coat|nocoat}.jpg
+ *   --mix: верх и брюки разных цветов -> <prefix>_<верх>_{coat|nocoat}_pants-<брюки>.jpg (30 сочетаний)
  */
 import { mkdirSync } from "node:fs";
 import path from "node:path";
@@ -17,6 +18,7 @@ const args = process.argv.slice(2);
 const [src, outDir, prefix] = args.filter((a) => !a.startsWith("--"));
 const coat = args.includes("--coat");
 const debug = args.includes("--masks");
+const mix = args.includes("--mix");
 // HEX как в src/catalog/data.ts
 const COLORS = { navy: "#1F2B5F", blue: "#2738A2", emerald: "#244F56", white: "#F4F4F2", lightblue: "#81A1D2", pink: "#E5B2BB" };
 
@@ -41,6 +43,9 @@ function build(test) {
   return m;
 }
 let top = build(isPink), bottom = build(isBlue);
+// базы, снятые в одноцветном розовом костюме: верх и брюки делятся по нижнему краю резинки верха (y в px исходника)
+const SPLIT = { f_front_nocoat: 1136, f_back_nocoat: 1183 };
+const split = SPLIT[path.basename(src).replace(/\.[^.]+$/, "")];
 // губы и румянец лица тоже розовые: верх начинается с первой «широкой» строки (плечи / вырез)
 const rows = (m) => { const c = new Int32Array(H); for (let y = 0; y < H; y++) { let s = 0; for (let x = 0; x < W; x++) s += m[y * W + x]; c[y] = s; } return c; };
 const firstWide = (c, frac) => { for (let y = 0; y < H; y++) if (c[y] > W * frac) return y; return 0; };
@@ -65,6 +70,7 @@ function clean(m, minArea) {
   return out;
 }
 const minArea = Math.round(N * 0.0004);
+if (split) for (let i = split * W; i < N; i++) if (top[i]) { bottom[i] = 1; top[i] = 0; }
 top = clean(top, minArea); bottom = clean(bottom, minArea);
 
 // закрытие дыр (швы, тени, ручка в кармане): дилатация, затем эрозия
@@ -96,7 +102,9 @@ function alpha(core, hueTest) {
   }
   return a;
 }
-const aTop = alpha(top, isPink), aBot = alpha(bottom, isBlue);
+const aTop = alpha(top, isPink), aBot = alpha(bottom, split ? isPink : isBlue);
+// одноцветная база: мягкая кайма каждой части не заходит за линию раздела
+if (split) for (let i = 0; i < N; i++) { if (i >= split * W) aTop[i] = 0; else aBot[i] = 0; }
 
 function refLum(m) { const v = []; for (let i = 0; i < N; i += 7) if (m[i]) v.push(lum[i]); v.sort((a, b) => a - b); return v[Math.floor(v.length * 0.92)] || 1; }
 const refT = refLum(top), refB = refLum(bottom);
@@ -106,26 +114,38 @@ const WARM = [1, 0.997, 0.99];
 
 mkdirSync(outDir, { recursive: true });
 const suffix = coat ? "coat" : "nocoat";
-for (const [name, hex] of Object.entries(COLORS)) {
-  const c = [1, 3, 5].map((k) => parseInt(hex.slice(k, k + 2), 16));
+const rgb = (hex) => [1, 3, 5].map((k) => parseInt(hex.slice(k, k + 2), 16));
+// белый: ткань чуть ниже 255 (иначе блики выгорают), складки сжаты к светлому (иначе серая ткань),
+// тени чуть тёплые, как у хлопка в студийном свете
+const toneOf = (white) => (white ? (s) => Math.min(1.035, WHITE_LIFT + (1 - WHITE_LIFT) * Math.pow(s, WHITE_GAMMA)) : (s) => Math.min(1.08, s));
+/** Верх цвета topName, брюки цвета botName (в обычном режиме одинаковые). */
+function render(topName, botName) {
+  const cT = rgb(COLORS[topName]), cB = rgb(COLORS[botName]);
+  const wT = topName === "white", wB = botName === "white";
+  const tT = toneOf(wT), tB = toneOf(wB);
   const out = Buffer.from(data);
-  // белый: ткань чуть ниже 255 (иначе блики выгорают), складки сжаты к светлому (иначе серая ткань),
-  // тени чуть тёплые, как у хлопка в студийном свете
-  const white = name === "white";
-  const tone = white ? (s) => Math.min(1.035, WHITE_LIFT + (1 - WHITE_LIFT) * Math.pow(s, WHITE_GAMMA)) : (s) => Math.min(1.08, s);
   for (let i = 0; i < N; i++) {
     const at = aTop[i], ab = aBot[i];
     if (!at && !ab) continue;
-    const a = Math.max(at, ab), ref = at >= ab ? refT : refB;
-    const sh = tone(lum[i] / ref);
+    const isTop = at >= ab, a = Math.max(at, ab);
+    const c = isTop ? cT : cB, white = isTop ? wT : wB;
+    const sh = (isTop ? tT : tB)(lum[i] / (isTop ? refT : refB));
     for (let k = 0; k < 3; k++) {
       const v = Math.min(255, c[k] * sh * (white ? WARM[k] : 1));
       out[i * 3 + k] = Math.round(data[i * 3 + k] * (1 - a) + v * a);
     }
   }
-  const file = path.join(outDir, `${prefix}_${name}_${suffix}.jpg`);
-  await sharp(out, { raw: { width: W, height: H, channels: 3 } }).jpeg({ quality: 92, mozjpeg: true }).toFile(file);
+  return out;
+}
+const save = async (buf, name) => {
+  const file = path.join(outDir, name);
+  await sharp(buf, { raw: { width: W, height: H, channels: 3 } }).jpeg({ quality: 92, mozjpeg: true }).toFile(file);
   console.log("ok", file);
+};
+for (const top of Object.keys(COLORS)) {
+  // --mix: все сочетания верх x брюки разных цветов -> <prefix>_<верх>_<coat>_pants-<брюки>.jpg
+  if (mix) { for (const bot of Object.keys(COLORS)) if (bot !== top) await save(render(top, bot), `${prefix}_${top}_${suffix}_pants-${bot}.jpg`); }
+  else await save(render(top, top), `${prefix}_${top}_${suffix}.jpg`);
 }
 if (debug) {
   const m = Buffer.alloc(N * 3);

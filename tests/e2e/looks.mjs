@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Примерочная на фото образов: проверка демо на 375 и 1440.
 //   node tests/e2e/looks.mjs [baseUrl] [--out=artifacts/looks-demo]
-// Шаги: 6 цветов (брюки = верх), вид сзади, халат, Ж/М (все кадры точные; ближайший кадр + плашка проверяются юнит-тестами), зум + / −,
+// Шаги: 6 цветов верха (брюки свои), верх и брюки разных цветов, вид сзади, халат, Ж/М (все кадры точные; ближайший кадр + плашка проверяются юнит-тестами), зум + / −,
 // перетаскивание, щипок (375), двойной тап, «Скоро» у вещей без фото, нет ошибок в консоли, нет пустого кадра при смене.
 import { mkdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
@@ -60,7 +60,7 @@ for (const vp of VPS) {
   check(vp.label, "плашки нет на точном кадре", (await banner.count()) === 0);
   await shot("01-start-pink");
 
-  // 1. 6 цветов: клик по цвету верха, брюки меняют цвет, кадр меняется без пустого кадра
+  // 1. 6 цветов верха: брюки свой цвет не меняют, кадр меняется без пустого кадра
   for (const [key, name] of COLORS) {
     const blankFrames = page.evaluate(() => new Promise((res) => {
       const el = [...document.querySelectorAll("[data-look-photo]")].find((e) => e.offsetParent !== null);
@@ -75,17 +75,24 @@ for (const vp of VPS) {
       tick();
     }));
     await card("anorak").getByRole("radio", { name, exact: true }).click();
-    const ok = await waitFor(async () => (await frame()) === `f_front_${key}_nocoat` && (await shown()).some((s) => s.includes(`f_front_${key}_nocoat`)));
-    const pantsChecked = await card("joggers").getByRole("radio", { name, exact: true }).getAttribute("aria-checked");
+    // брюки остаются розовыми: верх и брюки красятся независимо
+    const want = key === "pink" ? "f_front_pink_nocoat" : `f_front_${key}_nocoat_pants-pink`;
+    const ok = await waitFor(async () => (await frame()) === want && (await shown()).some((s) => s.includes(want)));
+    const pantsPink = await card("joggers").getByRole("radio", { name: "розовый", exact: true }).getAttribute("aria-checked");
     const bf = await blankFrames;
-    check(vp.label, `цвет ${key}: кадр f_front_${key}_nocoat, брюки ${name}, без пустых кадров`, ok && pantsChecked === "true" && bf.blank === 0, `blank ${bf.blank}/${bf.n}`);
+    check(vp.label, `верх ${key}: кадр ${want}, брюки остались розовыми, без пустых кадров`, ok && pantsPink === "true" && bf.blank === 0, `blank ${bf.blank}/${bf.n}`);
     await sleep(260);
     await shot(`02-color-${key}`);
   }
-  // смена цвета через брюки тоже меняет верх
+  // цвет брюк меняет только брюки: розовый верх + белые брюки, затем изумрудный костюм целиком
+  await card("joggers").getByRole("radio", { name: "белый", exact: true }).click();
+  await waitFor(async () => (await frame()) === "f_front_pink_nocoat_pants-white");
+  check(vp.label, "розовый верх + белые брюки: свой кадр, верх не изменился", (await frame()) === "f_front_pink_nocoat_pants-white" && (await exact()) && (await card("anorak").getByRole("radio", { name: "розовый", exact: true }).getAttribute("aria-checked")) === "true");
+  await shot("02-pink-top-white-pants");
+  await card("anorak").getByRole("radio", { name: "изумрудный", exact: true }).click();
   await card("joggers").getByRole("radio", { name: "изумрудный", exact: true }).click();
   await waitFor(async () => (await frame()) === "f_front_emerald_nocoat");
-  check(vp.label, "цвет брюк меняет и верх", (await card("anorak").getByRole("radio", { name: "изумрудный", exact: true }).getAttribute("aria-checked")) === "true" && (await frame()) === "f_front_emerald_nocoat");
+  check(vp.label, "изумрудный верх и брюки: кадр костюма", (await frame()) === "f_front_emerald_nocoat");
   const totalText = await page.locator("div.bg-accent:visible").first().innerText();
   check(vp.label, "в ИТОГО верх и брюки", /Медицинский верх/.test(totalText) && /Медицинские брюки/.test(totalText));
 

@@ -25,3 +25,4 @@ assets/looks/spin72/
 
 # скриншоты прогона вёрстки (tests/e2e/responsive.mjs), протокол json коммитится
 artifacts/responsive/*/
+assets/looks/raw/*_pants-*.jpg

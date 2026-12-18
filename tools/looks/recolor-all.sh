@@ -5,5 +5,7 @@ cd "$(dirname "$0")/../.."
 for f in assets/looks/base/*.jpg; do
   k=$(basename "$f" .jpg); prefix=${k%_*}; flag=$([[ $k == *_coat ]] && echo --coat || true)
   node tools/looks/recolor.mjs "$f" assets/looks/raw "$prefix" $flag
+  # верх и брюки разных цветов (в git не хранятся: пересобираются из базы)
+  node tools/looks/recolor.mjs "$f" assets/looks/raw "$prefix" $flag --mix
 done
 node tools/looks/build.mjs

@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * Сборка фото образов для примерочной.
- *   assets/looks/raw/{f|m}_{front|back}_{navy|blue|emerald|white|lightblue|pink}_{coat|nocoat}.jpg
+ *   assets/looks/raw/{f|m}_{front|back}_{navy|blue|emerald|white|lightblue|pink}_{coat|nocoat}[_pants-{цвет брюк}].jpg
  *   -> public/looks/{key}.webp (1600x2133, q82), public/looks/{key}-m.webp (800x1067, q82),
  *      LQIP 24 px (data: URI) и public/looks/manifest.json.
  * Файлы с другим именем пропускаются с предупреждением. Устаревшие webp в public/looks удаляются.
@@ -15,7 +15,7 @@ import sharp from "sharp";
 const ROOT = path.resolve(import.meta.dirname, "../..");
 const RAW = path.join(ROOT, "assets/looks/raw");
 const OUT = path.join(ROOT, "public/looks");
-const KEY = /^(f|m)_(front|back)_(navy|blue|emerald|white|lightblue|pink)_(coat|nocoat)(?:_tee-(white|grey|blue))?$/;
+const KEY = /^(f|m)_(front|back)_(navy|blue|emerald|white|lightblue|pink)_(coat|nocoat)(?:_tee-(white|grey|blue)|_pants-(navy|blue|emerald|white|lightblue|pink))?$/;
 const SIZES = { full: [1600, 2133], mobile: [800, 1067] };
 const QUALITY = 82;
 const BG = { r: 255, g: 255, b: 255 };
@@ -31,7 +31,7 @@ for (const file of files) {
   const key = file.replace(/\.jpe?g$/i, "");
   const m = KEY.exec(key);
   if (!m) { console.warn(`пропуск: ${file} (имя не по схеме {f|m}_{front|back}_{цвет}_{coat|nocoat})`); continue; }
-  const [, gender, view, suitColor, coat, tee] = m;
+  const [, gender, view, suitColor, coat, tee, pants] = m;
   const src = path.join(RAW, file);
   // contain: кадр не обрезается, поля добиваются белым (фон съёмки)
   const fit = (w, h) => sharp(src).rotate().resize(w, h, { fit: "contain", background: BG }).flatten({ background: BG });
@@ -40,14 +40,15 @@ for (const file of files) {
   const lqip = await sharp(src).rotate().resize(24, 32, { fit: "contain", background: BG }).flatten({ background: BG }).webp({ quality: 40 }).toBuffer();
   keep.add(`${key}.webp`).add(`${key}-m.webp`);
   manifest.push({
-    key, gender, view, suitColor, coat: coat === "coat", tee: tee ?? null,
+    key, gender, view, suitColor, coat: coat === "coat", tee: tee ?? null, ...(pants ? { pants } : {}),
     src: `/looks/${key}.webp`, srcMobile: `/looks/${key}-m.webp`,
-    lqip: `data:image/webp;base64,${lqip.toString("base64")}`,
+    // LQIP нужен только до первого кадра; у кадров «верх и брюки разных цветов» он не хранится (манифест в JS-бандле)
+    ...(pants ? {} : { lqip: `data:image/webp;base64,${lqip.toString("base64")}` }),
   });
   console.log("ok", key);
 }
 
 // подпапки (spin, acc) собираются своими скриптами и не трогаются
 for (const f of readdirSync(OUT, { withFileTypes: true }).filter((d) => d.isFile()).map((d) => d.name)) if (!keep.has(f)) { rmSync(path.join(OUT, f)); console.log("удалён устаревший", f); }
-writeFileSync(path.join(OUT, "manifest.json"), JSON.stringify(manifest, null, 2) + "\n");
+writeFileSync(path.join(OUT, "manifest.json"), "[\n" + manifest.map((f) => JSON.stringify(f)).join(",\n") + "\n]\n");
 console.log(`кадров: ${manifest.length}, ${((Date.now() - t0) / 1000).toFixed(1)} с -> public/looks/manifest.json`);

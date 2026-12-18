@@ -51,12 +51,13 @@ function decode(url: string): Promise<void> {
 
 /** Предзагрузка кадров пола и текущего вида после первого экрана, в простое браузера, по очереди. */
 const warmed = new Set<string>();
-function preloadGender(g: Gender, tee: string | null, view: View) {
-  const id = `${g}:${tee ?? ""}:${view}`;
+function preloadGender(g: Gender, tee: string | null, view: View, top: string | null) {
+  const id = `${g}:${tee ?? ""}:${view}:${top ?? ""}`;
   if (warmed.has(id)) return;
   warmed.add(id);
-  // кадры с футболкой грузим только для выбранного цвета футболки: иначе слишком много лишнего
-  const urls = FRAMES.filter((f) => f.gender === g && f.view === view && (f.tee ?? null) === tee).map(urlOf);
+  // кадры с футболкой грузим только для выбранного цвета футболки, кадры «верх и брюки разных цветов» только
+  // для текущего цвета верха: иначе слишком много лишнего
+  const urls = FRAMES.filter((f) => f.gender === g && f.view === view && (f.tee ?? null) === tee && (!f.pants || f.suitColor === top)).map(urlOf);
   const idle = (cb: () => void) => ("requestIdleCallback" in window ? window.requestIdleCallback(cb, { timeout: 1500 }) : setTimeout(cb, 300));
   const next = () => {
     const u = urls.shift();
@@ -125,7 +126,7 @@ const LookPhoto = forwardRef<LookRendererHandle, LookPhotoProps>(function LookPh
     return () => { alive = false; };
   }, [url, sig]);
   // предзагрузка остальных кадров этого пола: после того как первый кадр на экране
-  useEffect(() => { if (ready) preloadGender(look.gender, target.tee, still); }, [ready, look.gender, target.tee, still]);
+  useEffect(() => { if (ready) preloadGender(look.gender, target.tee, still, target.tee ? null : target.suitColor); }, [ready, look.gender, target.tee, still, target.suitColor]);
 
   /* ---------- обзор 360 ---------- */
   const spin = spinOf(look);
@@ -271,7 +272,7 @@ const LookPhoto = forwardRef<LookRendererHandle, LookPhotoProps>(function LookPh
       {/* однотонная подложка под моделью: фирменный знак фона не просвечивает сквозь белую одежду (multiply);
           края мягкие, знак виден по сторонам; масштаб и сдвиг как у фото */}
       <div aria-hidden data-look-backdrop
-        className={`pointer-events-none absolute inset-0 ${dragging ? "" : "transition-transform duration-200 ease-out motion-reduce:transition-none"}`}
+        className={`pointer-events-none absolute inset-x-0 top-0 bottom-[46px] lg:bottom-0 ${dragging ? "" : "transition-transform duration-200 ease-out motion-reduce:transition-none"}`}
         style={{ transform: `scale(${zoom}) translate(${pan.x}px, ${pan.y}px)` }}>
         <div className="absolute left-1/2 top-0 h-full -translate-x-1/2 bg-bg"
           style={{ aspectRatio: "3 / 4", maskImage: BACKDROP_MASK, WebkitMaskImage: BACKDROP_MASK }} />
@@ -281,8 +282,9 @@ const LookPhoto = forwardRef<LookRendererHandle, LookPhotoProps>(function LookPh
         tabIndex={spinOn ? 0 : undefined}
         onKeyDown={spinOn ? (e) => { if (e.key === "ArrowLeft") { e.preventDefault(); turn(-1); } else if (e.key === "ArrowRight") { e.preventDefault(); turn(1); } } : undefined}
         aria-label={`${label}. ${spinOn ? t("catalog.looks.spin") : still === "front" ? t("catalog.looks.front") : t("catalog.looks.back")}`}
+        // на телефоне снизу кнопки вида (bottom 46 px): модель заканчивается над ними, сабо видны
         // фото на белом: multiply убирает белый фон, за моделью виден фон страницы и фирменный знак
-        className={`absolute inset-0 mix-blend-multiply outline-none ${dragging ? "" : "transition-transform duration-200 ease-out motion-reduce:transition-none"}`}
+        className={`absolute inset-x-0 top-0 bottom-[46px] lg:bottom-0 mix-blend-multiply outline-none ${dragging ? "" : "transition-transform duration-200 ease-out motion-reduce:transition-none"}`}
         style={{ transform: `scale(${zoom}) translate(${pan.x}px, ${pan.y}px)` }}
       >
         {spinOn ? (
@@ -294,7 +296,7 @@ const LookPhoto = forwardRef<LookRendererHandle, LookPhotoProps>(function LookPh
             {/* LQIP до первого кадра: место модели не пустое */}
             {frame && !ready && (
               // eslint-disable-next-line @next/next/no-img-element
-              <img src={frame.lqip} alt="" aria-hidden draggable={false}
+              <img src={frame.lqip ?? FRAMES.find((f) => f.lqip && f.gender === frame.gender && f.view === frame.view && f.coat === frame.coat && f.suitColor === frame.suitColor && !f.tee)?.lqip} alt="" aria-hidden draggable={false}
                 className="absolute left-1/2 top-0 h-full w-auto max-w-none -translate-x-1/2 blur-md" style={{ aspectRatio: "3 / 4" }} />
             )}
             {layers.map((l) => (
@@ -318,7 +320,12 @@ const LookPhoto = forwardRef<LookRendererHandle, LookPhotoProps>(function LookPh
           <div className="h-full w-full origin-left bg-ink/45 transition-transform duration-150" style={{ transform: `scaleX(${spinLoaded / spin.frames})` }} />
         </div>
       )}
-      {spinMode && spinOn && (accs.some((a) => !spin.covers.includes(a.slug)) ? (
+      {spinMode && spinOn && (spin.pantsDiffer ? (
+        <p role="status" data-spin-note
+          className="pointer-events-none absolute inset-x-0 bottom-[42px] mx-auto w-fit max-w-[calc(100%-24px)] rounded-full bg-surface/92 px-3 py-1.5 text-center text-[11.5px] leading-tight text-muted shadow-[0_1px_3px_rgb(0_0_0/0.08)] lg:bottom-auto lg:top-[66px]">
+          {t("catalog.looks.spinPants")}
+        </p>
+      ) : accs.some((a) => !spin.covers.includes(a.slug)) ? (
         <p role="status" data-spin-note
           className="pointer-events-none absolute inset-x-0 bottom-[42px] mx-auto w-fit max-w-[calc(100%-24px)] rounded-full bg-surface/92 px-3 py-1.5 text-center text-[11.5px] leading-tight text-muted shadow-[0_1px_3px_rgb(0_0_0/0.08)] lg:bottom-auto lg:top-[66px]">
           {t("catalog.looks.spinAcc")}

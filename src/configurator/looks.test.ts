@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import manifest from "../../public/looks/manifest.json";
-import { accLayers, ACC, canTryOn, frameKey, lookTarget, normalizeForPhotos, pickFrame, spinOf, syncSuit, type LookFrame } from "./looks";
+import { accLayers, ACC, canTryOn, frameKey, lookTarget, normalizeForPhotos, pickFrame, spinOf, type LookFrame } from "./looks";
 import { bySlug } from "@/catalog/data";
 import type { Look } from "./look";
 
@@ -16,7 +16,7 @@ const suit = (color: string, extra: Look["slots"] = {}): Look => ({
 describe("looks", () => {
   it("ключ кадра по схеме имени файла; белый костюм = white, снятый тёмно-зелёный кадра не имеет", () => {
     const t = lookTarget(suit("white", { coat: { slug: "halat", color: "white", size: null } }), "back");
-    expect(t).toEqual({ gender: "f", view: "back", suitColor: "white", coat: true, tee: null });
+    expect(t).toEqual({ gender: "f", view: "back", suitColor: "white", coat: true, tee: null, pants: null });
     expect(frameKey({ ...t, suitColor: "white" })).toBe("f_back_white_coat");
     expect(lookTarget(suit("darkgreen"), "back").suitColor).toBeNull();
   });
@@ -45,16 +45,26 @@ describe("looks", () => {
     expect(r.exact).toBe(false);
   });
 
-  it("брюки в цвет верха", () => {
-    const l = syncSuit(suit("pink"), "navy");
-    expect(l.slots.top?.color).toBe("navy");
-    expect(l.slots.bottom?.color).toBe("navy");
+  it("верх и брюки разных цветов: свой кадр, точный; в 360 обзор в цвет верха с пометкой", () => {
+    const m = manifest as LookFrame[];
+    const SUIT = ["navy", "blue", "emerald", "white", "lightblue", "pink"];
+    for (const g of ["f", "m"] as const) for (const v of ["front", "back"] as const) for (const coat of [false, true])
+      for (const top of SUIT) for (const pants of SUIT) {
+        const look: Look = { gender: g, slots: { top: { slug: "anorak", color: top, size: null }, bottom: { slug: "joggers", color: pants, size: null }, ...(coat ? { coat: { slug: "halat", color: "white", size: null } } : {}) } };
+        const r = pickFrame(m, lookTarget(look, v));
+        const want = `${g}_${v}_${top}_${coat ? "coat" : "nocoat"}${top === pants ? "" : `_pants-${pants}`}`;
+        expect(r.frame?.key, want).toBe(want);
+        expect(r.exact, want).toBe(true);
+      }
+    const mixed = spinOf({ gender: "f", slots: { top: { slug: "anorak", color: "pink", size: null }, bottom: { slug: "joggers", color: "white", size: null } } });
+    expect(mixed.key).toBe("f_nocoat_pink");
+    expect(mixed.pantsDiffer).toBe(true);
   });
 
-  it("ссылка: вещи без фото убираются, брюки берут цвет верха", () => {
+  it("ссылка: вещи без фото убираются, цвета верха и брюк сохраняются", () => {
     const l = normalizeForPhotos({ gender: "f", slots: { top: { slug: "anorak", color: "blue", size: "M" }, bottom: { slug: "joggers", color: "pink", size: null }, feet: { slug: "sabo", color: "white", size: null }, hand: { slug: "mug", color: "silver", size: null } } });
     expect(Object.keys(l.slots).sort()).toEqual(["bottom", "feet", "top"]);
-    expect(l.slots.bottom?.color).toBe("blue");
+    expect(l.slots.bottom?.color).toBe("pink");
   });
 
   it("примерить можно только вещи с фото", () => {
@@ -115,12 +125,13 @@ describe("looks", () => {
       expect(f.key).toBe(frameKey(f));
       expect(f.src).toBe(`/looks/${f.key}.webp`);
       expect(f.srcMobile).toBe(`/looks/${f.key}-m.webp`);
-      expect(f.lqip.startsWith("data:image/webp;base64,")).toBe(true);
+      if (!f.pants) expect(f.lqip?.startsWith("data:image/webp;base64,")).toBe(true);
     }
     const keys = new Set(m.map((f) => f.key));
     for (const g of ["f", "m"]) for (const v of ["front", "back"]) for (const c of ["navy", "blue", "emerald", "white", "lightblue", "pink"]) for (const o of ["coat", "nocoat"])
       expect(keys.has(`${g}_${v}_${c}_${o}`), `${g}_${v}_${c}_${o}`).toBe(true);
-    expect(m.filter((f) => !f.tee).length).toBe(48);
+    expect(m.filter((f) => !f.tee && !f.pants).length).toBe(48);
+    expect(m.filter((f) => f.pants).length).toBe(240);
   });
 
   it("футболка: кадр с футболкой нужного цвета, брюки своего цвета, нет кадра: ближайший с плашкой", () => {
@@ -135,8 +146,6 @@ describe("looks", () => {
     const noPants = pickFrame(m, lookTarget(tee("blue"), "front"));
     expect(noPants.frame?.tee).toBe("blue");
     expect(noPants.exact).toBe(true);
-    // футболка с брюками не синхронизирует цвета
-    expect(syncSuit(tee("white", "pink"), "navy").slots.top?.color).toBe("white");
     // 360 с футболкой: каждая футболка с брюками каждого цвета, Ж и М
     for (const g of ["f", "m"] as const) {
       for (const c of ["white", "grey", "blue"]) for (const p of ["navy", "blue", "emerald", "white", "lightblue", "pink"]) {

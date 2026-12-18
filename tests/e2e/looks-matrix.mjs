@@ -70,13 +70,17 @@ for (const vp of VPS) {
         if (coat) await wear("halat"); else await takeOff("halat");
         const co = coat ? "coat" : "nocoat";
         const tag = `${g}/${view}/${co}`;
-        // костюм
+        // костюм: верх и брюки независимо, 6 x 6 сочетаний
         await wear("anorak");
+        await wear("joggers");
         for (const c of SUIT) {
           await pick("anorak", c);
-          const want = `${g}_${view}_${c}_${co}`;
-          const got = await waitFor(async () => ((await frame()) === want && (await photoOk()) ? want : null));
-          rec(`${tag} костюм ${c}`, got && (await exact()) && !(await soon()), String(await frame()));
+          for (const p of SUIT) {
+            await pick("joggers", p);
+            const want = `${g}_${view}_${c}_${co}${p === c ? "" : `_pants-${p}`}`;
+            const got = await waitFor(async () => ((await frame()) === want && (await photoOk()) ? want : null));
+            rec(`${tag} верх ${c} + брюки ${p}`, got && (await exact()) && !(await soon()), String(await frame()));
+          }
         }
         // футболка + брюки
         await wear("tshirt");

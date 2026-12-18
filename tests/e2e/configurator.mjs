@@ -1,6 +1,6 @@
 // Critical path: photo fitting room -> share link -> add look -> cart -> checkout.
 // The fitting room shows ready photos of looks ([data-look-photo]): a frame is gender + view + suit colour + coat.
-// Only anorak, joggers and halat can be tried on; top and trousers share one colour.
+// Only anorak, joggers and halat can be tried on; top and trousers are coloured independently.
 import { acceptCookies, assert, newContext, norm, scenario, waitToast, watchPage } from "./lib.mjs";
 
 const card = (page, slug) => page.locator(`article[data-card="${slug}"]:visible`);
@@ -127,22 +127,22 @@ export async function runConfigurator({ browser, base, vpKey, vpDef, results, db
     }
   });
 
-  await step("top colour navy: trousers follow, frame changes", async () => {
+  await step("top colour navy: trousers keep their colour, frame changes", async () => {
     await ensureWorn(page, "anorak");
+    await ensureWorn(page, "joggers");
     await pick(page, "anorak", "тёмно-синий");
-    await waitAttr(radio(card(page, "joggers"), "тёмно-синий"), "aria-checked", "true");
-    await waitFrame(page, "f_front_navy_nocoat");
-    await waitUrl(page, /bottom=joggers\.navy/);
+    await waitAttr(radio(card(page, "joggers"), "розовый"), "aria-checked", "true");
+    await waitFrame(page, "f_front_navy_nocoat_pants-pink");
     await waitUrl(page, /top=anorak\.navy/);
   });
 
-  await step("trousers colour changes the top too", async () => {
+  await step("trousers colour changes only the trousers", async () => {
     await pick(page, "joggers", "изумрудный");
-    await waitAttr(radio(card(page, "anorak"), "изумрудный"), "aria-checked", "true");
-    await waitFrame(page, "f_front_emerald_nocoat");
-    await pick(page, "joggers", "тёмно-синий");
     await waitAttr(radio(card(page, "anorak"), "тёмно-синий"), "aria-checked", "true");
+    await waitFrame(page, "f_front_navy_nocoat_pants-emerald");
+    await pick(page, "joggers", "тёмно-синий");
     await waitFrame(page, "f_front_navy_nocoat");
+    await waitUrl(page, /bottom=joggers\.navy/);
   });
 
   await step("choose sizes S-M / L-XL", async () => {

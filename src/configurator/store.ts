@@ -4,7 +4,7 @@ import { persist, createJSONStorage } from "zustand/middleware";
 import { bySlug, PRODUCTS, type Gender, type Slot } from "@/catalog/data";
 import { clearLook, emptyLook, lookSlot, takeOff, wear, type Look, type LookSlot } from "./look";
 import { CONFIGURATOR_3D } from "./flags";
-import { canTryOn, normalizeForPhotos, SUIT_PAIR, syncSuit } from "./looks";
+import { canTryOn, normalizeForPhotos } from "./looks";
 
 interface Pick { color: string; size: string | null }
 
@@ -37,8 +37,6 @@ export const DEFAULT_LOOK: Look = {
   },
 };
 
-const isSuit = (slug: string) => !CONFIGURATOR_3D && (SUIT_PAIR as readonly string[]).includes(slug);
-
 export const useLook = create<LookState>()((set, get) => ({
   look: emptyLook(),
   picks: initialPicks,
@@ -49,8 +47,6 @@ export const useLook = create<LookState>()((set, get) => ({
     const look = normalizeForPhotos(raw);
     const picks = { ...get().picks };
     for (const w of Object.values(look.slots)) if (w) picks[w.slug] = { color: w.color, size: w.size };
-    const lead = Object.values(look.slots).find((w) => w && isSuit(w.slug));
-    if (lead) for (const s of SUIT_PAIR) picks[s] = { ...picks[s], color: lead.color };
     set({ look, picks });
   },
   setGender: (gender) => set({ look: { ...get().look, gender } }),
@@ -72,13 +68,8 @@ export const useLook = create<LookState>()((set, get) => ({
     // Выбор цвета у вещи, которую можно примерить, сразу надевает её: изменение видно на модели.
     const show = worn || canTryOn(p);
     const nextPicks = { ...picks, [slug]: next };
-    let nextLook = show ? wear(look, { slug, ...next }) : look;
-    // демо-правило фото образов: брюки в цвет верха (и наоборот), второй карточке тоже меняется цвет
-    if (isSuit(slug)) {
-      for (const s of SUIT_PAIR) nextPicks[s] = { ...nextPicks[s], color };
-      nextLook = syncSuit(nextLook, color);
-    }
-    set({ picks: nextPicks, look: nextLook });
+    // верх и брюки красятся независимо: розовый верх и белые брюки — отдельный кадр
+    set({ picks: nextPicks, look: show ? wear(look, { slug, ...next }) : look });
   },
   setSize: (slug, size) => {
     const p = bySlug.get(slug);
