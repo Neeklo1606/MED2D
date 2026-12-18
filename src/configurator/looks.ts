@@ -132,17 +132,18 @@ const SPIN_HEAD = new Set(["cap", "dokerka"]);
  */
 export function spinOf(look: Look): { key: string; frames: number; covers: string[] } {
   const t = lookTarget(look, "front");
-  // футболка: снята с брюками своего цвета (белая и серая с тёмно-синими, синяя с синими)
+  // футболка: снята с брюками каждого цвета; без брюк — те же брюки, что на фото (FALLBACK_SUIT)
   if (t.tee) {
     const pre = `${look.gender}_tee-${t.tee}_`;
-    const key = t.suitColor ? pre + t.suitColor : Object.keys(SPIN).find((k) => k.startsWith(pre)) ?? `${pre}navy`;
+    const want = pre + (t.suitColor ?? FALLBACK_SUIT);
+    const key = SPIN[want] ? want : Object.keys(SPIN).find((k) => k.startsWith(pre)) ?? want;
     return { key, frames: SPIN[key] ?? 0, covers: [] };
   }
   const base = `${look.gender}_${t.coat ? "coat" : "nocoat"}_${t.suitColor ?? FALLBACK_SUIT}`;
-  // шапочка или докерка в цвет костюма: отдельный обзор с головным убором
+  // шапочка или докерка: обзор в цвет костюма (<база>_<убор>) или снятое отдельно сочетание (<база>_<убор>-<цвет убора>)
   const head = look.slots.head;
-  if (head && SPIN_HEAD.has(head.slug) && !t.coat && head.color === t.suitColor) {
-    const key = `${base}_${head.slug}`;
+  if (head && SPIN_HEAD.has(head.slug) && !t.coat) {
+    const key = head.color === t.suitColor ? `${base}_${head.slug}` : `${base}_${head.slug}-${head.color}`;
     if (SPIN[key]) return { key, frames: SPIN[key], covers: [head.slug] };
   }
   return { key: base, frames: SPIN[base] ?? 0, covers: [] };

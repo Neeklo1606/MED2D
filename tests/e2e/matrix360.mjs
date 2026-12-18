@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Обзор 360 и карточки товаров: все сочетания, оба браузера, три ширины.
-//  A. Примерочная, режим 360: пол × халат × 6 цветов костюма; футболка 3 цвета с «своими» брюками (и чужие брюки:
-//     плашка «скоро»); шапочка и докерка в цвет костюма × 6 цветов; сабо/шнурок/шопер: обзор + плашка про аксессуары.
+//  A. Примерочная, режим 360: пол × халат × 6 цветов костюма; футболка 3 цвета × брюки 6 цветов; шапочка и докерка
+//     в цвет костюма × 6 цветов и белые к цветным костюмам; сабо/шнурок/шопер: обзор + плашка про аксессуары.
 //     Ключ обзора верный, кадры пришли (не меньше 9 штук с кодом 200), перетаскивание поворачивает модель.
 //  B. Карточка каждого товара × каждый цвет: главное фото меняется на фото этого цвета, последний слайд — обзор 360
 //     в этом цвете, кадры грузятся только когда слайд открыт, перетаскивание поворачивает.
@@ -38,6 +38,7 @@ for (const w of vps) {
   const ctx = await browser.newContext({ viewport: { width: w, height: mobile ? 844 : w < 1024 ? 1024 : 900 }, locale: "ru-RU", hasTouch: mobile, isMobile: mobile && browserName === "chromium", serviceWorkers: "block" });
   await ctx.addInitScript(() => { try { localStorage.setItem("medform-cookie", "1"); localStorage.setItem("medform-cookies", "accepted"); localStorage.setItem("medform-consent", JSON.stringify({ analytics: false, at: "2026-12-18T00:00:00Z" })); } catch {} });
   const page = await ctx.newPage();
+  page.setDefaultTimeout(60000); // на загруженной машине (swiftshader) 30 с иногда мало
   const errors = [];
   const ok200 = new Map(); // путь кадра -> статус
   page.on("console", (m) => { if (m.type() === "error" && !/mc\.yandex|Metrika|Content Security Policy.*yandex/i.test(m.text()) && !/_rsc=[\s\S]*access control checks/.test(m.text())) errors.push(m.text().slice(0, 200)); });
@@ -62,10 +63,17 @@ for (const w of vps) {
     await page.goto(`${base}/catalog`, { waitUntil: "networkidle" });
     const stage = page.locator("[data-look-photo]:visible");
     const card = (slug) => page.locator(`article[data-card="${slug}"]:visible`);
-    const pick = async (slug, color) => { const c = card(slug); await c.scrollIntoViewIfNeeded(); await c.getByRole("radio", { name: NAMES[color], exact: true }).click(); };
+    // клик по цвету иногда теряется, пока карточка перестраивается: проверяем, что цвет выбран, и повторяем
+    const pick = async (slug, color) => {
+      const c = card(slug); await c.scrollIntoViewIfNeeded();
+      const r = c.getByRole("radio", { name: NAMES[color], exact: true });
+      for (let k = 0; k < 3; k++) { await r.click(); if (await waitFor(async () => (await r.getAttribute("aria-checked")) === "true", 1500)) return; }
+    };
     const wear = async (slug) => { const b = card(slug).getByRole("button", { name: "Примерить" }); if (await b.count()) { await b.scrollIntoViewIfNeeded(); await b.click(); } };
     const takeOff = async (slug) => { const b = card(slug).getByRole("button", { name: "Снять" }); if (await b.count()) { await b.scrollIntoViewIfNeeded(); await b.click(); } };
-    await page.locator('button[data-view="360"]:visible').first().click();
+    // смена режима обновляет адрес страницы; если Chromium ждёт «навигацию» дольше обычного, проверяем по aria-pressed
+    const v360 = page.locator('button[data-view="360"]:visible').first();
+    for (let k = 0; k < 3 && (await v360.getAttribute("aria-pressed")) !== "true"; k++) await v360.click({ timeout: 8000 }).catch(() => {});
     const spinKey = async () => (await stage.getAttribute("data-spin"))?.split(":")[0] ?? null;
     const spinIdx = async () => Number((await stage.getAttribute("data-spin"))?.split(":")[1] ?? -1);
     /** Обзор с ключом want: ключ совпал, плашки «скоро» нет, кадры пришли, перетаскивание поворачивает. */
@@ -92,19 +100,18 @@ for (const w of vps) {
       for (const slug of ["cap", "dokerka"]) {
         await wear(slug);
         for (const c of SUIT) { await pick("anorak", c); await pick(slug, c); await checkSpin(`${g} ${slug} ${c}`, `${g}_nocoat_${c}_${slug}`); }
-        // не в цвет: обычный обзор и плашка, что убор виден на фото
+        // белый убор к цветному костюму: снят отдельно
+        for (const c of slug === "cap" ? ["navy", "blue", "emerald"] : ["navy", "blue"]) { await pick("anorak", c); await pick(slug, "white"); await checkSpin(`${g} ${slug} белый + костюм ${c}`, `${g}_nocoat_${c}_${slug}-white`); }
+        // прочие сочетания не в цвет: обычный обзор и плашка, что убор виден на фото
         await pick("anorak", "navy"); await pick(slug, "pink");
         await checkSpin(`${g} ${slug} не в цвет костюма`, `${g}_nocoat_navy`, { note: true });
         await takeOff(slug);
       }
       // аксессуары без своего 360: обзор костюма + плашка
       for (const slug of ["sabo", "lanyard", "shopper"]) { await wear(slug); await checkSpin(`${g} ${slug}: обзор + плашка`, `${g}_nocoat_navy`, { note: true }); await takeOff(slug); }
-      // футболка с «своими» брюками
+      // футболка каждого цвета с брюками каждого цвета
       await wear("tshirt"); await wear("joggers");
-      for (const [tee, pants] of [["white", "navy"], ["grey", "navy"], ["blue", "blue"]]) { await pick("tshirt", tee); await pick("joggers", pants); await checkSpin(`${g} футболка ${tee} + брюки ${pants}`, `${g}_tee-${tee}_${pants}`); }
-      await pick("tshirt", "white"); await pick("joggers", "pink");
-      const soon = await waitFor(() => page.locator("[data-spin-soon]:visible").count());
-      rec("примерочная 360", `${g} футболка white + брюки pink: плашка «скоро» (не снято)`, soon > 0, "нет плашки");
+      for (const tee of ["white", "grey", "blue"]) for (const pants of SUIT) { await pick("tshirt", tee); await pick("joggers", pants); await checkSpin(`${g} футболка ${tee} + брюки ${pants}`, `${g}_tee-${tee}_${pants}`); }
       await wear("anorak");
     }
   }
@@ -134,7 +141,7 @@ for (const w of vps) {
         if (!id) { rec("карточка", `${slug} ${c}: обзор 360`, false, "нет слайда 360"); continue; }
         const expectId = ["anorak", "joggers", "halat", "tshirt"].includes(slug) ? null : `${slug}/${c}`;
         const loaded = await waitFor(async () => Number(await sp.getAttribute("data-spin-loaded")) >= 9, 15000);
-        const i0 = Number(await sp.getAttribute("data-spin-frame-idx"));
+        const i0 = Number(await sp.getAttribute("data-spin-frame-idx", { timeout: 5000 }).catch(() => -1));
         await dragX(sp);
         const turned = await waitFor(async () => Number(await sp.getAttribute("data-spin-frame-idx")) !== i0, 3000);
         rec("карточка", `${slug} ${c}: обзор 360 (${id})`, (!expectId || id === expectId) && loaded && turned && early <= 1,

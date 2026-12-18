@@ -11,7 +11,7 @@ const force = process.argv.includes("--force");
 const dir = "assets/looks/spin/video";
 // кадр, где модель стоит спиной, проверенный глазами (иначе ищется автоматически)
 const backs = existsSync(path.join(dir, "back.json")) ? JSON.parse(readFileSync(path.join(dir, "back.json"), "utf8")) : {};
-for (const f of readdirSync(dir).filter((x) => /^[fm]_(?:(?:coat|nocoat)_[a-z]+|tee-[a-z]+_[a-z]+|nocoat_[a-z]+_(?:cap|dokerka))\.mp4$/.test(x))) {
+for (const f of readdirSync(dir).filter((x) => /^[fm]_(?:(?:coat|nocoat)_[a-z]+|tee-[a-z]+_[a-z]+|nocoat_[a-z]+_(?:cap|dokerka)(?:-[a-z]+)?)\.mp4$/.test(x))) {
   const key = f.replace(".mp4", ""), out = path.join("assets/looks/spin72", key);
   if (!force && existsSync(path.join(out, "71.png"))) continue;
   execFileSync("node", ["tools/looks/spin-half.mjs", path.join(dir, f), out, "72", ...(backs[key] ? [String(backs[key])] : [])], { stdio: "inherit" });

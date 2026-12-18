@@ -97,7 +97,14 @@ describe("looks", () => {
       expect(s.frames).toBeGreaterThanOrEqual(72);
       expect(s.covers).toEqual([slug]);
     }
-    // не в цвет костюма или с халатом: обычный обзор, убор не виден
+    // белый убор к тёмно-синему, синему (и изумрудному для шапочки): снят отдельно
+    for (const g of ["f", "m"] as const) for (const [c, slug] of [["navy", "cap"], ["blue", "cap"], ["emerald", "cap"], ["navy", "dokerka"], ["blue", "dokerka"]] as const) {
+      const s = spinOf({ ...suit(c, { head: { slug, color: "white", size: null } }), gender: g });
+      expect(s.key).toBe(`${g}_nocoat_${c}_${slug}-white`);
+      expect(s.frames).toBeGreaterThanOrEqual(72);
+      expect(s.covers).toEqual([slug]);
+    }
+    // остальные сочетания не в цвет или с халатом: обычный обзор, убор не виден
     expect(spinOf(suit("navy", { head: { slug: "cap", color: "pink", size: null } })).covers).toEqual([]);
     expect(spinOf(suit("navy", { head: { slug: "cap", color: "navy", size: null }, coat: { slug: "halat", color: "white", size: null } })).key).toBe("f_coat_navy");
   });
@@ -130,14 +137,15 @@ describe("looks", () => {
     expect(noPants.exact).toBe(true);
     // футболка с брюками не синхронизирует цвета
     expect(syncSuit(tee("white", "pink"), "navy").slots.top?.color).toBe("white");
-    // 360 с футболкой: снят с брюками своего цвета; другие брюки: обзора нет (плашка «скоро»)
+    // 360 с футболкой: каждая футболка с брюками каждого цвета, Ж и М
     for (const g of ["f", "m"] as const) {
-      expect(spinOf({ ...tee("white", "navy"), gender: g }).frames).toBeGreaterThanOrEqual(72);
-      expect(spinOf({ ...tee("grey", "navy"), gender: g }).frames).toBeGreaterThanOrEqual(72);
-      expect(spinOf({ ...tee("blue", "blue"), gender: g }).frames).toBeGreaterThanOrEqual(72);
-      expect(spinOf({ ...tee("white"), gender: g }).key).toBe(`${g}_tee-white_navy`);
+      for (const c of ["white", "grey", "blue"]) for (const p of ["navy", "blue", "emerald", "white", "lightblue", "pink"]) {
+        const s = spinOf({ ...tee(c, p), gender: g });
+        expect(s.key).toBe(`${g}_tee-${c}_${p}`);
+        expect(s.frames, `${g} ${c}/${p}`).toBeGreaterThanOrEqual(72);
+      }
+      expect(spinOf({ ...tee("white"), gender: g }).key).toBe(`${g}_tee-white_pink`);
     }
-    expect(spinOf(tee("white", "pink")).frames).toBe(0);
     // для каждого цвета брюк и футболки есть кадр спереди у Ж
     for (const c of ["white", "grey", "blue"]) for (const p of ["navy", "blue", "emerald", "white", "lightblue", "pink"])
       expect(m.some((f) => f.key === `f_front_${p}_nocoat_tee-${c}`), `${c}/${p}`).toBe(true);

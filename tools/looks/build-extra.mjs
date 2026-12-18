@@ -51,7 +51,7 @@ for (const look of readdirSync(spinIn).filter((d) => /^[fm]_(coat|nocoat)$/.test
 }
 // сочетания, снятые отдельным видео (tools/looks/spin-half.mjs, 72 кадра 900x1200): заменяют перекраску
 const fullIn = "assets/looks/spin72";
-for (const key of existsSync(fullIn) ? readdirSync(fullIn).filter((d) => /^[fm]_(?:(?:coat|nocoat)_[a-z]+(?:_(?:cap|dokerka))?|tee-[a-z]+_[a-z]+)$/.test(d)) : []) {
+for (const key of existsSync(fullIn) ? readdirSync(fullIn).filter((d) => /^[fm]_(?:(?:coat|nocoat)_[a-z]+(?:_(?:cap|dokerka)(?:-[a-z]+)?)?|tee-[a-z]+_[a-z]+)$/.test(d)) : []) {
   const files = readdirSync(path.join(fullIn, key)).filter((f) => /^\d+\.png$/.test(f)).sort();
   const out = path.join(spinOut, key);
   rmSync(out, { recursive: true, force: true });
