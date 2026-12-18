@@ -38,6 +38,8 @@ export interface Product {
   country?: string;
   manufacturer?: string;
   photos?: { url: string; alt: string; color: string | null }[];
+  /** Обзор 360, загруженный в админке: цвет -> кадры по кругу (важнее готовых наборов из public/products). */
+  spin?: Record<string, string[]>;
 }
 
 // цвета из таблицы заказчика; порядок как в макете «Конфигуратор итог», белый вместо снятого тёмно-зелёного

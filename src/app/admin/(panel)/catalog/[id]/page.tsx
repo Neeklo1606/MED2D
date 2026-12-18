@@ -7,7 +7,8 @@ import { requireAdmin } from "@/server/admin/auth";
 import { kopToRubInput } from "@/server/admin/labels";
 import { db, schema } from "@/server/db";
 import { sortSizes } from "@/server/live";
-import { addVariants, deletePhoto, deleteProduct, deleteVariant, savePhoto, saveProduct, saveVariant, uploadPhotos } from "../../../_actions/catalog";
+import { addVariants, deletePhoto, deleteProduct, deleteSpin, deleteVariant, savePhoto, saveProduct, saveVariant, uploadPhotos, uploadSpin } from "../../../_actions/catalog";
+import productSpin from "../../../../../../public/products/spin.json";
 import ActionForm from "../../../_ui/ActionForm";
 import { btn, Card, Field, input, Notice, PageHead } from "../../../_ui/ui";
 
@@ -21,11 +22,14 @@ export default async function ProductAdmin({ params, searchParams }: { params: P
   if (!Number.isInteger(id)) notFound();
   const [p] = await db.select().from(schema.product).where(eq(schema.product.id, id));
   if (!p) notFound();
-  const [variants, photos, colors] = await Promise.all([
+  const [variants, media, colors] = await Promise.all([
     db.select().from(schema.variant).where(eq(schema.variant.productId, id)).orderBy(asc(schema.variant.id)),
     db.select().from(schema.media).where(eq(schema.media.productId, id)).orderBy(asc(schema.media.sort), asc(schema.media.id)),
     db.select().from(schema.color).orderBy(asc(schema.color.name)),
   ]);
+  const photos = media.filter((m) => m.kind === "photo");
+  const spins = media.filter((m) => m.kind === "spin");
+  const builtIn = (productSpin as Record<string, Record<string, number>>)[p.slug] ?? {};
   const colorBy = Object.fromEntries(colors.map((c) => [c.slug, c]));
   const prices = [...new Set(variants.map((v) => v.priceKop))];
   const commonPrice = p.pricePending ? null : prices.length === 1 ? prices[0] : null;
@@ -104,6 +108,37 @@ export default async function ProductAdmin({ params, searchParams }: { params: P
                 <Field label="Для цвета">
                   <select name="color" className={input} defaultValue="">
                     <option value="">Все цвета</option>
+                    {usedColors.map((c) => <option key={c} value={c}>{colorBy[c]?.name ?? c}</option>)}
+                  </select>
+                </Field>
+              </div>
+            </ActionForm>
+          </Card>
+
+          <Card title="Обзор 360">
+            <p className="mb-3 text-sm text-muted">
+              Кадры вещи по кругу (8–72 фото, порядок по имени файла: 01, 02…). Каждый цвет отдельно. Загруженный набор
+              встаёт в галерею последним слайдом вместо готового.
+            </p>
+            <ul className="mb-3 space-y-1.5 text-sm" data-testid="spin-list">
+              {usedColors.map((c) => {
+                const n = spins.filter((m) => m.colorSlug === c).length;
+                return (
+                  <li key={c} className="flex min-h-9 items-center justify-between gap-2 rounded-[var(--radius-sm)] border border-line px-3">
+                    <span><span className="mr-2 inline-block size-3 rounded-full border border-line align-middle" style={{ background: colorBy[c]?.hex }} />{colorBy[c]?.name ?? c}</span>
+                    <span className="text-muted">{n ? `загружен, ${n} кадров` : builtIn[c] ? `готовый, ${builtIn[c]} кадров` : "нет"}</span>
+                    {n > 0 && <ActionForm action={deleteSpin.bind(null, p.id, c)} submit="Удалить" confirm="Удалить загруженный обзор 360 этого цвета?" submitClass={`${btn.danger} min-h-8 px-3 text-xs`} />}
+                  </li>
+                );
+              })}
+            </ul>
+            <ActionForm action={uploadSpin.bind(null, p.id)} submit="Загрузить 360" testId="spin-form">
+              <div className="grid gap-3 md:grid-cols-[minmax(0,1fr)_200px]">
+                <Field label="Кадры JPEG, PNG, WebP" hint="Сжимаем в WebP 800×800 на белом">
+                  <input type="file" name="files" accept="image/jpeg,image/png,image/webp,image/avif" multiple required className="block w-full text-sm file:mr-3 file:min-h-10 file:rounded-full file:border-0 file:bg-ink file:px-4 file:text-white" />
+                </Field>
+                <Field label="Цвет">
+                  <select name="color" className={input} required defaultValue={usedColors[0] ?? ""}>
                     {usedColors.map((c) => <option key={c} value={c}>{colorBy[c]?.name ?? c}</option>)}
                   </select>
                 </Field>

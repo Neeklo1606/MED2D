@@ -90,6 +90,18 @@ describe("looks", () => {
     expect(spinOf({ gender: "m", slots: {} }).key).toBe("m_nocoat_pink");
   });
 
+  it("обзор 360 с шапочкой и докеркой в цвет костюма, Ж и М", () => {
+    for (const g of ["f", "m"] as const) for (const slug of ["cap", "dokerka"]) for (const c of ["navy", "blue", "emerald", "lightblue", "pink", "white"]) {
+      const s = spinOf({ ...suit(c, { head: { slug, color: c, size: null } }), gender: g });
+      expect(s.key).toBe(`${g}_nocoat_${c}_${slug}`);
+      expect(s.frames).toBeGreaterThanOrEqual(72);
+      expect(s.covers).toEqual([slug]);
+    }
+    // не в цвет костюма или с халатом: обычный обзор, убор не виден
+    expect(spinOf(suit("navy", { head: { slug: "cap", color: "pink", size: null } })).covers).toEqual([]);
+    expect(spinOf(suit("navy", { head: { slug: "cap", color: "navy", size: null }, coat: { slug: "halat", color: "white", size: null } })).key).toBe("f_coat_navy");
+  });
+
   it("manifest.json по схеме и полный: 2 пола × 2 вида × 6 цветов × халат", () => {
     const m = manifest as LookFrame[];
     for (const f of m) {
@@ -118,8 +130,14 @@ describe("looks", () => {
     expect(noPants.exact).toBe(true);
     // футболка с брюками не синхронизирует цвета
     expect(syncSuit(tee("white", "pink"), "navy").slots.top?.color).toBe("white");
-    // 360 с футболкой пока нет
-    expect(spinOf(tee("white", "navy")).frames).toBe(0);
+    // 360 с футболкой: снят с брюками своего цвета; другие брюки: обзора нет (плашка «скоро»)
+    for (const g of ["f", "m"] as const) {
+      expect(spinOf({ ...tee("white", "navy"), gender: g }).frames).toBeGreaterThanOrEqual(72);
+      expect(spinOf({ ...tee("grey", "navy"), gender: g }).frames).toBeGreaterThanOrEqual(72);
+      expect(spinOf({ ...tee("blue", "blue"), gender: g }).frames).toBeGreaterThanOrEqual(72);
+      expect(spinOf({ ...tee("white"), gender: g }).key).toBe(`${g}_tee-white_navy`);
+    }
+    expect(spinOf(tee("white", "pink")).frames).toBe(0);
     // для каждого цвета брюк и футболки есть кадр спереди у Ж
     for (const c of ["white", "grey", "blue"]) for (const p of ["navy", "blue", "emerald", "white", "lightblue", "pink"])
       expect(m.some((f) => f.key === `f_front_${p}_nocoat_tee-${c}`), `${c}/${p}`).toBe(true);

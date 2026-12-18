@@ -9,7 +9,7 @@ import { parseCsv, planCatalogImport } from "@/server/admin/csv";
 import { parseRub } from "@/server/admin/labels";
 import { db, schema } from "@/server/db";
 import { publishLive } from "@/server/live";
-import { removeUpload, saveProductImage } from "@/server/uploads";
+import { removeUpload, saveProductImage, saveSpinFrame } from "@/server/uploads";
 import type { ActionState } from "../_ui/ActionForm";
 
 const CATS = ["top", "bottom", "coat", "head", "feet", "accessory"] as const;
@@ -172,6 +172,44 @@ export async function uploadPhotos(productId: number, _prev: ActionState, fd: Fo
   }
   await after(productId);
   return { ok: `Загружено: ${saved.length}` };
+}
+
+/** Обзор 360 для цвета: 8–72 кадра по кругу (порядок по имени файла). Заменяет прежний набор этого цвета. */
+export async function uploadSpin(productId: number, _prev: ActionState, fd: FormData): Promise<ActionState> {
+  const admin = await requireAdmin("catalog");
+  const files = fd.getAll("files").filter((f): f is File => typeof f !== "string" && f.size > 0)
+    .sort((a, b) => a.name.localeCompare(b.name, "en", { numeric: true }));
+  const color = String(fd.get("color") ?? "");
+  if (!/^[a-z0-9-]{2,30}$/.test(color)) return { error: "Выберите цвет" };
+  if (files.length < 8 || files.length > 72) return { error: "Нужно от 8 до 72 кадров по кругу" };
+  const dir = `spin-${productId}-${color}-${Date.now().toString(36)}`;
+  const rows: (typeof schema.media.$inferInsert)[] = [];
+  try {
+    for (const [i, f] of files.entries()) {
+      const img = await saveSpinFrame(f, dir, i);
+      rows.push({ productId, kind: "spin", colorSlug: color, url: img.url, w: img.w, h: img.h, sort: i, alt: "" });
+    }
+  } catch (e) {
+    console.error("[admin] spin upload failed", e);
+    for (const r of rows) await removeUpload(r.url);
+    return { error: e instanceof Error ? e.message : "Не удалось обработать файл" };
+  }
+  const old = await db.delete(schema.media).where(and(eq(schema.media.productId, productId), eq(schema.media.kind, "spin"), eq(schema.media.colorSlug, color))).returning();
+  await db.insert(schema.media).values(rows);
+  for (const m of old) await removeUpload(m.url);
+  await audit(admin.email, "media.spin", `product:${productId}`, { color, frames: rows.length });
+  await after(productId);
+  return { ok: `Обзор 360 загружен: ${rows.length} кадров` };
+}
+
+export async function deleteSpin(productId: number, color: string, _prev: ActionState): Promise<ActionState> {
+  void _prev;
+  const admin = await requireAdmin("catalog");
+  const old = await db.delete(schema.media).where(and(eq(schema.media.productId, productId), eq(schema.media.kind, "spin"), eq(schema.media.colorSlug, color))).returning();
+  for (const m of old) await removeUpload(m.url);
+  await audit(admin.email, "media.spin.delete", `product:${productId}`, { color, frames: old.length });
+  await after(productId);
+  return { ok: "Обзор 360 удалён" };
 }
 
 export async function savePhoto(id: number, _prev: ActionState, fd: FormData): Promise<ActionState> {

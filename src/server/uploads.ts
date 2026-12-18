@@ -34,6 +34,25 @@ export async function saveProductImage(file: File, productId: number) {
   return { url: `${MEDIA_PREFIX}products/${name}`, w: info.width, h: info.height };
 }
 
+/** Кадр обзора 360: квадрат 800×800 на белом (вещь целиком), WebP q78. dir — папка набора внутри products/. */
+export async function saveSpinFrame(file: File, dir: string, index: number) {
+  if (!ACCEPT.test(file.type)) throw new Error("Нужен JPEG, PNG, WebP или AVIF");
+  if (file.size > MAX_UPLOAD_BYTES) throw new Error("Файл больше 12 МБ");
+  if (!/^spin-[a-z0-9-]+$/.test(dir)) throw new Error("Неверная папка набора");
+  const sharp = (await import("sharp")).default;
+  const data = await sharp(Buffer.from(await file.arrayBuffer()))
+    .rotate()
+    .resize({ width: 800, height: 800, fit: "contain", background: "#ffffff" })
+    .flatten({ background: "#ffffff" })
+    .webp({ quality: 78 })
+    .toBuffer();
+  const name = `${String(index).padStart(2, "0")}.webp`;
+  const full = path.join(uploadsDir(), "products", dir);
+  await mkdir(full, { recursive: true });
+  await writeFile(path.join(full, name), data);
+  return { url: `${MEDIA_PREFIX}products/${dir}/${name}`, w: 800, h: 800 };
+}
+
 export async function removeUpload(url: string) {
   if (!url.startsWith(MEDIA_PREFIX)) return;
   const p = resolveMediaPath(url.slice(MEDIA_PREFIX.length).split("/"));

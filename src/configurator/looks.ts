@@ -123,11 +123,27 @@ export function accLayers(look: Look, frame: Pick<LookFrame, "gender" | "view" |
   });
 }
 
-/** Ключ обзора 360 и число кадров (0, если обзора для этого сочетания нет). */
-export function spinOf(look: Look): { key: string; frames: number } {
+/** Головные уборы, снятые в 360 на модели (в цвет костюма, без халата). */
+const SPIN_HEAD = new Set(["cap", "dokerka"]);
+
+/**
+ * Ключ обзора 360 и число кадров (0, если обзора для этого сочетания нет).
+ * covers: вещи-аксессуары, которые видны на самом обзоре (остальные слои на 360 не накладываются).
+ */
+export function spinOf(look: Look): { key: string; frames: number; covers: string[] } {
   const t = lookTarget(look, "front");
-  // 360 с футболкой пока не снят
-  if (t.tee) return { key: `${look.gender}_tee-${t.tee}`, frames: SPIN[`${look.gender}_tee-${t.tee}`] ?? 0 };
-  const key = `${look.gender}_${t.coat ? "coat" : "nocoat"}_${t.suitColor ?? FALLBACK_SUIT}`;
-  return { key, frames: SPIN[key] ?? 0 };
+  // футболка: снята с брюками своего цвета (белая и серая с тёмно-синими, синяя с синими)
+  if (t.tee) {
+    const pre = `${look.gender}_tee-${t.tee}_`;
+    const key = t.suitColor ? pre + t.suitColor : Object.keys(SPIN).find((k) => k.startsWith(pre)) ?? `${pre}navy`;
+    return { key, frames: SPIN[key] ?? 0, covers: [] };
+  }
+  const base = `${look.gender}_${t.coat ? "coat" : "nocoat"}_${t.suitColor ?? FALLBACK_SUIT}`;
+  // шапочка или докерка в цвет костюма: отдельный обзор с головным убором
+  const head = look.slots.head;
+  if (head && SPIN_HEAD.has(head.slug) && !t.coat && head.color === t.suitColor) {
+    const key = `${base}_${head.slug}`;
+    if (SPIN[key]) return { key, frames: SPIN[key], covers: [head.slug] };
+  }
+  return { key: base, frames: SPIN[base] ?? 0, covers: [] };
 }

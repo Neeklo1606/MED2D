@@ -10,7 +10,7 @@ export const orderStatus = pgEnum("order_status", [
   "awaiting_payment", "paid", "refunded",
 ]);
 export const orderChannel = pgEnum("order_channel", ["request", "paid"]);
-export const mediaKind = pgEnum("media_kind", ["photo", "layer", "thumb", "model"]);
+export const mediaKind = pgEnum("media_kind", ["photo", "layer", "thumb", "model", "spin"]);
 export const outboxStatus = pgEnum("outbox_status", ["pending", "sent", "failed"]);
 export const adminRole = pgEnum("admin_role", ["owner", "manager"]);
 

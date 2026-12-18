@@ -28,6 +28,13 @@ type Row = {
   photos: (typeof schema.media.$inferSelect)[];
 };
 
+/** Наборы 360 из админки: цвет -> адреса кадров по порядку (sort). */
+function spinSets(media: Row["photos"]): Record<string, string[]> | undefined {
+  const out: Record<string, string[]> = {};
+  for (const m of [...media].filter((x) => x.kind === "spin" && x.colorSlug).sort((a, b) => a.sort - b.sort)) (out[m.colorSlug!] ??= []).push(m.url);
+  return Object.keys(out).length ? out : undefined;
+}
+
 /** Товар из БД в форму витрины. Без вариантов товар не показываем. */
 export function toProduct({ p, variants, photos }: Row): Product | null {
   if (!p.published || !variants.length) return null;
@@ -44,6 +51,7 @@ export function toProduct({ p, variants, photos }: Row): Product | null {
     description: p.description, composition: p.composition, care: p.care, country: p.country ?? "",
     manufacturer: p.manufacturerName ?? "",
     photos: photos.filter((m) => m.kind === "photo").map((m) => ({ url: m.url, alt: m.alt, color: m.colorSlug })),
+    spin: spinSets(photos),
   };
 }
 
@@ -97,6 +105,8 @@ export function startLiveRefresh(everyMs = 20_000) {
 
 /** После записи в админке: обновить память и сбросить кеш всех страниц витрины. */
 export async function publishLive() {
+  // чтение, начатое таймером до записи, вернёт старые данные: дождаться его и прочитать заново
+  if (inflight) await inflight;
   await refreshLive();
   try {
     revalidatePath("/", "layout");

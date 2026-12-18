@@ -185,6 +185,7 @@ export const registry: FieldDef[] = [
   f("product.crumbs.home", "text", "Крошки: главная", "Главная", 20),
   f("product.crumbs.catalog", "text", "Крошки: каталог", "Каталог", 20),
   f("product.gallery.pending", "text", "Подпись вместо фото", "Фото появятся после съёмки образцов", 60),
+  f("product.gallery.spin", "text", "Галерея: подпись слайда 360", "Обзор 360°", 30),
   f("product.gallery.front", "text", "Галерея: кадр спереди", "Вид спереди", 30),
   f("product.gallery.back", "text", "Галерея: кадр сзади", "Вид сзади", 30),
   f("product.gallery.side", "text", "Галерея: кадр сбоку", "Вид сбоку", 30),

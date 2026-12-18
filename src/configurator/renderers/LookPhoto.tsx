@@ -58,6 +58,8 @@ interface Layer { url: string; accs: Acc[]; sig: string; id: number; on: boolean
 const spinUrl = (key: string, i: number, v: number) => `/looks/spin/${key}/${String(i).padStart(2, "0")}.webp?v=${v}`;
 /** Размер кадров 360 (см. tools/looks/build-extra.mjs). */
 const SPIN_W = 900, SPIN_H = 1200;
+/** Подложка под моделью: сплошная по центру кадра (где модель), к краям кадра растворяется. */
+const BACKDROP_MASK = "linear-gradient(to right, transparent 0%, #000 22%, #000 78%, transparent 100%)";
 /** Один автоповорот за визит: показать, что модель вращается. */
 let spunOnce = false;
 
@@ -252,6 +254,14 @@ const LookPhoto = forwardRef<LookRendererHandle, LookPhotoProps>(function LookPh
       data-acc={accs.map((a) => a.slug).join(" ")} data-spin={spinMode ? `${spin.key}:${spinIdx}` : undefined}
       className={`relative h-full w-full touch-none select-none overflow-hidden ${zoom > 1 ? (dragging ? "cursor-grabbing" : "cursor-grab") : spinOn ? "cursor-ew-resize" : ""}`}
       onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp}>
+      {/* однотонная подложка под моделью: фирменный знак фона не просвечивает сквозь белую одежду (multiply);
+          края мягкие, знак виден по сторонам; масштаб и сдвиг как у фото */}
+      <div aria-hidden data-look-backdrop
+        className={`pointer-events-none absolute inset-0 ${dragging ? "" : "transition-transform duration-200 ease-out motion-reduce:transition-none"}`}
+        style={{ transform: `scale(${zoom}) translate(${pan.x}px, ${pan.y}px)` }}>
+        <div className="absolute left-1/2 top-0 h-full -translate-x-1/2 bg-bg"
+          style={{ aspectRatio: "3 / 4", maskImage: BACKDROP_MASK, WebkitMaskImage: BACKDROP_MASK }} />
+      </div>
       <div
         role="img"
         tabIndex={spinOn ? 0 : undefined}
@@ -291,10 +301,10 @@ const LookPhoto = forwardRef<LookRendererHandle, LookPhotoProps>(function LookPh
       </div>
       {spinMode && spinOn && spinLoaded < spin.frames && (
         <div aria-hidden className="pointer-events-none absolute inset-x-[25%] bottom-[46px] h-[3px] overflow-hidden rounded-full bg-ink/10 lg:bottom-6">
-          <div className="h-full bg-ink/45 transition-[width] duration-150" style={{ width: `${(spinLoaded / spin.frames) * 100}%` }} />
+          <div className="h-full w-full origin-left bg-ink/45 transition-transform duration-150" style={{ transform: `scaleX(${spinLoaded / spin.frames})` }} />
         </div>
       )}
-      {spinMode && spinOn && (accs.length > 0 ? (
+      {spinMode && spinOn && (accs.some((a) => !spin.covers.includes(a.slug)) ? (
         <p role="status" data-spin-note
           className="pointer-events-none absolute inset-x-0 bottom-[42px] mx-auto w-fit max-w-[calc(100%-24px)] rounded-full bg-surface/92 px-3 py-1.5 text-center text-[11.5px] leading-tight text-muted shadow-[0_1px_3px_rgb(0_0_0/0.08)] lg:bottom-auto lg:top-[66px]">
           {t("catalog.looks.spinAcc")}
