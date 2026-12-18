@@ -22,14 +22,29 @@ const SMOOTH_MS = 45; // догоняние пальца: меньше — жё�
 const FRICTION_MS = 320; // затухание инерции
 const MIN_VEL = 0.0015; // кадров/мс: ниже — останавливаемся и встаём на целый кадр
 
+/** Одна попытка: загрузка + decode(); Safari может отклонить decode() у загруженной картинки, кадр всё равно годен. */
+function loadOnce(src: string): Promise<HTMLImageElement | null> {
+  const img = new Image();
+  img.decoding = "async";
+  const loaded = new Promise<boolean>((res) => { img.onload = () => res(true); img.onerror = () => res(false); });
+  img.src = src;
+  return img.decode().then(() => img, () => loaded.then((ok) => (ok || (img.complete && img.naturalWidth > 0) ? img : null)));
+}
+
+/** Хостинг изредка отвечает 502 на отдельный файл: две повторные попытки с паузой. */
 const cache = new Map<string, Promise<HTMLImageElement | null>>();
 function loadImage(src: string): Promise<HTMLImageElement | null> {
   let p = cache.get(src);
   if (!p) {
-    const img = new Image();
-    img.decoding = "async";
-    img.src = src;
-    p = img.decode().then(() => img, () => { cache.delete(src); return null; });
+    p = (async () => {
+      for (const wait of [0, 400, 1200]) {
+        if (wait) await new Promise((r) => setTimeout(r, wait));
+        const img = await loadOnce(src);
+        if (img) return img;
+      }
+      cache.delete(src);
+      return null;
+    })();
     cache.set(src, p);
   }
   return p;

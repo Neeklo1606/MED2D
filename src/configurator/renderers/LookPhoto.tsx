@@ -21,15 +21,29 @@ const FADE_MS = 200;
 /** Один размер на устройство: мобильный файл до 1024 px ширины экрана. */
 const urlOf = (f: LookFrame) => (typeof window !== "undefined" && window.innerWidth < 1024 ? f.srcMobile : f.src);
 
-/** Кэш декодирования: повторная смена на уже виденный кадр мгновенная. */
+/** Одна попытка: загрузка + decode(); Safari может отклонить decode() у загруженной картинки, это не ошибка. */
+function loadOnce(url: string): Promise<boolean> {
+  const img = new Image();
+  img.decoding = "async";
+  const loaded = new Promise<boolean>((res) => { img.onload = () => res(true); img.onerror = () => res(false); });
+  img.src = url;
+  return img.decode().then(() => true, () => loaded.then((ok) => ok || (img.complete && img.naturalWidth > 0)));
+}
+
+/** Кэш декодирования: повторная смена на уже виденный кадр мгновенная.
+ * Хостинг изредка отвечает 502 на отдельный файл: две повторные попытки с паузой, чтобы не показать пустой кадр. */
 const decoded = new Map<string, Promise<void>>();
 function decode(url: string): Promise<void> {
   let p = decoded.get(url);
   if (!p) {
-    const img = new Image();
-    img.decoding = "async";
-    img.src = url;
-    p = img.decode().catch(() => { decoded.delete(url); throw new Error(`decode ${url}`); });
+    p = (async () => {
+      for (const wait of [0, 400, 1200]) {
+        if (wait) await new Promise((r) => setTimeout(r, wait));
+        if (await loadOnce(url)) return;
+      }
+      decoded.delete(url);
+      throw new Error(`decode ${url}`);
+    })();
     decoded.set(url, p);
   }
   return p;
