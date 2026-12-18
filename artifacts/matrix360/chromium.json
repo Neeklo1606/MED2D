@@ -1449,6 +1449,1454 @@
  },
  {
   "browser": "chromium",
+  "vp": 768,
+  "area": "примерочная 360",
+  "name": "f без халата костюм navy",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "browser": "chromium",
+  "vp": 768,
+  "area": "примерочная 360",
+  "name": "f без халата костюм blue",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "browser": "chromium",
+  "vp": 768,
+  "area": "примерочная 360",
+  "name": "f без халата костюм emerald",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "browser": "chromium",
+  "vp": 768,
+  "area": "примерочная 360",
+  "name": "f без халата костюм white",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "browser": "chromium",
+  "vp": 768,
+  "area": "примерочная 360",
+  "name": "f без халата костюм lightblue",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "browser": "chromium",
+  "vp": 768,
+  "area": "примерочная 360",
+  "name": "f без халата костюм pink",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "browser": "chromium",
+  "vp": 768,
+  "area": "примерочная 360",
+  "name": "f с халатом костюм navy",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "browser": "chromium",
+  "vp": 768,
+  "area": "примерочная 360",
+  "name": "f с халатом костюм blue",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "browser": "chromium",
+  "vp": 768,
+  "area": "примерочная 360",
+  "name": "f с халатом костюм emerald",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "browser": "chromium",
+  "vp": 768,
+  "area": "примерочная 360",
+  "name": "f с халатом костюм white",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "browser": "chromium",
+  "vp": 768,
+  "area": "примерочная 360",
+  "name": "f с халатом костюм lightblue",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "browser": "chromium",
+  "vp": 768,
+  "area": "примерочная 360",
+  "name": "f с халатом костюм pink",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "browser": "chromium",
+  "vp": 768,
+  "area": "примерочная 360",
+  "name": "f cap navy",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "browser": "chromium",
+  "vp": 768,
+  "area": "примерочная 360",
+  "name": "f cap blue",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "browser": "chromium",
+  "vp": 768,
+  "area": "примерочная 360",
+  "name": "f cap emerald",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "browser": "chromium",
+  "vp": 768,
+  "area": "примерочная 360",
+  "name": "f cap white",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "browser": "chromium",
+  "vp": 768,
+  "area": "примерочная 360",
+  "name": "f cap lightblue",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "browser": "chromium",
+  "vp": 768,
+  "area": "примерочная 360",
+  "name": "f cap pink",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "browser": "chromium",
+  "vp": 768,
+  "area": "примерочная 360",
+  "name": "f cap белый + костюм navy",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "browser": "chromium",
+  "vp": 768,
+  "area": "примерочная 360",
+  "name": "f cap белый + костюм blue",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "browser": "chromium",
+  "vp": 768,
+  "area": "примерочная 360",
+  "name": "f cap белый + костюм emerald",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "browser": "chromium",
+  "vp": 768,
+  "area": "примерочная 360",
+  "name": "f cap не в цвет костюма",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "browser": "chromium",
+  "vp": 768,
+  "area": "примерочная 360",
+  "name": "f dokerka navy",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "browser": "chromium",
+  "vp": 768,
+  "area": "примерочная 360",
+  "name": "f dokerka blue",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "browser": "chromium",
+  "vp": 768,
+  "area": "примерочная 360",
+  "name": "f dokerka emerald",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "browser": "chromium",
+  "vp": 768,
+  "area": "примерочная 360",
+  "name": "f dokerka white",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "browser": "chromium",
+  "vp": 768,
+  "area": "примерочная 360",
+  "name": "f dokerka lightblue",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "browser": "chromium",
+  "vp": 768,
+  "area": "примерочная 360",
+  "name": "f dokerka pink",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "browser": "chromium",
+  "vp": 768,
+  "area": "примерочная 360",
+  "name": "f dokerka белый + костюм navy",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "browser": "chromium",
+  "vp": 768,
+  "area": "примерочная 360",
+  "name": "f dokerka белый + костюм blue",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "browser": "chromium",
+  "vp": 768,
+  "area": "примерочная 360",
+  "name": "f dokerka не в цвет костюма",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "browser": "chromium",
+  "vp": 768,
+  "area": "примерочная 360",
+  "name": "f sabo: обзор + плашка",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "browser": "chromium",
+  "vp": 768,
+  "area": "примерочная 360",
+  "name": "f lanyard: обзор + плашка",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "browser": "chromium",
+  "vp": 768,
+  "area": "примерочная 360",
+  "name": "f shopper: обзор + плашка",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "browser": "chromium",
+  "vp": 768,
+  "area": "примерочная 360",
+  "name": "f футболка white + брюки navy",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "browser": "chromium",
+  "vp": 768,
+  "area": "примерочная 360",
+  "name": "f футболка white + брюки blue",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "browser": "chromium",
+  "vp": 768,
+  "area": "примерочная 360",
+  "name": "f футболка white + брюки emerald",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "browser": "chromium",
+  "vp": 768,
+  "area": "примерочная 360",
+  "name": "f футболка white + брюки white",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "browser": "chromium",
+  "vp": 768,
+  "area": "примерочная 360",
+  "name": "f футболка white + брюки lightblue",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "browser": "chromium",
+  "vp": 768,
+  "area": "примерочная 360",
+  "name": "f футболка white + брюки pink",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "browser": "chromium",
+  "vp": 768,
+  "area": "примерочная 360",
+  "name": "f футболка grey + брюки navy",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "browser": "chromium",
+  "vp": 768,
+  "area": "примерочная 360",
+  "name": "f футболка grey + брюки blue",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "browser": "chromium",
+  "vp": 768,
+  "area": "примерочная 360",
+  "name": "f футболка grey + брюки emerald",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "browser": "chromium",
+  "vp": 768,
+  "area": "примерочная 360",
+  "name": "f футболка grey + брюки white",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "browser": "chromium",
+  "vp": 768,
+  "area": "примерочная 360",
+  "name": "f футболка grey + брюки lightblue",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "browser": "chromium",
+  "vp": 768,
+  "area": "примерочная 360",
+  "name": "f футболка grey + брюки pink",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "browser": "chromium",
+  "vp": 768,
+  "area": "примерочная 360",
+  "name": "f футболка blue + брюки navy",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "browser": "chromium",
+  "vp": 768,
+  "area": "примерочная 360",
+  "name": "f футболка blue + брюки blue",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "browser": "chromium",
+  "vp": 768,
+  "area": "примерочная 360",
+  "name": "f футболка blue + брюки emerald",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "browser": "chromium",
+  "vp": 768,
+  "area": "примерочная 360",
+  "name": "f футболка blue + брюки white",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "browser": "chromium",
+  "vp": 768,
+  "area": "примерочная 360",
+  "name": "f футболка blue + брюки lightblue",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "browser": "chromium",
+  "vp": 768,
+  "area": "примерочная 360",
+  "name": "f футболка blue + брюки pink",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "browser": "chromium",
+  "vp": 768,
+  "area": "примерочная 360",
+  "name": "m без халата костюм navy",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "browser": "chromium",
+  "vp": 768,
+  "area": "примерочная 360",
+  "name": "m без халата костюм blue",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "browser": "chromium",
+  "vp": 768,
+  "area": "примерочная 360",
+  "name": "m без халата костюм emerald",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "browser": "chromium",
+  "vp": 768,
+  "area": "примерочная 360",
+  "name": "m без халата костюм white",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "browser": "chromium",
+  "vp": 768,
+  "area": "примерочная 360",
+  "name": "m без халата костюм lightblue",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "browser": "chromium",
+  "vp": 768,
+  "area": "примерочная 360",
+  "name": "m без халата костюм pink",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "browser": "chromium",
+  "vp": 768,
+  "area": "примерочная 360",
+  "name": "m с халатом костюм navy",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "browser": "chromium",
+  "vp": 768,
+  "area": "примерочная 360",
+  "name": "m с халатом костюм blue",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "browser": "chromium",
+  "vp": 768,
+  "area": "примерочная 360",
+  "name": "m с халатом костюм emerald",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "browser": "chromium",
+  "vp": 768,
+  "area": "примерочная 360",
+  "name": "m с халатом костюм white",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "browser": "chromium",
+  "vp": 768,
+  "area": "примерочная 360",
+  "name": "m с халатом костюм lightblue",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "browser": "chromium",
+  "vp": 768,
+  "area": "примерочная 360",
+  "name": "m с халатом костюм pink",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "browser": "chromium",
+  "vp": 768,
+  "area": "примерочная 360",
+  "name": "m cap navy",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "browser": "chromium",
+  "vp": 768,
+  "area": "примерочная 360",
+  "name": "m cap blue",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "browser": "chromium",
+  "vp": 768,
+  "area": "примерочная 360",
+  "name": "m cap emerald",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "browser": "chromium",
+  "vp": 768,
+  "area": "примерочная 360",
+  "name": "m cap white",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "browser": "chromium",
+  "vp": 768,
+  "area": "примерочная 360",
+  "name": "m cap lightblue",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "browser": "chromium",
+  "vp": 768,
+  "area": "примерочная 360",
+  "name": "m cap pink",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "browser": "chromium",
+  "vp": 768,
+  "area": "примерочная 360",
+  "name": "m cap белый + костюм navy",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "browser": "chromium",
+  "vp": 768,
+  "area": "примерочная 360",
+  "name": "m cap белый + костюм blue",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "browser": "chromium",
+  "vp": 768,
+  "area": "примерочная 360",
+  "name": "m cap белый + костюм emerald",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "browser": "chromium",
+  "vp": 768,
+  "area": "примерочная 360",
+  "name": "m cap не в цвет костюма",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "browser": "chromium",
+  "vp": 768,
+  "area": "примерочная 360",
+  "name": "m dokerka navy",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "browser": "chromium",
+  "vp": 768,
+  "area": "примерочная 360",
+  "name": "m dokerka blue",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "browser": "chromium",
+  "vp": 768,
+  "area": "примерочная 360",
+  "name": "m dokerka emerald",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "browser": "chromium",
+  "vp": 768,
+  "area": "примерочная 360",
+  "name": "m dokerka white",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "browser": "chromium",
+  "vp": 768,
+  "area": "примерочная 360",
+  "name": "m dokerka lightblue",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "browser": "chromium",
+  "vp": 768,
+  "area": "примерочная 360",
+  "name": "m dokerka pink",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "browser": "chromium",
+  "vp": 768,
+  "area": "примерочная 360",
+  "name": "m dokerka белый + костюм navy",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "browser": "chromium",
+  "vp": 768,
+  "area": "примерочная 360",
+  "name": "m dokerka белый + костюм blue",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "browser": "chromium",
+  "vp": 768,
+  "area": "примерочная 360",
+  "name": "m dokerka не в цвет костюма",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "browser": "chromium",
+  "vp": 768,
+  "area": "примерочная 360",
+  "name": "m sabo: обзор + плашка",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "browser": "chromium",
+  "vp": 768,
+  "area": "примерочная 360",
+  "name": "m lanyard: обзор + плашка",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "browser": "chromium",
+  "vp": 768,
+  "area": "примерочная 360",
+  "name": "m shopper: обзор + плашка",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "browser": "chromium",
+  "vp": 768,
+  "area": "примерочная 360",
+  "name": "m футболка white + брюки navy",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "browser": "chromium",
+  "vp": 768,
+  "area": "примерочная 360",
+  "name": "m футболка white + брюки blue",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "browser": "chromium",
+  "vp": 768,
+  "area": "примерочная 360",
+  "name": "m футболка white + брюки emerald",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "browser": "chromium",
+  "vp": 768,
+  "area": "примерочная 360",
+  "name": "m футболка white + брюки white",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "browser": "chromium",
+  "vp": 768,
+  "area": "примерочная 360",
+  "name": "m футболка white + брюки lightblue",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "browser": "chromium",
+  "vp": 768,
+  "area": "примерочная 360",
+  "name": "m футболка white + брюки pink",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "browser": "chromium",
+  "vp": 768,
+  "area": "примерочная 360",
+  "name": "m футболка grey + брюки navy",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "browser": "chromium",
+  "vp": 768,
+  "area": "примерочная 360",
+  "name": "m футболка grey + брюки blue",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "browser": "chromium",
+  "vp": 768,
+  "area": "примерочная 360",
+  "name": "m футболка grey + брюки emerald",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "browser": "chromium",
+  "vp": 768,
+  "area": "примерочная 360",
+  "name": "m футболка grey + брюки white",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "browser": "chromium",
+  "vp": 768,
+  "area": "примерочная 360",
+  "name": "m футболка grey + брюки lightblue",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "browser": "chromium",
+  "vp": 768,
+  "area": "примерочная 360",
+  "name": "m футболка grey + брюки pink",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "browser": "chromium",
+  "vp": 768,
+  "area": "примерочная 360",
+  "name": "m футболка blue + брюки navy",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "browser": "chromium",
+  "vp": 768,
+  "area": "примерочная 360",
+  "name": "m футболка blue + брюки blue",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "browser": "chromium",
+  "vp": 768,
+  "area": "примерочная 360",
+  "name": "m футболка blue + брюки emerald",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "browser": "chromium",
+  "vp": 768,
+  "area": "примерочная 360",
+  "name": "m футболка blue + брюки white",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "browser": "chromium",
+  "vp": 768,
+  "area": "примерочная 360",
+  "name": "m футболка blue + брюки lightblue",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "browser": "chromium",
+  "vp": 768,
+  "area": "примерочная 360",
+  "name": "m футболка blue + брюки pink",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "browser": "chromium",
+  "vp": 768,
+  "area": "карточка",
+  "name": "tshirt white: фото цвета",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "browser": "chromium",
+  "vp": 768,
+  "area": "карточка",
+  "name": "tshirt white: обзор 360 (f_tee-white_blue)",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "browser": "chromium",
+  "vp": 768,
+  "area": "карточка",
+  "name": "tshirt grey: фото цвета",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "browser": "chromium",
+  "vp": 768,
+  "area": "карточка",
+  "name": "tshirt grey: обзор 360 (f_tee-grey_blue)",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "browser": "chromium",
+  "vp": 768,
+  "area": "карточка",
+  "name": "tshirt blue: фото цвета",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "browser": "chromium",
+  "vp": 768,
+  "area": "карточка",
+  "name": "tshirt blue: обзор 360 (f_tee-blue_blue)",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "browser": "chromium",
+  "vp": 768,
+  "area": "карточка",
+  "name": "anorak navy: фото цвета",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "browser": "chromium",
+  "vp": 768,
+  "area": "карточка",
+  "name": "anorak navy: обзор 360 (f_nocoat_navy)",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "browser": "chromium",
+  "vp": 768,
+  "area": "карточка",
+  "name": "anorak blue: фото цвета",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "browser": "chromium",
+  "vp": 768,
+  "area": "карточка",
+  "name": "anorak blue: обзор 360 (f_nocoat_blue)",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "browser": "chromium",
+  "vp": 768,
+  "area": "карточка",
+  "name": "anorak emerald: фото цвета",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "browser": "chromium",
+  "vp": 768,
+  "area": "карточка",
+  "name": "anorak emerald: обзор 360 (f_nocoat_emerald)",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "browser": "chromium",
+  "vp": 768,
+  "area": "карточка",
+  "name": "anorak white: фото цвета",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "browser": "chromium",
+  "vp": 768,
+  "area": "карточка",
+  "name": "anorak white: обзор 360 (f_nocoat_white)",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "browser": "chromium",
+  "vp": 768,
+  "area": "карточка",
+  "name": "anorak lightblue: фото цвета",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "browser": "chromium",
+  "vp": 768,
+  "area": "карточка",
+  "name": "anorak lightblue: обзор 360 (f_nocoat_lightblue)",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "browser": "chromium",
+  "vp": 768,
+  "area": "карточка",
+  "name": "anorak pink: фото цвета",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "browser": "chromium",
+  "vp": 768,
+  "area": "карточка",
+  "name": "anorak pink: обзор 360 (f_nocoat_pink)",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "browser": "chromium",
+  "vp": 768,
+  "area": "карточка",
+  "name": "joggers navy: фото цвета",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "browser": "chromium",
+  "vp": 768,
+  "area": "карточка",
+  "name": "joggers navy: обзор 360 (f_nocoat_navy)",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "browser": "chromium",
+  "vp": 768,
+  "area": "карточка",
+  "name": "joggers blue: фото цвета",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "browser": "chromium",
+  "vp": 768,
+  "area": "карточка",
+  "name": "joggers blue: обзор 360 (f_nocoat_blue)",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "browser": "chromium",
+  "vp": 768,
+  "area": "карточка",
+  "name": "joggers emerald: фото цвета",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "browser": "chromium",
+  "vp": 768,
+  "area": "карточка",
+  "name": "joggers emerald: обзор 360 (f_nocoat_emerald)",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "browser": "chromium",
+  "vp": 768,
+  "area": "карточка",
+  "name": "joggers white: фото цвета",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "browser": "chromium",
+  "vp": 768,
+  "area": "карточка",
+  "name": "joggers white: обзор 360 (f_nocoat_white)",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "browser": "chromium",
+  "vp": 768,
+  "area": "карточка",
+  "name": "joggers lightblue: фото цвета",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "browser": "chromium",
+  "vp": 768,
+  "area": "карточка",
+  "name": "joggers lightblue: обзор 360 (f_nocoat_lightblue)",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "browser": "chromium",
+  "vp": 768,
+  "area": "карточка",
+  "name": "joggers pink: фото цвета",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "browser": "chromium",
+  "vp": 768,
+  "area": "карточка",
+  "name": "joggers pink: обзор 360 (f_nocoat_pink)",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "browser": "chromium",
+  "vp": 768,
+  "area": "карточка",
+  "name": "sabo white: фото цвета",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "browser": "chromium",
+  "vp": 768,
+  "area": "карточка",
+  "name": "sabo white: обзор 360 (sabo/white)",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "browser": "chromium",
+  "vp": 768,
+  "area": "карточка",
+  "name": "sabo grey: фото цвета",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "browser": "chromium",
+  "vp": 768,
+  "area": "карточка",
+  "name": "sabo grey: обзор 360 (sabo/grey)",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "browser": "chromium",
+  "vp": 768,
+  "area": "карточка",
+  "name": "sabo black: фото цвета",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "browser": "chromium",
+  "vp": 768,
+  "area": "карточка",
+  "name": "sabo black: обзор 360 (sabo/black)",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "browser": "chromium",
+  "vp": 768,
+  "area": "карточка",
+  "name": "sabo navy: фото цвета",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "browser": "chromium",
+  "vp": 768,
+  "area": "карточка",
+  "name": "sabo navy: обзор 360 (sabo/navy)",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "browser": "chromium",
+  "vp": 768,
+  "area": "карточка",
+  "name": "sabo pink: фото цвета",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "browser": "chromium",
+  "vp": 768,
+  "area": "карточка",
+  "name": "sabo pink: обзор 360 (sabo/pink)",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "browser": "chromium",
+  "vp": 768,
+  "area": "карточка",
+  "name": "halat white: фото цвета",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "browser": "chromium",
+  "vp": 768,
+  "area": "карточка",
+  "name": "halat white: обзор 360 (f_coat_navy)",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "browser": "chromium",
+  "vp": 768,
+  "area": "карточка",
+  "name": "cap navy: фото цвета",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "browser": "chromium",
+  "vp": 768,
+  "area": "карточка",
+  "name": "cap navy: обзор 360 (cap/navy)",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "browser": "chromium",
+  "vp": 768,
+  "area": "карточка",
+  "name": "cap blue: фото цвета",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "browser": "chromium",
+  "vp": 768,
+  "area": "карточка",
+  "name": "cap blue: обзор 360 (cap/blue)",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "browser": "chromium",
+  "vp": 768,
+  "area": "карточка",
+  "name": "cap emerald: фото цвета",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "browser": "chromium",
+  "vp": 768,
+  "area": "карточка",
+  "name": "cap emerald: обзор 360 (cap/emerald)",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "browser": "chromium",
+  "vp": 768,
+  "area": "карточка",
+  "name": "cap white: фото цвета",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "browser": "chromium",
+  "vp": 768,
+  "area": "карточка",
+  "name": "cap white: обзор 360 (cap/white)",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "browser": "chromium",
+  "vp": 768,
+  "area": "карточка",
+  "name": "cap lightblue: фото цвета",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "browser": "chromium",
+  "vp": 768,
+  "area": "карточка",
+  "name": "cap lightblue: обзор 360 (cap/lightblue)",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "browser": "chromium",
+  "vp": 768,
+  "area": "карточка",
+  "name": "cap pink: фото цвета",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "browser": "chromium",
+  "vp": 768,
+  "area": "карточка",
+  "name": "cap pink: обзор 360 (cap/pink)",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "browser": "chromium",
+  "vp": 768,
+  "area": "карточка",
+  "name": "dokerka navy: фото цвета",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "browser": "chromium",
+  "vp": 768,
+  "area": "карточка",
+  "name": "dokerka navy: обзор 360 (dokerka/navy)",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "browser": "chromium",
+  "vp": 768,
+  "area": "карточка",
+  "name": "dokerka blue: фото цвета",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "browser": "chromium",
+  "vp": 768,
+  "area": "карточка",
+  "name": "dokerka blue: обзор 360 (dokerka/blue)",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "browser": "chromium",
+  "vp": 768,
+  "area": "карточка",
+  "name": "dokerka emerald: фото цвета",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "browser": "chromium",
+  "vp": 768,
+  "area": "карточка",
+  "name": "dokerka emerald: обзор 360 (dokerka/emerald)",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "browser": "chromium",
+  "vp": 768,
+  "area": "карточка",
+  "name": "dokerka white: фото цвета",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "browser": "chromium",
+  "vp": 768,
+  "area": "карточка",
+  "name": "dokerka white: обзор 360 (dokerka/white)",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "browser": "chromium",
+  "vp": 768,
+  "area": "карточка",
+  "name": "dokerka lightblue: фото цвета",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "browser": "chromium",
+  "vp": 768,
+  "area": "карточка",
+  "name": "dokerka lightblue: обзор 360 (dokerka/lightblue)",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "browser": "chromium",
+  "vp": 768,
+  "area": "карточка",
+  "name": "dokerka pink: фото цвета",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "browser": "chromium",
+  "vp": 768,
+  "area": "карточка",
+  "name": "dokerka pink: обзор 360 (dokerka/pink)",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "browser": "chromium",
+  "vp": 768,
+  "area": "карточка",
+  "name": "lanyard black: фото цвета",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "browser": "chromium",
+  "vp": 768,
+  "area": "карточка",
+  "name": "lanyard black: обзор 360 (lanyard/black)",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "browser": "chromium",
+  "vp": 768,
+  "area": "карточка",
+  "name": "lanyard grey: фото цвета",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "browser": "chromium",
+  "vp": 768,
+  "area": "карточка",
+  "name": "lanyard grey: обзор 360 (lanyard/grey)",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "browser": "chromium",
+  "vp": 768,
+  "area": "карточка",
+  "name": "lanyard blue: фото цвета",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "browser": "chromium",
+  "vp": 768,
+  "area": "карточка",
+  "name": "lanyard blue: обзор 360 (lanyard/blue)",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "browser": "chromium",
+  "vp": 768,
+  "area": "карточка",
+  "name": "shopper silver: фото цвета",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "browser": "chromium",
+  "vp": 768,
+  "area": "карточка",
+  "name": "shopper silver: обзор 360 (shopper/silver)",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "browser": "chromium",
+  "vp": 768,
+  "area": "карточка",
+  "name": "mug silver: фото цвета",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "browser": "chromium",
+  "vp": 768,
+  "area": "карточка",
+  "name": "mug silver: обзор 360 (mug/silver)",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "browser": "chromium",
+  "vp": 768,
+  "area": "общее",
+  "name": "нет ошибок в консоли и 4xx по ассетам (768)",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "browser": "chromium",
   "vp": 1440,
   "area": "примерочная 360",
   "name": "f без халата костюм navy",
