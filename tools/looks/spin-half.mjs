@@ -40,7 +40,20 @@ const asym = async (i) => {
   for (let y = 0; y < SH; y++) for (let x = 0; x < SW / 2; x++) d += Math.abs(s[y * SW + x] - s[y * SW + SW - 1 - x]);
   return d;
 };
-let back = Number(backArg || 0);
+// back-frame: номер кадра «спиной» или «начало:спина», проверенные глазами
+let [start, back] = String(backArg || "").includes(":") ? backArg.split(":").map(Number) : [0, Number(backArg || 0)];
+// начало поворота: генератор часто стоит в первых кадрах; считаем от последнего кадра, ещё похожего на первый
+const small0 = async (i) => sharp(file(i)).resize(SW, SH, { fit: "fill" }).greyscale().raw().toBuffer();
+const dist = (a, b) => { let d = 0; for (let k = 0; k < a.length; k++) d += Math.abs(a[k] - b[k]); return d; };
+if (!back && process.env.SPIN_END_IS_BACK !== "0") {
+  // видео с последним кадром «спиной» (start + end кадры): спина = первый кадр, почти совпадающий с последним
+  const last = files.length - 1;
+  const F = await small0(0), L = await small0(last);
+  const D = dist(F, L);
+  const near = 0.12;
+  for (let i = last; i > 0; i--) { if (dist(await small0(i), L) > near * D) { back = Math.min(last, i + 1); break; } }
+  for (let i = 0; i < back; i++) { if (dist(await small0(i), F) > near * D) { start = Math.max(0, i - 1); break; } }
+}
 if (!back) {
   // первый кадр, почти такой же симметричный, как лучший: после спины генератор может «перескочить»
   const from = Math.floor(files.length * 0.2), to = Math.floor(files.length * 0.97);
@@ -83,15 +96,19 @@ async function place(i, flip) {
   return sharp(raw, { raw: { width: OW, height: OH, channels: 3 } });
 }
 
+// 3) поворот берём только между кадрами, где модель уже начала поворачиваться и где она уже стоит спиной
+// (пробовали угол по разнице кадров и по сходству с «лицом»/«спиной»: на белом костюме врёт сильнее, чем время)
+const frameAt = (t) => Math.round(start + t * (back - start));
+
 rmSync(outDir, { recursive: true, force: true });
 mkdirSync(outDir, { recursive: true });
 const half = N / 2;
 for (let k = 0; k < N; k++) {
   // угол k*360/N: до 180 — кадр ролика, после — зеркало кадра (360 - угол)
   const a = k <= half ? k : N - k;
-  const src = Math.round((a / half) * back);
+  const src = frameAt(a / half);
   const img = await place(src, k > half);
   await img.png().toFile(path.join(outDir, `${String(k).padStart(2, "0")}.png`));
 }
 rmSync(tmp, { recursive: true, force: true });
-console.log(`ok ${outDir}: ${files.length} video frames, back at ${back}, ${N} frames, box ${x0},${y0}-${x1},${y1}`);
+console.log(`ok ${outDir}: ${files.length} video frames, turn ${start}..${back}, ${N} frames, box ${x0},${y0}-${x1},${y1}`);

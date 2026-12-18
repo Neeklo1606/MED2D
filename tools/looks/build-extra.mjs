@@ -4,6 +4,7 @@
  * 1) слои аксессуаров: assets/looks/acc/out/*.png -> public/looks/acc/*.webp + public/looks/acc.json
  *    (рамка слоя в долях кадра 3:4; ключ кадра без цвета: f_front_nocoat);
  * 2) обзор 360: assets/looks/spin/<g>_<coat>/c/sNN_<color>_<coat>.jpg -> public/looks/spin/<g>_<coat>_<color>/NN.webp
+ *    (поверх: видео-обзоры assets/looks/spin72/<ключ>, в т.ч. футболка <g>_tee-<цвет>_<брюки> и уборы <g>_nocoat_<цвет>_<cap|dokerka>)
  *    + public/looks/spin.json.
  *   node tools/looks/build-extra.mjs
  */
@@ -13,6 +14,8 @@ import sharp from "sharp";
 
 const SCALE = 1600 / 1800; // кадры образов на сайте 1600 px шириной, базы 1800
 const accIn = "assets/looks/acc/out", accOut = "public/looks/acc";
+// исходники слоёв (assets/looks/acc/out) не в git: без них слои на сайте не трогаем
+if (existsSync(accIn)) {
 rmSync(accOut, { recursive: true, force: true });
 mkdirSync(accOut, { recursive: true });
 const acc = {};
@@ -30,11 +33,12 @@ const colors = {};
 for (const f of pngs) { const m = f.match(/^[fm]_(?:front|back)_(?:coat|nocoat)_([a-z]+)_([a-z]+)\.png$/); if (m) (colors[m[1]] ??= new Set()).add(m[2]); }
 writeFileSync("public/looks/acc.json", JSON.stringify({ colors: Object.fromEntries(Object.entries(colors).map(([k, v]) => [k, [...v].sort()])), frames: acc }));
 console.log(`acc: ${pngs.length} layers, ${Object.keys(acc).length} frames`);
+} else console.log("acc: нет assets/looks/acc/out, слои не пересобираю");
 
 const spinIn = "assets/looks/spin", spinOut = "public/looks/spin";
 rmSync(spinOut, { recursive: true, force: true });
 const spin = {};
-for (const look of readdirSync(spinIn).filter((d) => /^[fm]_(coat|nocoat)$/.test(d))) {
+for (const look of readdirSync(spinIn).filter((d) => /^[fm]_(coat|nocoat)$/.test(d) && existsSync(path.join(spinIn, d, "c")))) {
   const dir = path.join(spinIn, look, "c");
   const files = readdirSync(dir).filter((f) => f.endsWith(".jpg"));
   for (const f of files) {
@@ -47,12 +51,13 @@ for (const look of readdirSync(spinIn).filter((d) => /^[fm]_(coat|nocoat)$/.test
 }
 // сочетания, снятые отдельным видео (tools/looks/spin-half.mjs, 72 кадра 900x1200): заменяют перекраску
 const fullIn = "assets/looks/spin72";
-for (const key of existsSync(fullIn) ? readdirSync(fullIn).filter((d) => /^[fm]_(coat|nocoat)_[a-z]+$/.test(d)) : []) {
+for (const key of existsSync(fullIn) ? readdirSync(fullIn).filter((d) => /^[fm]_(?:(?:coat|nocoat)_[a-z]+(?:_(?:cap|dokerka))?|tee-[a-z]+_[a-z]+)$/.test(d)) : []) {
   const files = readdirSync(path.join(fullIn, key)).filter((f) => /^\d+\.png$/.test(f)).sort();
   const out = path.join(spinOut, key);
   rmSync(out, { recursive: true, force: true });
   mkdirSync(out, { recursive: true });
-  for (const f of files) await sharp(path.join(fullIn, key, f)).webp({ quality: 80, effort: 5 }).toFile(path.join(out, f.replace(".png", ".webp")));
+  // q74 + effort 6: кадр ~12 КБ вместо ~15 (на глаз без разницы, фон белый); 72 кадра ≈ 0,9 МБ на сочетание
+  await Promise.all(files.map((f) => sharp(path.join(fullIn, key, f)).webp({ quality: 74, effort: 6, smartSubsample: true }).toFile(path.join(out, f.replace(".png", ".webp")))));
   spin[key] = files.length;
 }
 writeFileSync("public/looks/spin.json", JSON.stringify(Object.fromEntries(Object.entries(spin).sort())));
