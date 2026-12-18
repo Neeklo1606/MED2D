@@ -1,6 +1,6 @@
 {
-  "base": "http://127.0.0.1:3511",
-  "at": "2026-12-11T07:07:15.081Z",
+  "base": "http://localhost:3460",
+  "at": "2026-12-18T14:42:52.069Z",
   "passed": 95,
   "failed": 0,
   "results": [
@@ -552,7 +552,7 @@
     },
     {
       "vp": "http",
-      "name": "robots.txt (закрыто)",
+      "name": "robots.txt (индексация включена)",
       "ok": true,
       "info": ""
     },

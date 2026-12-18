@@ -45,9 +45,10 @@ export default function PaletteSpin() {
       </div>
       <div className="relative order-1 aspect-[4/5] max-h-[78svh] w-full lg:aspect-[6/5] overflow-hidden rounded-[var(--radius-lg)] bg-surface lg:order-2">
         {frames > 0 && (
-          <div className="absolute inset-x-0 bottom-0 top-12">
+          // модель целиком: сверху место под подсказку, снизу запас, чтобы обувь не упиралась в край окна
+          <div className="absolute inset-x-0 bottom-5 top-14">
             <Spin360 key={key} id={key} frames={frames} w={900} h={1200} label={`${COLORS[color]?.name ?? color}, ${g === "f" ? "женская модель" : "мужская модель"}`}
-              src={(i) => `/looks/spin/${key}/${pad2(i)}.webp?v=${frames}`} blend />
+              src={(i) => `/looks/spin/${key}/${pad2(i)}.webp?v=${frames}`} blend hintClassName="-top-10" />
           </div>
         )}
       </div>

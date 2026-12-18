@@ -9,6 +9,7 @@ import { getField } from "@/content/registry";
 import { breadcrumbLd, faqLd, pageMeta, productLd } from "@/lib/seo";
 import ProductView from "@/shop/ProductView";
 import { productImages } from "@/shop/ProductImage";
+import { DETAILS } from "@/catalog/details";
 
 export function generateStaticParams() { return PRODUCTS.map((p) => ({ slug: p.slug })); }
 
@@ -48,7 +49,8 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
         <div className="rounded-[var(--radius-lg)] bg-surface p-5 md:p-6">
           <h2 id="facts-title" className="font-display text-lg font-black uppercase">О товаре</h2>
           <p className="mt-3 text-sm leading-relaxed md:text-base">{info.description}</p>
-          {info.features.length > 0 && <ul className="mt-3 list-disc space-y-1 pl-5 text-sm md:text-base">{info.features.map((f) => <li key={f}>{f}</li>)}</ul>}
+          {/* те же пункты уже стоят таблицей характеристик под кнопкой «В корзину»: список только если таблицы нет */}
+          {info.features.length > 0 && !(DETAILS[p.slug]?.specs ?? []).length && <ul className="mt-3 list-disc space-y-1 pl-5 text-sm md:text-base">{info.features.map((f) => <li key={f}>{f}</li>)}</ul>}
         </div>
         <dl className="divide-y divide-line rounded-[var(--radius-lg)] bg-surface px-5 text-sm md:px-6 md:text-base">
           {[

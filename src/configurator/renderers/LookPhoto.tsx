@@ -272,7 +272,7 @@ const LookPhoto = forwardRef<LookRendererHandle, LookPhotoProps>(function LookPh
       {/* однотонная подложка под моделью: фирменный знак фона не просвечивает сквозь белую одежду (multiply);
           края мягкие, знак виден по сторонам; масштаб и сдвиг как у фото */}
       <div aria-hidden data-look-backdrop
-        className={`pointer-events-none absolute inset-x-0 top-0 bottom-[46px] lg:bottom-0 ${dragging ? "" : "transition-transform duration-200 ease-out motion-reduce:transition-none"}`}
+        className={`pointer-events-none absolute inset-0 ${dragging ? "" : "transition-transform duration-200 ease-out motion-reduce:transition-none"}`}
         style={{ transform: `scale(${zoom}) translate(${pan.x}px, ${pan.y}px)` }}>
         <div className="absolute left-1/2 top-0 h-full -translate-x-1/2 bg-bg"
           style={{ aspectRatio: "3 / 4", maskImage: BACKDROP_MASK, WebkitMaskImage: BACKDROP_MASK }} />
@@ -282,9 +282,8 @@ const LookPhoto = forwardRef<LookRendererHandle, LookPhotoProps>(function LookPh
         tabIndex={spinOn ? 0 : undefined}
         onKeyDown={spinOn ? (e) => { if (e.key === "ArrowLeft") { e.preventDefault(); turn(-1); } else if (e.key === "ArrowRight") { e.preventDefault(); turn(1); } } : undefined}
         aria-label={`${label}. ${spinOn ? t("catalog.looks.spin") : still === "front" ? t("catalog.looks.front") : t("catalog.looks.back")}`}
-        // на телефоне снизу кнопки вида (bottom 46 px): модель заканчивается над ними, сабо видны
         // фото на белом: multiply убирает белый фон, за моделью виден фон страницы и фирменный знак
-        className={`absolute inset-x-0 top-0 bottom-[46px] lg:bottom-0 mix-blend-multiply outline-none ${dragging ? "" : "transition-transform duration-200 ease-out motion-reduce:transition-none"}`}
+        className={`absolute inset-0 mix-blend-multiply outline-none ${dragging ? "" : "transition-transform duration-200 ease-out motion-reduce:transition-none"}`}
         style={{ transform: `scale(${zoom}) translate(${pan.x}px, ${pan.y}px)` }}
       >
         {spinOn ? (
@@ -293,8 +292,9 @@ const LookPhoto = forwardRef<LookRendererHandle, LookPhotoProps>(function LookPh
             className="absolute left-1/2 top-0 h-full w-auto max-w-none -translate-x-1/2" style={{ aspectRatio: "3 / 4" }} />
         ) : (
           <>
-            {/* LQIP до первого кадра: место модели не пустое */}
-            {frame && !ready && (
+            {/* LQIP всегда под кадром: пока фото не нарисовано (первый показ, возврат из 360, Safari выгрузил
+                раскодированный кадр из памяти), место модели не пустое и слои уборов/обуви не висят в воздухе */}
+            {frame && (
               // eslint-disable-next-line @next/next/no-img-element
               <img src={frame.lqip ?? FRAMES.find((f) => f.lqip && f.gender === frame.gender && f.view === frame.view && f.coat === frame.coat && f.suitColor === frame.suitColor && !f.tee)?.lqip} alt="" aria-hidden draggable={false}
                 className="absolute left-1/2 top-0 h-full w-auto max-w-none -translate-x-1/2 blur-md" style={{ aspectRatio: "3 / 4" }} />
@@ -303,7 +303,9 @@ const LookPhoto = forwardRef<LookRendererHandle, LookPhotoProps>(function LookPh
               <div key={l.id} className="absolute left-1/2 top-0 h-full -translate-x-1/2 transition-opacity ease-linear motion-reduce:transition-none"
                 style={{ opacity: l.on ? 1 : 0, transitionDuration: `${FADE_MS}ms`, aspectRatio: "3 / 4" }}>
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={l.url} alt="" aria-hidden draggable={false} decoding="async" className="absolute inset-0 h-full w-full" />
+                <img src={l.url} alt="" aria-hidden draggable={false} decoding="async" className="absolute inset-0 h-full w-full"
+                  // хостинг изредка отвечает ошибкой на отдельный файл: одна повторная попытка
+                  onError={(e) => { const im = e.currentTarget; if (!im.dataset.retry) { im.dataset.retry = "1"; im.src = `${l.url}${l.url.includes("?") ? "&" : "?"}r=1`; } }} />
                 {l.accs.map((a) => (
                   // слой вещи в долях кадра: совпадает с фото при любом масштабе
                   // eslint-disable-next-line @next/next/no-img-element
@@ -316,34 +318,34 @@ const LookPhoto = forwardRef<LookRendererHandle, LookPhotoProps>(function LookPh
         )}
       </div>
       {spinMode && spinOn && spinLoaded < spin.frames && (
-        <div aria-hidden className="pointer-events-none absolute inset-x-[25%] bottom-[46px] h-[3px] overflow-hidden rounded-full bg-ink/10 lg:bottom-6">
+        <div aria-hidden className="pointer-events-none absolute inset-x-[25%] bottom-3 h-[3px] overflow-hidden rounded-full bg-ink/10 lg:bottom-6">
           <div className="h-full w-full origin-left bg-ink/45 transition-transform duration-150" style={{ transform: `scaleX(${spinLoaded / spin.frames})` }} />
         </div>
       )}
       {spinMode && spinOn && (spin.pantsDiffer ? (
         <p role="status" data-spin-note
-          className="pointer-events-none absolute inset-x-0 bottom-[42px] mx-auto w-fit max-w-[calc(100%-24px)] rounded-full bg-surface/92 px-3 py-1.5 text-center text-[11.5px] leading-tight text-muted shadow-[0_1px_3px_rgb(0_0_0/0.08)] lg:bottom-auto lg:top-[66px]">
+          className="pointer-events-none absolute inset-x-0 bottom-2 mx-auto w-fit max-w-[calc(100%-24px)] rounded-full bg-surface/92 px-3 py-1.5 text-center text-[11.5px] leading-tight text-muted shadow-[0_1px_3px_rgb(0_0_0/0.08)] lg:bottom-auto lg:top-[66px]">
           {t("catalog.looks.spinPants")}
         </p>
       ) : accs.some((a) => !spin.covers.includes(a.slug)) ? (
         <p role="status" data-spin-note
-          className="pointer-events-none absolute inset-x-0 bottom-[42px] mx-auto w-fit max-w-[calc(100%-24px)] rounded-full bg-surface/92 px-3 py-1.5 text-center text-[11.5px] leading-tight text-muted shadow-[0_1px_3px_rgb(0_0_0/0.08)] lg:bottom-auto lg:top-[66px]">
+          className="pointer-events-none absolute inset-x-0 bottom-2 mx-auto w-fit max-w-[calc(100%-24px)] rounded-full bg-surface/92 px-3 py-1.5 text-center text-[11.5px] leading-tight text-muted shadow-[0_1px_3px_rgb(0_0_0/0.08)] lg:bottom-auto lg:top-[66px]">
           {t("catalog.looks.spinAcc")}
         </p>
       ) : spinLoaded === spin.frames && !spinTouched && (
-        <p aria-hidden className="pointer-events-none absolute inset-x-0 bottom-[42px] mx-auto w-fit rounded-full bg-surface/92 px-3 py-1.5 text-[11.5px] leading-tight text-muted lg:bottom-auto lg:top-[66px]">
+        <p aria-hidden className="pointer-events-none absolute inset-x-0 bottom-2 mx-auto w-fit rounded-full bg-surface/92 px-3 py-1.5 text-[11.5px] leading-tight text-muted lg:bottom-auto lg:top-[66px]">
           {t("catalog.looks.spinHint")}
         </p>
       ))}
       {spinMode && !spinOn && (
         <p role="status" data-spin-soon
-          className="pointer-events-none absolute inset-x-0 bottom-[42px] mx-auto w-fit max-w-[calc(100%-24px)] rounded-full bg-surface/92 px-3 py-1.5 text-center text-[11.5px] leading-tight text-muted shadow-[0_1px_3px_rgb(0_0_0/0.08)] lg:bottom-auto lg:top-[66px]">
+          className="pointer-events-none absolute inset-x-0 bottom-2 mx-auto w-fit max-w-[calc(100%-24px)] rounded-full bg-surface/92 px-3 py-1.5 text-center text-[11.5px] leading-tight text-muted shadow-[0_1px_3px_rgb(0_0_0/0.08)] lg:bottom-auto lg:top-[66px]">
           {t("catalog.looks.spinSoon")}
         </p>
       )}
       {!spinMode && !exact && frame && (target.suitColor !== null || target.tee !== null) && (
         <p role="status" data-look-soon
-          className="pointer-events-none absolute inset-x-0 bottom-[42px] mx-auto w-fit max-w-[calc(100%-24px)] rounded-full bg-surface/92 px-3 py-1.5 text-center text-[11.5px] leading-tight text-muted shadow-[0_1px_3px_rgb(0_0_0/0.08)] lg:bottom-auto lg:top-[66px]">
+          className="pointer-events-none absolute inset-x-0 bottom-2 mx-auto w-fit max-w-[calc(100%-24px)] rounded-full bg-surface/92 px-3 py-1.5 text-center text-[11.5px] leading-tight text-muted shadow-[0_1px_3px_rgb(0_0_0/0.08)] lg:bottom-auto lg:top-[66px]">
           {t("catalog.looks.soon")}
         </p>
       )}
