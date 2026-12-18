@@ -1,0 +1,1010 @@
+[
+ {
+  "browser": "webkit",
+  "vp": 390,
+  "page": "home",
+  "name": "нет горизонтальной прокрутки",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "browser": "webkit",
+  "vp": 390,
+  "page": "home",
+  "name": "CLS < 0,1",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "browser": "webkit",
+  "vp": 390,
+  "page": "home",
+  "name": "нет ошибок и 4xx",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "browser": "webkit",
+  "vp": 390,
+  "page": "catalog",
+  "name": "нет горизонтальной прокрутки",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "browser": "webkit",
+  "vp": 390,
+  "page": "catalog",
+  "name": "CLS < 0,1",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "browser": "webkit",
+  "vp": 390,
+  "page": "catalog",
+  "name": "нет ошибок и 4xx",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "browser": "webkit",
+  "vp": 390,
+  "page": "product-anorak",
+  "name": "смена цвета без сдвига вёрстки",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "browser": "webkit",
+  "vp": 390,
+  "page": "product-anorak",
+  "name": "нет горизонтальной прокрутки",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "browser": "webkit",
+  "vp": 390,
+  "page": "product-anorak",
+  "name": "CLS < 0,1",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "browser": "webkit",
+  "vp": 390,
+  "page": "product-anorak",
+  "name": "нет ошибок и 4xx",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "browser": "webkit",
+  "vp": 390,
+  "page": "product-cap",
+  "name": "нет горизонтальной прокрутки",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "browser": "webkit",
+  "vp": 390,
+  "page": "product-cap",
+  "name": "CLS < 0,1",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "browser": "webkit",
+  "vp": 390,
+  "page": "product-cap",
+  "name": "нет ошибок и 4xx",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "browser": "webkit",
+  "vp": 390,
+  "page": "product-mug",
+  "name": "нет горизонтальной прокрутки",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "browser": "webkit",
+  "vp": 390,
+  "page": "product-mug",
+  "name": "CLS < 0,1",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "browser": "webkit",
+  "vp": 390,
+  "page": "product-mug",
+  "name": "нет ошибок и 4xx",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "browser": "webkit",
+  "vp": 390,
+  "page": "cart",
+  "name": "нет горизонтальной прокрутки",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "browser": "webkit",
+  "vp": 390,
+  "page": "cart",
+  "name": "CLS < 0,1",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "browser": "webkit",
+  "vp": 390,
+  "page": "cart",
+  "name": "нет ошибок и 4xx",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "browser": "webkit",
+  "vp": 390,
+  "page": "checkout",
+  "name": "нет горизонтальной прокрутки",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "browser": "webkit",
+  "vp": 390,
+  "page": "checkout",
+  "name": "CLS < 0,1",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "browser": "webkit",
+  "vp": 390,
+  "page": "checkout",
+  "name": "нет ошибок и 4xx",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "browser": "webkit",
+  "vp": 390,
+  "page": "order",
+  "name": "нет горизонтальной прокрутки",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "browser": "webkit",
+  "vp": 390,
+  "page": "order",
+  "name": "CLS < 0,1",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "browser": "webkit",
+  "vp": 390,
+  "page": "order",
+  "name": "нет ошибок и 4xx",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "browser": "webkit",
+  "vp": 390,
+  "page": "account-login",
+  "name": "нет горизонтальной прокрутки",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "browser": "webkit",
+  "vp": 390,
+  "page": "account-login",
+  "name": "CLS < 0,1",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "browser": "webkit",
+  "vp": 390,
+  "page": "account-login",
+  "name": "нет ошибок и 4xx",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "browser": "webkit",
+  "vp": 390,
+  "page": "admin",
+  "name": "вход по коду",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "browser": "webkit",
+  "vp": 390,
+  "page": "admin-orders",
+  "name": "нет горизонтальной прокрутки",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "browser": "webkit",
+  "vp": 390,
+  "page": "admin-orders",
+  "name": "CLS < 0,1",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "browser": "webkit",
+  "vp": 390,
+  "page": "admin-orders",
+  "name": "нет ошибок и 4xx",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "browser": "webkit",
+  "vp": 390,
+  "page": "admin-catalog",
+  "name": "нет горизонтальной прокрутки",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "browser": "webkit",
+  "vp": 390,
+  "page": "admin-catalog",
+  "name": "CLS < 0,1",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "browser": "webkit",
+  "vp": 390,
+  "page": "admin-catalog",
+  "name": "нет ошибок и 4xx",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "browser": "webkit",
+  "vp": 390,
+  "page": "admin-product",
+  "name": "блок «Обзор 360» с цветами",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "browser": "webkit",
+  "vp": 390,
+  "page": "admin-product",
+  "name": "нет горизонтальной прокрутки",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "browser": "webkit",
+  "vp": 390,
+  "page": "admin-product",
+  "name": "CLS < 0,1",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "browser": "webkit",
+  "vp": 390,
+  "page": "admin-product",
+  "name": "нет ошибок и 4xx",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "browser": "webkit",
+  "vp": 390,
+  "page": "admin-content",
+  "name": "нет горизонтальной прокрутки",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "browser": "webkit",
+  "vp": 390,
+  "page": "admin-content",
+  "name": "CLS < 0,1",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "browser": "webkit",
+  "vp": 390,
+  "page": "admin-content",
+  "name": "нет ошибок и 4xx",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "browser": "webkit",
+  "vp": 768,
+  "page": "home",
+  "name": "нет горизонтальной прокрутки",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "browser": "webkit",
+  "vp": 768,
+  "page": "home",
+  "name": "CLS < 0,1",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "browser": "webkit",
+  "vp": 768,
+  "page": "home",
+  "name": "нет ошибок и 4xx",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "browser": "webkit",
+  "vp": 768,
+  "page": "catalog",
+  "name": "нет горизонтальной прокрутки",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "browser": "webkit",
+  "vp": 768,
+  "page": "catalog",
+  "name": "CLS < 0,1",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "browser": "webkit",
+  "vp": 768,
+  "page": "catalog",
+  "name": "нет ошибок и 4xx",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "browser": "webkit",
+  "vp": 768,
+  "page": "product-anorak",
+  "name": "смена цвета без сдвига вёрстки",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "browser": "webkit",
+  "vp": 768,
+  "page": "product-anorak",
+  "name": "нет горизонтальной прокрутки",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "browser": "webkit",
+  "vp": 768,
+  "page": "product-anorak",
+  "name": "CLS < 0,1",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "browser": "webkit",
+  "vp": 768,
+  "page": "product-anorak",
+  "name": "нет ошибок и 4xx",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "browser": "webkit",
+  "vp": 768,
+  "page": "product-cap",
+  "name": "нет горизонтальной прокрутки",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "browser": "webkit",
+  "vp": 768,
+  "page": "product-cap",
+  "name": "CLS < 0,1",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "browser": "webkit",
+  "vp": 768,
+  "page": "product-cap",
+  "name": "нет ошибок и 4xx",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "browser": "webkit",
+  "vp": 768,
+  "page": "product-mug",
+  "name": "нет горизонтальной прокрутки",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "browser": "webkit",
+  "vp": 768,
+  "page": "product-mug",
+  "name": "CLS < 0,1",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "browser": "webkit",
+  "vp": 768,
+  "page": "product-mug",
+  "name": "нет ошибок и 4xx",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "browser": "webkit",
+  "vp": 768,
+  "page": "cart",
+  "name": "нет горизонтальной прокрутки",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "browser": "webkit",
+  "vp": 768,
+  "page": "cart",
+  "name": "CLS < 0,1",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "browser": "webkit",
+  "vp": 768,
+  "page": "cart",
+  "name": "нет ошибок и 4xx",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "browser": "webkit",
+  "vp": 768,
+  "page": "checkout",
+  "name": "нет горизонтальной прокрутки",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "browser": "webkit",
+  "vp": 768,
+  "page": "checkout",
+  "name": "CLS < 0,1",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "browser": "webkit",
+  "vp": 768,
+  "page": "checkout",
+  "name": "нет ошибок и 4xx",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "browser": "webkit",
+  "vp": 768,
+  "page": "order",
+  "name": "нет горизонтальной прокрутки",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "browser": "webkit",
+  "vp": 768,
+  "page": "order",
+  "name": "CLS < 0,1",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "browser": "webkit",
+  "vp": 768,
+  "page": "order",
+  "name": "нет ошибок и 4xx",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "browser": "webkit",
+  "vp": 768,
+  "page": "account-login",
+  "name": "нет горизонтальной прокрутки",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "browser": "webkit",
+  "vp": 768,
+  "page": "account-login",
+  "name": "CLS < 0,1",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "browser": "webkit",
+  "vp": 768,
+  "page": "account-login",
+  "name": "нет ошибок и 4xx",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "browser": "webkit",
+  "vp": 768,
+  "page": "admin",
+  "name": "вход по коду",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "browser": "webkit",
+  "vp": 768,
+  "page": "admin-orders",
+  "name": "нет горизонтальной прокрутки",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "browser": "webkit",
+  "vp": 768,
+  "page": "admin-orders",
+  "name": "CLS < 0,1",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "browser": "webkit",
+  "vp": 768,
+  "page": "admin-orders",
+  "name": "нет ошибок и 4xx",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "browser": "webkit",
+  "vp": 768,
+  "page": "admin-catalog",
+  "name": "нет горизонтальной прокрутки",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "browser": "webkit",
+  "vp": 768,
+  "page": "admin-catalog",
+  "name": "CLS < 0,1",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "browser": "webkit",
+  "vp": 768,
+  "page": "admin-catalog",
+  "name": "нет ошибок и 4xx",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "browser": "webkit",
+  "vp": 768,
+  "page": "admin-product",
+  "name": "блок «Обзор 360» с цветами",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "browser": "webkit",
+  "vp": 768,
+  "page": "admin-product",
+  "name": "нет горизонтальной прокрутки",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "browser": "webkit",
+  "vp": 768,
+  "page": "admin-product",
+  "name": "CLS < 0,1",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "browser": "webkit",
+  "vp": 768,
+  "page": "admin-product",
+  "name": "нет ошибок и 4xx",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "browser": "webkit",
+  "vp": 768,
+  "page": "admin-content",
+  "name": "нет горизонтальной прокрутки",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "browser": "webkit",
+  "vp": 768,
+  "page": "admin-content",
+  "name": "CLS < 0,1",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "browser": "webkit",
+  "vp": 768,
+  "page": "admin-content",
+  "name": "нет ошибок и 4xx",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "browser": "webkit",
+  "vp": 1440,
+  "page": "home",
+  "name": "нет горизонтальной прокрутки",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "browser": "webkit",
+  "vp": 1440,
+  "page": "home",
+  "name": "CLS < 0,1",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "browser": "webkit",
+  "vp": 1440,
+  "page": "home",
+  "name": "нет ошибок и 4xx",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "browser": "webkit",
+  "vp": 1440,
+  "page": "catalog",
+  "name": "нет горизонтальной прокрутки",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "browser": "webkit",
+  "vp": 1440,
+  "page": "catalog",
+  "name": "CLS < 0,1",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "browser": "webkit",
+  "vp": 1440,
+  "page": "catalog",
+  "name": "нет ошибок и 4xx",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "browser": "webkit",
+  "vp": 1440,
+  "page": "product-anorak",
+  "name": "смена цвета без сдвига вёрстки",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "browser": "webkit",
+  "vp": 1440,
+  "page": "product-anorak",
+  "name": "нет горизонтальной прокрутки",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "browser": "webkit",
+  "vp": 1440,
+  "page": "product-anorak",
+  "name": "CLS < 0,1",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "browser": "webkit",
+  "vp": 1440,
+  "page": "product-anorak",
+  "name": "нет ошибок и 4xx",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "browser": "webkit",
+  "vp": 1440,
+  "page": "product-cap",
+  "name": "нет горизонтальной прокрутки",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "browser": "webkit",
+  "vp": 1440,
+  "page": "product-cap",
+  "name": "CLS < 0,1",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "browser": "webkit",
+  "vp": 1440,
+  "page": "product-cap",
+  "name": "нет ошибок и 4xx",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "browser": "webkit",
+  "vp": 1440,
+  "page": "product-mug",
+  "name": "нет горизонтальной прокрутки",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "browser": "webkit",
+  "vp": 1440,
+  "page": "product-mug",
+  "name": "CLS < 0,1",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "browser": "webkit",
+  "vp": 1440,
+  "page": "product-mug",
+  "name": "нет ошибок и 4xx",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "browser": "webkit",
+  "vp": 1440,
+  "page": "cart",
+  "name": "нет горизонтальной прокрутки",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "browser": "webkit",
+  "vp": 1440,
+  "page": "cart",
+  "name": "CLS < 0,1",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "browser": "webkit",
+  "vp": 1440,
+  "page": "cart",
+  "name": "нет ошибок и 4xx",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "browser": "webkit",
+  "vp": 1440,
+  "page": "checkout",
+  "name": "нет горизонтальной прокрутки",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "browser": "webkit",
+  "vp": 1440,
+  "page": "checkout",
+  "name": "CLS < 0,1",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "browser": "webkit",
+  "vp": 1440,
+  "page": "checkout",
+  "name": "нет ошибок и 4xx",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "browser": "webkit",
+  "vp": 1440,
+  "page": "order",
+  "name": "нет горизонтальной прокрутки",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "browser": "webkit",
+  "vp": 1440,
+  "page": "order",
+  "name": "CLS < 0,1",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "browser": "webkit",
+  "vp": 1440,
+  "page": "order",
+  "name": "нет ошибок и 4xx",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "browser": "webkit",
+  "vp": 1440,
+  "page": "account-login",
+  "name": "нет горизонтальной прокрутки",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "browser": "webkit",
+  "vp": 1440,
+  "page": "account-login",
+  "name": "CLS < 0,1",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "browser": "webkit",
+  "vp": 1440,
+  "page": "account-login",
+  "name": "нет ошибок и 4xx",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "browser": "webkit",
+  "vp": 1440,
+  "page": "admin",
+  "name": "вход по коду",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "browser": "webkit",
+  "vp": 1440,
+  "page": "admin-orders",
+  "name": "нет горизонтальной прокрутки",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "browser": "webkit",
+  "vp": 1440,
+  "page": "admin-orders",
+  "name": "CLS < 0,1",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "browser": "webkit",
+  "vp": 1440,
+  "page": "admin-orders",
+  "name": "нет ошибок и 4xx",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "browser": "webkit",
+  "vp": 1440,
+  "page": "admin-catalog",
+  "name": "нет горизонтальной прокрутки",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "browser": "webkit",
+  "vp": 1440,
+  "page": "admin-catalog",
+  "name": "CLS < 0,1",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "browser": "webkit",
+  "vp": 1440,
+  "page": "admin-catalog",
+  "name": "нет ошибок и 4xx",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "browser": "webkit",
+  "vp": 1440,
+  "page": "admin-product",
+  "name": "блок «Обзор 360» с цветами",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "browser": "webkit",
+  "vp": 1440,
+  "page": "admin-product",
+  "name": "нет горизонтальной прокрутки",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "browser": "webkit",
+  "vp": 1440,
+  "page": "admin-product",
+  "name": "CLS < 0,1",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "browser": "webkit",
+  "vp": 1440,
+  "page": "admin-product",
+  "name": "нет ошибок и 4xx",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "browser": "webkit",
+  "vp": 1440,
+  "page": "admin-content",
+  "name": "нет горизонтальной прокрутки",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "browser": "webkit",
+  "vp": 1440,
+  "page": "admin-content",
+  "name": "CLS < 0,1",
+  "ok": true,
+  "info": ""
+ },
+ {
+  "browser": "webkit",
+  "vp": 1440,
+  "page": "admin-content",
+  "name": "нет ошибок и 4xx",
+  "ok": true,
+  "info": ""
+ }
+]

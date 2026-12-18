@@ -40,7 +40,8 @@ for (const vp of VPS) {
   const errors = [];
   page.on("console", (m) => { if (m.type() === "error") errors.push(m.text()); });
   page.on("pageerror", (e) => errors.push(String(e)));
-  page.on("requestfailed", (r) => { if (!r.url().includes("mc.yandex")) errors.push(`requestfailed ${r.url()}`); });
+  // оборванная при закрытии страницы предзагрузка ссылок Next (?_rsc=) — не ошибка сайта
+  page.on("requestfailed", (r) => { if (!r.url().includes("mc.yandex") && !r.url().includes("_rsc=")) errors.push(`requestfailed ${r.url()}`); });
   page.on("response", (r) => { if (r.status() >= 400 && r.url().includes("/looks/")) errors.push(`HTTP ${r.status()} ${r.url()}`); });
   await page.goto(`${base}/catalog`, { waitUntil: "networkidle" });
   const cookieBtn = page.getByRole("button", { name: /Принять|Понятно|Хорошо/ });

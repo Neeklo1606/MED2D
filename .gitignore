@@ -22,3 +22,6 @@ assets/looks/spin/*/
 !assets/looks/spin/src/
 assets/looks/acc/out/
 assets/looks/spin72/
+
+# скриншоты прогона вёрстки (tests/e2e/responsive.mjs), протокол json коммитится
+artifacts/responsive/*/
