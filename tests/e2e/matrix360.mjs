@@ -60,7 +60,7 @@ for (const w of vps) {
 
   /* ---------- A. примерочная ---------- */
   if (only.includes("room")) {
-    await page.goto(`${base}/catalog`, { waitUntil: "networkidle" });
+    await page.goto(`${base}/catalog`, { waitUntil: "load" }); await page.waitForLoadState("networkidle", { timeout: 8000 }).catch(() => {});
     const stage = page.locator("[data-look-photo]:visible");
     const card = (slug) => page.locator(`article[data-card="${slug}"]:visible`);
     // клик по цвету иногда теряется, пока карточка перестраивается: проверяем, что цвет выбран, и повторяем
@@ -120,7 +120,7 @@ for (const w of vps) {
   if (only.includes("cards")) {
     for (const [slug, colors] of Object.entries(PRODUCTS)) {
       ok200.clear(); // у верха и брюк один и тот же обзор: считаем загрузки заново на каждой странице
-      await page.goto(`${base}/product/${slug}`, { waitUntil: "networkidle" });
+      await page.goto(`${base}/product/${slug}`, { waitUntil: "load" }); await page.waitForLoadState("networkidle", { timeout: 8000 }).catch(() => {});
       const gal = page.locator('[role="region"][aria-roledescription="галерея"]').first();
       for (const c of colors) {
         if (colors.length > 1) await page.getByRole("radiogroup", { name: /Цвет/ }).getByRole("radio", { name: NAMES[c], exact: true }).click();
