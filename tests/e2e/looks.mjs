@@ -124,6 +124,7 @@ for (const vp of VPS) {
   let mOk = true;
   for (const [key, name] of COLORS) {
     await card("anorak").getByRole("radio", { name, exact: true }).click();
+    await card("joggers").getByRole("radio", { name, exact: true }).click();
     const want = `m_front_${key}_nocoat`;
     await waitFor(async () => (await frame()) === want);
     if (!((await frame()) === want && (await exact()))) mOk = false;
@@ -132,6 +133,7 @@ for (const vp of VPS) {
   await sleep(260);
   await shot("05-male-pink");
   await card("anorak").getByRole("radio", { name: "тёмно-синий", exact: true }).click();
+  await card("joggers").getByRole("radio", { name: "тёмно-синий", exact: true }).click();
   await card("halat").getByRole("button", { name: "Примерить" }).click();
   await waitFor(async () => (await frame()) === "m_front_navy_coat");
   check(vp.label, "М: халат, точный кадр", (await exact()) && (await frame()) === "m_front_navy_coat");
@@ -145,6 +147,7 @@ for (const vp of VPS) {
   await page.getByRole("button", { name: "Вид спереди" }).locator("visible=true").click();
   await card("halat").getByRole("button", { name: "Снять" }).click();
   await card("anorak").getByRole("radio", { name: "изумрудный", exact: true }).click();
+  await card("joggers").getByRole("radio", { name: "изумрудный", exact: true }).click();
   await page.getByRole("button", { name: "Женская модель" }).click();
   await waitFor(async () => (await frame()) === "f_front_emerald_nocoat");
   check(vp.label, "Ж снова точный кадр", (await exact()) && (await frame()) === "f_front_emerald_nocoat");
