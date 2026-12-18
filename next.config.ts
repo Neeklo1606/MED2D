@@ -21,6 +21,8 @@ const nextConfig: NextConfig = {
   poweredByHeader: false,
   experimental: {
     staleTimes: { dynamic: 30, static: 300 },
+    // CSS прямо в HTML: первый кадр героя (LCP) рисуется, не дожидаясь отдельного файла стилей
+    inlineCss: true,
     // загрузка фото товаров в админке (server action и proxy буферизует тело запроса)
     serverActions: { bodySizeLimit: "30mb" },
     proxyClientMaxBodySize: "30mb",

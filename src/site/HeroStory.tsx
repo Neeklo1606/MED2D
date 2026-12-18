@@ -1,6 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useEffect, useRef } from "react";
+import { preload } from "react-dom";
 import hero from "../../public/hero/hero.json";
 import { getField as t } from "@/content/registry";
 
@@ -32,6 +33,9 @@ function chapterOpacity(i: number, p: number) {
 }
 
 export default function HeroStory() {
+  // первый кадр — LCP: <link rel=preload> в <head>, каждому экрану только свой набор
+  preload(frameUrl("m", 0), { as: "image", fetchPriority: "high", media: "(orientation: portrait)" });
+  preload(frameUrl("d", 0), { as: "image", fetchPriority: "high", media: "(orientation: landscape)" });
   const section = useRef<HTMLElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const chapters = useRef<(HTMLDivElement | null)[]>([]);
