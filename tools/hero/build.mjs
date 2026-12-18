@@ -37,16 +37,19 @@ const smooth = cx.map((_, i) => { let s = 0, n = 0; for (let j = i - 6; j <= i +
 
 const out = path.resolve("public/hero");
 for (const k of ["d", "m"]) { rmSync(path.join(out, k), { recursive: true, force: true }); mkdirSync(path.join(out, k), { recursive: true }); }
-const cropW = Math.round(1080 * 3 / 4); // 810 из 1920×1080
+// телефон: над головой запас — сверху дорисовываем полосу фона (стена однотонная, повтор края незаметен)
+const HEADROOM = 100;
+const cropW = Math.round((1080 + HEADROOM) * 3 / 4);
 for (const [i, f] of files.entries()) {
   const src = path.join(tmp, f);
   const name = `${String(i).padStart(3, "0")}.webp`;
   await sharp(src).resize(1600, 900).webp({ quality: 62, effort: 5 }).toFile(path.join(out, "d", name));
   const left = Math.max(0, Math.min(1920 - cropW, Math.round(smooth[i] * 1920 - cropW / 2)));
-  await sharp(src).extract({ left, top: 0, width: cropW, height: 1080 }).resize(720, 960).webp({ quality: 62, effort: 5 }).toFile(path.join(out, "m", name));
+  const strip = await sharp(src).extract({ left, top: 0, width: cropW, height: 1080 }).toBuffer();
+  await sharp(strip).extend({ top: HEADROOM, extendWith: "copy" }).resize(720, 960).webp({ quality: 62, effort: 5 }).toFile(path.join(out, "m", name));
 }
 const prev = JSON.parse(readFileSync(path.join(out, "hero.json"), "utf8"));
-const v = Math.max(prev.d?.v ?? 1, prev.m?.v ?? 1) + 1;
+const v = Math.max(prev.d?.v ?? 1, prev.m?.v ?? 1, Number(opt("v", "0")) - 1) + 1;
 writeFileSync(path.join(out, "hero.json"), JSON.stringify({ d: { count: files.length, w: 1600, h: 900, v }, m: { count: files.length, w: 720, h: 960, v } }) + "\n");
 rmSync(tmp, { recursive: true, force: true });
 console.log(`готово: ${files.length} кадров, v${v}`);

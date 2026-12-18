@@ -99,7 +99,9 @@ export default function HeroStory() {
       const s = Math.max(cv.width / img.naturalWidth, cv.height / img.naturalHeight);
       const w = img.naturalWidth * s, h = img.naturalHeight * s;
       const fx = kind === "d" ? 0.62 : 0.5;
-      ctx.drawImage(img, (cv.width - w) * fx, (cv.height - h) / 2, w, h);
+      // по вертикали срезаем в основном низ: голова модели в верхней части кадра не должна уходить за край
+      const fy = kind === "d" ? 0.3 : 0.15;
+      ctx.drawImage(img, (cv.width - w) * fx, (cv.height - h) * fy, w, h);
       if (drawn < 0) cv.style.opacity = "1";
       drawn = k;
     };
@@ -192,7 +194,7 @@ export default function HeroStory() {
           <picture>
             <source media="(orientation: portrait)" srcSet={frameUrl("m", 0)} />
             <img src={frameUrl("d", 0)} alt="" aria-hidden fetchPriority="high" decoding="sync" draggable={false}
-              className="absolute inset-0 size-full object-cover object-[50%_50%] landscape:object-[62%_50%]" />
+              className="absolute inset-0 size-full object-cover object-[50%_15%] landscape:object-[62%_30%]" />
           </picture>
           <canvas ref={canvas} aria-hidden className="absolute inset-0 size-full opacity-0" />
           {/* подложка под текст, когда камера подъехала к ткани (компьютер): сплошной градиент, без blur */}
