@@ -8,6 +8,10 @@ import { checkoutSchema, fieldErrors, PAYMENT_LABELS, rub, type DeliveryMethod, 
 import { useCart, useLook } from "@/configurator/store";
 import { toQuery } from "@/configurator/look";
 import { useCartHydrated, usePickupPoints, useQuote } from "./hooks";
+import { caretAfter, formatPhone } from "@/lib/phone";
+
+/** Подсказки города без внешних сервисов: крупные города, остальные вводятся вручную. */
+const CITIES = ["Москва", "Санкт-Петербург", "Новосибирск", "Екатеринбург", "Казань", "Нижний Новгород", "Красноярск", "Челябинск", "Самара", "Уфа", "Ростов-на-Дону", "Краснодар", "Омск", "Воронеж", "Пермь", "Волгоград", "Саратов", "Тюмень", "Тольятти", "Ижевск", "Барнаул", "Ульяновск", "Иркутск", "Хабаровск", "Ярославль", "Владивосток", "Махачкала", "Томск", "Оренбург", "Кемерово", "Рязань", "Калининград", "Сочи", "Тула", "Пенза", "Липецк", "Киров", "Чебоксары", "Астрахань", "Ставрополь"];
 
 type Form = {
   name: string; phone: string; email: string; city: string;
@@ -169,7 +173,17 @@ export default function CheckoutView({ paymentMethods = [], prefill = null }: { 
               <input {...a11y("name")} className={inputCls(err("name"))} autoComplete="name" enterKeyHint="next" value={form.name} onChange={(e) => set("name", e.target.value)} />
             </Field>
             <Field id="phone" label={t("checkout.field.phone")} error={err("phone")}>
-              <input {...a11y("phone")} className={inputCls(err("phone"))} type="tel" inputMode="tel" autoComplete="tel" enterKeyHint="next" placeholder="+7 900 000-00-00" value={form.phone} onChange={(e) => set("phone", e.target.value)} />
+              <input {...a11y("phone")} className={inputCls(err("phone"))} type="tel" inputMode="tel" autoComplete="tel" enterKeyHint="next" placeholder="+7 900 000-00-00" value={form.phone}
+                onFocus={() => { if (!form.phone) set("phone", "+7 "); }}
+                onBlur={() => { if (form.phone.replace(/\D/g, "") === "7") set("phone", ""); blur("phone")(); }}
+                onChange={(e) => {
+                  const el = e.target;
+                  const before = el.value.slice(0, el.selectionStart ?? el.value.length).replace(/\D/g, "").length;
+                  const deleting = (e.nativeEvent as InputEvent).inputType?.startsWith("delete");
+                  const v = deleting && el.value.replace(/\D/g, "") === "7" ? "" : formatPhone(el.value);
+                  set("phone", v);
+                  requestAnimationFrame(() => { const pos = caretAfter(v, before + (/^9/.test(el.value.replace(/\D/g, "")) && !el.value.startsWith("+") ? 1 : 0)); try { el.setSelectionRange(pos, pos); } catch { /* type=tel */ } });
+                }} />
             </Field>
             <Field id="email" label={t("checkout.field.email")} error={err("email")}>
               <input {...a11y("email")} className={inputCls(err("email"))} type="email" inputMode="email" autoComplete="email" autoCapitalize="off" spellCheck={false} enterKeyHint="next" value={form.email} onChange={(e) => set("email", e.target.value)} />
@@ -195,7 +209,8 @@ export default function CheckoutView({ paymentMethods = [], prefill = null }: { 
               </div>
             )}
             <Field id="city" label={t("checkout.field.city")} error={err("city")}>
-              <input {...a11y("city")} className={inputCls(err("city"))} autoComplete="address-level2" enterKeyHint="next" value={form.city} onChange={(e) => set("city", e.target.value)} />
+              <input {...a11y("city")} className={inputCls(err("city"))} autoComplete="address-level2" enterKeyHint="next" list="city-list" value={form.city} onChange={(e) => set("city", e.target.value)} />
+              <datalist id="city-list">{CITIES.map((c) => <option key={c} value={c} />)}</datalist>
             </Field>
             <div role="radiogroup" aria-labelledby="method-label" id="deliveryMethod" tabIndex={-1}>
               <p id="method-label" className="text-sm font-semibold">{t("checkout.field.method")}</p>

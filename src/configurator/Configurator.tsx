@@ -372,7 +372,7 @@ const ProductCard = memo(function ProductCard({ p, onAddItem, mobile }: { p: Pro
       <div className="mt-[9px] flex items-center">
         <span className="w-[55px] shrink-0 text-[12.5px] text-muted-soft">{t("catalog.card.size")}:</span>
         {p.sizes.length ? (
-          <div role="radiogroup" aria-label={`${t("catalog.card.size")}: ${p.title}`} className="no-scrollbar -my-[6px] -mr-[13px] flex min-w-0 flex-1 gap-1 overflow-x-auto py-[6px] pl-[5px] -ml-[5px] pr-[13px] max-lg:gap-[7.5px]">
+          <div role="radiogroup" aria-label={`${t("catalog.card.size")}: ${p.title}`} className="no-scrollbar -my-[6px] -mr-[13px] flex min-w-0 flex-1 gap-1 overflow-x-auto [mask-image:linear-gradient(90deg,#000_calc(100%-26px),transparent)] py-[6px] pl-[5px] -ml-[5px] pr-[13px] max-lg:gap-[7.5px]">
             {p.sizes.map((s) => (
               <button key={s} type="button" role="radio" aria-checked={pick.size === s} onClick={() => { setSize(p.slug, s); setNeedSize(false); }}
                 className={`no-press relative grid h-6 min-w-6 shrink-0 place-items-center rounded-[7px] px-1 text-[12px] leading-none tabular-nums after:absolute after:-inset-[8px] max-lg:h-[25px] max-lg:min-w-[25px] ${pick.size === s ? "bg-ink text-white" : invalid ? "border border-red-600/60 bg-surface" : "border border-[#e2e2e2] bg-surface hover:border-ink/30"}`}>{s}</button>

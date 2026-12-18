@@ -16,7 +16,7 @@ export default function Header() {
   return (
     <>
       <header className="flex items-center gap-[10px] px-5 pt-[10px] md:px-10 lg:hidden">
-        <Link href="/catalog" aria-label={getField("global.header.home")} className="flex h-11 flex-1 items-center rounded-full bg-surface pl-[17px]">
+        <Link href="/" aria-label={getField("global.header.home")} className="flex h-11 flex-1 items-center rounded-full bg-surface pl-[17px]">
           <Logo className="h-[9.5px] w-auto" />
         </Link>
         <Link href="/account" aria-label={getField("global.header.account")} data-account-link className="press grid size-11 shrink-0 place-items-center rounded-full bg-surface text-accent">
@@ -26,7 +26,7 @@ export default function Header() {
       </header>
       <header className="relative mx-auto hidden h-[68px] max-w-[1440px] items-center justify-between px-6 lg:flex">
         <Link href="/catalog" className="-my-3.5 py-3.5 text-[13px] leading-none text-accent">{getField("global.header.tagline")}</Link>
-        <Link href="/catalog" aria-label={getField("global.header.home")} className="absolute left-1/2 top-3 -translate-x-1/2 py-3.5">
+        <Link href="/" aria-label={getField("global.header.home")} className="absolute left-1/2 top-3 -translate-x-1/2 py-3.5">
           <Logo className="h-[15.4px] w-auto" />
         </Link>
         <div className="flex items-center gap-[18px]">

@@ -84,7 +84,7 @@ export default function Spin360({ id, frames, src, w, h, label, blend = false }:
           <div className="h-full w-full origin-left bg-ink/45 transition-transform duration-150" style={{ transform: `scaleX(${loaded / frames})` }} />
         </div>
       )}
-      <span aria-hidden className={`pointer-events-none absolute left-1/2 top-3 -translate-x-1/2 rounded-full bg-white/90 px-3 py-1 text-[12px] text-muted shadow-sm transition-opacity duration-200 ${touched ? "opacity-0" : "opacity-100"}`}>
+      <span aria-hidden className={`pointer-events-none absolute left-1/2 top-3 -translate-x-1/2 whitespace-nowrap rounded-full bg-white/90 px-3 py-1 text-[12px] text-muted shadow-sm transition-opacity duration-200 ${touched ? "opacity-0" : "opacity-100"}`}>
         360° · {t("catalog.looks.spinHint")}
       </span>
     </div>

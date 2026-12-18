@@ -12,7 +12,7 @@ const PRODUCT_SPIN = productSpin as Record<string, Record<string, number>>;
 const pad2 = (i: number) => String(i).padStart(2, "0");
 
 /** 360 на модели для одежды: ключ обзора примерочной (public/looks/spin). */
-function lookSpinKey(slug: string, color: string): string | null {
+export function lookSpinKey(slug: string, color: string): string | null {
   const suit = suitColorOf(color);
   if ((slug === "anorak" || slug === "joggers") && suit) return `f_nocoat_${suit}`;
   if (slug === "halat") return "f_coat_navy";

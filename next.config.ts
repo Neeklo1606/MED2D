@@ -41,6 +41,8 @@ const nextConfig: NextConfig = {
         missing: [{ type: "query", key: "v" }],
         headers: [{ key: "Cache-Control", value: "public, max-age=3600, stale-while-revalidate=86400" }],
       },
+      // кадры первого экрана с версией (?v= из public/hero/hero.json): по такому адресу файл не меняется
+      { source: "/hero/:path*", has: [{ type: "query", key: "v" }], headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }] },
       // фото товаров меняются редко: сутки из кеша, неделю показываем старое, пока обновляем в фоне
       { source: "/products/:path*", headers: [{ key: "Cache-Control", value: "public, max-age=86400, stale-while-revalidate=604800" }] },
       // шрифты и фото-модель меняются редко: месяц в кеше, фоновое обновление

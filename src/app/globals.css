@@ -41,3 +41,6 @@ p { text-wrap: pretty; }
   *, *::before, *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; }
 }
 html[data-consent] [data-cookie-banner] { display: none; }
+/* подсказка «листайте» на первом экране */
+@keyframes hint-scroll { 0% { transform: scaleY(0.2); transform-origin: top; } 50% { transform: scaleY(1); transform-origin: top; } 51% { transform-origin: bottom; } 100% { transform: scaleY(0.2); transform-origin: bottom; } }
+.hint-scroll { animation: hint-scroll 1.8s cubic-bezier(0.77, 0, 0.175, 1) infinite; }

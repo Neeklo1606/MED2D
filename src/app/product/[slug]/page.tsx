@@ -57,6 +57,8 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
             ["Размеры", sizes],
             ["Цвета", colors.join(", ")],
             ["Цена", p.priceRub === null ? "уточняется" : formatRub(p.priceRub)],
+            ["Производитель", p.manufacturer || "уточняется"],
+            ["Страна", p.country || "уточняется"],
             ["Бренд", "MEDFORM"],
           ].map(([k, v]) => (
             <div key={k} className="grid grid-cols-[110px_minmax(0,1fr)] gap-3 py-3"><dt className="text-muted">{k}</dt><dd>{v}</dd></div>

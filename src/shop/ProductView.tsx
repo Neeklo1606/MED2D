@@ -27,6 +27,11 @@ export default function ProductView({ p }: { p: Product }) {
     io.observe(el);
     return () => io.disconnect();
   }, []);
+  // цвет из адреса (?color=), с которым пришли из каталога
+  useEffect(() => {
+    const c = new URLSearchParams(window.location.search).get("color");
+    if (c && p.colors.includes(c)) setColor(c); // eslint-disable-line react-hooks/set-state-in-effect
+  }, [p.colors]);
   const add = useCart((s) => s.add);
   const toast = useToast((s) => s.show);
   const look = p.model ? wear(emptyLook("f"), { slug: p.slug, color, size }) : emptyLook("f");
@@ -89,31 +94,16 @@ export default function ProductView({ p }: { p: Product }) {
           )}
         </div>
 
-        {DETAILS[p.slug] && (
-          <section className="mt-5 rounded-[var(--radius-lg)] bg-surface p-4" aria-labelledby="about-title">
-            <h2 id="about-title" className="font-display text-sm uppercase">{t("product.info.about")}</h2>
-            <p className="mt-2 text-[15px] leading-relaxed text-ink/85">{DETAILS[p.slug].description}</p>
-          </section>
+        {(DETAILS[p.slug]?.specs ?? []).length > 0 && (
+          <dl className="mt-3 divide-y divide-line rounded-[var(--radius-lg)] bg-surface px-4 text-sm" data-specs>
+            {DETAILS[p.slug]!.specs.map(([k, v]) => (
+              <div key={k} className="flex justify-between gap-4 py-3">
+                <dt className="text-muted">{k}</dt>
+                <dd className="text-right">{v}</dd>
+              </div>
+            ))}
+          </dl>
         )}
-        <dl className="mt-3 divide-y divide-line rounded-[var(--radius-lg)] bg-surface px-4 text-sm">
-          {(DETAILS[p.slug]?.specs ?? []).map(([k, v]) => (
-            <div key={k} className="flex justify-between gap-4 py-3">
-              <dt className="text-muted">{k}</dt>
-              <dd className="text-right">{v}</dd>
-            </div>
-          ))}
-          {([
-            ["product.info.composition", p.composition || DETAILS[p.slug]?.composition],
-            ["product.info.care", p.care || DETAILS[p.slug]?.care],
-            ["product.info.manufacturer", p.manufacturer],
-            ["product.info.country", p.country],
-          ] as const).map(([k, v]) => (
-            <div key={k} className="flex justify-between gap-4 py-3">
-              <dt className="text-muted">{t(k)}</dt>
-              <dd className="whitespace-pre-line text-right" data-info={k.split(".").pop()}>{v || t("product.info.pending")}</dd>
-            </div>
-          ))}
-        </dl>
       </div>
       {buyHidden && (
         <div className="fade-up fixed inset-x-3 z-40 mx-auto flex max-w-[560px] items-center gap-3 rounded-full bg-surface py-1.5 pl-5 pr-1.5 shadow-[0_8px_24px_rgb(0_0_0/0.14)] ring-1 ring-line lg:hidden" style={{ bottom: "max(12px, env(safe-area-inset-bottom, 0px))" }}>
