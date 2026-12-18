@@ -21,6 +21,20 @@ const SETS = hero as unknown as { d: Set; m: Set };
 const pad = (i: number) => String(i).padStart(3, "0");
 const frameUrl = (kind: "d" | "m", i: number) => `/hero/${kind}/${pad(i)}.webp?v=${SETS[kind].v}`;
 
+/**
+ * Кадр: загрузка + decode(). Safari под нехваткой памяти отклоняет decode() у уже загруженной картинки;
+ * такой кадр всё равно годится (drawImage разберёт его сам), поэтому не выбрасываем его. Сетевой сбой — одна повторная попытка.
+ */
+async function loadFrame(src: string, retry = 1): Promise<HTMLImageElement | null> {
+  const img = new Image();
+  img.decoding = "async";
+  const loaded = new Promise<boolean>((res) => { img.onload = () => res(true); img.onerror = () => res(false); });
+  img.src = src;
+  try { await img.decode(); return img; } catch { /* Safari: см. выше */ }
+  if ((await loaded) || (img.complete && img.naturalWidth > 0)) return img;
+  return retry > 0 ? loadFrame(src, retry - 1) : null;
+}
+
 /** Границы глав по прогрессу прокрутки (0..1). */
 const CH = [0, 0.19, 0.4, 0.61, 0.82, 1];
 const FADE = 0.045;
@@ -52,7 +66,9 @@ export default function HeroStory() {
     const set = SETS[kind];
     const N = set.count;
     const nav = navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string }; deviceMemory?: number };
-    const lite = !!nav.connection?.saveData || /(^|-)2g|3g/.test(nav.connection?.effectiveType ?? "") || (nav.deviceMemory ?? 8) <= 2;
+    // Safari не сообщает память устройства и хуже держит сотни разобранных кадров: берём каждый второй
+    const safari = /^((?!chrome|chromium|crios|fxios|android|edg).)*safari/i.test(navigator.userAgent);
+    const lite = safari || !!nav.connection?.saveData || /(^|-)2g|3g/.test(nav.connection?.effectiveType ?? "") || (nav.deviceMemory ?? 8) <= 2;
     const imgs: (HTMLImageElement | null)[] = new Array(N).fill(null);
     let alive = true;
     let raf = 0;
@@ -125,10 +141,8 @@ export default function HeroStory() {
     const worker = async () => {
       while (alive && cursor < order.length) {
         const i = order[cursor++];
-        const img = new Image();
-        img.decoding = "async";
-        img.src = frameUrl(kind, i);
-        try { await img.decode(); } catch { continue; }
+        const img = await loadFrame(frameUrl(kind, i));
+        if (!img) continue;
         if (!alive) return;
         imgs[i] = img;
         onScroll(); // перерисует, только если ближайший к нужному кадр сменился
