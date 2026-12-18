@@ -8,8 +8,10 @@ import { SpinPlayer } from "@/configurator/renderers/spinPlayer";
  * когда слайд на экране (вне первого экрана страницы не тянет ничего). Тянуть вбок вращает вещь.
  * src(i) — адрес i-го кадра; w×h — размер кадра; aspect — пропорция показа.
  */
-export default function Spin360({ id, frames, src, w, h, label, blend = false }: {
+export default function Spin360({ id, frames, src, w, h, label, blend = false, hintClassName = "top-3" }: {
   id: string; frames: number; src: (i: number) => string; w: number; h: number; label: string; blend?: boolean;
+  /** Место подсказки «360° · потяните»: по умолчанию над кадром сверху. */
+  hintClassName?: string;
 }) {
   const box = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
@@ -84,7 +86,7 @@ export default function Spin360({ id, frames, src, w, h, label, blend = false }:
           <div className="h-full w-full origin-left bg-ink/45 transition-transform duration-150" style={{ transform: `scaleX(${loaded / frames})` }} />
         </div>
       )}
-      <span aria-hidden className={`pointer-events-none absolute left-1/2 top-3 -translate-x-1/2 whitespace-nowrap rounded-full bg-white/90 px-3 py-1 text-[12px] text-muted shadow-sm transition-opacity duration-200 ${touched ? "opacity-0" : "opacity-100"}`}>
+      <span aria-hidden className={`pointer-events-none absolute left-1/2 ${hintClassName} -translate-x-1/2 whitespace-nowrap rounded-full bg-white/90 px-3 py-1 text-[12px] text-muted shadow-sm transition-opacity duration-200 ${touched ? "opacity-0" : "opacity-100"}`}>
         360° · {t("catalog.looks.spinHint")}
       </span>
     </div>

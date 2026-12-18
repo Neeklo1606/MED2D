@@ -5,12 +5,14 @@
 export function formatPhone(raw: string): string {
   const s = raw.trimStart();
   if (!s) return "";
+  // человек начал набирать код страны сам: «+» пока оставляем как есть
+  if (s === "+") return "+";
   const digits = s.replace(/\D/g, "");
   const foreign = s.startsWith("+") && digits.length > 0 && digits[0] !== "7";
   if (foreign) return "+" + digits.slice(0, 15);
   let d = digits;
-  // «+7 » уже стоит, а человек по привычке набрал 8 и ещё 10 цифр: эта 8 лишняя
-  if (d.length >= 12 && d.startsWith("78")) d = "7" + d.slice(2);
+  // «+7 » уже стоит, а человек по привычке набрал 8 (или 7) и ещё 10 цифр: эта цифра лишняя
+  if (d.length >= 12 && (d.startsWith("78") || d.startsWith("77"))) d = "7" + d.slice(2);
   if (d[0] === "8") d = "7" + d.slice(1);
   else if (d[0] === "9") d = "7" + d;
   else if (d[0] !== "7") d = "7" + d;
@@ -33,4 +35,13 @@ export function caretAfter(formatted: string, digitsBefore: number): number {
     if (n === digitsBefore) return i + 1;
   }
   return formatted.length;
+}
+
+/**
+ * Значение поля телефона после ввода. Поле при фокусе уже содержит «+7 »; если человек набирает «+7…» сам,
+ * подставленный префикс убираем, иначе получалось «+7 791 612-34-56» вместо «+7 916 123-45-67».
+ */
+export function phoneInput(raw: string): string {
+  const own = /^\+7\s*\+/.test(raw) ? raw.replace(/^\+7\s*/, "") : raw;
+  return formatPhone(own);
 }

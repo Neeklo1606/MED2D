@@ -60,7 +60,7 @@ const STATIC_PRODUCTS: Product[] = [
   { slug: "dokerka", model: "head_dokerka", slot: "head", category: "head", title: "Докерка", short: "Без козырька, жёсткий впитывающий отворот", priceRub: null, colors: SCRUB, sizes: [] },
   { slug: "lanyard", model: "acc_lanyard", slot: "accessory", category: "accessory", title: "Шнурок для телефона и пропуска", short: "Паракорд 4 мм, длина 95–165 см", priceRub: null, colors: ["black", "grey", "blue"], sizes: [] },
   { slug: "shopper", model: "acc_shopper", slot: "accessory", category: "accessory", title: "Шопер", short: "Непромокаемый, 50 × 35 × 15 см, на молнии", priceRub: null, colors: ["silver"], sizes: [] },
-  { slug: "mug", model: null, slot: "accessory", category: "accessory", title: "Термокружка", short: "Двойные стенки, тепло до 4 часов, холод до 8", priceRub: null, colors: ["silver"], sizes: [] },
+  { slug: "mug", model: null, slot: "accessory", category: "accessory", title: "Термокружка", short: "Двойные стенки, тепло до 4 ч, холод до 8 ч", priceRub: null, colors: ["silver"], sizes: [] },
 ];
 
 /**

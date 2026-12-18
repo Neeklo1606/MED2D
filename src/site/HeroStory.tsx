@@ -37,12 +37,16 @@ async function loadFrame(src: string, retry = 1): Promise<HTMLImageElement | nul
 
 /** Границы глав по прогрессу прокрутки (0..1). */
 const CH = [0, 0.19, 0.4, 0.61, 0.82, 1];
-const FADE = 0.045;
+const FADE = 0.05;
 
+/**
+ * Прозрачность главы: старая глава успевает исчезнуть до границы, новая проявляется после неё.
+ * Главы стоят на одном месте экрана, поэтому одновременное проявление давало двойной текст.
+ */
 function chapterOpacity(i: number, p: number) {
   const a = CH[i], b = CH[i + 1];
-  const inA = i === 0 ? 1 : Math.min(1, Math.max(0, (p - (a - FADE)) / (2 * FADE)));
-  const outB = i === CH.length - 2 ? 1 : Math.min(1, Math.max(0, ((b + FADE) - p) / (2 * FADE)));
+  const inA = i === 0 ? 1 : Math.min(1, Math.max(0, (p - a) / FADE));
+  const outB = i === CH.length - 2 ? 1 : Math.min(1, Math.max(0, (b - p) / FADE));
   return Math.min(inA, outB);
 }
 

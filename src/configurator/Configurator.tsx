@@ -242,11 +242,14 @@ function Stage({ kind, setKind, webgl, stage, desktop }: { kind: RendererKind; s
   );
   return (
     <div className="relative h-full">
-      <BrandMark />
-      <div className="absolute inset-0">
-        {!CONFIGURATOR_3D
-          ? <LookPhoto ref={stage} look={look} label={label} view={view} onFlip={() => setView((v) => (v === "front" ? "back" : v === "back" ? "front" : v))} />
-          : kind === "three" ? <ThreeRenderer ref={stage} look={look} label={label} /> : <PhotoRenderer ref={stage} look={look} label={label} />}
+      {/* телефон: модель над строкой кнопок «Снять всё» и «Спереди / Сзади / 360°», чтобы кнопки не закрывали обувь */}
+      <div className={desktop ? "absolute inset-0" : "absolute inset-x-0 top-0 bottom-[44px]"}>
+        <BrandMark />
+        <div className="absolute inset-0">
+          {!CONFIGURATOR_3D
+            ? <LookPhoto ref={stage} look={look} label={label} view={view} onFlip={() => setView((v) => (v === "front" ? "back" : v === "back" ? "front" : v))} />
+            : kind === "three" ? <ThreeRenderer ref={stage} look={look} label={label} /> : <PhotoRenderer ref={stage} look={look} label={label} />}
+        </div>
       </div>
       {CONFIGURATOR_3D && kind === "three" && <GestureHint />}
       {desktop ? (
@@ -369,16 +372,16 @@ const ProductCard = memo(function ProductCard({ p, onAddItem, mobile }: { p: Pro
         </div>
       </div>
 
-      <div className="mt-[9px] flex items-center">
-        <span className="w-[55px] shrink-0 text-[12.5px] text-muted-soft">{t("catalog.card.size")}:</span>
+      <div className="mt-[9px] flex items-start">
+        <span className="w-[55px] shrink-0 text-[12.5px] leading-6 max-lg:leading-[25px] text-muted-soft">{t("catalog.card.size")}:</span>
         {p.sizes.length ? (
-          <div role="radiogroup" aria-label={`${t("catalog.card.size")}: ${p.title}`} className="no-scrollbar -my-[6px] -mr-[13px] flex min-w-0 flex-1 gap-1 overflow-x-auto [mask-image:linear-gradient(90deg,#000_calc(100%-26px),transparent)] py-[6px] pl-[5px] -ml-[5px] pr-[13px] max-lg:gap-[7.5px]">
+          <div role="radiogroup" aria-label={`${t("catalog.card.size")}: ${p.title}`} className="flex min-w-0 flex-1 flex-wrap gap-1 max-lg:gap-x-[7.5px] max-lg:gap-y-[9px]">
             {p.sizes.map((s) => (
               <button key={s} type="button" role="radio" aria-checked={pick.size === s} onClick={() => { setSize(p.slug, s); setNeedSize(false); }}
                 className={`no-press relative grid h-6 min-w-6 shrink-0 place-items-center rounded-[7px] px-1 text-[12px] leading-none tabular-nums after:absolute after:-inset-[8px] max-lg:h-[25px] max-lg:min-w-[25px] ${pick.size === s ? "bg-ink text-white" : invalid ? "border border-red-600/60 bg-surface" : "border border-[#e2e2e2] bg-surface hover:border-ink/30"}`}>{s}</button>
             ))}
           </div>
-        ) : <span className="text-[12px]">{t("catalog.card.oneSize")}</span>}
+        ) : <span className="text-[12px] leading-6 max-lg:leading-[25px]">{t("catalog.card.oneSize")}</span>}
       </div>
       {invalid && <p role="alert" className="mt-2 text-[12px] font-semibold text-red-700">{t("catalog.card.sizeMissing")}</p>}
 
@@ -494,7 +497,7 @@ export default function Configurator() {
           <p className="mt-[19px] max-w-[300px] text-[13.65px] leading-[17px] text-muted-soft md:max-w-xl md:text-[16px] md:leading-snug">{t("catalog.hero.subtitle")}</p>
         </section>
         <section aria-label={t("catalog.stage.gender")} onPointerDownCapture={dismissHint} onWheelCapture={dismissHint}
-          className="relative mx-5 mt-[25px] h-[333px] md:mx-10 md:h-[560px]">
+          className="relative mx-5 mt-[25px] h-[380px] md:mx-10 md:h-[600px]">
           {!desktop && stageEl}
           <div className="absolute inset-x-0 top-0 z-10"><Controls stage={stage} /></div>
         </section>

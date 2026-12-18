@@ -4,7 +4,7 @@ export default function manifest(): MetadataRoute.Manifest {
   return {
     name: "MEDFORM: медицинская одежда",
     short_name: "MEDFORM",
-    description: "Соберите капсулу медицинской одежды в 3D-конфигураторе",
+    description: "Соберите капсулу медицинской одежды в онлайн-примерочной",
     start_url: "/catalog",
     scope: "/",
     display: "standalone",
