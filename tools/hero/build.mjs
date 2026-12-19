@@ -1,11 +1,13 @@
 // Кадры первого экрана из ролика: node tools/hero/build.mjs <video.mp4> [--frames=151] [--trim=0:1]
 //  d: 1600×900 (кадр целиком), m: 720×960 (вертикальный вырез 3:4, следует за моделью по центру масс тёмной ткани).
+//  --unblink: убрать моргание модели в конце ролика hero-v3 (tools/hero/unblink.mjs), так собраны кадры v4.
 //  Пишет public/hero/{d,m}/NNN.webp и public/hero/hero.json (v+1, чтобы обновился кеш).
 import { execFileSync } from "node:child_process";
 import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import sharp from "sharp";
+import { HERO_V3, unblink } from "./unblink.mjs";
 
 const args = process.argv.slice(2);
 const video = args.find((a) => !a.startsWith("--"));
@@ -17,7 +19,16 @@ const [t0, t1] = opt("trim", "0:1").split(":").map(Number); // доля роли
 const dur = Number(execFileSync("ffprobe", ["-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", video]).toString());
 const tmp = mkdtempSync(path.join(tmpdir(), "hero-"));
 const from = dur * t0, len = dur * (t1 - t0);
-execFileSync("ffmpeg", ["-v", "error", "-ss", String(from), "-t", String(len), "-i", video,
+let input = ["-i", video];
+if (args.includes("--unblink")) {
+  const raw = mkdtempSync(path.join(tmpdir(), "hero-raw-")), name = (i) => `v${String(i).padStart(4, "0")}.png`;
+  execFileSync("ffmpeg", ["-v", "error", "-i", video, "-vf", "scale=1920:1080:flags=lanczos", "-vsync", "0", "-start_number", "0", path.join(raw, "v%04d.png")]);
+  await unblink(raw, name, HERO_V3);
+  const fps = execFileSync("ffprobe", ["-v", "error", "-select_streams", "v", "-show_entries", "stream=r_frame_rate", "-of", "csv=p=0", video]).toString().trim();
+  input = ["-framerate", fps, "-start_number", "0", "-i", path.join(raw, "v%04d.png")];
+  process.on("exit", () => rmSync(raw, { recursive: true, force: true }));
+}
+execFileSync("ffmpeg", ["-v", "error", "-ss", String(from), "-t", String(len), ...input,
   "-vf", `fps=${(N - 1) / len},scale=1920:1080:flags=lanczos`, "-frames:v", String(N), path.join(tmp, "%04d.png")]);
 const files = readdirSync(tmp).filter((f) => f.endsWith(".png")).sort().slice(0, N);
 if (files.length < N) console.warn(`кадров ${files.length} из ${N}`);
