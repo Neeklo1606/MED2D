@@ -7,8 +7,11 @@
  * Файлы с другим именем пропускаются с предупреждением. Устаревшие webp в public/looks удаляются.
  *
  *   node tools/looks/build.mjs
+ *   node tools/looks/build.mjs --only=_coat_tee-     только файлы с этой подстрокой: остальные кадры и манифест
+ *                                                    сохраняются (исходники *_pants-* в git не лежат, полная сборка
+ *                                                    без них удалила бы готовые кадры)
  */
-import { mkdirSync, readdirSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import sharp from "sharp";
 
@@ -22,7 +25,8 @@ const BG = { r: 255, g: 255, b: 255 };
 
 const t0 = Date.now();
 mkdirSync(OUT, { recursive: true });
-const files = readdirSync(RAW).filter((f) => /\.jpe?g$/i.test(f)).sort();
+const only = process.argv.find((a) => a.startsWith("--only="))?.slice(7);
+const files = readdirSync(RAW).filter((f) => /\.jpe?g$/i.test(f) && (!only || f.includes(only))).sort();
 const manifest = [];
 // acc.json и spin.json пишет build-extra.mjs: их не трогаем, даже если исходников слоёв нет в этой копии
 const keep = new Set(["manifest.json", "acc.json", "spin.json"]);
@@ -48,7 +52,20 @@ for (const file of files) {
   console.log("ok", key);
 }
 
+if (only) {
+  const fresh = new Set(manifest.map((f) => f.key));
+  for (const f of JSON.parse(readFileSync(path.join(OUT, "manifest.json"), "utf8"))) if (!fresh.has(f.key)) manifest.push(f);
+  manifest.sort((a, b) => (a.key < b.key ? -1 : 1));
+} else {
+  // полная сборка: не даём молча удалить готовые кадры, исходников которых нет в этой копии
+  const lost = readdirSync(OUT).filter((f) => /\.webp$/.test(f) && !keep.has(f));
+  if (lost.length > 40 && !process.argv.includes("--prune")) {
+    console.error(`нет исходников для ${lost.length} готовых файлов (например, ${lost[0]}): соберите точечно (--only=...) или подтвердите удаление (--prune)`);
+    process.exit(1);
+  }
+}
+
 // подпапки (spin, acc) собираются своими скриптами и не трогаются
-for (const f of readdirSync(OUT, { withFileTypes: true }).filter((d) => d.isFile()).map((d) => d.name)) if (!keep.has(f)) { rmSync(path.join(OUT, f)); console.log("удалён устаревший", f); }
+if (!only) for (const f of readdirSync(OUT, { withFileTypes: true }).filter((d) => d.isFile()).map((d) => d.name)) if (!keep.has(f)) { rmSync(path.join(OUT, f)); console.log("удалён устаревший", f); }
 writeFileSync(path.join(OUT, "manifest.json"), "[\n" + manifest.map((f) => JSON.stringify(f)).join(",\n") + "\n]\n");
 console.log(`кадров: ${manifest.length}, ${((Date.now() - t0) / 1000).toFixed(1)} с -> public/looks/manifest.json`);
