@@ -8,7 +8,27 @@
  * - Кадры грузятся от грубого к точному: сначала каждый 8-й, потом 4-й, 2-й, все. Пока точных нет,
  *   смешиваются ближайшие загруженные: крутить можно сразу.
  */
-export interface SpinSource { key: string; frames: number; v: number; w: number; h: number; rest?: number }
+export interface SpinSource { key: string; frames: number; v: number; w: number; h: number; rest?: number; tint?: SpinTint }
+
+/**
+ * Обзор, собранный на лету: подложка (модель без цвета ткани) + слои ткани, покрашенные в цвета каталога.
+ * Файлы собирает tools/looks/spin-tint.mjs. Так любые верх × брюки × убор крутятся без отдельного ролика.
+ */
+export interface SpinTint {
+  /** Набор кадров; при смене одних цветов кадры не перезагружаются. */
+  sheet: string;
+  base: (i: number) => string;
+  layers: (i: number) => string;
+  /** Части ткани в порядке рисования: [x, y, ширина, высота в кадре, y в файле слоёв] и цвет. */
+  parts: { rect: readonly [number, number, number, number, number]; hex: string }[];
+}
+type Frame = HTMLImageElement | HTMLCanvasElement;
+/** 255 в слое = 1.08 яркости светлой ткани (MAX_SHADE в spin-tint.mjs). */
+const MAX_SHADE = 1.08;
+/** Белая ткань: тени светлее и чуть теплее, как на фото образов (tools/looks/recolor.mjs). */
+const WHITE = "#F4F4F2", WHITE_LIFT = 0.12, WARM = [1, 0.997, 0.99];
+/** Сколько собранных кадров держать: два соседних для смешивания и запас на ход назад. */
+const COMPOSED = 6;
 
 export interface SpinCallbacks {
   /** Модель повёрнута (виден холст) или стоит прямо (видно фото). */
@@ -71,6 +91,10 @@ export class SpinPlayer {
   private active = false;
   private shownFrame = 0;
   private drawnKey = "";
+  /** Слои ткани к кадрам imgs (только у собираемых обзоров) и последние собранные кадры. */
+  private layers: (HTMLImageElement | null)[] = [];
+  private composed = new Map<number, HTMLCanvasElement>();
+  private scratch: HTMLCanvasElement | null = null;
 
   constructor(url: (key: string, i: number, v: number) => string, cb: SpinCallbacks) {
     this.url = url;
@@ -91,10 +115,19 @@ export class SpinPlayer {
 
   setSpin(spin: SpinSource | null) {
     if (spin?.key === this.spin?.key && spin?.v === this.spin?.v) return;
+    this.composed.clear();
+    // тот же набор кадров, другие цвета: перекрашиваем на месте, модель не возвращается к виду спереди
+    if (spin?.tint && this.spin?.tint?.sheet === spin.tint.sheet) {
+      this.spin = spin;
+      this.drawnKey = "";
+      this.render();
+      return;
+    }
     // кадры прошлого образа отпускаем: 72 раскодированных кадра — около 170 МБ памяти
-    if (this.spin) { const old = this.spin; for (let i = 0; i < old.frames; i++) cache.delete(this.url(old.key, i, old.v)); }
+    if (this.spin) { const old = this.spin; for (let i = 0; i < old.frames; i++) for (const u of this.urls(old, i)) cache.delete(u); }
     this.spin = spin;
     this.imgs = spin ? new Array(spin.frames).fill(null) : [];
+    this.layers = [];
     this.ready = 0;
     this.loading = false;
     this.cur = this.target = this.vel = 0;
@@ -106,6 +139,8 @@ export class SpinPlayer {
     this.setFrame(0);
     if (spin) this.cb.onProgress(0, spin.frames, false);
   }
+
+  private urls(spin: SpinSource, i: number) { return spin.tint ? [spin.tint.base(i), spin.tint.layers(i)] : [this.url(spin.key, i, spin.v)]; }
 
   attach(canvas: HTMLCanvasElement | null) {
     this.canvas = canvas;
@@ -128,12 +163,15 @@ export class SpinPlayer {
     }
     // не больше 6 запросов сразу: грубые кадры приходят первыми, а не вперемешку с точными
     let next = 0;
+    // смена одних цветов заменяет this.spin, набор кадров тот же: загрузку продолжаем
+    const same = () => this.spin === spin || (!!spin.tint && this.spin?.tint?.sheet === spin.tint.sheet);
     const pump = () => {
-      if (this.spin !== spin || next >= order.length) return;
+      if (!same() || next >= order.length) return;
       const i = order[next++];
-      void loadImage(this.url(spin.key, i, spin.v)).then((img) => {
-        if (this.spin !== spin) return;
-        if (img && !this.imgs[i]) {
+      void Promise.all(this.urls(spin, i).map(loadImage)).then(([img, layer]) => {
+        if (!same()) return;
+        if (img && (layer || !spin.tint) && !this.imgs[i]) {
+          if (layer) this.layers[i] = layer;
           this.imgs[i] = img;
           this.ready++;
           this.cb.onProgress(this.ready, n, this.coarseReady);
@@ -143,7 +181,7 @@ export class SpinPlayer {
         pump();
       });
     };
-    for (let k = 0; k < 6; k++) pump();
+    for (let k = 0; k < (spin.tint ? 4 : 6); k++) pump();
   }
 
   /* ---------- управление ---------- */
@@ -217,6 +255,8 @@ export class SpinPlayer {
   destroy() {
     cancelAnimationFrame(this.raf);
     this.raf = 0;
+    this.composed.clear();
+    this.scratch = null;
     this.spin = null;
   }
 
@@ -273,6 +313,44 @@ export class SpinPlayer {
     this.setFrame(near);
   }
 
+  /** Кадр i для рисования: готовый файл или подложка со слоями ткани в выбранных цветах. */
+  private frameAt(i: number): Frame | null {
+    const img = this.imgs[i], tint = this.spin?.tint, layer = this.layers[i];
+    if (!img || !tint || !layer) return img ?? null;
+    const hit = this.composed.get(i);
+    if (hit) { this.composed.delete(i); this.composed.set(i, hit); return hit; }
+    // самый старый собранный кадр отдаёт свой холст новому
+    let out: HTMLCanvasElement | undefined;
+    if (this.composed.size >= COMPOSED) { const old = this.composed.keys().next().value!; out = this.composed.get(old); this.composed.delete(old); }
+    out ??= document.createElement("canvas");
+    if (out.width !== this.spin!.w || out.height !== this.spin!.h) { out.width = this.spin!.w; out.height = this.spin!.h; }
+    const c = out.getContext("2d"), s = (this.scratch ??= document.createElement("canvas")), p = s.getContext("2d");
+    if (!c || !p) return img;
+    c.drawImage(img, 0, 0, out.width, out.height);
+    for (const { rect: [x, y, w, h, at], hex } of tint.parts) {
+      const white = hex.toUpperCase() === WHITE;
+      const rgb = [1, 3, 5].map((k, n) => parseInt(hex.slice(k, k + 2), 16) * (white ? WARM[n] : 1));
+      s.width = w; s.height = h; // заодно очищает холст
+      p.drawImage(layer, 0, at, w, h, 0, 0, w, h);
+      p.globalCompositeOperation = "multiply";
+      p.fillStyle = `rgb(${rgb.map((v) => Math.min(255, Math.round(v * MAX_SHADE))).join(",")})`;
+      p.fillRect(0, 0, w, h);
+      if (white) {
+        p.globalCompositeOperation = "source-atop";
+        p.globalAlpha = WHITE_LIFT;
+        p.fillStyle = `rgb(${rgb.map(Math.round).join(",")})`;
+        p.fillRect(0, 0, w, h);
+        p.globalAlpha = 1;
+      }
+      p.globalCompositeOperation = "destination-in"; // маска слоя: заливка видна только на ткани
+      p.drawImage(layer, 0, at, w, h, 0, 0, w, h);
+      p.globalCompositeOperation = "source-over";
+      c.drawImage(s, x, y);
+    }
+    this.composed.set(i, out);
+    return out;
+  }
+
   /** Рисует текущее положение. false — рисовать нечего (кадры ещё не пришли). */
   private draw(): boolean {
     const { ctx, canvas, spin } = this;
@@ -282,8 +360,8 @@ export class SpinPlayer {
     let lo = Math.floor(p), hi = lo + 1, dl = 0, dh = 0;
     while (!this.imgs[((lo % n) + n) % n] && dl < n) { lo--; dl++; }
     while (!this.imgs[hi % n] && dh < n) { hi++; dh++; }
-    const A = this.imgs[((lo % n) + n) % n], B = this.imgs[hi % n];
-    if (!A && !B) return false;
+    const ia = ((lo % n) + n) % n, ib = hi % n;
+    if (!this.imgs[ia] && !this.imgs[ib]) return false;
     let f = hi > lo ? (p - lo) / (hi - lo) : 0;
     f = f * f * (3 - 2 * f); // S-кривая: у краёв почти чистый кадр, «двоение» только в середине перехода
     if (f < 0.01) f = 0;
@@ -291,6 +369,7 @@ export class SpinPlayer {
     const key = `${spin.key}|${lo}|${hi}|${f.toFixed(3)}`;
     if (key === this.drawnKey) return true;
     this.drawnKey = key;
+    const A = f === 1 ? null : this.frameAt(ia), B = f === 0 && A ? null : this.frameAt(ib);
     if (canvas.width !== spin.w) canvas.width = spin.w;
     if (canvas.height !== spin.h) canvas.height = spin.h;
     ctx.globalCompositeOperation = "source-over";

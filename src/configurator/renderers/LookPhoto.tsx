@@ -4,7 +4,7 @@ import { getField as t } from "@/content/registry";
 import type { Gender } from "@/catalog/data";
 import manifest from "../../../public/looks/manifest.json";
 import type { Look } from "../look";
-import { accLayers, lookTarget, pickFrame, spinOf, type AccRect, type LookFrame, type View } from "../looks";
+import { accLayers, BAREFOOT, lookTarget, pickFrame, spinOf, spinTint, type AccRect, type LookFrame, type View } from "../looks";
 import { SpinPlayer } from "./spinPlayer";
 import type { LookRendererHandle } from "./types";
 
@@ -94,6 +94,8 @@ const LookPhoto = forwardRef<LookRendererHandle, LookPhotoProps>(function LookPh
   const { frame, exact } = pickFrame(FRAMES, target);
   const url = frame ? urlOf(frame) : null;
   const accs: Acc[] = frame ? accLayers(look, frame) : [];
+  /** Вещи образа среди слоёв: слой «без обуви» вещью не считается. */
+  const wornAccs = accs.filter((a) => a.slug !== BAREFOOT);
   const sig = url ? [url, ...accs.map((a) => a.src)].join("|") : "";
 
   /* ---------- смена кадра ---------- */
@@ -131,6 +133,9 @@ const LookPhoto = forwardRef<LookRendererHandle, LookPhotoProps>(function LookPh
   /* ---------- обзор 360 ---------- */
   const spin = spinOf(look);
   const spinOn = spinMode && spin.frames > 0;
+  // обзор снят в белых сабо и без мелких вещей: говорим об этом, а не показываем чужое молча
+  const spinNote = wornAccs.some((a) => !spin.covers.includes(a.slug)) ? t("catalog.looks.spinAcc")
+    : !look.slots.feet ? t("catalog.looks.spinFeet") : null;
   const [spinIdx, setSpinIdx] = useState(0);
   const [spinLoaded, setSpinLoaded] = useState(0);
   const [spinTouched, setSpinTouched] = useState(false);
@@ -157,9 +162,11 @@ const LookPhoto = forwardRef<LookRendererHandle, LookPhotoProps>(function LookPh
     const p = player.current;
     if (!p) return;
     if (!spinOn) { p.setSpin(null); return; }
-    p.setSpin({ key: spin.key, frames: spin.frames, v: spin.frames, w: SPIN_W, h: SPIN_H });
+    p.setSpin({ key: spin.key, frames: spin.frames, v: spin.frames, w: SPIN_W, h: SPIN_H, tint: spin.tint && spinTint(spin.tint) });
     p.attach(canvas.current);
     p.load();
+    // ключ обзора однозначно задаёт набор и цвета
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [spinOn, spin.key, spin.frames]);
   /** Стрелки и кнопка поворота: шаг 15 градусов с плавным доворотом. */
   const turn = (by: number) => { const n = spinRef.current.n; if (n) { player.current?.nudge(by * Math.max(1, Math.round(n / 24))); setSpinTouched(true); } };
@@ -266,7 +273,7 @@ const LookPhoto = forwardRef<LookRendererHandle, LookPhotoProps>(function LookPh
 
   return (
     <div ref={box} data-look-photo data-frame={frame?.key ?? ""} data-exact={exact ? "1" : "0"} data-zoom={zoom.toFixed(2)}
-      data-acc={accs.map((a) => a.slug).join(" ")} data-spin={spinMode ? `${spin.key}:${spinIdx}` : undefined}
+      data-acc={wornAccs.map((a) => a.slug).join(" ")} data-spin={spinMode ? `${spin.key}:${spinIdx}` : undefined}
       className={`relative h-full w-full touch-none select-none overflow-hidden ${zoom > 1 ? (dragging ? "cursor-grabbing" : "cursor-grab") : spinOn ? "cursor-ew-resize" : ""}`}
       onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp}>
       {/* однотонная подложка под моделью: фирменный знак фона не просвечивает сквозь белую одежду (multiply);
@@ -322,15 +329,10 @@ const LookPhoto = forwardRef<LookRendererHandle, LookPhotoProps>(function LookPh
           <div className="h-full w-full origin-left bg-ink/45 transition-transform duration-150" style={{ transform: `scaleX(${spinLoaded / spin.frames})` }} />
         </div>
       )}
-      {spinMode && spinOn && (spin.pantsDiffer ? (
+      {spinMode && spinOn && (spinNote ? (
         <p role="status" data-spin-note
           className="pointer-events-none absolute inset-x-0 bottom-2 mx-auto w-fit max-w-[calc(100%-24px)] rounded-full bg-surface/92 px-3 py-1.5 text-center text-[11.5px] leading-tight text-muted shadow-[0_1px_3px_rgb(0_0_0/0.08)] lg:bottom-auto lg:top-[66px]">
-          {t("catalog.looks.spinPants")}
-        </p>
-      ) : accs.some((a) => !spin.covers.includes(a.slug)) ? (
-        <p role="status" data-spin-note
-          className="pointer-events-none absolute inset-x-0 bottom-2 mx-auto w-fit max-w-[calc(100%-24px)] rounded-full bg-surface/92 px-3 py-1.5 text-center text-[11.5px] leading-tight text-muted shadow-[0_1px_3px_rgb(0_0_0/0.08)] lg:bottom-auto lg:top-[66px]">
-          {t("catalog.looks.spinAcc")}
+          {spinNote}
         </p>
       ) : spinLoaded === spin.frames && !spinTouched && (
         <p aria-hidden className="pointer-events-none absolute inset-x-0 bottom-2 mx-auto w-fit rounded-full bg-surface/92 px-3 py-1.5 text-[11.5px] leading-tight text-muted lg:bottom-auto lg:top-[66px]">
