@@ -103,8 +103,11 @@ for (const w of vps) {
       const [sheet, top, pants, head] = want.split(".");
       const dir = top ? `/looks/spin-tint/${sheet}/` : `/looks/spin/${want}/`, min = top ? 18 : 9;
       const frames = await waitFor(async () => (framesOf(dir) >= min ? framesOf(dir) : 0), 15000);
-      const colors = !top || (await waitFor(() => painted([top.replace("tee-", ""), pants, head].filter(Boolean)), 4000));
       await stage.scrollIntoViewIfNeeded();
+      // ракурс остаётся от прошлого образа; сзади халат закрывает верх, поэтому крутим, пока не видны все цвета
+      const all = top ? [top.replace("tee-", ""), pants, head].filter(Boolean) : [];
+      let colors = !top || (await waitFor(() => painted(all), 1500));
+      for (let k = 0; k < 8 && !colors; k++) { await dragX(stage); colors = await waitFor(() => painted(all), 1200); }
       const i0 = await spinIdx();
       await dragX(stage);
       const turned = await waitFor(async () => (await spinIdx()) !== i0, 3000);

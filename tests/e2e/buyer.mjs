@@ -28,7 +28,7 @@ for (const w of vps) {
   page.setDefaultTimeout(20000);
   const errors = [];
   page.on("console", (m) => { if (m.type() === "error" && !/_rsc=[\s\S]*access control checks/.test(m.text())) errors.push(m.text().slice(0, 200)); });
-  page.on("pageerror", (e) => errors.push(String(e).slice(0, 200)));
+  page.on("pageerror", (e) => { if (!/_rsc=[\s\S]*access control checks/.test(String(e))) errors.push(String(e).slice(0, 200)); });
   page.on("response", (r) => { if (r.status() >= 400) errors.push(`HTTP ${r.status()} ${r.url()}`); });
   const check = (title, ok, info = "") => { if (ok) pass++; else fails.push(`[${name} ${w}] ${title} ${info}`); console.log(`${ok ? "PASS" : "FAIL"} [${name} ${w}] ${title}${ok ? "" : ` ${info}`}`); };
   const screen = async (title) => {
@@ -62,7 +62,7 @@ for (const w of vps) {
     const b = await stage.boundingBox(), i0 = await stage.getAttribute("data-spin");
     await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2); await page.mouse.down();
     for (let k = 1; k <= 10; k++) { await page.mouse.move(b.x + b.width / 2 - k * 9, b.y + b.height / 2); await page.waitForTimeout(16); }
-    await page.mouse.up(); await page.waitForTimeout(700);
+    await page.mouse.up(); await page.waitForTimeout(2000); // докрутка по инерции: снимок стоящей модели
     check("360: модель поворачивается", (await stage.getAttribute("data-spin")) !== i0);
     check("360: плашка про сабо не закрывает ноги после поворота", (await page.locator("[data-spin-note]:visible").count()) === 0);
     await screen("3 обзор 360");

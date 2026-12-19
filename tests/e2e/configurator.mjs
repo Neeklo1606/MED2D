@@ -396,7 +396,7 @@ export async function runConfigurator({ browser, base, vpKey, vpDef, results, db
     const labels = norm(await page.locator("#deliveryMethod").innerText());
     assert(/Доставка по России/.test(labels) && /Самовывоз/.test(labels), `delivery labels: ${labels.slice(0, 160)}`);
     const pay = norm(await page.locator("[data-payment]").innerText());
-    if (await page.locator('input[name="paymentMethod"]').count()) assert(/Перейти к оплате/.test(await page.locator('button[type="submit"]:visible').innerText()), "online payment without «Перейти к оплате»");
+    if (await page.locator('input[name="paymentMethod"]').count()) assert(/Перейти к оплате/.test(norm(await page.locator('button[type="submit"]:visible').innerText())), "online payment without «Перейти к оплате»");
     else assert(/Оплата после звонка/.test(pay), `payment block: ${pay.slice(0, 120)}`);
     assert(!(await page.locator("#consentPd").isChecked()), "consent is pre-checked");
   });
