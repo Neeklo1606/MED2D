@@ -148,7 +148,8 @@ for (const w of vps) {
       await pick("sabo", "black"); await checkSpin(`${g} сабо чёрные: обзор + плашка`, `${g}_nocoat_navy`, { note: true });
       await pick("sabo", "white");
       for (const slug of ["lanyard", "shopper"]) { await wear(slug); await checkSpin(`${g} ${slug}: обзор + плашка`, `${g}_nocoat_navy`, { note: true }); await takeOff(slug); }
-      await takeOff("sabo"); await checkSpin(`${g} обувь не выбрана: обзор + плашка`, `${g}_nocoat_navy`, { note: true });
+      await takeOff("sabo"); // подпись «снята в белых сабо» видна до первого поворота и потом не закрывает ноги (появление проверяет buyer.mjs)
+      await checkSpin(`${g} обувь не выбрана: обзор, после поворота без плашки`, `${g}_nocoat_navy`);
     }
   }
 

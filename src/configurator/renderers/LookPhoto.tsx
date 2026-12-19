@@ -134,11 +134,11 @@ const LookPhoto = forwardRef<LookRendererHandle, LookPhotoProps>(function LookPh
   const spin = spinOf(look);
   const spinOn = spinMode && spin.frames > 0;
   // обзор снят в белых сабо и без мелких вещей: говорим об этом, а не показываем чужое молча
+  const [spinTouched, setSpinTouched] = useState(false);
   const spinNote = wornAccs.some((a) => !spin.covers.includes(a.slug)) ? t("catalog.looks.spinAcc")
-    : !look.slots.feet ? t("catalog.looks.spinFeet") : null;
+    : !look.slots.feet && !spinTouched ? t("catalog.looks.spinFeet") : null; // на телефоне лежит поверх ступней: уходит с первым поворотом
   const [spinIdx, setSpinIdx] = useState(0);
   const [spinLoaded, setSpinLoaded] = useState(0);
-  const [spinTouched, setSpinTouched] = useState(false);
   const spinRef = useRef({ n: 0 });
   spinRef.current = { n: spinOn ? spin.frames : 0 };
   const canvas = useRef<HTMLCanvasElement>(null);

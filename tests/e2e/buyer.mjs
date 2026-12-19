@@ -49,7 +49,7 @@ for (const w of vps) {
     await page.waitForURL(/\/catalog/);
     await stage.waitFor();
     check("каталог: образ по умолчанию на модели", await attr("data-frame", "f_front_pink_nocoat"));
-    check("обувь не выбрана: на модели нет сабо с фото", (await stage.locator('img[data-acc-layer="barefoot"]').count()) > 0);
+    check("обувь не выбрана: на модели нет сабо с фото", await stage.locator('img[data-acc-layer="barefoot"]').first().waitFor().then(() => true, () => false));
     await radio("anorak", "тёмно-синий"); await radio("joggers", "белый");
     await radio("anorak", "S-M"); await radio("joggers", "L-XL");
     check("примерочная: тёмно-синий верх и белые брюки", await attr("data-frame", "f_front_navy_nocoat_pants-white"));
@@ -57,12 +57,14 @@ for (const w of vps) {
     await screen("2 примерочная");
     await page.locator('button[data-view="360"]:visible').first().click();
     check("360: обзор в выбранных цветах", await attr("data-spin", "f_nocoat.navy.white"));
+    check("360: до поворота есть подпись про белые сабо", await page.locator("[data-spin-note]:visible").first().waitFor().then(() => true, () => false));
     await page.waitForTimeout(3500);
     const b = await stage.boundingBox(), i0 = await stage.getAttribute("data-spin");
     await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2); await page.mouse.down();
     for (let k = 1; k <= 10; k++) { await page.mouse.move(b.x + b.width / 2 - k * 9, b.y + b.height / 2); await page.waitForTimeout(16); }
     await page.mouse.up(); await page.waitForTimeout(700);
     check("360: модель поворачивается", (await stage.getAttribute("data-spin")) !== i0);
+    check("360: плашка про сабо не закрывает ноги после поворота", (await page.locator("[data-spin-note]:visible").count()) === 0);
     await screen("3 обзор 360");
     await page.getByRole("button", { name: /^Добавить (весь образ в корзину|образ)$/ }).locator("visible=true").first().click();
     await page.waitForFunction(() => (JSON.parse(localStorage.getItem("medform-cart") ?? "{}").state?.items ?? []).length === 2, null, { timeout: 8000 });
