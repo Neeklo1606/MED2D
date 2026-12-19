@@ -9,7 +9,8 @@ O=public/products
 # Ракурсы: основной (front/main), сзади, сбоку, сверху, подошва, в открытом виде, целиком, крышка, деталь крупно.
 # Порядок показа в галерее задаёт VIEW_ORDER в src/shop/ProductImage.tsx. Новые ракурсы 18.12.2026 — Nano Banana 2
 # (Magnific), промпты и выбор вариантов: prompts/magnific_2026-12-18.md.
-rm -rf $O/*/  # чистая пересборка: убирает ракурсы и цвета, которых больше нет в каталоге
+# папки spin (обзоры 360, их пишет spin-recolor) не удаляются
+find $O -mindepth 2 -maxdepth 2 -name '*.webp' -delete  # чистая пересборка: убирает ракурсы и цвета, которых больше нет в каталоге
 node $R assets/products/base/anorak_front.jpg $O/anorak front $SCRUB
 node $R assets/products/base/anorak_back.jpg $O/anorak back $SCRUB
 node $R assets/products/base/anorak_side.jpg $O/anorak side $SCRUB
@@ -34,9 +35,9 @@ node $R assets/products/base/tshirt_detail.jpg $O/tshirt detail white,grey,blue
 node $R assets/products/base/lanyard_main.jpg $O/lanyard main black,grey,blue
 node $R assets/products/base/lanyard_flat.jpg $O/lanyard flat black,grey,blue
 node $R assets/products/base/lanyard_detail.jpg $O/lanyard detail black,grey,blue
-node $R assets/products/base/halat_front.jpg $O/halat front white --keep
-node $R assets/products/base/halat_back.jpg $O/halat back white --keep
-node $R assets/products/base/halat_side.jpg $O/halat side white --keep
+node $R assets/products/base/halat_front.jpg $O/halat front white --keep --grey-bg
+node $R assets/products/base/halat_back.jpg $O/halat back white --keep --grey-bg
+node $R assets/products/base/halat_side.jpg $O/halat side white --keep --grey-bg
 node $R assets/products/base/halat_detail.jpg $O/halat detail white --keep
 node $R assets/products/base/shopper_main.jpg $O/shopper main silver --keep
 node $R assets/products/base/shopper_open.jpg $O/shopper open silver --keep

@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 // Примерочная: полная матрица сочетаний. Для каждого пола, вида (спереди / сзади) и халата (с / без):
 //   - костюм в 6 цветах: точный кадр;
-//   - футболка в 3 цветах с брюками 6 цветов: кадр с футболкой или ближайший кадр с плашкой «скоро» (если кадра ещё нет);
+//   - футболка в 3 цветах с брюками 6 цветов: точный кадр; сзади под халатом футболки не видно, кадр халата с теми же брюками;
+//   - обувь не выбрана: белые сабо с фото закрыты слоем «без обуви»;
 //   - каждый аксессуар в каждом цвете каталога: слой нужного файла загружен поверх кадра.
 // Нигде не должно быть пустого кадра, битого файла или ошибки в консоли.
 //   node tests/e2e/looks-matrix.mjs [baseUrl] [--vp=1440|375]
@@ -30,7 +31,7 @@ async function waitFor(fn, timeout = 6000) {
   return v;
 }
 
-const stats = { pass: 0, fail: 0, approx: 0 };
+const stats = { pass: 0, fail: 0 };
 const fails = [];
 const browser = await chromium.launch();
 for (const vp of VPS) {
@@ -89,11 +90,9 @@ for (const vp of VPS) {
           await pick("tshirt", t);
           for (const p of SUIT) {
             await pick("joggers", p);
-            const want = `${g}_${view}_${p}_${co}_tee-${t}`;
-            const got = await waitFor(async () => { const k = await frame(); return k && (k === want || (!(await exact()) && (await soon()) > 0)) && (await photoOk()) ? k : null; }, 4000);
-            if (got === want && (await exact())) rec(`${tag} футболка ${t} + брюки ${p}`, true);
-            else if (got && (await soon()) > 0) { stats.approx++; rec(`${tag} футболка ${t} + брюки ${p} (ближайший кадр с плашкой)`, true); }
-            else rec(`${tag} футболка ${t} + брюки ${p}`, false, String(await frame()));
+            const want = `${g}_${view}_${p}_${co}${coat && view === "back" ? "" : `_tee-${t}`}`;
+            const got = await waitFor(async () => ((await frame()) === want && (await photoOk()) ? want : null));
+            rec(`${tag} футболка ${t} + брюки ${p}`, got && (await exact()) && !(await soon()), String(await frame()));
           }
         }
         await wear("anorak");
@@ -107,8 +106,12 @@ for (const vp of VPS) {
             const got = await waitFor(async () => ((await layer(slug)) === want ? want : null));
             rec(`${tag} ${slug} ${c}`, !!got, String(await layer(slug)));
           }
+          if (slug === "sabo") rec(`${tag} в обуви нет слоя «без обуви»`, (await layer("barefoot")) === null, String(await layer("barefoot")));
           if (slug !== "cap") await takeOff(slug); // шапочку снимает докерка, остальное снимаем сами
         }
+        // сабо сняты последними: на модели не должно остаться белых сабо с фото
+        const bare = `/looks/acc/${g}_${view}_${co}_barefoot_skin.webp`;
+        rec(`${tag} без обуви`, await waitFor(async () => (await layer("barefoot")) === bare), String(await layer("barefoot")));
       }
     }
   }
@@ -117,5 +120,5 @@ for (const vp of VPS) {
 }
 await browser.close();
 for (const f of fails) console.log("FAIL", f);
-console.log(`${stats.pass}/${stats.pass + stats.fail} PASS, из них ${stats.approx} футболка: ближайший кадр с плашкой (кадр ещё не снят)`);
+console.log(`${stats.pass}/${stats.pass + stats.fail} PASS`);
 process.exit(stats.fail ? 1 : 0);

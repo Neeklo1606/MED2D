@@ -1,14 +1,16 @@
 #!/usr/bin/env node
 // Обзор 360 и карточки товаров: все сочетания, оба браузера, три ширины.
-//  A. Примерочная, режим 360: пол × халат × 6 цветов костюма; футболка 3 цвета × брюки 6 цветов; шапочка и докерка
-//     в цвет костюма × 6 цветов и белые к цветным костюмам; сабо/шнурок/шопер: обзор + плашка про аксессуары.
-//     Ключ обзора верный, кадры пришли (не меньше 9 штук с кодом 200), перетаскивание поворачивает модель.
+//  A. Примерочная, режим 360: пол × халат × верх 6 цветов × брюки 6 цветов; футболка 3 цвета × брюки 6 цветов, без
+//     халата и с халатом; шапочка и докерка в цвет костюма, белые и не в цвет, без халата и с халатом; белые сабо видны
+//     на обзоре; цветные сабо/шнурок/шопер и «обувь не выбрана»: обзор + плашка.
+//     Ключ обзора верный, кадры пришли (не меньше 9 штук с кодом 200), перетаскивание поворачивает модель;
+//     у обзора, который красится на лету, на холсте есть заданные цвета верха и брюк.
 //  B. Карточка каждого товара × каждый цвет: главное фото меняется на фото этого цвета, последний слайд — обзор 360
 //     в этом цвете, кадры грузятся только когда слайд открыт, перетаскивание поворачивает.
 //  Везде: нет ответов 4xx/5xx по /looks/ и /products/, нет ошибок в консоли.
 //   node tests/e2e/matrix360.mjs [baseUrl] [--browser=chromium|webkit] [--vp=390,768,1440] [--only=room,cards]
 import { createRequire } from "node:module";
-import { mkdirSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 
 const require = createRequire(import.meta.url);
 const pw = require("playwright");
@@ -20,6 +22,10 @@ const vps = opt("vp", "390,768,1440").split(",").map(Number);
 const only = opt("only", "room,cards").split(",");
 
 const NAMES = { navy: "тёмно-синий", blue: "синий", emerald: "изумрудный", white: "белый", lightblue: "голубой", pink: "розовый", grey: "серый", black: "чёрный", silver: "серебристый" };
+// цвета ткани на фото и в 360 (FABRIC в src/configurator/looks.ts)
+const HEX = { navy: "#1F2B5F", blue: "#2738A2", emerald: "#244F56", white: "#F4F4F2", lightblue: "#81A1D2", pink: "#E5B2BB", grey: "#9A9DA3" };
+// наборы для окраски, которые сняты: остальные уборы с халатом и футболкой показываются без убора, с плашкой
+const SHEETS = Object.keys(JSON.parse(readFileSync(new URL("../../public/looks/spin-tint.json", import.meta.url), "utf8")));
 const SUIT = ["navy", "blue", "emerald", "white", "lightblue", "pink"];
 const PRODUCTS = { tshirt: ["white", "grey", "blue"], anorak: SUIT, joggers: SUIT, sabo: ["white", "grey", "black", "navy", "pink"], halat: ["white"], cap: SUIT, dokerka: SUIT, lanyard: ["black", "grey", "blue"], shopper: ["silver"], mug: ["silver"] };
 
@@ -76,43 +82,77 @@ for (const w of vps) {
     for (let k = 0; k < 3 && (await v360.getAttribute("aria-pressed")) !== "true"; k++) await v360.click({ timeout: 8000 }).catch(() => {});
     const spinKey = async () => (await stage.getAttribute("data-spin"))?.split(":")[0] ?? null;
     const spinIdx = async () => Number((await stage.getAttribute("data-spin"))?.split(":")[1] ?? -1);
+    /** На холсте есть каждый из цветов ткани: доля точек с этим цветом, умноженным на яркость складок 0.55…1.08. */
+    const painted = (names) => stage.locator("canvas[data-spin-frame]").evaluate((cv, list) => {
+      const { data } = cv.getContext("2d").getImageData(0, 0, cv.width, cv.height);
+      return list.every((hex) => {
+        const c = [1, 3, 5].map((k) => parseInt(hex.slice(k, k + 2), 16)), m = Math.max(...c);
+        let hit = 0;
+        for (let i = 0; i < data.length; i += 4 * 7) {
+          const k = Math.max(data[i], data[i + 1], data[i + 2]) / m;
+          if (data[i + 3] > 250 && k > 0.55 && k < 1.1 && c.every((v, n) => Math.abs(data[i + n] - v * k) < 9)) hit++;
+        }
+        return hit > 60;
+      });
+    }, names.map((n) => HEX[n])).catch(() => false);
     /** Обзор с ключом want: ключ совпал, плашки «скоро» нет, кадры пришли, перетаскивание поворачивает. */
     const checkSpin = async (name, want, { note = false } = {}) => {
       const got = await waitFor(async () => ((await spinKey()) === want ? want : null));
       const soon = await page.locator("[data-spin-soon]:visible").count();
-      const frames = await waitFor(async () => (framesOf(`/looks/spin/${want}/`) >= 9 ? framesOf(`/looks/spin/${want}/`) : 0), 15000);
+      // ключ с точками (набор.верх.брюки[.убор]): обзор красится на лету, у каждого кадра два файла
+      const [sheet, top, pants, head] = want.split(".");
+      const dir = top ? `/looks/spin-tint/${sheet}/` : `/looks/spin/${want}/`, min = top ? 18 : 9;
+      const frames = await waitFor(async () => (framesOf(dir) >= min ? framesOf(dir) : 0), 15000);
       await stage.scrollIntoViewIfNeeded();
+      // ракурс остаётся от прошлого образа; сзади халат закрывает верх, поэтому крутим, пока не видны все цвета
+      const all = top ? [top.replace("tee-", ""), pants, head].filter(Boolean) : [];
+      let colors = !top || (await waitFor(() => painted(all), 1500));
+      for (let k = 0; k < 8 && !colors; k++) { await dragX(stage); colors = await waitFor(() => painted(all), 1200); }
       const i0 = await spinIdx();
       await dragX(stage);
       const turned = await waitFor(async () => (await spinIdx()) !== i0, 3000);
-      const noteOk = note ? (await page.locator("[data-spin-note]:visible").count()) > 0 : true;
-      rec("примерочная 360", name, got && !soon && frames && turned && noteOk, `key=${await spinKey()} soon=${soon} frames=${frames} turned=${turned} note=${noteOk}`);
+      const noteOk = ((await page.locator("[data-spin-note]:visible").count()) > 0) === note;
+      rec("примерочная 360", name, got && !soon && frames && turned && noteOk && colors, `key=${await spinKey()} soon=${soon} frames=${frames} turned=${turned} note=${noteOk} цвета=${!!colors}`);
     };
+    /** Костюм: верх и брюки заданных цветов. */
+    const suit = async (top, pants = top) => { await pick("anorak", top); await pick("joggers", pants); };
     for (const g of ["f", "m"]) {
       await page.getByRole("button", { name: g === "f" ? "Женская модель" : "Мужская модель" }).first().click();
+      // белые сабо: модель снята в них, обзор точный, плашки нет
+      await wear("sabo"); await pick("sabo", "white");
       for (const coat of [false, true]) {
         if (coat) await wear("halat"); else await takeOff("halat");
+        const co = coat ? "coat" : "nocoat", tag = `${g} ${coat ? "с халатом" : "без халата"}`;
+        await wear("anorak"); await wear("joggers");
+        for (const c of SUIT) for (const p of SUIT) { await suit(c, p); await checkSpin(`${tag} верх ${c} + брюки ${p}`, c === p ? `${g}_${co}_${c}` : `${g}_${co}.${c}.${p}`); }
+        // головные уборы: в цвет, белые и не в цвет
+        for (const slug of ["cap", "dokerka"]) {
+          await wear(slug);
+          const sheet = `${g}_${co}_${slug}`, shot = SHEETS.includes(sheet);
+          const filmed = coat ? [] : slug === "cap" ? ["navy", "blue", "emerald"] : ["navy", "blue"]; // белый убор снят отдельно
+          for (const [c, p, h] of [...SUIT.map((c) => [c, c, c]), ...SUIT.filter((c) => c !== "white").map((c) => [c, c, "white"]), ["navy", "navy", "pink"], ["white", "navy", "emerald"], ["pink", "white", "lightblue"]]) {
+            await suit(c, p); await pick(slug, h);
+            const plain = c === p ? `${g}_${co}_${c}` : `${g}_${co}.${c}.${p}`;
+            const own = !coat && c === p && (h === c ? `${plain}_${slug}` : h === "white" && filmed.includes(c) ? `${plain}_${slug}-white` : null);
+            await checkSpin(`${tag} ${slug} ${h}, верх ${c}, брюки ${p}`, own || (shot ? `${sheet}.${c}.${p}.${h}` : plain), { note: !own && !shot });
+          }
+          await takeOff(slug);
+        }
+        // футболка каждого цвета с брюками каждого цвета
+        await wear("tshirt"); await wear("joggers");
+        for (const tee of ["white", "grey", "blue"]) for (const pants of SUIT) {
+          await pick("tshirt", tee); await pick("joggers", pants);
+          await checkSpin(`${tag} футболка ${tee} + брюки ${pants}`, coat ? `${g}_teecoat.tee-${tee}.${pants}` : `${g}_tee-${tee}_${pants}`);
+        }
         await wear("anorak");
-        for (const c of SUIT) { await pick("anorak", c); await checkSpin(`${g} ${coat ? "с халатом" : "без халата"} костюм ${c}`, `${g}_${coat ? "coat" : "nocoat"}_${c}`); }
       }
-      await takeOff("halat");
-      // головные уборы в цвет костюма
-      for (const slug of ["cap", "dokerka"]) {
-        await wear(slug);
-        for (const c of SUIT) { await pick("anorak", c); await pick(slug, c); await checkSpin(`${g} ${slug} ${c}`, `${g}_nocoat_${c}_${slug}`); }
-        // белый убор к цветному костюму: снят отдельно
-        for (const c of slug === "cap" ? ["navy", "blue", "emerald"] : ["navy", "blue"]) { await pick("anorak", c); await pick(slug, "white"); await checkSpin(`${g} ${slug} белый + костюм ${c}`, `${g}_nocoat_${c}_${slug}-white`); }
-        // прочие сочетания не в цвет: обычный обзор и плашка, что убор виден на фото
-        await pick("anorak", "navy"); await pick(slug, "pink");
-        await checkSpin(`${g} ${slug} не в цвет костюма`, `${g}_nocoat_navy`, { note: true });
-        await takeOff(slug);
-      }
-      // аксессуары без своего 360: обзор костюма + плашка
-      for (const slug of ["sabo", "lanyard", "shopper"]) { await wear(slug); await checkSpin(`${g} ${slug}: обзор + плашка`, `${g}_nocoat_navy`, { note: true }); await takeOff(slug); }
-      // футболка каждого цвета с брюками каждого цвета
-      await wear("tshirt"); await wear("joggers");
-      for (const tee of ["white", "grey", "blue"]) for (const pants of SUIT) { await pick("tshirt", tee); await pick("joggers", pants); await checkSpin(`${g} футболка ${tee} + брюки ${pants}`, `${g}_tee-${tee}_${pants}`); }
-      await wear("anorak");
+      await takeOff("halat"); await suit("navy");
+      // вещи без своего 360: обзор костюма + плашка
+      await pick("sabo", "black"); await checkSpin(`${g} сабо чёрные: обзор + плашка`, `${g}_nocoat_navy`, { note: true });
+      await pick("sabo", "white");
+      for (const slug of ["lanyard", "shopper"]) { await wear(slug); await checkSpin(`${g} ${slug}: обзор + плашка`, `${g}_nocoat_navy`, { note: true }); await takeOff(slug); }
+      await takeOff("sabo"); // подпись «снята в белых сабо» видна до первого поворота и потом не закрывает ноги (появление проверяет buyer.mjs)
+      await checkSpin(`${g} обувь не выбрана: обзор, после поворота без плашки`, `${g}_nocoat_navy`);
     }
   }
 

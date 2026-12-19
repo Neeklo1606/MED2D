@@ -41,7 +41,7 @@ for (const w of vps) {
   let errors = [];
   // WebKit пишет оборванную при переходе предзагрузку страниц Next (?_rsc=) как «access control checks»: это не ошибка сайта
   page.on("console", (m) => { if (m.type() === "error" && !/mc\.yandex|Metrika|favicon/i.test(m.text()) && !/_rsc=[\s\S]*access control checks/.test(m.text())) errors.push(m.text().slice(0, 160)); });
-  page.on("pageerror", (e) => errors.push(String(e).slice(0, 160)));
+  page.on("pageerror", (e) => { if (!/_rsc=[\s\S]*access control checks/.test(String(e))) errors.push(String(e).slice(0, 160)); });
   page.on("response", (r) => { const u = new URL(r.url()); if (u.origin === base && r.status() >= 400 && !u.pathname.startsWith("/api/")) errors.push(`HTTP ${r.status()} ${u.pathname}`); });
   const check = async (name, url, after) => {
     errors = [];

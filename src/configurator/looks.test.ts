@@ -1,6 +1,7 @@
+import { existsSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import manifest from "../../public/looks/manifest.json";
-import { accLayers, ACC, canTryOn, frameKey, lookTarget, normalizeForPhotos, pickFrame, spinOf, type LookFrame } from "./looks";
+import { accLayers, ACC, canTryOn, frameKey, lookTarget, normalizeForPhotos, pickFrame, spinOf, spinTint, TINT, type LookFrame } from "./looks";
 import { bySlug } from "@/catalog/data";
 import type { Look } from "./look";
 
@@ -45,7 +46,7 @@ describe("looks", () => {
     expect(r.exact).toBe(false);
   });
 
-  it("верх и брюки разных цветов: свой кадр, точный; в 360 обзор в цвет верха с пометкой", () => {
+  it("верх и брюки разных цветов: свой кадр, точный; в 360 оба цвета красятся на лету", () => {
     const m = manifest as LookFrame[];
     const SUIT = ["navy", "blue", "emerald", "white", "lightblue", "pink"];
     for (const g of ["f", "m"] as const) for (const v of ["front", "back"] as const) for (const coat of [false, true])
@@ -57,8 +58,9 @@ describe("looks", () => {
         expect(r.exact, want).toBe(true);
       }
     const mixed = spinOf({ gender: "f", slots: { top: { slug: "anorak", color: "pink", size: null }, bottom: { slug: "joggers", color: "white", size: null } } });
-    expect(mixed.key).toBe("f_nocoat_pink");
-    expect(mixed.pantsDiffer).toBe(true);
+    expect(mixed.key).toBe("f_nocoat.pink.white");
+    expect(mixed.frames).toBe(72);
+    expect(mixed.tint).toEqual({ sheet: "f_nocoat", colors: { top: "#E5B2BB", pants: "#F4F4F2" } });
   });
 
   it("ссылка: вещи без фото убираются, цвета верха и брюк сохраняются", () => {
@@ -78,7 +80,7 @@ describe("looks", () => {
   it("слои аксессуаров есть для всех 8 баз и всех цветов каталога", () => {
     for (const slug of ["cap", "dokerka", "lanyard", "shopper", "sabo"]) expect(ACC.colors[slug]).toEqual([...bySlug.get(slug)!.colors].sort());
     for (const g of ["f", "m"]) for (const v of ["front", "back"]) for (const c of ["coat", "nocoat"]) {
-      expect(Object.keys(ACC.frames[`${g}_${v}_${c}`]).sort()).toEqual(["cap", "dokerka", "lanyard", "sabo", "shopper"]);
+      expect(Object.keys(ACC.frames[`${g}_${v}_${c}`]).sort()).toEqual(["barefoot", "cap", "dokerka", "lanyard", "sabo", "shopper"]);
     }
   });
 
@@ -87,7 +89,17 @@ describe("looks", () => {
     const a = accLayers(l, { gender: "f", view: "back", coat: true });
     expect(a.map((x) => x.slug)).toEqual(["sabo", "shopper", "lanyard", "cap"]);
     expect(a[3].src).toBe("/looks/acc/f_back_coat_cap_pink.webp");
-    expect(accLayers(suit("navy", { hand: { slug: "mug", color: "silver", size: null } }), { gender: "m", view: "front", coat: false })).toEqual([]);
+    expect(accLayers(suit("navy", { hand: { slug: "mug", color: "silver", size: null } }), { gender: "m", view: "front", coat: false }).map((x) => x.slug)).toEqual(["barefoot"]);
+  });
+
+  it("обувь не выбрана: белые сабо с фото закрыты слоем «без обуви», с обувью слоя нет", () => {
+    for (const gender of ["f", "m"] as const) for (const view of ["front", "back"] as const) for (const coat of [false, true]) {
+      const [bare] = accLayers(suit("navy"), { gender, view, coat });
+      expect(bare.slug).toBe("barefoot");
+      expect(existsSync(`public${bare.src}`), bare.src).toBe(true);
+      const shod = accLayers(suit("navy", { feet: { slug: "sabo", color: "pink", size: null } }), { gender, view, coat });
+      expect(shod.map((x) => x.slug)).toEqual(["sabo"]);
+    }
   });
 
   it("обзор 360: не меньше 24 кадров на каждое сочетание пола, халата и цвета", () => {
@@ -114,9 +126,47 @@ describe("looks", () => {
       expect(s.frames).toBeGreaterThanOrEqual(72);
       expect(s.covers).toEqual([slug]);
     }
-    // остальные сочетания не в цвет или с халатом: обычный обзор, убор не виден
-    expect(spinOf(suit("navy", { head: { slug: "cap", color: "pink", size: null } })).covers).toEqual([]);
-    expect(spinOf(suit("navy", { head: { slug: "cap", color: "navy", size: null }, coat: { slug: "halat", color: "white", size: null } })).key).toBe("f_coat_navy");
+    // прочие сочетания не в цвет: убор красится на лету
+    const pinkCap = spinOf(suit("navy", { head: { slug: "cap", color: "pink", size: null } }));
+    expect(pinkCap.key).toBe("f_nocoat_cap.navy.navy.pink");
+    expect(pinkCap.covers).toEqual(["cap"]);
+  });
+
+  it("360 есть для любого образа; что не видно на обзоре, не попадает в covers", () => {
+    const SUIT = ["navy", "blue", "emerald", "white", "lightblue", "pink"];
+    const w = (slug: string, color: string) => ({ slug, color, size: null });
+    for (const g of ["f", "m"] as const) for (const coat of [false, true]) for (const [topSlug, tops] of [["anorak", SUIT], ["tshirt", ["white", "grey", "blue"]]] as const)
+      for (const top of tops) for (const pants of SUIT) for (const head of [null, "cap", "dokerka"]) {
+        const look: Look = { gender: g, slots: { top: w(topSlug, top), bottom: w("joggers", pants), ...(coat ? { coat: w("halat", "white") } : {}), ...(head ? { head: w(head, "pink") } : {}) } };
+        const s = spinOf(look), id = `${g} ${coat} ${topSlug} ${top} ${pants} ${head}`;
+        expect(s.frames, id).toBeGreaterThanOrEqual(24);
+        if (s.tint) {
+          const t = spinTint(s.tint);
+          // у каждой части ткани есть цвет, файлы набора лежат в public
+          expect(t.parts.map((p) => p.hex).every((h) => /^#[0-9A-F]{6}$/.test(h)), id).toBe(true);
+          expect(t.parts.length, id).toBe(s.covers.includes(head ?? "") ? 3 : 2);
+        } else expect(existsSync(`public/looks/spin/${s.key}/00.webp`), s.key).toBe(true);
+        // убор либо есть на обзоре, либо обзор честно без него
+        expect(s.key.includes(head ?? "нет"), id).toBe(s.covers.includes(head ?? "нет"));
+      }
+    // модель снята в белых сабо: белые видны, цветные нет
+    expect(spinOf(suit("navy", { feet: w("sabo", "white") })).covers).toEqual(["sabo"]);
+    expect(spinOf(suit("navy", { feet: w("sabo", "black") })).covers).toEqual([]);
+  });
+
+  it("наборы для окраски полные: 72 кадра слоёв и 72 подложки", () => {
+    for (const sheet of Object.keys(TINT)) for (let i = 0; i < 72; i++) for (const p of ["", "b"])
+      expect(existsSync(`public/looks/spin-tint/${sheet}/${p}${String(i).padStart(2, "0")}.webp`), `${sheet} ${p}${i}`).toBe(true);
+  });
+
+  it("футболка под халатом: спереди свой кадр, сзади футболки не видно, кадр халата с теми же брюками", () => {
+    const m = manifest as LookFrame[];
+    for (const gender of ["f", "m"] as const) for (const c of ["white", "grey", "blue"]) for (const p of ["navy", "blue", "emerald", "white", "lightblue", "pink"]) {
+      const look: Look = { gender, slots: { top: { slug: "tshirt", color: c, size: null }, bottom: { slug: "joggers", color: p, size: null }, coat: { slug: "halat", color: "white", size: null } } };
+      const front = pickFrame(m, lookTarget(look, "front")), back = pickFrame(m, lookTarget(look, "back"));
+      expect([front.frame?.key, front.exact]).toEqual([`${gender}_front_${p}_coat_tee-${c}`, true]);
+      expect([back.frame?.key, back.exact]).toEqual([`${gender}_back_${p}_coat`, true]);
+    }
   });
 
   it("manifest.json по схеме и полный: 2 пола × 2 вида × 6 цветов × халат", () => {
