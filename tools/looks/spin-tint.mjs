@@ -28,7 +28,7 @@ const MAX_SHADE = 1.08;
 /** Где искать низ верха (px кадра 1200): [от, до]. */
 const HEM = { f_nocoat: [556, 602], m_nocoat: [556, 592], f_coat: [566, 596], m_coat: [550, 586] };
 
-const all = ["f", "m"].flatMap((g) => [`${g}_nocoat_pink`, `${g}_coat_pink`, `${g}_nocoat_pink_cap`, `${g}_nocoat_pink_dokerka`, `${g}_teecoat`]).concat("f_coat_pink_cap", "f_coat_pink_dokerka"); // халат с убором снят только на женской модели
+const all = ["f", "m"].flatMap((g) => [`${g}_nocoat_pink`, `${g}_coat_pink`, `${g}_nocoat_pink_cap`, `${g}_nocoat_pink_dokerka`, `${g}_coat_pink_cap`, `${g}_coat_pink_dokerka`, `${g}_teecoat`]);
 /** Имя набора в spin-tint.json и в src/configurator/looks.ts. */
 const sheetOf = (key) => key.replace("_pink", "");
 const keys = process.argv.slice(2).length ? process.argv.slice(2) : all;
