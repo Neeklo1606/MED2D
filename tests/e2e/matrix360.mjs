@@ -8,7 +8,8 @@
 //  B. Карточка каждого товара × каждый цвет: главное фото меняется на фото этого цвета, последний слайд — обзор 360
 //     в этом цвете, кадры грузятся только когда слайд открыт, перетаскивание поворачивает.
 //  Везде: нет ответов 4xx/5xx по /looks/ и /products/, нет ошибок в консоли.
-//   node tests/e2e/matrix360.mjs [baseUrl] [--browser=chromium|webkit] [--vp=390,768,1440] [--only=room,cards]
+//   node tests/e2e/matrix360.mjs [baseUrl] [--browser=chromium|webkit] [--vp=390,768,1440] [--only=room,cards] [--sheets=m_coat_cap,...]
+//  --sheets: только образы с убором из этих наборов (после досъёмки), итог пишется в отдельный файл; без него идёт всё.
 import { createRequire } from "node:module";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 
@@ -19,7 +20,9 @@ const base = (args.find((a) => !a.startsWith("--")) ?? "http://localhost:3400").
 const opt = (k, d) => args.find((a) => a.startsWith(`--${k}=`))?.slice(k.length + 3) ?? d;
 const browserName = opt("browser", "chromium");
 const vps = opt("vp", "390,768,1440").split(",").map(Number);
-const only = opt("only", "room,cards").split(",");
+const sheetsOnly = opt("sheets", "").split(",").filter(Boolean);
+const only = sheetsOnly.length ? ["room"] : opt("only", "room,cards").split(",");
+const run = (sheet) => !sheetsOnly.length || sheetsOnly.includes(sheet);
 
 const NAMES = { navy: "тёмно-синий", blue: "синий", emerald: "изумрудный", white: "белый", lightblue: "голубой", pink: "розовый", grey: "серый", black: "чёрный", silver: "серебристый" };
 // цвета ткани на фото и в 360 (FABRIC в src/configurator/looks.ts)
@@ -116,7 +119,7 @@ for (const w of vps) {
     };
     /** Костюм: верх и брюки заданных цветов. */
     const suit = async (top, pants = top) => { await pick("anorak", top); await pick("joggers", pants); };
-    for (const g of ["f", "m"]) {
+    for (const g of ["f", "m"].filter((x) => !sheetsOnly.length || sheetsOnly.some((s) => s.startsWith(`${x}_`)))) {
       await page.getByRole("button", { name: g === "f" ? "Женская модель" : "Мужская модель" }).first().click();
       // белые сабо: модель снята в них, обзор точный, плашки нет
       await wear("sabo"); await pick("sabo", "white");
@@ -124,11 +127,12 @@ for (const w of vps) {
         if (coat) await wear("halat"); else await takeOff("halat");
         const co = coat ? "coat" : "nocoat", tag = `${g} ${coat ? "с халатом" : "без халата"}`;
         await wear("anorak"); await wear("joggers");
-        for (const c of SUIT) for (const p of SUIT) { await suit(c, p); await checkSpin(`${tag} верх ${c} + брюки ${p}`, c === p ? `${g}_${co}_${c}` : `${g}_${co}.${c}.${p}`); }
+        if (run("")) for (const c of SUIT) for (const p of SUIT) { await suit(c, p); await checkSpin(`${tag} верх ${c} + брюки ${p}`, c === p ? `${g}_${co}_${c}` : `${g}_${co}.${c}.${p}`); }
         // головные уборы: в цвет, белые и не в цвет
         for (const slug of ["cap", "dokerka"]) {
-          await wear(slug);
           const sheet = `${g}_${co}_${slug}`, shot = SHEETS.includes(sheet);
+          if (!run(sheet)) continue;
+          await wear(slug);
           const filmed = coat ? [] : slug === "cap" ? ["navy", "blue", "emerald"] : ["navy", "blue"]; // белый убор снят отдельно
           for (const [c, p, h] of [...SUIT.map((c) => [c, c, c]), ...SUIT.filter((c) => c !== "white").map((c) => [c, c, "white"]), ["navy", "navy", "pink"], ["white", "navy", "emerald"], ["pink", "white", "lightblue"]]) {
             await suit(c, p); await pick(slug, h);
@@ -138,6 +142,7 @@ for (const w of vps) {
           }
           await takeOff(slug);
         }
+        if (!run("")) continue;
         // футболка каждого цвета с брюками каждого цвета
         await wear("tshirt"); await wear("joggers");
         for (const tee of ["white", "grey", "blue"]) for (const pants of SUIT) {
@@ -146,6 +151,7 @@ for (const w of vps) {
         }
         await wear("anorak");
       }
+      if (!run("")) continue;
       await takeOff("halat"); await suit("navy");
       // вещи без своего 360: обзор костюма + плашка
       await pick("sabo", "black"); await checkSpin(`${g} сабо чёрные: обзор + плашка`, `${g}_nocoat_navy`, { note: true });
@@ -196,9 +202,10 @@ for (const w of vps) {
   await ctx.close();
 }
 await browser.close();
+for (const s of sheetsOnly) if (!SHEETS.includes(s)) rows.push({ browser: browserName, vp: 0, area: "общее", name: `набор ${s} есть в манифесте`, ok: false, info: "набора нет" });
 const fail = rows.filter((r) => !r.ok);
 mkdirSync("artifacts/matrix360", { recursive: true });
-writeFileSync(`artifacts/matrix360/${browserName}.json`, JSON.stringify(rows, null, 1));
+writeFileSync(`artifacts/matrix360/${browserName}${sheetsOnly.length ? `-${sheetsOnly.join("+")}-${vps.join("-")}` : ""}.json`, JSON.stringify(rows, null, 1));
 for (const f of fail) console.log("FAIL", `[${f.browser} ${f.vp}]`, f.area, f.name, f.info);
 console.log(`${browserName}: ${rows.length - fail.length}/${rows.length} PASS`);
 process.exit(fail.length ? 1 : 0);
