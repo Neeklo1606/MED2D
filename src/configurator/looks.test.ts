@@ -132,6 +132,16 @@ describe("looks", () => {
     expect(pinkCap.covers).toEqual(["cap"]);
   });
 
+  it("халат с шапочкой или докеркой есть в 360 на обеих моделях, убор в любом цвете", () => {
+    const w = (slug: string, color: string) => ({ slug, color, size: null });
+    for (const gender of ["f", "m"] as const) for (const slug of ["cap", "dokerka"]) for (const color of ["navy", "blue", "emerald", "white", "lightblue", "pink"]) {
+      const s = spinOf({ gender, slots: { top: w("anorak", "navy"), bottom: w("joggers", "white"), coat: w("halat", "white"), head: w(slug, color) } });
+      expect(s.key).toBe(`${gender}_coat_${slug}.navy.white.${color}`);
+      expect(s.frames).toBe(72);
+      expect(s.covers).toEqual(expect.arrayContaining([slug]));
+    }
+  });
+
   it("360 есть для любого образа; что не видно на обзоре, не попадает в covers", () => {
     const SUIT = ["navy", "blue", "emerald", "white", "lightblue", "pink"];
     const w = (slug: string, color: string) => ({ slug, color, size: null });

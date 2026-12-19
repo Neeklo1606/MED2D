@@ -17,4 +17,6 @@ for (const f of readdirSync(dir).filter((x) => /^[fm]_(?:(?:coat|nocoat)_[a-z]+|
   execFileSync("node", ["tools/looks/spin-half.mjs", path.join(dir, f), out, "72", ...(backs[key] ? [String(backs[key])] : [])], { stdio: "inherit" });
   // шапочка под халатом: сетку сзади, которой у товара нет, заменить тканью (сразу после нарезки, один раз)
   if (key === "f_coat_pink_cap") execFileSync("node", ["tools/looks/spin-cap-fix.mjs", key], { stdio: "inherit" });
+  // мужская шапочка под халатом: щель сбоку от пряди волос и моргание
+  if (key === "m_coat_pink_cap") execFileSync("node", ["tools/looks/spin-cap-seam.mjs", key], { stdio: "inherit" });
 }
