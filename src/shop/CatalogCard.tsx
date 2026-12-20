@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { COLORS, formatRub, type Product } from "@/catalog/data";
+import { priceFor } from "@/catalog/variants";
 import { getField as t } from "@/content/registry";
 import { SPIN, canTryOn } from "@/configurator/looks";
 import { emptyLook, toQuery, wear } from "@/configurator/look";
@@ -39,6 +40,7 @@ export default function CatalogCard({ p, tryOn = "link", priority = false, color
   const imgRef = useRef<HTMLImageElement>(null);
   const timer = useRef(0);
   const spin = spinFrames(p, color);
+  const price = priceFor(p, color, null);
   const toast = useToast((s) => s.show);
   const tryable = canTryOn(p);
   const href = `/product/${p.slug}${color !== p.colors[0] ? `?color=${color}` : ""}`;
@@ -91,13 +93,13 @@ export default function CatalogCard({ p, tryOn = "link", priority = false, color
       <h3 className="mt-3 break-words text-[13px] font-semibold leading-[1.25] md:text-[15px]">
         <Link href={href} className="after:absolute after:inset-0 after:rounded-[var(--radius-card)] after:content-['']">{p.title}</Link>
       </h3>
-      <p className="mt-1 text-sm font-semibold tabular-nums">{p.priceRub === null ? <span className="font-normal text-muted">{t("catalog.card.pricePending")}</span> : formatRub(p.priceRub)}</p>
+      <p className="mt-1 text-sm font-semibold tabular-nums">{price.rub === null ? <span className="font-normal text-muted">{price.state === "soldout" ? t("product.buy.soldOut") : t("catalog.card.pricePending")}</span> : `${price.from ? `${t("product.buy.from")} ` : ""}${formatRub(price.rub)}`}</p>
       <div className="mt-auto flex items-center gap-1 pt-2">
         <div role="radiogroup" aria-label={`${t("catalog.grid.colorOf")}: ${p.title}`} className="relative z-10 -ml-1 flex flex-wrap min-[400px]:-ml-1.5">
           {p.colors.map((c) => (
             <button key={c} type="button" role="radio" aria-checked={color === c} aria-label={COLORS[c]?.name ?? c} onClick={() => setColor(c)}
               className="grid size-6 place-items-center rounded-full min-[400px]:size-8 md:size-9">
-              <span className={`size-4 rounded-full transition-transform duration-150 md:size-[18px] ${c === "white" || c === "silver" ? "border border-line" : ""} ${color === c ? "scale-110 ring-[1.5px] ring-ink ring-offset-2 ring-offset-card" : ""}`} style={{ background: COLORS[c]?.hex }} />
+              <span className={`size-4 rounded-full transition-transform duration-150 md:size-[18px] ${c === "white" || c === "silver" ? "border border-ink/20" : ""} ${color === c ? "scale-110 ring-[1.5px] ring-ink ring-offset-2 ring-offset-card" : ""}`} style={{ background: COLORS[c]?.hex }} />
             </button>
           ))}
         </div>

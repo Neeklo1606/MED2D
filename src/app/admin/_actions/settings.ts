@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { audit } from "@/server/admin/audit";
 import { requireAdmin } from "@/server/admin/auth";
 import { isEmail, normalizeEmail } from "@/server/admin/codes";
-import { parseRub } from "@/server/admin/labels";
+import { parseRub, requisitesError } from "@/server/admin/labels";
 import { notify } from "@/server/notify";
 import { mailConfigured, notifyTargets, telegramConfigured } from "@/server/notify/channels";
 import { rateLimit } from "@/server/rate-limit";
@@ -37,10 +37,11 @@ export async function saveSettings(group: Group, _prev: ActionState, fd: FormDat
     if (group === "contacts") parse("contacts", { phones: lines(s(fd, "phones")), email: s(fd, "email"), address: s(fd, "address"), hours: s(fd, "hours") });
     if (group === "socials") parse("socials", Object.fromEntries(["telegram", "whatsapp", "vk", "max", "instagram"].map((k) => [k, s(fd, k)])));
     if (group === "requisites") {
-      parse("seller.requisites", {
-        pending: fd.get("pending") === "on",
-        ...Object.fromEntries(["name", "inn", "ogrn", "kpp", "legalAddress", "bank", "bik", "account", "corrAccount"].map((k) => [k, s(fd, k)])),
-      });
+      const digits = ["inn", "ogrn", "kpp", "bik", "account", "corrAccount"];
+      const r = Object.fromEntries(["name", "legalAddress", "bank", ...digits].map((k) => [k, digits.includes(k) ? s(fd, k).replace(/\s/g, "") : s(fd, k)]));
+      const bad = requisitesError(r);
+      if (bad) throw new Error(bad);
+      parse("seller.requisites", { pending: fd.get("pending") === "on", ...r });
     }
     if (group === "notify") {
       parse("notify.emails", lines(s(fd, "emails")));

@@ -18,11 +18,13 @@ export const FAQ: Faq[] = [
 ];
 
 /** Вопросы для карточки товара: состав, цена, размеры, уход, доставка, оплата, возврат. Неизвестное честно «уточняется». */
-export function productFaq(p: { title: string; category: string; priceRub: number | null; sizes: string; composition: string | null; care: string | null }): Faq[] {
+export function productFaq(p: { title: string; category: string; priceRub: number | null; priceText?: string; soldOut?: boolean; sizes: string; composition: string | null; care: string | null }): Faq[] {
   const ask = "Узнать это до заказа можно у менеджера через форму на странице «Контакты».";
-  const price = p.priceRub === null
-    ? `Цена уточняется и появится на сайте; пока её нет, товар нельзя оформить онлайн. ${ask}`
-    : `${new Intl.NumberFormat("ru-RU").format(p.priceRub)} ₽ за штуку. Стоимость доставки видна при оформлении заказа.`;
+  const price = p.soldOut
+    ? "Сейчас товара нет в наличии. Нажмите «Узнать о поступлении» на этой странице: менеджер ответит в рабочее время."
+    : p.priceRub === null
+    ? "Цена уточняется и появится на сайте. Нажмите «Узнать цену» на этой странице: менеджер ответит в рабочее время."
+    : `${p.priceText || `${new Intl.NumberFormat("ru-RU").format(p.priceRub)} ₽`} за штуку. Стоимость доставки видна при оформлении заказа.`;
   const sizes =
     p.category === "top" || p.category === "bottom" || p.category === "coat"
       ? `Размерный ряд: ${p.sizes}. Лекала унисекс: сравните обхваты с таблицей размеров. Если сомневаетесь, напишите нам, менеджер поможет при подтверждении заказа.`

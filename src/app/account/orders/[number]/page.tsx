@@ -52,8 +52,8 @@ export default async function AccountOrderPage({ params }: { params: Promise<{ n
             </ul>
             <dl className="mt-3 space-y-1 border-t border-line pt-3 text-sm">
               <div className="flex justify-between"><dt>Товары</dt><dd className="tabular-nums">{rub(o.itemsTotalKop)}</dd></div>
-              <div className="flex justify-between"><dt>Доставка</dt><dd className="text-muted">{o.deliveryKop === null ? "сообщит менеджер" : rub(o.deliveryKop)}</dd></div>
-              <div className="flex justify-between pt-1 font-semibold"><dt>Итого</dt><dd className="tabular-nums">{rub(o.totalKop)}</dd></div>
+              <div className="flex justify-between"><dt>Доставка</dt><dd className="text-muted">{o.deliveryKop === null ? "сообщит менеджер" : o.deliveryKop === 0 ? "бесплатно" : rub(o.deliveryKop)}</dd></div>
+              <div className="flex justify-between pt-1 font-semibold"><dt>Итого{o.deliveryKop === null ? " без доставки" : ""}</dt><dd className="tabular-nums">{rub(o.totalKop)}</dd></div>
             </dl>
             <p className="mt-3 text-xs text-muted" data-delivery={o.deliveryMethod}>{DELIVERY_LABELS[o.deliveryMethod as keyof typeof DELIVERY_LABELS] ?? o.deliveryMethod}: {o.city}{o.address ? `, ${o.address}` : ""}</p>
             {o.trackingNumber && <p className="mt-1 text-xs">Трек-номер: <strong>{o.trackingNumber}</strong></p>}

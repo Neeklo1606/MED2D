@@ -54,6 +54,8 @@ export const checkoutSchema = z.object({
   consentMarketing: z.boolean().optional().default(false),
   /** honeypot: люди это поле не видят */
   website: z.string().max(200).optional().default(""),
+  /** случайный номер попытки: повтор с тем же номером не создаёт вторую заявку */
+  requestId: z.string().regex(/^[A-Za-z0-9-]{20,64}$/).optional(),
   items: z.array(cartLineSchema).min(1, "Корзина пуста").max(50, "Слишком много позиций в корзине"),
   look: z.string().max(500).optional(),
   utm: z.record(z.string(), z.string().max(200)).optional(),

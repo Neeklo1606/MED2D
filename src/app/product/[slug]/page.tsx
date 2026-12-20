@@ -9,7 +9,7 @@ import { getField } from "@/content/registry";
 import { breadcrumbLd, faqLd, pageMeta, productLd } from "@/lib/seo";
 import ProductView from "@/shop/ProductView";
 import { productImages } from "@/shop/ProductImage";
-import { DETAILS } from "@/catalog/details";
+import { productSpecs } from "@/catalog/details";
 
 export function generateStaticParams() { return PRODUCTS.map((p) => ({ slug: p.slug })); }
 
@@ -20,7 +20,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const p = bySlug.get((await params).slug);
   if (!p) return {};
   const price = p.priceRub === null ? "" : `, ${formatRub(p.priceRub)}`;
-  const desc = `${productInfo(p).description} Цвета: ${p.colors.map((c) => COLORS[c]?.name).join(", ")}${price}. Доставка СДЭК по России.`;
+  const desc = `${productInfo(p).description.replace(/\s+/g, " ")} Цвета: ${p.colors.map((c) => COLORS[c]?.name).join(", ")}${price}. Доставка СДЭК по России.`;
   return pageMeta({ title: `${p.title}: купить в MEDFORM${price}`, description: clip(desc, 200), path: `/product/${p.slug}`, image: { ...productImages(p)[0], alt: p.title } });
 }
 
@@ -28,9 +28,11 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
   const p = bySlug.get((await params).slug);
   if (!p) notFound();
   const info = productInfo(p);
+  const varied = new Set(p.variants?.filter((v) => v.available && v.priceRub !== null).map((v) => v.priceRub)).size > 1;
+  const priceText = p.priceRub === null ? "" : `${varied ? "от " : ""}${formatRub(p.priceRub)}`;
   const colors = p.colors.map((c) => COLORS[c]?.name ?? c);
   const sizes = info.sizes;
-  const faq = productFaq({ title: p.title, category: p.category, priceRub: p.priceRub, sizes, composition: info.composition, care: info.care });
+  const faq = productFaq({ title: p.title, category: p.category, priceRub: p.priceRub, priceText, soldOut: p.soldOut, sizes, composition: info.composition, care: info.care });
   const crumbs = [{ name: getField("product.crumbs.home"), path: "/" }, { name: getField("product.crumbs.catalog"), path: "/catalog" }, { name: p.title, path: `/product/${p.slug}` }];
   return (
     <main className="mx-auto max-w-[1200px] px-5 pb-28 pt-3 md:px-10 md:pt-6 lg:pb-16">
@@ -48,9 +50,9 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
       <section aria-labelledby="facts-title" className="mt-8 grid gap-3 lg:grid-cols-2" data-product-facts>
         <div className="rounded-[var(--radius-lg)] bg-surface p-5 md:p-6">
           <h2 id="facts-title" className="font-display text-lg font-black uppercase">О товаре</h2>
-          <p className="mt-3 text-sm leading-relaxed md:text-base">{info.description}</p>
+          <p className="mt-3 whitespace-pre-line text-sm leading-relaxed md:text-base" data-description>{info.description}</p>
           {/* те же пункты уже стоят таблицей характеристик под кнопкой «В корзину»: список только если таблицы нет */}
-          {info.features.length > 0 && !(DETAILS[p.slug]?.specs ?? []).length && <ul className="mt-3 list-disc space-y-1 pl-5 text-sm md:text-base">{info.features.map((f) => <li key={f}>{f}</li>)}</ul>}
+          {info.features.length > 0 && !productSpecs(p).length && <ul className="mt-3 list-disc space-y-1 pl-5 text-sm md:text-base">{info.features.map((f) => <li key={f}>{f}</li>)}</ul>}
         </div>
         <dl className="divide-y divide-line rounded-[var(--radius-lg)] bg-surface px-5 text-sm md:px-6 md:text-base">
           {[
@@ -58,12 +60,12 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
             ["Уход", info.care ?? "уточняется"],
             ["Размеры", sizes],
             ["Цвета", colors.join(", ")],
-            ["Цена", p.priceRub === null ? "уточняется" : formatRub(p.priceRub)],
+            ["Цена", p.soldOut ? "нет в наличии" : p.priceRub === null ? "уточняется" : priceText],
             ["Производитель", p.manufacturer || "уточняется"],
             ["Страна", p.country || "уточняется"],
             ["Бренд", "MEDFORM"],
           ].map(([k, v]) => (
-            <div key={k} className="grid grid-cols-[110px_minmax(0,1fr)] gap-3 py-3"><dt className="text-muted">{k}</dt><dd>{v}</dd></div>
+            <div key={k} className="grid grid-cols-[110px_minmax(0,1fr)] md:grid-cols-[140px_minmax(0,1fr)] gap-3 py-3"><dt className="text-muted">{k}</dt><dd>{v}</dd></div>
           ))}
         </dl>
       </section>

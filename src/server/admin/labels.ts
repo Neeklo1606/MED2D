@@ -44,6 +44,7 @@ export const DELIVERY_LABELS: Record<string, string> = CHECKOUT_DELIVERY_LABELS;
 export const ACTION_LABELS: Record<string, string> = {
   "auth.login": "Вход",
   "order.status": "Статус заказа",
+  "order.delivery": "Доставка заказа",
   "order.note": "Комментарий к заказу",
   "lead.status": "Статус заявки",
   "product.create": "Товар создан",
@@ -55,6 +56,8 @@ export const ACTION_LABELS: Record<string, string> = {
   "media.upload": "Фото загружено",
   "media.delete": "Фото удалено",
   "media.update": "Фото изменено",
+  "media.spin": "Обзор 360 загружен",
+  "media.spin.delete": "Обзор 360 удалён",
   "color.save": "Цвет сохранён",
   "color.delete": "Цвет удалён",
   "content.update": "Текст изменён",
@@ -80,6 +83,18 @@ export function parseRub(v: FormDataEntryValue | null): number | null | "bad" {
   const n = Number(s);
   if (!Number.isFinite(n) || n < 0 || n > 10_000_000) return "bad";
   return Math.round(n * 100);
+}
+
+/** Реквизиты из цифр: пусто или точная длина, иначе опечатка уйдёт в оферту и чек. */
+const REQUISITE_DIGITS: Record<string, [string, number[]]> = {
+  inn: ["ИНН", [10, 12]], ogrn: ["ОГРН или ОГРНИП", [13, 15]], kpp: ["КПП", [9]], bik: ["БИК", [9]], account: ["Расчётный счёт", [20]], corrAccount: ["Корр. счёт", [20]],
+};
+export function requisitesError(r: Record<string, string>): string | null {
+  for (const [k, [label, len]] of Object.entries(REQUISITE_DIGITS)) {
+    const v = r[k] ?? "";
+    if (v && (!/^\d+$/.test(v) || !len.includes(v.length))) return `${label}: нужно ${len.join(" или ")} цифр, сейчас ${v.length}`;
+  }
+  return null;
 }
 
 export const kopToRubInput = (kop: number | null | undefined) => (kop === null || kop === undefined ? "" : String(kop / 100));

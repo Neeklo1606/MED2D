@@ -38,7 +38,8 @@ export const product = pgTable("product", {
   title: text("title").notNull(),
   short: text("short").notNull().default(""),
   description: text("description").notNull().default(""),
-  specs: jsonb("specs").$type<Record<string, string>>().notNull().default({}),
+  /** Массив пар [название, значение] (порядок важен); {} = не задано, берётся src/catalog/details.ts. */
+  specs: jsonb("specs").$type<[string, string][] | Record<string, never>>().notNull().default({}),
   care: text("care").notNull().default(""),
   composition: text("composition").notNull().default(""),
   manufacturerName: text("manufacturer_name"),

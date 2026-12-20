@@ -16,7 +16,7 @@ function productLine(slug: string) {
   const p = PRODUCTS.find((x) => x.slug === slug)!;
   const f = productInfo(p);
   const price = p.priceRub === null ? "цена уточняется" : formatRub(p.priceRub);
-  return `- [${f.fullName}](${u(`/product/${slug}`)}): ${f.description} Цвета: ${p.colors.map((c) => COLORS[c]?.name).join(", ")}. ${price}.`;
+  return `- [${f.fullName}](${u(`/product/${slug}`)}): ${f.description.replace(/\s+/g, " ")} Цвета: ${p.colors.map((c) => COLORS[c]?.name).join(", ")}. ${price}.`;
 }
 
 /** Цвета медицинских костюмов: по текущему каталогу (анорак), а не списком в тексте. */

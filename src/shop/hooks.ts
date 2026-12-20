@@ -5,7 +5,12 @@ import { useCart } from "@/configurator/store";
 
 /** Корзина из localStorage без мигания пустого состояния. */
 export function useCartHydrated() {
-  useEffect(() => { if (!useCart.persist.hasHydrated()) useCart.persist.rehydrate(); }, []);
+  useEffect(() => {
+    if (!useCart.persist.hasHydrated()) useCart.persist.rehydrate();
+    // в одной позиции не больше 20 шт. (правило сервера): «Образ в корзину» много раз подряд раньше запирал корзину ошибкой
+    const { items } = useCart.getState();
+    if (items.some((i) => i.qty > 20)) useCart.setState({ items: items.map((i) => ({ ...i, qty: Math.min(20, i.qty) })) });
+  }, []);
   return useSyncExternalStore(
     (cb) => useCart.persist.onFinishHydration(cb),
     () => useCart.persist.hasHydrated(),

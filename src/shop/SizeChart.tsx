@@ -1,14 +1,17 @@
 "use client";
 import { useEffect, useRef } from "react";
+import { parseSizeRows } from "@/catalog/variants";
 import { getField as t } from "@/content/registry";
 
-// ориентир до размерной сетки заказчика (лекала унисекс, сдвоенные размеры)
-const ROWS = [["XS", "84-88", "88-92"], ["S-M", "88-100", "92-104"], ["L-XL", "100-116", "104-120"]];
+/** Строки таблицы для размеров товара. Пусто: таблицы для этих размеров нет (например, у обуви), ссылку на неё не показываем. */
+export function sizeRows(sizes?: string[]): string[][] {
+  const rows = parseSizeRows(t("catalog.sizeChart.rows"));
+  return sizes?.length ? rows.filter((r) => sizes.includes(r[0])) : rows;
+}
 
-/** Таблица размеров: модальный dialog (фокус внутри, Esc и тап по фону закрывают). */
-/** sizes: размеры товара; строки других размеров не показываются. */
+/** Таблица размеров: модальный dialog (фокус внутри, Esc и тап по фону закрывают). Строки правятся в админке, «Тексты сайта». */
 export default function SizeChart({ onClose, sizes }: { onClose: () => void; sizes?: string[] }) {
-  const rows = sizes?.length ? ROWS.filter((r) => sizes.includes(r[0])) : ROWS;
+  const rows = sizeRows(sizes);
   const ref = useRef<HTMLDialogElement>(null);
   useEffect(() => {
     const d = ref.current;
@@ -38,7 +41,7 @@ export default function SizeChart({ onClose, sizes }: { onClose: () => void; siz
           <tbody>
             {rows.map((r) => (
               <tr key={r[0]} className="border-t border-line">
-                <th scope="row" className="py-2.5 text-left font-semibold">{r[0]}</th><td>{r[1]}</td><td>{r[2]}</td>
+                <th scope="row" className="py-2.5 text-left font-semibold">{r[0]}</th><td>{r[1]}</td><td>{r[2] ?? ""}</td>
               </tr>
             ))}
           </tbody>

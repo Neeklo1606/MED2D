@@ -77,8 +77,11 @@ export async function runPages({ browser, base, vpDef, results }) {
       assert(r.status() === 200, `status ${r.status()}`);
       const h1 = norm(await page.locator("h1").first().innerText());
       assert(h1 && !/404/.test(h1), `bad h1 "${h1}"`);
-      const add = page.getByRole("button", { name: "В корзину", exact: true }).first();
+      const add = page.locator("[data-buy]").first();
       await add.waitFor({ state: "visible", timeout: 5000 });
+      // товар без цены в корзину не кладут: вместо этого вопрос о цене
+      const want = /уточняется/.test(await page.locator("[data-price]").first().innerText()) ? "Узнать цену" : "В корзину";
+      assert(norm(await add.innerText()) === want, `buy button "${norm(await add.innerText())}", expected "${want}"`);
       const hasCanvas = await page.locator("canvas").count().then((n) => n > 0).catch(() => false);
       if (hasCanvas || (await page.locator("main canvas").first().waitFor({ timeout: 8000 }).then(() => true).catch(() => false))) {
         await waitScene(page, browser);
@@ -90,7 +93,10 @@ export async function runPages({ browser, base, vpDef, results }) {
       }
       // without a size the add button must ask for one (all clothing and shoes have sizes)
       const sizes = await page.getByRole("radiogroup", { name: "Размер" }).count();
-      if (sizes) {
+      if (want === "Узнать цену") {
+        await add.click();
+        await page.locator("[data-ask]").first().waitFor({ state: "visible", timeout: 3000 });
+      } else if (sizes) {
         await add.click();
         await page.getByRole("alert").filter({ hasText: "Выберите размер" }).first().waitFor({ timeout: 3000 });
       }

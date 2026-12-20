@@ -5,7 +5,7 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { audit } from "@/server/admin/audit";
 import { requireAdmin } from "@/server/admin/auth";
-import { ALL_STATUSES, LEAD_STATUSES, STATUS_LABELS, type OrderStatus } from "@/server/admin/labels";
+import { ALL_STATUSES, LEAD_STATUSES, parseRub, rub, STATUS_LABELS, type OrderStatus } from "@/server/admin/labels";
 import { db, schema } from "@/server/db";
 import { restockOnStatusChange } from "@/server/stock";
 import type { ActionState } from "../_ui/ActionForm";
@@ -21,7 +21,7 @@ export async function setOrderStatus(orderId: number, _prev: ActionState, fd: Fo
   const parsed = statusInput.safeParse({ status: fd.get("status"), comment: fd.get("comment") ?? "" });
   if (!parsed.success) return { error: parsed.error.issues[0].message };
   const { status, comment } = parsed.data;
-  const [o] = await db.select({ id: schema.order.id, status: schema.order.status, number: schema.order.number, token: schema.order.token, customer: schema.order.customer }).from(schema.order).where(eq(schema.order.id, orderId));
+  const [o] = await db.select({ id: schema.order.id, status: schema.order.status, number: schema.order.number, token: schema.order.token, tracking: schema.order.trackingNumber, customer: schema.order.customer }).from(schema.order).where(eq(schema.order.id, orderId));
   if (!o) return { error: "Заказ не найден" };
   if (o.status === status && !comment) return { error: "Статус не изменился" };
   await db.transaction(async (tx) => {
@@ -29,12 +29,42 @@ export async function setOrderStatus(orderId: number, _prev: ActionState, fd: Fo
     await tx.insert(schema.orderEvent).values({ orderId, status, actor: admin.email, comment: comment || null });
     await restockOnStatusChange(tx, orderId, o.status, status);
     // письмо покупателю и копия в Telegram через общую очередь
-    if (o.status !== status) await notify("order.status", { orderId, number: o.number, token: o.token, status, name: o.customer.name, email: o.customer.email }, tx);
+    if (o.status !== status) await notify("order.status", { orderId, number: o.number, token: o.token, status, name: o.customer.name, email: o.customer.email, tracking: o.tracking }, tx);
   });
   await audit(admin.email, "order.status", o.number, { from: o.status, to: status, comment: comment || undefined });
   revalidatePath(`/admin/orders/${orderId}`);
   revalidatePath("/admin/orders");
   return { ok: `Статус: ${STATUS_LABELS[status]}` };
+}
+
+/**
+ * Доставка заказа: стоимость (если её считает менеджер) и трек-номер. Итог пересчитывается, покупатель видит всё
+ * на странице заявки и в кабинете. У заказа с онлайн-оплатой сумма не меняется: она должна совпасть с платежом.
+ */
+export async function saveOrderDelivery(orderId: number, _prev: ActionState, fd: FormData): Promise<ActionState> {
+  const admin = await requireAdmin("orders");
+  const tracking = String(fd.get("tracking") ?? "").trim();
+  if (tracking && !/^[A-Za-zА-Яа-я0-9 -]{4,40}$/.test(tracking)) return { error: "Трек-номер: 4–40 букв и цифр" };
+  const price = parseRub(fd.get("delivery"));
+  if (price === "bad") return { error: "Доставка: число в рублях" };
+  const r = await db.transaction(async (tx) => {
+    const [o] = await tx.select().from(schema.order).where(eq(schema.order.id, orderId)).for("update");
+    if (!o) return { error: "Заказ не найден" };
+    const locked = !!o.paymentId;
+    if (locked && fd.has("delivery") && price !== o.deliveryKop) return { error: "Заказ с онлайн-оплатой: сумму менять нельзя, она должна совпасть с платежом" };
+    const deliveryKop = locked ? o.deliveryKop : price;
+    const totalKop = o.itemsTotalKop + (deliveryKop ?? 0);
+    const trackingNumber = tracking || null;
+    if (deliveryKop === o.deliveryKop && trackingNumber === o.trackingNumber) return { same: true };
+    await tx.update(schema.order).set({ deliveryKop, totalKop, trackingNumber, updatedAt: new Date() }).where(eq(schema.order.id, orderId));
+    return { number: o.number, totalKop, deliveryKop, trackingNumber, from: { deliveryKop: o.deliveryKop, trackingNumber: o.trackingNumber } };
+  });
+  if ("error" in r && r.error) return { error: r.error };
+  if (!("number" in r) || !r.number) return { ok: "Без изменений" };
+  await audit(admin.email, "order.delivery", r.number, { from: r.from, deliveryKop: r.deliveryKop, trackingNumber: r.trackingNumber });
+  revalidatePath(`/admin/orders/${orderId}`);
+  revalidatePath("/admin/orders");
+  return { ok: `Сохранено. Итого ${rub(r.totalKop)}` };
 }
 
 export async function saveOrderNote(orderId: number, _prev: ActionState, fd: FormData): Promise<ActionState> {
