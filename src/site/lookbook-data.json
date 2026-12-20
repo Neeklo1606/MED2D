@@ -1,0 +1,8 @@
+[
+  { "id": "navy", "g": "f", "frame": "f_front_navy_nocoat", "items": { "head": "cap.navy", "top": "anorak.navy", "bottom": "joggers.navy", "neck": "lanyard.grey", "feet": "sabo.white" } },
+  { "id": "reception", "g": "m", "frame": "m_front_navy_coat_tee-white", "items": { "coat": "halat.white", "top": "tshirt.white", "neck": "lanyard.blue", "bottom": "joggers.navy", "feet": "sabo.navy" } },
+  { "id": "pink", "g": "f", "frame": "f_front_pink_coat", "items": { "coat": "halat.white", "top": "anorak.pink", "hand": "mug.silver", "bottom": "joggers.pink", "feet": "sabo.pink" } },
+  { "id": "emerald", "g": "m", "frame": "m_front_emerald_nocoat", "items": { "head": "dokerka.emerald", "top": "anorak.emerald", "hand": "mug.silver", "bottom": "joggers.emerald", "feet": "sabo.black" } },
+  { "id": "afterwork", "g": "f", "frame": "f_front_white_nocoat_tee-blue", "items": { "top": "tshirt.blue", "neck": "lanyard.black", "hand": "shopper.silver", "bottom": "joggers.white", "feet": "sabo.grey" } },
+  { "id": "contrast", "g": "m", "frame": "m_front_lightblue_nocoat_pants-navy", "items": { "head": "cap.navy", "top": "anorak.lightblue", "neck": "lanyard.black", "bottom": "joggers.navy", "feet": "sabo.white" } }
+]

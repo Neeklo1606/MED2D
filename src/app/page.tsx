@@ -3,6 +3,7 @@ import Link from "next/link";
 import { PRODUCTS } from "@/catalog/data";
 import { getField as t } from "@/content/registry";
 import HeroStory from "@/site/HeroStory";
+import Lookbook from "@/site/Lookbook";
 import PaletteSpin from "@/site/PaletteSpin";
 import { ButtonLink, Section } from "@/site/ui";
 import CatalogCard from "@/shop/CatalogCard";
@@ -19,6 +20,11 @@ export default function Home() {
     <main>
       {/* первый экран: камера облетает модель и подъезжает к ткани по прокрутке */}
       <HeroStory />
+
+      {/* лукбук: шесть готовых образов, точки на вещах, список вещей со ссылками */}
+      <section id="looks" aria-labelledby="looks-title" className="mx-auto max-w-[1440px] scroll-mt-4 px-3 pt-8 md:px-10 md:pt-14">
+        <Lookbook />
+      </section>
 
       {/* палитра: цвет и модель нажатием, образ сразу в 360 */}
       <section aria-labelledby="palette-title" className="mx-auto max-w-[1440px] px-5 pb-8 pt-10 md:px-10 md:pt-16">
