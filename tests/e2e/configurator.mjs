@@ -118,13 +118,8 @@ export async function runConfigurator({ browser, base, vpKey, vpDef, results, db
     assert(!threeD.length, `3D assets requested: ${threeD.slice(0, 3).join(", ")}`);
   }, { fatal: true, shot: true });
 
-  await step("only mug is «Скоро» (no try-on photo)", async () => {
-    for (const slug of ["anorak", "joggers", "halat", "tshirt"]) assert((await wearBtn(page, slug).count()) === 1, `${slug}: no try-on button`);
-    for (const slug of ["mug"]) {
-      const b = card(page, slug).locator("button[data-soon]");
-      assert((await b.count()) === 1 && (await b.isDisabled()) && norm(await b.innerText()) === "Скоро", `${slug}: no disabled «Скоро» button`);
-      assert((await wearBtn(page, slug).count()) === 0, `${slug}: has a try-on button`);
-    }
+  await step("every item has a try-on button, no «Скоро»", async () => {
+    for (const slug of ["anorak", "joggers", "halat", "tshirt", "mug"]) assert((await wearBtn(page, slug).count()) === 1, `${slug}: no try-on button`);
   });
 
   await step("top colour navy: trousers keep their colour, frame changes", async () => {

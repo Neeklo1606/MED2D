@@ -130,6 +130,20 @@ export function accLayers(look: Look, frame: Pick<LookFrame, "gender" | "view" |
   })];
 }
 
+/**
+ * Какая вещь под точкой кадра (x, y в долях кадра 3:4): нажатие на модель ведёт к её карточке.
+ * Сначала слои вещей (верхний важнее), затем части костюма. Ступни всегда ведут к сабо, даже если обувь ещё не надета.
+ */
+export function itemAt(look: Look, frame: Pick<LookFrame, "gender" | "view" | "coat">, x: number, y: number): string | null {
+  const hit = accLayers(look, frame).reverse().find((r) => x >= r.x && x <= r.x + r.w && y >= r.y && y <= r.y + r.h);
+  if (hit) return hit.slug === BAREFOOT ? "sabo" : hit.slug;
+  if (x < 0.27 || x > 0.73 || y < 0.12 || y > 0.94) return null;
+  const { coat, top, bottom } = look.slots;
+  // халат закрывает бока до середины бедра, по центру виден верх
+  if (coat && y < 0.66 && (frame.view === "back" || Math.abs(x - 0.5) > 0.05)) return coat.slug;
+  return (y < 0.48 ? top?.slug : bottom?.slug) ?? null;
+}
+
 /** Головные уборы, которые видны на обзоре 360. */
 const SPIN_HEAD = new Set(["cap", "dokerka"]);
 

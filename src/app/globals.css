@@ -44,3 +44,14 @@ html[data-consent] [data-cookie-banner] { display: none; }
 /* подсказка «листайте» на первом экране */
 @keyframes hint-scroll { 0% { transform: scaleY(0.2); transform-origin: top; } 50% { transform: scaleY(1); transform-origin: top; } 51% { transform-origin: bottom; } 100% { transform: scaleY(0.2); transform-origin: bottom; } }
 .hint-scroll { animation: hint-scroll 1.8s cubic-bezier(0.77, 0, 0.175, 1) infinite; }
+
+/* точка на вещи (лукбук, примерочная, первый экран): белый кружок с тёмным центром; кольцо расходится только scale/opacity */
+.pin-dot { position: relative; display: block; width: 22px; height: 22px; border-radius: 999px; background: #fff; box-shadow: 0 1px 5px rgb(0 0 0 / 0.28); transition: transform 180ms ease-out; }
+.pin-dot::after { content: ""; position: absolute; inset: 7px; border-radius: 999px; background: var(--color-accent); }
+.pin-dot::before { content: ""; position: absolute; inset: 0; border-radius: 999px; background: #fff; opacity: 0; animation: pin-ring 2.6s ease-out infinite; }
+@keyframes pin-ring { 0% { transform: scale(1); opacity: 0.75; } 60%, 100% { transform: scale(1.9); opacity: 0; } }
+@media (hover: hover) { button:hover > .pin-dot, a:hover > .pin-dot { transform: scale(1.15); } }
+[aria-pressed="true"] > .pin-dot { transform: scale(1.2); background: var(--color-accent); }
+[aria-pressed="true"] > .pin-dot::after { background: #fff; }
+@keyframes pins-in { from { opacity: 0; } to { opacity: 1; } }
+.pins-in { animation: pins-in 220ms ease-out 260ms backwards; }

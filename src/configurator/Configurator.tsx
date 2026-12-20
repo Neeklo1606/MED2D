@@ -59,6 +59,13 @@ function focusCard(slug: string) {
   size?.focus({ preventScroll: true });
 }
 
+/** Нажали на вещь на модели: показываем её карточку. Сабо, если ещё не надеты, сразу надеваем. */
+function pickOnModel(slug: string) {
+  const s = useLook.getState();
+  if (slug === "sabo" && !s.look.slots.feet) s.toggle("sabo");
+  focusCard(slug);
+}
+
 /** Действия корзины из конфигуратора: обычные функции над сторами, стабильные между рендерами. */
 const toast = (text: string) => useToast.getState().show(text);
 const addToCart = (items: { slug: string; color: string; size: string | null }[]) => useCart.getState().add(items);
@@ -247,7 +254,7 @@ function Stage({ kind, setKind, webgl, stage, desktop }: { kind: RendererKind; s
         <BrandMark />
         <div className="absolute inset-0">
           {!CONFIGURATOR_3D
-            ? <LookPhoto ref={stage} look={look} label={label} view={view} onFlip={() => setView((v) => (v === "front" ? "back" : v === "back" ? "front" : v))} />
+            ? <LookPhoto ref={stage} look={look} label={label} view={view} onFlip={() => setView((v) => (v === "front" ? "back" : v === "back" ? "front" : v))} onPick={pickOnModel} />
             : kind === "three" ? <ThreeRenderer ref={stage} look={look} label={label} /> : <PhotoRenderer ref={stage} look={look} label={label} />}
         </div>
       </div>
@@ -499,7 +506,7 @@ export default function Configurator() {
         <section aria-label={t("catalog.stage.gender")} onPointerDownCapture={dismissHint} onWheelCapture={dismissHint}
           className="relative mx-5 mt-[25px] h-[380px] md:mx-10 md:h-[600px]">
           {!desktop && stageEl}
-          <div className="absolute inset-x-0 top-0 z-10"><Controls stage={stage} /></div>
+          <div className="pointer-events-none absolute inset-x-0 top-0 z-10"><Controls stage={stage} /></div>
         </section>
         <section aria-label={t("catalog.card.list")} className="mt-[26px]">
           <CardRail onAddItem={addItem} />
@@ -522,7 +529,7 @@ export default function Configurator() {
         </section>
         <section aria-label={t("catalog.stage.gender")} onPointerDownCapture={dismissHint} onWheelCapture={dismissHint} className="relative mt-[5px]">
           {desktop && stageEl}
-          <div className="absolute inset-x-0 bottom-0 z-10"><Controls stage={stage} /></div>
+          <div className="pointer-events-none absolute inset-x-0 bottom-0 z-10"><Controls stage={stage} /></div>
         </section>
         <section aria-label={t("catalog.card.list")} className="flex min-h-0 justify-end">
           <div className="no-scrollbar -mb-[26px] flex min-h-0 flex-col gap-[6px] overflow-y-auto overscroll-contain pb-10 pt-[26px] [mask-image:linear-gradient(to_bottom,#000_calc(100%-90px),transparent)]">

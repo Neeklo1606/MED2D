@@ -4,7 +4,7 @@ import { getField as t } from "@/content/registry";
 import type { Gender } from "@/catalog/data";
 import manifest from "../../../public/looks/manifest.json";
 import type { Look } from "../look";
-import { accLayers, BAREFOOT, lookTarget, pickFrame, spinOf, spinTint, type AccRect, type LookFrame, type View } from "../looks";
+import { ACC, accLayers, BAREFOOT, itemAt, lookTarget, pickFrame, spinOf, spinTint, type AccRect, type LookFrame, type View } from "../looks";
 import { SpinPlayer } from "./spinPlayer";
 import type { LookRendererHandle } from "./types";
 
@@ -85,9 +85,11 @@ export interface LookPhotoProps {
   view: View | "360";
   /** Горизонтальный свайп без приближения: перевернуть вид. */
   onFlip?: () => void;
+  /** Нажатие на вещь на модели (slug). Ступни ведут к сабо, даже если обувь не надета. */
+  onPick?: (slug: string) => void;
 }
 
-const LookPhoto = forwardRef<LookRendererHandle, LookPhotoProps>(function LookPhoto({ look, label, view, onFlip }, ref) {
+const LookPhoto = forwardRef<LookRendererHandle, LookPhotoProps>(function LookPhoto({ look, label, view, onFlip, onPick }, ref) {
   const spinMode = view === "360";
   const still: View = spinMode ? "front" : view;
   const target = lookTarget(look, still);
@@ -96,6 +98,7 @@ const LookPhoto = forwardRef<LookRendererHandle, LookPhotoProps>(function LookPh
   const accs: Acc[] = frame ? accLayers(look, frame) : [];
   /** Вещи образа среди слоёв: слой «без обуви» вещью не считается. */
   const wornAccs = accs.filter((a) => a.slug !== BAREFOOT);
+  const feet = frame ? ACC.frames[`${frame.gender}_${frame.view}_${frame.coat ? "coat" : "nocoat"}`]?.sabo : undefined;
   const sig = url ? [url, ...accs.map((a) => a.src)].join("|") : "";
 
   /* ---------- смена кадра ---------- */
@@ -249,7 +252,16 @@ const LookPhoto = forwardRef<LookRendererHandle, LookPhotoProps>(function LookPh
       if (!s.moved && e.type === "pointerup") {
         const now = performance.now(), lt = lastTap.current;
         if (lt && now - lt.t < 320 && Math.hypot(p.x - lt.x, p.y - lt.y) < 30) { reset(); lastTap.current = null; }
-        else lastTap.current = { t: now, x: p.x, y: p.y };
+        else {
+          lastTap.current = { t: now, x: p.x, y: p.y };
+          // одиночное нажатие на вещь (без приближения, не в обзоре 360): к её карточке
+          const r = box.current?.getBoundingClientRect();
+          if (r && frame && !spinMode && zoomRef.current === 1) {
+            const fw = (r.height * 3) / 4;
+            const slug = itemAt(look, frame, (p.x - r.left - (r.width - fw) / 2) / fw, (p.y - r.top) / r.height);
+            if (slug) onPick?.(slug);
+          }
+        }
       }
     }
     begin();
@@ -324,6 +336,17 @@ const LookPhoto = forwardRef<LookRendererHandle, LookPhotoProps>(function LookPh
           </>
         )}
       </div>
+      {/* точка на обуви: сабо выбираются прямо с модели (в том числе когда обувь ещё не надета) */}
+      {onPick && frame && zoom === 1 && feet && (
+        <div className="pointer-events-none absolute left-1/2 top-0 h-full -translate-x-1/2" style={{ aspectRatio: "3 / 4" }}>
+          <button type="button" data-sabo-pin aria-label={t("catalog.looks.saboPin")} title={t("catalog.looks.saboPin")}
+            onPointerDown={(e) => e.stopPropagation()} onClick={() => onPick("sabo")}
+            className="press pointer-events-auto absolute grid size-11 -translate-x-1/2 -translate-y-1/2 place-items-center"
+            style={{ left: `${(feet.x + feet.w) * 100 + 2}%`, top: `${(feet.y + feet.h * 0.45) * 100}%` }}>
+            <span className="pin-dot" />
+          </button>
+        </div>
+      )}
       {spinMode && spinOn && spinLoaded < spin.frames && (
         <div aria-hidden className="pointer-events-none absolute inset-x-[25%] bottom-3 h-[3px] overflow-hidden rounded-full bg-ink/10 lg:bottom-6">
           <div className="h-full w-full origin-left bg-ink/45 transition-transform duration-150" style={{ transform: `scaleX(${spinLoaded / spin.frames})` }} />

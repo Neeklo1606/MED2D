@@ -228,8 +228,7 @@ for (const vp of VPS) {
   await sleep(300);
   await shot("08-accessories");
   {
-    const btn = card("mug").locator("button[data-soon]");
-    check(vp.label, "mug: кнопка «Скоро» неактивна", (await btn.count()) === 1 && (await btn.isDisabled()) && (await btn.innerText()).trim() === "Скоро");
+    check(vp.label, "mug: есть примерка, «Скоро» нет", (await card("mug").locator("button[data-soon]").count()) === 0);
   }
   // 6б. футболка: кадр с футболкой, смена цвета футболки, брюки своего цвета; потом обратно медицинский верх
   {

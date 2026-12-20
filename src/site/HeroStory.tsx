@@ -35,6 +35,9 @@ async function loadFrame(src: string, retry = 1): Promise<HTMLImageElement | nul
   return retry > 0 ? loadFrame(src, retry - 1) : null;
 }
 
+/** Где на первом кадре обувь (доли кадра): там стоит ссылка-точка на сабо. */
+const FEET = { d: { x: 0.765, y: 0.925 }, m: { x: 0.655, y: 0.94 } };
+
 /** Границы глав по прогрессу прокрутки (0..1). */
 const CH = [0, 0.19, 0.4, 0.61, 0.82, 1];
 const FADE = 0.05;
@@ -60,6 +63,7 @@ export default function HeroStory() {
   const bar = useRef<HTMLDivElement>(null);
   const hint = useRef<HTMLDivElement>(null);
   const scrim = useRef<HTMLDivElement>(null);
+  const sabo = useRef<HTMLAnchorElement>(null);
 
   useEffect(() => {
     const sec = section.current, cv = canvas.current;
@@ -81,9 +85,19 @@ export default function HeroStory() {
     let progress = -1;
 
     const size = () => {
-      const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+      // холст под плотность экрана: при 1.5 на Retina кадр рисовался меньше окна и мылился. Рисуем один кадр за раз, это дёшево
+      const dpr = Math.min(window.devicePixelRatio || 1, kind === "m" ? 3 : 2);
       const w = Math.round(cv.clientWidth * dpr), h = Math.round(cv.clientHeight * dpr);
-      if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; drawn = -1; }
+      if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; drawn = -1; if (ctx) { ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = "high"; } }
+      // точка на обуви: та же геометрия, что у кадра в draw()
+      if (sabo.current) {
+        const cw = cv.clientWidth, chh = cv.clientHeight, s = Math.max(cw / set.w, chh / set.h);
+        const x = (cw - set.w * s) * (kind === "d" ? 0.62 : 0.5) + FEET[kind].x * set.w * s;
+        const y = (chh - set.h * s) * (kind === "d" ? 0.3 : 0.15) + FEET[kind].y * set.h * s;
+        // шапка стоит в потоке над секцией: до прокрутки низ окна за краем экрана, на компьютере держим точку в видимой части
+        const seen = kind === "d" ? window.innerHeight - sec.offsetTop - 30 : Infinity;
+        sabo.current.style.transform = `translate3d(${Math.round(x - 22)}px, ${Math.round(Math.min(y, chh - 24, seen) - 22)}px, 0)`;
+      }
     };
 
     const nearest = (i: number) => {
@@ -126,6 +140,12 @@ export default function HeroStory() {
         });
         if (bar.current) bar.current.style.transform = `scaleX(${p})`;
         if (scrim.current) scrim.current.style.opacity = String(Math.min(1, Math.max(0, (p - 0.5) / 0.15)));
+        if (sabo.current) {
+          // камера уходит от обуви: точка гаснет вместе с первым движением
+          const o = Math.max(0, 1 - p * 25);
+          sabo.current.style.opacity = String(o);
+          sabo.current.style.visibility = o < 0.01 ? "hidden" : "visible";
+        }
         if (hint.current) hint.current.style.opacity = String(Math.max(0, 1 - p * 12));
         // небольшая пауза в начале: первые 3 % прокрутки модель стоит
         const pv = Math.min(1, Math.max(0, (p - 0.03) / 0.94));
@@ -201,6 +221,10 @@ export default function HeroStory() {
               className="absolute inset-0 size-full object-cover object-[50%_15%] landscape:object-[62%_30%]" />
           </picture>
           <canvas ref={canvas} aria-hidden className="absolute inset-0 size-full opacity-0" />
+          <Link ref={sabo} href="/product/sabo" data-hero-sabo aria-label={t("home.story.saboPin")} style={{ opacity: 0, visibility: "hidden" }}
+            className="absolute left-0 top-0 grid size-11 place-items-center">
+            <span className="pin-dot" />
+          </Link>
           {/* подложка под текст, когда камера подъехала к ткани (компьютер): сплошной градиент, без blur */}
           <div ref={scrim} aria-hidden className="absolute inset-y-0 left-0 hidden w-[62%] bg-[linear-gradient(90deg,rgb(240_237_232/0.94)_0%,rgb(240_237_232/0.86)_48%,rgb(240_237_232/0)_100%)] opacity-0 landscape:block" />
         </div>

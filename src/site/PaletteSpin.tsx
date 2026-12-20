@@ -49,6 +49,12 @@ export default function PaletteSpin() {
           <div className="absolute inset-x-0 bottom-5 top-14">
             <Spin360 key={key} id={key} frames={frames} w={900} h={1200} label={`${COLORS[color]?.name ?? color}, ${g === "f" ? "женская модель" : "мужская модель"}`}
               src={(i) => `/looks/spin/${key}/${pad2(i)}.webp?v=${frames}`} blend hintClassName="-top-10" />
+            {/* модель в белых сабо: точка ведёт в их карточку */}
+            <div className="pointer-events-none absolute left-1/2 top-0 h-full -translate-x-1/2" style={{ aspectRatio: "3 / 4" }}>
+              <Link href="/product/sabo" data-palette-sabo aria-label={t("catalog.looks.saboPin")} className="pointer-events-auto absolute left-[68%] top-[94%] grid size-11 -translate-x-1/2 -translate-y-1/2 place-items-center">
+                <span className="pin-dot" />
+              </Link>
+            </div>
           </div>
         )}
       </div>
