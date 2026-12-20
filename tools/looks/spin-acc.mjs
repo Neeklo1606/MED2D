@@ -286,6 +286,16 @@ for (const sheet of only.length ? only : Object.keys(TINT)) {
       const avg = cool.map((_, x) => { let s = 0, n = 0; for (let k = -3; k <= 3; k++) { const v = cool[x + k]; if (v !== undefined && v !== 9) { s += v; n++; } } return n ? s / n : 9; });
       let run = [0, 0]; for (let x = 400, s = -1; x <= 510; x++) { const on = x < 510 && avg[x] > -1.6; if (on && s < 0) s = x; if (!on && s >= 0) { if (x - s > run[1] - run[0]) run = [s, x]; s = -1; } }
       for (let x = run[0]; x < run[1]; x++) for (let y = 1040; y < H; y++) m[y * W + x] = 0;
+      // снаружи тень лежит выше подошвы: столбцы, где окраска кончается заметно выше низа своей туфли, не обувь
+      const low = (x) => { for (let y = H - 1; y >= 1040; y--) if (m[y * W + x] && pants[y * W + x] < 0.3) return y; return 0; };
+      const bot = Array.from({ length: W }, (_, x) => low(x)), sole = [Math.max(...bot.slice(0, 450)), Math.max(...bot.slice(450))];
+      for (let x = 0; x < W; x++) if (bot[x] && (x < 400 || x > 510) && bot[x] < sole[x < 450 ? 0 : 1] - (avg[x] > -2.2 ? 12 : 34)) for (let y = 1060; y < H; y++) m[y * W + x] = 0;
+      // край после среза скругляем, чтобы носок не был прямоугольным
+      const R0 = 30;
+      for (const [edge, dir] of [[run[0] - 1, -1], [run[1], 1]]) for (let k = 0; k < R0; k++) {
+        const x = edge + dir * k, b = low(x), cut = R0 - Math.sqrt(R0 * R0 - (R0 - k) ** 2);
+        for (let y = Math.ceil(b - cut); y <= b; y++) m[y * W + x] = 0;
+      }
     }
     const fm = await soft(m, 0.9), rgba = Buffer.alloc(N * 4);
     for (let p = 1040 * W; p < N; p++) {
