@@ -20,7 +20,7 @@ export default async function CatalogAdmin({ searchParams }: { searchParams: Pro
     minPrice: sql<number | null>`(select min(price_kop) from variant where product_id = product.id)`,
     maxPrice: sql<number | null>`(select max(price_kop) from variant where product_id = product.id)`,
     variants: sql<number>`(select count(*)::int from variant where product_id = product.id)`,
-    available: sql<number>`(select count(*)::int from variant where product_id = product.id and available)`,
+    available: sql<number>`(select count(*)::int from variant where product_id = product.id and available and (not track_stock or stock > 0))`,
     photos: sql<number>`(select count(*)::int from media where product_id = product.id and kind = 'photo')`,
   }).from(p).orderBy(asc(p.sort), asc(p.id));
   const cat = Object.fromEntries(CATEGORIES.map((c) => [c.id, c.label]));
@@ -42,7 +42,7 @@ export default async function CatalogAdmin({ searchParams }: { searchParams: Pro
                 </span>
                 <span className="text-[13px] text-muted">{cat[r.type] ?? r.type}</span>
                 <span className="text-sm font-semibold tabular-nums">{r.pricePending || r.minPrice === null ? <span className="font-normal text-muted">цена уточняется</span> : r.minPrice === r.maxPrice ? rub(r.minPrice) : `${rub(r.minPrice)} … ${rub(r.maxPrice)}`}</span>
-                <span className="text-[13px] text-muted">вариантов {r.available}/{r.variants} · фото {r.photos}</span>
+                <span className="text-[13px] text-muted">{r.variants === 0 ? "нет вариантов" : r.available === 0 ? <span className="font-semibold text-[#9b2c2c]">нет в наличии</span> : `в наличии ${r.available} из ${r.variants}`}{r.photos ? ` · своих фото ${r.photos}` : ""}</span>
               </Link>
             </li>
           ))}
@@ -60,7 +60,7 @@ export default async function CatalogAdmin({ searchParams }: { searchParams: Pro
         <ActionForm action={createProduct} submit="Создать" testId="create-product">
           <div className="grid gap-3 md:grid-cols-3">
             <Field label="Название"><input name="title" required maxLength={120} className={input} /></Field>
-            <Field label="Адрес (латиница)" hint="/product/адрес"><input name="slug" required pattern="[a-z0-9\-]+" maxLength={60} className={input} /></Field>
+            <Field label="Адрес (латиница)" hint="Можно не заполнять: составим из названия"><input name="slug" pattern="[a-z0-9\-]+" maxLength={60} className={input} /></Field>
             <Field label="Раздел">
               <select name="category" className={input} defaultValue="top">{CATEGORIES.map((c) => <option key={c.id} value={c.id}>{c.label}</option>)}</select>
             </Field>

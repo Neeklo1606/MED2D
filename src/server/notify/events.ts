@@ -9,7 +9,7 @@ export interface NotifyEvents {
   /** Новый заказ. order: полная сводка с контактами; showContacts: показывать ли телефон и email в Telegram-чате. */
   "order.created": { order: OrderSummary & { orderId: number }; showContacts?: boolean };
   /** Смена статуса заказа: письмо покупателю (если статус из CUSTOMER_NOTIFY_STATUSES). */
-  "order.status": { orderId: number; number: string; token?: string; status: string; name?: string; email: string; totalKop?: number; manager?: boolean };
+  "order.status": { orderId: number; number: string; token?: string; status: string; name?: string; email: string; totalKop?: number; manager?: boolean; tracking?: string | null };
   /** Новая заявка (вопрос, подбор размера, заказ на отделение). */
   "lead.created": { lead: LeadSummary };
   /** Проверка каналов из настроек админки: сообщение в Telegram и письмо менеджерам. */

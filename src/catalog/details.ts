@@ -1,3 +1,6 @@
+import type { Product } from "./data";
+import { sizeRange } from "./variants";
+
 /**
  * Тексты карточек товаров из таблицы заказчика «МедФорм для сайта» (assets/drive/sheets/medform-dlya-saita.csv).
  * Цена и состав ткани в таблице пока пустые: в карточке «уточняется».
@@ -95,3 +98,11 @@ export const DETAILS: Record<string, ProductDetails> = {
     composition: "Нержавеющая сталь, пищевой пластик",
   },
 };
+
+/**
+ * Характеристики товара: из админки, иначе из таблицы заказчика. Размерный ряд («Размеры») всегда по вариантам каталога,
+ * чтобы правка размеров в админке не расходилась с карточкой.
+ */
+export function productSpecs(p: Pick<Product, "slug" | "sizes" | "specs">): [string, string][] {
+  return (p.specs ?? DETAILS[p.slug]?.specs ?? []).map(([k, v]) => (k === "Размеры" && p.sizes.length ? [k, sizeRange(p.sizes)] : [k, v]));
+}

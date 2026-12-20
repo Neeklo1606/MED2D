@@ -16,10 +16,17 @@ export default function ActionForm({
     <form action={formAction} className={className} data-testid={testId}
       onSubmit={(e) => { if (confirm && !window.confirm(confirm)) e.preventDefault(); }}>
       {children}
-      <div className={`${inline ? "" : "mt-3"} flex flex-wrap items-center gap-3`}>
-        <button type="submit" disabled={pending} className={submitClass}>{pending ? "Сохраняю..." : submit}</button>
-        <span aria-live="polite" className="text-sm">
-          {state?.error && <span className="font-medium text-[#9b2c2c]" role="alert">{state.error}</span>}
+      <div className={inline ? "relative" : "mt-3 flex flex-wrap items-center gap-3"}>
+        <button type="submit" disabled={pending} className={submitClass}>
+          {/* ширина кнопки не меняется: подпись остаётся на месте, поверх неё крутится индикатор */}
+          <span className="grid place-items-center">
+            <span className={`col-start-1 row-start-1 ${pending ? "invisible" : ""}`}>{submit}</span>
+            {pending && <span className="col-start-1 row-start-1 size-4 animate-spin rounded-full border-2 border-current border-t-transparent" aria-label="Сохраняю" />}
+          </span>
+        </button>
+        {/* в строке результат висит под кнопкой и не участвует в раскладке: иначе ряд переносится и кнопка прыгает */}
+        <span aria-live="polite" className={inline ? "absolute left-0 top-full w-max max-w-[220px] pt-0.5 text-[12px] leading-tight" : "text-sm"}>
+          {state?.error && !pending && <span className="font-medium text-[#9b2c2c]" role="alert">{state.error}</span>}
           {state?.ok && !pending && <span className="font-medium text-[#1d6b3d]" data-saved>{state.ok}</span>}
         </span>
       </div>

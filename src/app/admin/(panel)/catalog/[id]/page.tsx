@@ -3,6 +3,10 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { asc, eq } from "drizzle-orm";
 import { CATEGORIES } from "@/catalog/data";
+import { DETAILS } from "@/catalog/details";
+import { specsText } from "@/catalog/variants";
+import { PRODUCT_FACTS } from "@/content/product-facts";
+import { isTbd } from "@/content/seller";
 import { requireAdmin } from "@/server/admin/auth";
 import { kopToRubInput } from "@/server/admin/labels";
 import { db, schema } from "@/server/db";
@@ -36,6 +40,11 @@ export default async function ProductAdmin({ params, searchParams }: { params: P
   const usedColors = [...new Set(variants.map((v) => v.colorSlug))];
   const sizes = sortSizes([...new Set(variants.map((v) => v.size).filter(Boolean))]);
   const sp = await searchParams;
+  // пустое поле на сайте заменяет текст из таблицы заказчика: показываем его, чтобы было видно, что сейчас читает покупатель
+  const facts = PRODUCT_FACTS[p.slug];
+  const now = (v?: string) => (v && !isTbd(v) ? v : "");
+  const hint = (own: string, def?: string) => (!own && now(def) ? "Поле пустое: на сайте серый текст. Впишите свой, чтобы заменить" : undefined);
+  const specs = Array.isArray(p.specs) && p.specs.length ? p.specs : DETAILS[p.slug]?.specs ?? [];
 
   return (
     <>
@@ -53,7 +62,7 @@ export default async function ProductAdmin({ params, searchParams }: { params: P
               <Field label="Раздел">
                 <select name="category" defaultValue={p.type} className={input}>{CATEGORIES.map((c) => <option key={c.id} value={c.id}>{c.label}</option>)}</select>
               </Field>
-              <Field label="Цена, ₽" hint={prices.length > 1 ? "У вариантов разные цены: сохранение задаст всем одну цену" : "Пусто: «цена уточняется»"}>
+              <Field label="Цена для всех вариантов, ₽" hint={prices.length > 1 ? "У вариантов сейчас разные цены. Снимите галочку рядом, чтобы задать одну на всех" : "Пусто: на сайте «цена уточняется» и кнопка «Узнать цену»"}>
                 <input name="price" inputMode="decimal" defaultValue={kopToRubInput(commonPrice)} placeholder={prices.length > 1 ? "разные" : ""} className={input} data-testid="price" />
               </Field>
               {prices.length > 1 && (
@@ -61,9 +70,12 @@ export default async function ProductAdmin({ params, searchParams }: { params: P
               )}
               <Field label="Порядок в каталоге"><input name="sort" type="number" min={0} max={9999} defaultValue={p.sort} className={input} /></Field>
               <Field label="Коротко (под названием)" className="md:col-span-2"><input name="short" maxLength={160} defaultValue={p.short} className={input} /></Field>
-              <Field label="Описание" className="md:col-span-2"><textarea name="description" rows={4} maxLength={4000} defaultValue={p.description} className={input} /></Field>
-              <Field label="Состав" className="md:col-span-2"><input name="composition" maxLength={300} defaultValue={p.composition} className={input} placeholder="65% полиэстер, 35% хлопок" /></Field>
-              <Field label="Уход" className="md:col-span-2"><textarea name="care" rows={2} maxLength={600} defaultValue={p.care} className={input} /></Field>
+              <Field label="Описание" hint={hint(p.description, facts?.description)} className="md:col-span-2"><textarea name="description" rows={4} placeholder={now(facts?.description)} maxLength={4000} defaultValue={p.description} className={input} /></Field>
+              <Field label="Состав" hint={hint(p.composition, facts?.composition) ?? (p.composition ? undefined : "Пусто: на сайте «уточняется»")} className="md:col-span-2"><input name="composition" maxLength={300} defaultValue={p.composition} className={input} placeholder={now(facts?.composition) || "Например: 65% полиэстер, 35% хлопок"} /></Field>
+              <Field label="Уход" hint={hint(p.care, facts?.care)} className="md:col-span-2"><textarea name="care" rows={2} placeholder={now(facts?.care)} maxLength={600} defaultValue={p.care} className={input} /></Field>
+              <Field label="Характеристики" hint="По одной в строке: «Рукав: короткий». Строка «Размеры» берётся из вариантов" className="md:col-span-2">
+                <textarea name="specs" rows={Math.min(8, Math.max(4, specs.length + 1))} maxLength={4000} defaultValue={specsText(specs)} className={input} />
+              </Field>
               <Field label="Страна производства"><input name="country" maxLength={80} defaultValue={p.country ?? ""} className={input} /></Field>
               <Field label="Производитель"><input name="manufacturerName" maxLength={200} defaultValue={p.manufacturerName ?? ""} className={input} /></Field>
               <Field label="Модель примерочной" hint="Служебное поле, менять не нужно"><input name="model" maxLength={60} defaultValue={p.model ?? ""} className={input} /></Field>
@@ -181,7 +193,7 @@ export default async function ProductAdmin({ params, searchParams }: { params: P
                   </summary>
                   <ul className="divide-y divide-line border-t border-line">
                     {variants.filter((v) => v.colorSlug === c).map((v) => (
-              <li key={v.id} className="flex flex-wrap items-end gap-2 py-2.5" data-variant={v.sku}>
+              <li key={v.id} className="flex flex-wrap items-end gap-2 pb-7 pt-2.5" data-variant={v.sku}>
                 <p className="flex min-h-11 w-full items-center gap-2 text-sm font-medium md:w-44">
                   <span className="size-5 shrink-0 rounded-full border border-line" style={{ background: colorBy[v.colorSlug]?.hex }} />
                   {colorBy[v.colorSlug]?.name ?? v.colorSlug}{v.size ? `, ${v.size}` : ""}

@@ -11,4 +11,10 @@ export function rateLimit(key: string, limit: number, windowMs: number) {
   return true;
 }
 
+/** Проверка лимита без записи: сколько событий уже было, считает rateLimit. */
+export function underLimit(key: string, limit: number, windowMs: number) {
+  const now = Date.now();
+  return (hits.get(key) ?? []).filter((t) => now - t < windowMs).length < limit;
+}
+
 export const clientIp = (h: Headers) => h.get("x-real-ip") ?? h.get("x-forwarded-for")?.split(",")[0]?.trim() ?? "local";

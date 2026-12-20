@@ -61,4 +61,11 @@ describe("email templates", () => {
   it("skips status emails customers do not need", () => {
     expect(emailOrderStatus({ number: "MF-1", status: "in_progress" }, app)).toBeNull();
   });
+  it("письмо «отправлен»: трек-номер и ссылка на заказ; в других статусах трека нет", () => {
+    const m = emailOrderStatus({ number: "MF-1", token: "t".repeat(32), status: "shipped", tracking: "1234567890" }, app)!;
+    expect(m.html).toContain("1234567890");
+    expect(m.text).toContain("Трек-номер: 1234567890");
+    expect(m.html).toContain(`${app}/order/${"t".repeat(32)}`);
+    expect(emailOrderStatus({ number: "MF-1", status: "confirmed", tracking: "1234567890" }, app)!.html).not.toContain("1234567890");
+  });
 });

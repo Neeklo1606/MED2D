@@ -125,7 +125,7 @@ function itemsTable(o: OrderSummary) {
   const rows = (o.items ?? []).map((l) =>
     `<tr><td style="padding:6px 0;border-bottom:1px solid #e4e4e4">${esc(l.title)}<br><span style="color:#6f6f6f;font-size:13px">${esc(l.color)}${l.size ? `, ${esc(l.size)}` : ""} · ${l.qty} шт.</span></td>` +
     `<td align="right" style="padding:6px 0;border-bottom:1px solid #e4e4e4;white-space:nowrap">${l.priceKop != null ? rub(l.priceKop * l.qty) : ""}</td></tr>`).join("");
-  const delivery = o.deliveryKop == null ? "сообщит менеджер" : rub(o.deliveryKop);
+  const delivery = o.deliveryKop == null ? "сообщит менеджер" : o.deliveryKop === 0 ? "бесплатно" : rub(o.deliveryKop);
   return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin-top:12px;font-size:14px">${rows}
 <tr><td style="padding:6px 0">Доставка</td><td align="right" style="padding:6px 0;color:#6f6f6f">${delivery}</td></tr>
 <tr><td style="padding:6px 0;font-weight:700">Итого</td><td align="right" style="padding:6px 0;font-weight:700">${rub(o.totalKop)}</td></tr></table>`;
@@ -146,7 +146,7 @@ ${button(link, "Посмотреть заявку")}
   return { subject: `MEDFORM: заявка ${o.number} принята`, html: layout(title, body, appUrl), text };
 }
 
-export function emailOrderStatus(o: { number: string; token?: string; name?: string; status: string }, appUrl: string): Email | null {
+export function emailOrderStatus(o: { number: string; token?: string; name?: string; status: string; tracking?: string | null }, appUrl: string): Email | null {
   if (!CUSTOMER_NOTIFY_STATUSES.has(o.status)) return null;
   const label = statusLabel(o.status);
   const note: Record<string, string> = {
@@ -158,9 +158,10 @@ export function emailOrderStatus(o: { number: string; token?: string; name?: str
     refunded: "Деньги возвращены.",
   };
   const link = o.token ? `${appUrl}/order/${o.token}` : `${appUrl}/account`;
+  const track = o.status === "shipped" ? o.tracking : null;
   const title = `Заказ ${o.number}: ${label.toLowerCase()}`;
-  const body = `<p style="margin:0">${o.name ? `${esc(o.name)}, с` : "С"}татус заказа ${esc(o.number)} изменился: <b>${esc(label)}</b>.</p><p>${esc(note[o.status] ?? "")}</p>${button(`${appUrl}/account`, "Открыть кабинет")}`;
-  return { subject: `MEDFORM: заказ ${o.number}, ${label.toLowerCase()}`, html: layout(title, body, appUrl), text: `${title}\n\n${note[o.status] ?? ""}\n\n${link}` };
+  const body = `<p style="margin:0">${o.name ? `${esc(o.name)}, с` : "С"}татус заказа ${esc(o.number)} изменился: <b>${esc(label)}</b>.</p><p>${esc(note[o.status] ?? "")}</p>${track ? `<p>Трек-номер: <b>${esc(track)}</b></p>` : ""}${button(link, "Посмотреть заказ")}`;
+  return { subject: `MEDFORM: заказ ${o.number}, ${label.toLowerCase()}`, html: layout(title, body, appUrl), text: `${title}\n\n${note[o.status] ?? ""}${track ? `\nТрек-номер: ${track}` : ""}\n\n${link}` };
 }
 
 export function emailOrderManager(o: OrderSummary, appUrl: string): Email {
