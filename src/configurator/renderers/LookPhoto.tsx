@@ -358,7 +358,8 @@ const LookPhoto = forwardRef<LookRendererHandle, LookPhotoProps>(function LookPh
           {spinNote}
         </p>
       ) : spinLoaded === spin.frames && !spinTouched && (
-        <p aria-hidden className="pointer-events-none absolute inset-x-0 bottom-2 mx-auto w-fit rounded-full bg-surface/92 px-3 py-1.5 text-[11.5px] leading-tight text-muted lg:bottom-auto lg:top-[66px]">
+        // сбоку от модели, чтобы не закрывать ни лицо, ни обувь
+        <p aria-hidden data-spin-hint className="pointer-events-none absolute right-0 top-[76px] w-[104px] text-right text-[11.5px] leading-tight text-muted lg:top-[66px]">
           {t("catalog.looks.spinHint")}
         </p>
       ))}
