@@ -4,7 +4,7 @@ import { getField as t } from "@/content/registry";
 import type { Gender } from "@/catalog/data";
 import manifest from "../../../public/looks/manifest.json";
 import type { Look } from "../look";
-import { ACC, accLayers, BAREFOOT, itemAt, lookTarget, pickFrame, spinOf, spinTint, type AccRect, type LookFrame, type View } from "../looks";
+import { ACC, accLayers, BAREFOOT, itemAt, lookTarget, pickFrame, spinItemAt, spinOf, spinTint, type AccRect, type LookFrame, type View } from "../looks";
 import { SpinPlayer } from "./spinPlayer";
 import type { LookRendererHandle } from "./types";
 
@@ -136,10 +136,9 @@ const LookPhoto = forwardRef<LookRendererHandle, LookPhotoProps>(function LookPh
   /* ---------- обзор 360 ---------- */
   const spin = spinOf(look);
   const spinOn = spinMode && spin.frames > 0;
-  // обзор снят в белых сабо и без мелких вещей: говорим об этом, а не показываем чужое молча
+  // обзор снят в белых сабо: пока обувь не выбрана, говорим об этом, а не показываем чужое молча
   const [spinTouched, setSpinTouched] = useState(false);
-  const spinNote = wornAccs.some((a) => !spin.covers.includes(a.slug)) ? t("catalog.looks.spinAcc")
-    : !look.slots.feet && !spinTouched ? t("catalog.looks.spinFeet") : null; // на телефоне лежит поверх ступней: уходит с первым поворотом
+  const spinNote = !look.slots.feet && !spinTouched ? t("catalog.looks.spinFeet") : null; // на телефоне лежит поверх ступней: уходит с первым поворотом
   const [spinIdx, setSpinIdx] = useState(0);
   const [spinLoaded, setSpinLoaded] = useState(0);
   const spinRef = useRef({ n: 0 });
@@ -165,7 +164,7 @@ const LookPhoto = forwardRef<LookRendererHandle, LookPhotoProps>(function LookPh
     const p = player.current;
     if (!p) return;
     if (!spinOn) { p.setSpin(null); return; }
-    p.setSpin({ key: spin.key, frames: spin.frames, v: spin.frames, w: SPIN_W, h: SPIN_H, tint: spin.tint && spinTint(spin.tint) });
+    p.setSpin({ key: spin.key, frames: spin.frames, v: spin.frames, w: SPIN_W, h: SPIN_H, tint: spin.tint && spinTint(spin.tint, spin.acc) });
     p.attach(canvas.current);
     p.load();
     // ключ обзора однозначно задаёт набор и цвета
@@ -254,11 +253,12 @@ const LookPhoto = forwardRef<LookRendererHandle, LookPhotoProps>(function LookPh
         if (lt && now - lt.t < 320 && Math.hypot(p.x - lt.x, p.y - lt.y) < 30) { reset(); lastTap.current = null; }
         else {
           lastTap.current = { t: now, x: p.x, y: p.y };
-          // одиночное нажатие на вещь (без приближения, не в обзоре 360): к её карточке
+          // одиночное нажатие на вещь (без приближения): к её карточке; в обзоре 360 так же, на любом ракурсе
           const r = box.current?.getBoundingClientRect();
-          if (r && frame && !spinMode && zoomRef.current === 1) {
+          if (r && frame && (!spinMode || spinOn) && zoomRef.current === 1) {
             const fw = (r.height * 3) / 4;
-            const slug = itemAt(look, frame, (p.x - r.left - (r.width - fw) / 2) / fw, (p.y - r.top) / r.height);
+            const fx = (p.x - r.left - (r.width - fw) / 2) / fw, fy = (p.y - r.top) / r.height, pl = player.current;
+            const slug = spinMode && pl ? spinItemAt(look, pl.hit(fx, fy), pl.frame / pl.n, fx, fy) : itemAt(look, frame, fx, fy);
             if (slug) onPick?.(slug);
           }
         }

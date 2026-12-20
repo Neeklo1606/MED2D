@@ -1,13 +1,13 @@
 import { bySlug, type Gender, type Product, type Slot } from "@/catalog/data";
 
 /**
- * Слоты образа. Аксессуары каталога делятся на два места на модели: шнурок на шее, шопер / кружка в руке,
- * поэтому шнурок и шопер можно надеть вместе.
+ * Слоты образа. У аксессуаров каталога свои места на модели: шнурок на шее, шопер в одной руке,
+ * кружка в другой, поэтому их можно надеть все вместе.
  */
-export type LookSlot = Exclude<Slot, "accessory"> | "neck" | "hand";
+export type LookSlot = Exclude<Slot, "accessory"> | "neck" | "hand" | "cup";
 export const lookSlot = (p: Pick<Product, "slot" | "slug">): LookSlot =>
-  p.slot === "accessory" ? (p.slug === "lanyard" ? "neck" : "hand") : p.slot;
-export const SLOT_ORDER: LookSlot[] = ["feet", "bottom", "top", "coat", "neck", "head", "hand"];
+  p.slot === "accessory" ? (p.slug === "lanyard" ? "neck" : p.slug === "mug" ? "cup" : "hand") : p.slot;
+export const SLOT_ORDER: LookSlot[] = ["feet", "bottom", "top", "coat", "neck", "head", "hand", "cup"];
 
 export interface Worn { slug: string; color: string; size: string | null }
 export interface Look { gender: Gender; slots: Partial<Record<LookSlot, Worn>> }
@@ -64,7 +64,8 @@ export function fromQuery(search: string): Look {
     if (!raw) continue;
     const [slug, color, size] = raw.split(".");
     const p = bySlug.get(slug);
-    if (!p || lookSlot(p) !== slot || !p.colors.includes(color)) continue;
+    // в старых ссылках кружка стояла в слоте hand
+    if (!p || (lookSlot(p) !== slot && !(slot === "hand" && slug === "mug")) || !p.colors.includes(color)) continue;
     look = wear(look, { slug, color, size: size && p.sizes.includes(size) ? size : null });
   }
   return look;
