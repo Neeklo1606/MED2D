@@ -18,7 +18,7 @@ const PARTS: Part[] = ["bottom", "top", "feet"];
 // какие слоты образа показывает каждая часть фото
 const PART_SLOTS: Record<Part, LookSlot[]> = { top: ["top"], bottom: ["bottom"], feet: ["feet"] };
 // вещи, которых нет на фото (пока нет съёмки)
-const NOT_ON_PHOTO: LookSlot[] = ["coat", "head", "neck", "hand"];
+const NOT_ON_PHOTO: LookSlot[] = ["coat", "head", "neck", "hand", "cup"];
 const ORIGIN: Record<Slot | "full", string> = { full: "50% 45%", head: "50% 6%", top: "50% 32%", coat: "50% 40%", bottom: "50% 68%", feet: "50% 96%", accessory: "50% 40%" };
 
 function partColor(look: Look, part: Part): string | null {

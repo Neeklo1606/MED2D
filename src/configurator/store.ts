@@ -124,7 +124,7 @@ export const useCart = create<CartState>()(
         const items = [...get().items];
         for (const a of add) {
           const i = items.findIndex((x) => x.slug === a.slug && x.color === a.color && x.size === a.size);
-          if (i >= 0) items[i] = { ...items[i], qty: items[i].qty + 1 };
+          if (i >= 0) items[i] = { ...items[i], qty: Math.min(20, items[i].qty + 1) };
           else items.push({ ...a, qty: 1 });
         }
         set({ items });

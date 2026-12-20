@@ -38,7 +38,7 @@ export default function CatalogGrid() {
         {colors.map((c) => (
           <button key={c} type="button" aria-pressed={col === c} aria-label={COLORS[c].name} title={COLORS[c].name} onClick={(e) => pick(c, e.currentTarget, true)}
             className="grid size-11 shrink-0 place-items-center rounded-full">
-            <span className={`size-7 rounded-full ${c === "white" || c === "silver" ? "border border-line" : ""} ${col === c ? "ring-2 ring-ink ring-offset-2 ring-offset-bg" : ""}`} style={{ background: COLORS[c].hex }} />
+            <span className={`size-7 rounded-full ${c === "white" || c === "silver" ? "border border-ink/20" : ""} ${col === c ? "ring-2 ring-ink ring-offset-2 ring-offset-bg" : ""}`} style={{ background: COLORS[c].hex }} />
           </button>
         ))}
         {col && <button type="button" onClick={(e) => pick(col, e.currentTarget, true)} className="ml-1 min-h-11 shrink-0 px-2 text-sm underline underline-offset-2">{t("catalog.grid.colorReset")}</button>}

@@ -3,6 +3,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { bySlug, COLORS } from "@/catalog/data";
+import { priceFor } from "@/catalog/variants";
 import { getField as t } from "@/content/registry";
 import { checkoutSchema, fieldErrors, PAYMENT_LABELS, rub, type DeliveryMethod, type PaymentMethod } from "@/lib/checkout";
 import { useCart, useLook } from "@/configurator/store";
@@ -57,6 +58,10 @@ export default function CheckoutView({ paymentMethods = [], prefill = null }: { 
   const [touched, setTouched] = useState<Record<string, boolean>>({});
   const [serverErrors, setServerErrors] = useState<Record<string, string>>({});
   const [sending, setSending] = useState(false);
+  // заявка принята, идёт переход: корзина уже пуста, но «В корзине пусто» показывать нельзя
+  const [done, setDone] = useState(false);
+  const attempt = useRef({ body: "", id: "" });
+  const busy = useRef(false);
   const { quote, error: quoteError } = useQuote(items, hydrated && items.length > 0, form.city);
   const errorBox = useRef<HTMLDivElement>(null);
 
@@ -99,9 +104,16 @@ export default function CheckoutView({ paymentMethods = [], prefill = null }: { 
   // позиции без цены, без размера или без остатка: оформить нельзя, ведём в корзину
   const badLines = lines?.filter((l) => l.error) ?? [];
   // до ответа сервера показываем цены каталога, чтобы итог не «мигал»
-  const localItemsKop = items.reduce((sum, it) => sum + (bySlug.get(it.slug)?.priceRub ?? 0) * 100 * it.qty, 0);
+  const localKop = (it: (typeof items)[number]) => { const p = bySlug.get(it.slug); const r = p ? priceFor(p, it.color, it.size).rub : null; return r === null ? null : Math.round(r * 100); };
+  const localItemsKop = items.reduce((sum, it) => sum + (localKop(it) ?? 0) * it.qty, 0);
   const itemsKop = quote?.itemsTotalKop ?? localItemsKop;
   const totalKop = itemsKop + (method?.priceKop ?? 0);
+
+  /** Номер попытки: тот же, пока форма и корзина не менялись. Сервер по нему узнаёт повтор и не заводит вторую заявку. */
+  function requestId(body: string) {
+    if (attempt.current.body !== body) attempt.current = { body, id: Array.from(crypto.getRandomValues(new Uint8Array(20)), (b) => b.toString(16).padStart(2, "0")).join("") };
+    return attempt.current.id;
+  }
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
@@ -112,13 +124,18 @@ export default function CheckoutView({ paymentMethods = [], prefill = null }: { 
       requestAnimationFrame(() => (first && first !== "items" ? document.getElementById(first)?.focus() : errorBox.current?.focus()));
       return;
     }
+    if (busy.current) return; // второе нажатие до перерисовки
+    busy.current = true;
     setSending(true);
+    let leaving = false;
     try {
       const look = toQuery(useLook.getState().look);
       const utm = Object.fromEntries([...new URLSearchParams(window.location.search)].filter(([k]) => k.startsWith("utm_")));
-      const r = await fetch("/api/orders", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ ...payload, items, look, utm }) });
+      const r = await fetch("/api/orders", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ ...payload, items, look, utm, requestId: requestId(JSON.stringify([payload, items])) }) });
       const data = await r.json().catch(() => ({}));
       if (r.status === 201) {
+        leaving = true;
+        setDone(true);
         useCart.getState().clear();
         try { sessionStorage.removeItem(DRAFT); } catch { /* ignore */ }
         router.replace(data.redirectUrl);
@@ -130,14 +147,17 @@ export default function CheckoutView({ paymentMethods = [], prefill = null }: { 
       setServerErrors({ form: "Нет соединения. Проверьте интернет: введённые данные сохранены." });
       requestAnimationFrame(() => errorBox.current?.focus());
     } finally {
-      setSending(false);
+      // после успеха кнопка остаётся занятой до перехода на страницу заявки
+      if (!leaving) { busy.current = false; setSending(false); }
     }
   }
 
+  if (done) return <p role="status" className="rounded-[var(--radius-lg)] bg-surface p-8 text-center font-semibold" data-done>{t("checkout.form.sending")}</p>;
   if (hydrated && !items.length) {
     return (
       <div className="rounded-[var(--radius-lg)] bg-surface p-8 text-center">
         <h2 className="font-display text-lg font-bold uppercase">{t("cart.empty.title")}</h2>
+        <p className="mt-2 text-sm text-muted">{t("cart.empty.text")}</p>
         <Link href="/catalog" className="press mt-5 inline-flex min-h-12 items-center rounded-full bg-ink px-6 font-semibold text-white">{t("cart.empty.cta")}</Link>
       </div>
     );
@@ -329,7 +349,7 @@ export default function CheckoutView({ paymentMethods = [], prefill = null }: { 
               <li key={i} className="flex gap-2">
                 <span className="mt-1 size-3 shrink-0 rounded-full border border-line" style={{ background: COLORS[it.color]?.hex }} />
                 <span className="min-w-0 flex-1">{lines?.[i]?.title ?? bySlug.get(it.slug)?.title ?? it.slug}<span className="block text-xs text-muted">{COLORS[it.color]?.name}{it.size ? `, ${it.size}` : ""} · {it.qty} шт.</span></span>
-                <span className="shrink-0 tabular-nums">{(() => { const k = lines?.[i] ? lines[i].priceKop : (bySlug.get(it.slug)?.priceRub ?? null) === null ? null : bySlug.get(it.slug)!.priceRub! * 100; return k === null ? <span className="text-muted">{t("checkout.summary.pricePending")}</span> : rub(k * it.qty); })()}</span>
+                <span className="shrink-0 tabular-nums">{(() => { const k = lines?.[i] ? lines[i].priceKop : localKop(it); return k === null ? <span className="text-muted">{t("checkout.summary.pricePending")}</span> : rub(k * it.qty); })()}</span>
               </li>
             ))}
           </ul>
@@ -338,12 +358,12 @@ export default function CheckoutView({ paymentMethods = [], prefill = null }: { 
             <div className="flex justify-between gap-3"><dt>{t("cart.summary.delivery")}</dt><dd className="text-right text-muted" data-delivery-price>{method?.priceKop == null ? t("checkout.summary.deliveryManager") : method.priceKop === 0 ? t("checkout.summary.free") : rub(method.priceKop)}</dd></div>
           </dl>
           <div className="mt-3 flex items-baseline justify-between border-t border-line pt-3">
-            <span className="font-display text-sm font-bold uppercase">{t("cart.summary.total")}</span>
+            <span className="font-display text-sm font-bold uppercase">{t("cart.summary.total")}{method?.priceKop == null && <span className="block font-sans text-xs font-normal normal-case text-muted">{t("cart.summary.totalNoDelivery")}</span>}</span>
             <span className="font-display text-2xl font-black tabular-nums">{rub(totalKop)}</span>
           </div>
           <p className="mt-2 text-xs text-muted">{online ? t("checkout.payment.onlineNote") : t("cart.summary.payNote")}</p>
           {online && method && method.priceKop == null && <p className="mt-1 text-xs text-muted" data-delivery-later>{t("checkout.payment.deliveryLater")}</p>}
-          <div className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-surface/95 px-4 pt-3 backdrop-blur lg:static lg:bg-transparent lg:backdrop-blur-none lg:mt-4 lg:border-0 lg:p-0" style={{ paddingBottom: "max(12px, env(safe-area-inset-bottom, 0px))" }}>
+          <div className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-surface px-4 pt-3 lg:static lg:mt-4 lg:bg-transparent lg:border-0 lg:p-0" style={{ paddingBottom: "max(12px, env(safe-area-inset-bottom, 0px))" }}>
             <button type="submit" disabled={sending} aria-disabled={badLines.length > 0 || undefined} className="press flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-accent text-base font-semibold text-white disabled:opacity-70">
               {sending ? <><span className="size-4 animate-spin rounded-full border-2 border-white border-t-transparent" aria-hidden />{t("checkout.form.sending")}</> : <>{online ? t("checkout.form.submitPay") : t("checkout.form.submit")}{quote && <span className="tabular-nums opacity-90">· {rub(totalKop)}</span>}</>}
             </button>

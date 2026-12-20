@@ -21,7 +21,11 @@ export interface SpinTint {
   layers: (i: number) => string;
   /** Части ткани в порядке рисования: [x, y, ширина, высота в кадре, y в файле слоёв] и цвет. */
   parts: { rect: readonly [number, number, number, number, number]; hex: string }[];
+  /** Аксессуары: лист со всеми кадрами вещи и карта [x, y на листе, ширина, высота, x, y в кадре] или 0. */
+  acc?: { slug: string; src: string; map: string; hex?: string }[];
 }
+type Cell = readonly [number, number, number, number, number, number] | 0;
+interface AccSheet { img: HTMLImageElement; map: Cell[] }
 type Frame = HTMLImageElement | HTMLCanvasElement;
 /** 255 в слое = 1.08 яркости светлой ткани (MAX_SHADE в spin-tint.mjs). */
 const MAX_SHADE = 1.08;
@@ -70,6 +74,18 @@ function loadImage(src: string): Promise<HTMLImageElement | null> {
   return p;
 }
 
+/** Карты вещей лёгкие (2 КБ), держим все виденные; листы картинок живут, пока вещь на модели. */
+const maps = new Map<string, Promise<Cell[] | null>>();
+function loadMap(url: string): Promise<Cell[] | null> {
+  let p = maps.get(url);
+  if (!p) {
+    p = fetch(url).then((r) => (r.ok ? (r.json() as Promise<Cell[]>) : null)).catch(() => null);
+    maps.set(url, p);
+    void p.then((m) => { if (!m) maps.delete(url); });
+  }
+  return p;
+}
+
 export class SpinPlayer {
   private spin: SpinSource | null = null;
   private url: (key: string, i: number, v: number) => string;
@@ -95,6 +111,8 @@ export class SpinPlayer {
   private layers: (HTMLImageElement | null)[] = [];
   private composed = new Map<number, HTMLCanvasElement>();
   private scratch: HTMLCanvasElement | null = null;
+  /** Загруженные листы аксессуаров текущего обзора. */
+  private acc = new Map<string, AccSheet>();
 
   constructor(url: (key: string, i: number, v: number) => string, cb: SpinCallbacks) {
     this.url = url;
@@ -119,6 +137,7 @@ export class SpinPlayer {
     // тот же набор кадров, другие цвета: перекрашиваем на месте, модель не возвращается к виду спереди
     if (spin?.tint && this.spin?.tint?.sheet === spin.tint.sheet) {
       this.spin = spin;
+      this.loadAcc();
       this.drawnKey = "";
       this.render();
       return;
@@ -126,6 +145,7 @@ export class SpinPlayer {
     // кадры прошлого образа отпускаем: 72 раскодированных кадра — около 170 МБ памяти
     if (this.spin) { const old = this.spin; for (let i = 0; i < old.frames; i++) for (const u of this.urls(old, i)) cache.delete(u); }
     this.spin = spin;
+    this.loadAcc();
     this.imgs = spin ? new Array(spin.frames).fill(null) : [];
     this.layers = [];
     this.ready = 0;
@@ -141,6 +161,34 @@ export class SpinPlayer {
   }
 
   private urls(spin: SpinSource, i: number) { return spin.tint ? [spin.tint.base(i), spin.tint.layers(i)] : [this.url(spin.key, i, spin.v)]; }
+
+  /** Листы вещей нового образа; снятые вещи отпускаются. Вещь появляется на модели, как только пришёл её лист. */
+  private loadAcc() {
+    const want = this.spin?.tint?.acc ?? [];
+    for (const src of [...this.acc.keys()]) if (!want.some((a) => a.src === src)) { this.acc.delete(src); cache.delete(src); }
+    for (const a of want) {
+      if (this.acc.has(a.src)) continue;
+      void Promise.all([loadImage(a.src), loadMap(a.map)]).then(([img, map]) => {
+        if (!img || !map || !this.spin?.tint?.acc?.some((x) => x.src === a.src)) return;
+        this.acc.set(a.src, { img, map });
+        this.composed.clear();
+        this.drawnKey = "";
+        this.render();
+      });
+    }
+  }
+
+  /** Аксессуар под точкой текущего кадра (x, y в долях кадра), верхний слой важнее. pad — запас под палец. */
+  hit(x: number, y: number, pad = 0.012): string | null {
+    const { spin } = this;
+    if (!spin?.tint?.acc) return null;
+    const X = x * spin.w, Y = y * spin.h, p = pad * spin.w, at = this.wrap(Math.round(this.cur));
+    for (const a of [...spin.tint.acc].reverse()) {
+      const c = this.acc.get(a.src)?.map[at];
+      if (c && X >= c[4] - p && X <= c[4] + c[2] + p && Y >= c[5] - p && Y <= c[5] + c[3] + p) return a.slug;
+    }
+    return null;
+  }
 
   attach(canvas: HTMLCanvasElement | null) {
     this.canvas = canvas;
@@ -256,6 +304,7 @@ export class SpinPlayer {
     cancelAnimationFrame(this.raf);
     this.raf = 0;
     this.composed.clear();
+    this.acc.clear();
     this.scratch = null;
     this.spin = null;
   }
@@ -327,11 +376,12 @@ export class SpinPlayer {
     const c = out.getContext("2d"), s = (this.scratch ??= document.createElement("canvas")), p = s.getContext("2d");
     if (!c || !p) return img;
     c.drawImage(img, 0, 0, out.width, out.height);
-    for (const { rect: [x, y, w, h, at], hex } of tint.parts) {
+    /** Слой, покрашенный в цвет: картинка (серая яркость + маска) -> место в кадре. */
+    const paint = (src: HTMLImageElement, sx: number, at: number, w: number, h: number, x: number, y: number, hex: string) => {
       const white = hex.toUpperCase() === WHITE;
       const rgb = [1, 3, 5].map((k, n) => parseInt(hex.slice(k, k + 2), 16) * (white ? WARM[n] : 1));
       s.width = w; s.height = h; // заодно очищает холст
-      p.drawImage(layer, 0, at, w, h, 0, 0, w, h);
+      p.drawImage(src, sx, at, w, h, 0, 0, w, h);
       p.globalCompositeOperation = "multiply";
       p.fillStyle = `rgb(${rgb.map((v) => Math.min(255, Math.round(v * MAX_SHADE))).join(",")})`;
       p.fillRect(0, 0, w, h);
@@ -343,10 +393,15 @@ export class SpinPlayer {
         p.globalAlpha = 1;
       }
       p.globalCompositeOperation = "destination-in"; // маска слоя: заливка видна только на ткани
-      p.drawImage(layer, 0, at, w, h, 0, 0, w, h);
+      p.drawImage(src, sx, at, w, h, 0, 0, w, h);
       p.globalCompositeOperation = "source-over";
       c.drawImage(s, x, y);
-    }
+    };
+    const acc = (tint.acc ?? []).flatMap((a) => { const m = this.acc.get(a.src), cell = m?.map[i]; return m && cell ? [{ img: m.img, cell, hex: a.hex }] : []; });
+    // обувь под штанинами, вещи в руках и на шее поверх одежды
+    for (const { img: im, cell: [sx, sy, w, h, x, y], hex } of acc) if (hex) paint(im, sx, sy, w, h, x, y, hex);
+    for (const { rect: [x, y, w, h, at], hex } of tint.parts) paint(layer, 0, at, w, h, x, y, hex);
+    for (const { img: im, cell: [sx, sy, w, h, x, y], hex } of acc) if (!hex) c.drawImage(im, sx, sy, w, h, x, y, w, h);
     this.composed.set(i, out);
     return out;
   }

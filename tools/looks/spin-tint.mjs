@@ -28,9 +28,9 @@ const MAX_SHADE = 1.08;
 /** Где искать низ верха (px кадра 1200): [от, до]. */
 const HEM = { f_nocoat: [556, 602], m_nocoat: [556, 592], f_coat: [566, 596], m_coat: [550, 586] };
 
-const all = ["f", "m"].flatMap((g) => [`${g}_nocoat_pink`, `${g}_coat_pink`, `${g}_nocoat_pink_cap`, `${g}_nocoat_pink_dokerka`, `${g}_coat_pink_cap`, `${g}_coat_pink_dokerka`, `${g}_teecoat`]);
+const all = ["f", "m"].flatMap((g) => [`${g}_nocoat_pink`, `${g}_coat_pink`, `${g}_nocoat_pink_cap`, `${g}_nocoat_pink_dokerka`, `${g}_coat_pink_cap`, `${g}_coat_pink_dokerka`, `${g}_teecoat`, `${g}_teecoat_cap`, `${g}_teecoat_dokerka`, `${g}_tee-blue_pink`, `${g}_tee-blue_pink_cap`, `${g}_tee-blue_pink_dokerka`]);
 /** Имя набора в spin-tint.json и в src/configurator/looks.ts. */
-const sheetOf = (key) => key.replace("_pink", "");
+const sheetOf = (key) => key.replace("_pink", "").replace("tee-blue", "tee");
 const keys = process.argv.slice(2).length ? process.argv.slice(2) : all;
 
 function morph(m, r, dilate) {
@@ -59,6 +59,19 @@ function clean(m, minArea) {
       for (const j of [x > 0 ? i - 1 : -1, x < W - 1 ? i + 1 : -1, i - W, i + W]) if (j >= 0 && j < N && m[j] && !seen[j]) { seen[j] = 1; stack[sp++] = j; }
     }
     if (comp.length >= minArea) for (const i of comp) out[i] = 1;
+  }
+  return out;
+}
+
+/** Убирает мелкие пятна ткани вплотную к коже на уровне кистей. */
+function dropFingers(m, data) {
+  const out = Uint8Array.from(m), seen = new Uint8Array(N);
+  const skin = (i) => { const r = data[i * 3], g = data[i * 3 + 1], b = data[i * 3 + 2]; return r > 70 && r > g && g > b && (r - b) / r > 0.16; };
+  for (let s = 590 * W; s < 725 * W; s++) {
+    if (!m[s] || seen[s]) continue;
+    const st = [s], px = []; seen[s] = 1; let touch = 0;
+    while (st.length) { const i = st.pop(); px.push(i); for (const j of [i - 1, i + 1, i - W, i + W]) if (m[j]) { if (!seen[j]) { seen[j] = 1; st.push(j); } } for (const j of [i - 5, i + 5, i - 5 * W, i + 5 * W]) if (!m[j] && skin(j)) touch++; }
+    if (px.length < 2200 && touch > 12) for (const i of px) out[i] = 0;
   }
   return out;
 }
@@ -93,7 +106,8 @@ function hemLine(lum, pink, [a, b]) {
 
 async function parse(key, f) {
   const data = await sharp(path.join(IN, key, f)).flatten({ background: "#fff" }).raw().toBuffer();
-  const tee = key.includes("teecoat");
+  // футболка под халатом снята мятной с голубыми брюками, без халата — синей с розовыми
+  const tee = key.includes("_tee"), solo = key.includes("_tee-");
   const lum = new Float32Array(N), raw = new Uint8Array(N), blue = new Uint8Array(N);
   for (let i = 0; i < N; i++) {
     const r = data[i * 3] / 255, g = data[i * 3 + 1] / 255, b = data[i * 3 + 2] / 255;
@@ -103,30 +117,35 @@ async function parse(key, f) {
     h = (h * 60 + 360) % 360;
     const sat = mx > 0 ? d / mx : 0;
     lum[i] = 0.2126 * r + 0.7152 * g + 0.0722 * b;
-    if (tee) { raw[i] = h >= 130 && h < 182 && sat > 0.12 && mx > 0.2 ? 1 : 0; blue[i] = h >= 190 && h < 235 && sat > 0.1 && mx > 0.2 ? 1 : 0; }
+    if (solo) { raw[i] = h >= 205 && h < 250 && sat > 0.45 ? 1 : 0; blue[i] = h >= 300 && sat > 0.07 && mx > 0.2 ? 1 : 0; if (raw[i]) lum[i] = b; }
+    else if (tee) { raw[i] = h >= 130 && h < 182 && sat > 0.12 && mx > 0.2 ? 1 : 0; blue[i] = h >= 190 && h < 235 && sat > 0.1 && mx > 0.2 ? 1 : 0; }
     else raw[i] = h >= 300 && sat > 0.07 && mx > 0.2 ? 1 : 0;
   }
-  const [g, coat, , head] = key.split("_");
+  const [g, coat] = key.split("_"), head = /_(cap|dokerka)$/.exec(key)?.[1];
   // плечи: первая широкая строка ткани ниже головы (губы и румянец тоже розовые)
   const rows = new Int32Array(H);
   for (let i = 0; i < N; i++) rows[(i / W) | 0] += raw[i];
   // халат: полоска верха сбоку уже любого порога, поэтому граница постоянная (ниже подбородка и убора)
   let neck = coat === "nocoat" ? 0 : 205;
   if (!neck) for (let y = 190; y < H; y++) if (rows[y] > W * 0.05) { neck = Math.max(190, y - 12); break; }
+  if (tee) neck = 205;
   const line = tee ? null : hemLine(lum, raw, HEM[`${g}_${coat}`]);
   let suit = new Uint8Array(N);
   for (let i = neck * W; i < N; i++) suit[i] = raw[i];
   const solid = (m, min) => morph(morph(clean(m, min), 2, true), 2, false);
   suit = solid(suit, tee ? 30 : 60);
+  // халат: розовые кончики пальцев у кармана не ткань, иначе пальцы красятся в цвет брюк
+  if (coat === "coat") suit = dropFingers(suit, data);
   // брюки заходят под верх на 4 px: мягкий край верха ложится на брюки, а не на подложку
   const under = new Uint8Array(N), over = new Uint8Array(N);
   if (tee) {
     over.set(suit);
-    const legs = solid(blue, 400);
-    for (let i = 0; i < N; i++) if (legs[i] || (over[i] && i + 5 * W < N && legs[i + 5 * W])) under[i] = 1;
+    const lo = new Uint8Array(N); for (let i = 480 * W; i < N; i++) lo[i] = blue[i];
+    const legs = solid(lo, 400);
+    for (let i = 0; i < N; i++) if (legs[i]) { under[i] = 1; for (let k = 1; k <= 16; k++) if (over[i - k * W]) under[i - k * W] = 1; else if (k > 6) break; }
   } else for (let i = 0; i < N; i++) if (suit[i]) { const y = (i / W) | 0, l = line[i % W]; if (y <= l) over[i] = 1; if (y > l - 4) under[i] = 1; }
   const parts = { pants: under, top: over };
-  if (head) { const m = new Uint8Array(N); for (let i = 0; i < neck * W; i++) m[i] = raw[i]; parts.head = solid(m, 900); }
+  if (head) { const m = new Uint8Array(N); for (let i = 0; i < neck * W; i++) { const r = data[i * 3], gg = data[i * 3 + 1], b = data[i * 3 + 2]; m[i] = tee ? (r > 60 && b > gg && r > b && (r - gg) / r > 0.07 ? 1 : 0) : raw[i]; } parts.head = solid(m, 900); }
   // край: в видео цвет хранится вчетверо грубее яркости, граница по оттенку идёт «лесенкой» -> сглаживаем контур
   const alpha = {}, cloth = new Uint8Array(N);
   for (const [name, m] of Object.entries(parts)) {

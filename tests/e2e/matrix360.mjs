@@ -2,13 +2,14 @@
 // Обзор 360 и карточки товаров: все сочетания, оба браузера, три ширины.
 //  A. Примерочная, режим 360: пол × халат × верх 6 цветов × брюки 6 цветов; футболка 3 цвета × брюки 6 цветов, без
 //     халата и с халатом; шапочка и докерка в цвет костюма, белые и не в цвет, без халата и с халатом; белые сабо видны
-//     на обзоре; цветные сабо/шнурок/шопер и «обувь не выбрана»: обзор + плашка.
+//     на обзоре; цветные сабо, шнурок, шопер и кружка: слоями на обзоре, без плашки.
 //     Ключ обзора верный, кадры пришли (не меньше 9 штук с кодом 200), перетаскивание поворачивает модель;
 //     у обзора, который красится на лету, на холсте есть заданные цвета верха и брюк.
 //  B. Карточка каждого товара × каждый цвет: главное фото меняется на фото этого цвета, последний слайд — обзор 360
 //     в этом цвете, кадры грузятся только когда слайд открыт, перетаскивание поворачивает.
 //  Везде: нет ответов 4xx/5xx по /looks/ и /products/, нет ошибок в консоли.
 //   node tests/e2e/matrix360.mjs [baseUrl] [--browser=chromium|webkit] [--vp=390,768,1440] [--only=room,cards] [--sheets=m_coat_cap,...]
+//  --only=layers: только вещи слоями (сабо, шнурок, шопер, кружка, всё сразу).
 //  --sheets: только образы с убором из этих наборов (после досъёмки), итог пишется в отдельный файл; без него идёт всё.
 import { createRequire } from "node:module";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
@@ -68,7 +69,7 @@ for (const w of vps) {
   };
 
   /* ---------- A. примерочная ---------- */
-  if (only.includes("room")) {
+  if ((only.includes("room") || only.includes("layers"))) {
     await page.goto(`${base}/catalog`, { waitUntil: "load" }); await page.waitForLoadState("networkidle", { timeout: 8000 }).catch(() => {});
     const stage = page.locator("[data-look-photo]:visible");
     const card = (slug) => page.locator(`article[data-card="${slug}"]:visible`);
@@ -103,7 +104,7 @@ for (const w of vps) {
       const got = await waitFor(async () => ((await spinKey()) === want ? want : null));
       const soon = await page.locator("[data-spin-soon]:visible").count();
       // ключ с точками (набор.верх.брюки[.убор]): обзор красится на лету, у каждого кадра два файла
-      const [sheet, top, pants, head] = want.split(".");
+      const [sheet, top, pants, head] = want.split("+")[0].split(".");
       const dir = top ? `/looks/spin-tint/${sheet}/` : `/looks/spin/${want}/`, min = top ? 18 : 9;
       const frames = await waitFor(async () => (framesOf(dir) >= min ? framesOf(dir) : 0), 15000);
       await stage.scrollIntoViewIfNeeded();
@@ -123,7 +124,7 @@ for (const w of vps) {
       await page.getByRole("button", { name: g === "f" ? "Женская модель" : "Мужская модель" }).first().click();
       // белые сабо: модель снята в них, обзор точный, плашки нет
       await wear("sabo"); await pick("sabo", "white");
-      for (const coat of [false, true]) {
+      for (const coat of only.includes("layers") ? [] : [false, true]) {
         if (coat) await wear("halat"); else await takeOff("halat");
         const co = coat ? "coat" : "nocoat", tag = `${g} ${coat ? "с халатом" : "без халата"}`;
         await wear("anorak"); await wear("joggers");
@@ -153,10 +154,24 @@ for (const w of vps) {
       }
       if (!run("")) continue;
       await takeOff("halat"); await suit("navy");
-      // вещи без своего 360: обзор костюма + плашка
-      await pick("sabo", "black"); await checkSpin(`${g} сабо чёрные: обзор + плашка`, `${g}_nocoat_navy`, { note: true });
+      // вещи слоями на наборе: видны на обзоре, плашки нет, нажатие на вещь ведёт к её карточке
+      const layer = async (name, want, file) => {
+        await checkSpin(name, want);
+        rec("примерочная 360", `${name}: слой загружен`, await waitFor(() => [...ok200].some(([p, st]) => p === `/looks/spin-acc/${g}_nocoat/${file}.webp` && st === 200)), "файла нет");
+      };
+      const plain = `${g}_nocoat.navy.navy`;
+      for (const c of PRODUCTS.sabo.filter((x) => x !== "white")) { await pick("sabo", c); await layer(`${g} сабо ${c}`, `${plain}+sabo-${c}`, "feet"); }
       await pick("sabo", "white");
-      for (const slug of ["lanyard", "shopper"]) { await wear(slug); await checkSpin(`${g} ${slug}: обзор + плашка`, `${g}_nocoat_navy`, { note: true }); await takeOff(slug); }
+      await wear("lanyard");
+      for (const c of PRODUCTS.lanyard) { await pick("lanyard", c); await layer(`${g} шнурок ${c}`, `${plain}+lanyard-${c}`, `lanyard-${c}`); }
+      await takeOff("lanyard");
+      for (const slug of ["shopper", "mug"]) { await wear(slug); await layer(`${g} ${slug}`, `${plain}+${slug}`, slug); await takeOff(slug); }
+      // всё сразу: шопер в одной руке, кружка в другой, шнурок, цветные сабо
+      await pick("sabo", "black"); for (const slug of ["shopper", "mug", "lanyard"]) await wear(slug);
+      await pick("lanyard", "blue");
+      await checkSpin(`${g} все вещи сразу`, `${plain}+sabo-black+shopper+mug+lanyard-blue`);
+      for (const slug of ["shopper", "mug", "lanyard"]) await takeOff(slug);
+      await pick("sabo", "white");
       await takeOff("sabo"); // подпись «снята в белых сабо» видна до первого поворота и потом не закрывает ноги (появление проверяет buyer.mjs)
       await checkSpin(`${g} обувь не выбрана: обзор, после поворота без плашки`, `${g}_nocoat_navy`);
     }

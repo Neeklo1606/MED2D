@@ -3,6 +3,7 @@ import { createHash } from "node:crypto";
 import { asc } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { applyCatalog, STATIC_CATALOG, type CatalogSnapshot, type Product } from "@/catalog/data";
+import { sortSizes } from "@/catalog/variants";
 import { setContentOverrides } from "@/content/registry";
 import { db, hasDb, schema } from "./db";
 
@@ -12,15 +13,7 @@ import { db, hasDb, schema } from "./db";
  * через revalidatePath (сразу) и revalidate = 60 в корневом layout (страховка), см. аудит C3.
  */
 
-const SIZE_ORDER = ["XXS", "XS", "S", "S-M", "M", "M-L", "L", "L-XL", "XL", "XXL", "3XL"];
-export const sortSizes = (sizes: string[]) =>
-  [...sizes].sort((a, b) => {
-    const ia = SIZE_ORDER.indexOf(a), ib = SIZE_ORDER.indexOf(b);
-    if (ia >= 0 && ib >= 0) return ia - ib;
-    const na = Number(a), nb = Number(b);
-    if (!Number.isNaN(na) && !Number.isNaN(nb)) return na - nb;
-    return a.localeCompare(b, "ru");
-  });
+export { sortSizes };
 
 type Row = {
   p: typeof schema.product.$inferSelect;
@@ -52,6 +45,12 @@ export function toProduct({ p, variants, photos }: Row): Product | null {
     manufacturer: p.manufacturerName ?? "",
     photos: photos.filter((m) => m.kind === "photo").map((m) => ({ url: m.url, alt: m.alt, color: m.colorSlug })),
     spin: spinSets(photos),
+    variants: variants.map((v) => ({
+      color: v.colorSlug, size: v.size, priceRub: p.pricePending || v.priceKop === null ? null : v.priceKop / 100,
+      available: sellable.includes(v), ...(v.trackStock ? { max: Math.min(20, Math.max(0, v.stock)) } : {}),
+    })),
+    soldOut: !sellable.length,
+    specs: Array.isArray(p.specs) && p.specs.length ? p.specs : undefined,
   };
 }
 

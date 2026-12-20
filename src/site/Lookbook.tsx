@@ -31,7 +31,7 @@ function pinOf(look: LookbookLook, it: LookItem) {
   const at = (x: number, y: number) => ({ x: (x - CROP[0]) / (CROP[1] - CROP[0]), y });
   if (it.slot === "head") return at(r.x + r.w * 0.5, r.y + r.h * 0.28);
   if (it.slot === "neck") return at(r.x + r.w * 0.5, r.y + r.h * 0.86);
-  if (it.slot === "hand") return at(r.x + r.w * 0.5, r.y + r.h * 0.66);
+  if (it.slot === "hand" || it.slot === "cup") return at(r.x + r.w * 0.5, r.y + r.h * 0.66);
   if (it.slot === "feet") return at(r.x + r.w * 0.5, r.y + r.h * 0.5);
   if (it.slot === "coat") return at(0.62, 0.5);
   if (it.slot === "top") return coat ? at(0.5, 0.44) : at(0.4, 0.3);

@@ -40,4 +40,9 @@ describe("сообщения об ошибках на русском, цена �
     expect(r).not.toHaveProperty("totalKop");
     expect(r.items[0]).not.toHaveProperty("priceKop");
   });
+  it("номер попытки: необязателен, но только безопасные символы", () => {
+    expect(errors({ ...base, deliveryMethod: "self" })).toEqual({});
+    expect(errors({ ...base, deliveryMethod: "self", requestId: "a".repeat(40) })).toEqual({});
+    expect(errors({ ...base, deliveryMethod: "self", requestId: "../x" })).toHaveProperty("requestId");
+  });
 });

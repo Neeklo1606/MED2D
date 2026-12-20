@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import { COLORS } from "@/catalog/data";
+import { formatPhone } from "@/lib/phone";
 import { getField as t } from "@/content/registry";
 import { inputCls } from "./LoginForm";
 
@@ -71,7 +72,7 @@ export default function TeamOrderForm() {
         <input {...a("organisation")} autoComplete="organization" className={inputCls(errors.organisation)} value={f.organisation} onChange={(e) => set("organisation", e.target.value)} placeholder="ГКБ №1, хирургическое отделение" />)}
       <div className="grid gap-4 md:grid-cols-2">
         {field("name", t("team.form.name"), <input {...a("name")} autoComplete="name" className={inputCls(errors.name)} value={f.name} onChange={(e) => set("name", e.target.value)} />)}
-        {field("phone", t("team.form.phone"), <input {...a("phone")} type="tel" inputMode="tel" autoComplete="tel" placeholder="+7 900 000-00-00" className={inputCls(errors.phone)} value={f.phone} onChange={(e) => set("phone", e.target.value)} />)}
+        {field("phone", t("team.form.phone"), <input {...a("phone")} type="tel" inputMode="tel" autoComplete="tel" placeholder="+7 900 000-00-00" className={inputCls(errors.phone)} value={f.phone} onBlur={() => { if (f.phone) set("phone", formatPhone(f.phone)); }} onChange={(e) => set("phone", e.target.value)} />)}
       </div>
       <div className="grid gap-4 md:grid-cols-2">
         {field("email", t("team.form.email"), <input {...a("email")} type="email" inputMode="email" autoComplete="email" autoCapitalize="off" spellCheck={false} className={inputCls(errors.email)} value={f.email} onChange={(e) => set("email", e.target.value)} />, undefined, true)}

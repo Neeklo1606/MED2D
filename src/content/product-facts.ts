@@ -4,6 +4,7 @@
  * Состав ткани в таблице не заполнен: TBD до данных фабрики. Каталог (цены, цвета, размеры) остаётся в src/catalog/data.ts.
  */
 import type { Product } from "@/catalog/data";
+import { sizeRange } from "@/catalog/variants";
 import { isTbd, TBD } from "./seller";
 
 export interface ProductFacts {
@@ -90,10 +91,11 @@ export function productInfo(p: Pick<Product, "slug" | "title" | "short" | "sizes
   const known = (...v: (string | null | undefined)[]) => v.map((x) => x?.trim()).find((x): x is string => !!x && !isTbd(x)) ?? null;
   return {
     fullName: f?.fullName ?? p.title,
-    description: known(p.description?.split("\n")[0], f?.description) ?? p.short,
+    description: known(p.description, f?.description) ?? p.short,
     features: f?.features ?? [],
     composition: known(p.composition, f?.composition),
     care: known(p.care, f?.care),
-    sizes: f?.sizes ?? (p.sizes.length ? p.sizes.join(", ") : "one size"),
+    // размеры из каталога (их правят в админке) важнее таблицы заказчика
+    sizes: p.sizes.length ? sizeRange(p.sizes) : "универсальный",
   };
 }

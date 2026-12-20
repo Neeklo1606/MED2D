@@ -16,7 +16,7 @@ export default async function Dashboard() {
   const o = schema.order;
   const [[stats], [leads], latest, products, [outbox]] = await Promise.all([
     db.select({
-      fresh: sql<number>`count(*) filter (where ${o.status} in ('new', 'awaiting_payment'))::int`,
+      fresh: sql<number>`count(*) filter (where ${o.status} = 'new')::int`,
       week: sql<number>`count(*) filter (where ${o.createdAt} > now() - interval '7 days' and ${o.status} not in ('cancelled', 'refunded'))::int`,
       weekSum: sql<number>`coalesce(sum(${o.totalKop}) filter (where ${o.createdAt} > now() - interval '7 days' and ${o.status} not in ('cancelled', 'refunded')), 0)::int`,
       weekPaid: sql<number>`coalesce(sum(${o.totalKop}) filter (where ${o.createdAt} > now() - interval '7 days' and ${o.status} = 'paid'), 0)::int`,
@@ -36,7 +36,7 @@ export default async function Dashboard() {
   const noModel = products.filter((p) => !p.model);
   const tiles: [string, string, string][] = [
     ["Новые заказы", String(stats?.fresh ?? 0), "/admin/orders?status=new"],
-    ["Новые заявки", String(leads?.fresh ?? 0), "/admin/leads"],
+    ["Новые заявки", String(leads?.fresh ?? 0), "/admin/leads?status=new"],
     ["Заказов за 7 дней", String(stats?.week ?? 0), "/admin/orders"],
     ["Сумма за 7 дней", rub(stats?.weekSum ?? 0), "/admin/orders"],
   ];

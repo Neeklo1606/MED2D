@@ -6,6 +6,8 @@ import { bySlug, COLORS, formatRub, PRODUCTS, type Product, type Slot } from "@/
 import { getField as t } from "@/content/registry";
 import { fromQuery, lookSlot, missingSizes, toQuery, total, wornList, type LookSlot } from "./look";
 import { DEFAULT_LOOK, useCart, useLook, useToast } from "./store";
+import AskDialog from "@/shop/AskDialog";
+import { priceFor, type PriceState } from "@/catalog/variants";
 import ProductGallery from "@/shop/ProductGallery";
 import ProductImage from "@/shop/ProductImage";
 import PhotoRenderer from "./renderers/PhotoRenderer";
@@ -276,6 +278,9 @@ function Stage({ kind, setKind, webgl, stage, desktop }: { kind: RendererKind; s
 
 /* ---------- карточка ---------- */
 
+/** Цена словами: сумма, «от …», «Нет в наличии» или «Цена уточняется» — как на странице товара. */
+const priceLabel = (x: PriceState) => x.state === "soldout" ? t("product.buy.soldOut") : x.rub === null ? t("catalog.card.pricePending") : `${x.from ? `${t("product.buy.from")} ` : ""}${formatRub(x.rub)}`;
+
 /** Попап карточки товара: обычные фото (без 3D), описание, цвет, размер, примерка и корзина. */
 function ProductDialog({ p, onClose, onAddItem }: { p: Product; onClose: () => void; onAddItem: (slug: string) => boolean }) {
   const ref = useRef<HTMLDialogElement>(null);
@@ -284,8 +289,12 @@ function ProductDialog({ p, onClose, onAddItem }: { p: Product; onClose: () => v
   const { toggle, setColor, setSize } = useLook.getState();
   const [needSize, setNeedSize] = useState(false);
   useEffect(() => { ref.current?.showModal(); }, []);
+  const [ask, setAsk] = useState(false);
   const titleId = `dlg-${p.slug}`;
+  const price = priceFor(p, pick.color, pick.size);
+  const buyable = price.state === "ok", soldout = price.state === "soldout";
   return (
+    <>
     <dialog ref={ref} onClose={onClose} aria-labelledby={titleId} onClick={(e) => { if (e.target === ref.current) ref.current?.close(); }}
       className="m-0 mt-auto max-h-[92svh] w-full max-w-none overflow-y-auto rounded-t-[22px] bg-surface p-0 backdrop:bg-black/45 md:m-auto md:max-h-[86svh] md:w-[min(92vw,860px)] md:rounded-[22px]">
       <div className="md:grid md:grid-cols-[1.05fr_1fr]">
@@ -297,7 +306,7 @@ function ProductDialog({ p, onClose, onAddItem }: { p: Product; onClose: () => v
               <svg viewBox="0 0 24 24" className="size-4" fill="none" stroke="currentColor" strokeWidth="2.2" aria-hidden><path d="M6 6l12 12M18 6L6 18" /></svg>
             </button>
           </div>
-          <p className="mt-2 font-display text-[18px] font-bold tracking-[-0.03em] tabular-nums">{p.priceRub === null ? <span className="text-[14px] font-normal text-muted">{t("catalog.card.pricePending")}</span> : formatRub(p.priceRub)}</p>
+          <p className="mt-2 font-display text-[18px] font-bold tracking-[-0.03em] tabular-nums">{price.rub === null ? <span className="text-[14px] font-normal text-muted">{priceLabel(price)}</span> : priceLabel(price)}</p>
           <p className="mt-2 text-[14px] leading-snug text-muted">{p.short}</p>
 
           <p className="mt-5 text-[13px] text-muted">{t("catalog.card.color")}: <span className="text-ink">{COLORS[pick.color]?.name}</span></p>
@@ -328,12 +337,15 @@ function ProductDialog({ p, onClose, onAddItem }: { p: Product; onClose: () => v
             ) : (
               <button type="button" disabled aria-label={t("catalog.card.soonLabel")} className="h-12 flex-1 rounded-full border border-[#e2e2e2] text-[14px] font-medium text-[#a9a9a9]">{t("catalog.card.soon")}</button>
             )}
-            <button type="button" onClick={() => setNeedSize(!onAddItem(p.slug))} className="h-12 flex-1 rounded-full bg-ink text-[14px] font-medium text-white">{t("product.buy.add")}</button>
+            <button type="button" onClick={() => (buyable ? setNeedSize(!onAddItem(p.slug)) : setAsk(true))} className="h-12 flex-1 rounded-full bg-ink px-2 text-[14px] font-medium leading-tight text-white">{t(buyable ? "product.buy.add" : soldout ? "product.buy.askStock" : "product.buy.askPrice")}</button>
           </div>
           <Link href={`/product/${p.slug}`} className="mt-4 inline-flex min-h-11 items-center text-[13px] underline underline-offset-[3px]">{t("product.dialog.page")}</Link>
         </div>
       </div>
     </dialog>
+    {ask && <AskDialog title={t(soldout ? "product.ask.titleStock" : "product.ask.title")} onClose={() => setAsk(false)}
+      message={`${soldout ? "Когда появится" : "Сколько стоит"}: ${[p.title, COLORS[pick.color]?.name, pick.size].filter(Boolean).join(", ")}?`} />}
+    </>
   );
 }
 
@@ -345,6 +357,7 @@ const ProductCard = memo(function ProductCard({ p, onAddItem, mobile }: { p: Pro
   const invalid = flagged || (needSize && !pick.size);
   const { toggle, setColor, setSize } = useLook.getState();
   const canWear = canTryOn(p);
+  const price = priceFor(p, pick.color, pick.size);
   const titleId = `card-${p.slug}-${mobile ? "m" : "d"}`;
   const [details, setDetails] = useState(false);
   const btn = "relative h-[31px] shrink-0 rounded-full px-[15px] text-[13px] font-medium leading-none after:absolute after:-inset-y-[7px] after:inset-x-0";
@@ -358,11 +371,11 @@ const ProductCard = memo(function ProductCard({ p, onAddItem, mobile }: { p: Pro
         <div className="min-w-0 flex-1 pt-[2px]">
           <div className="flex items-start justify-between gap-2">
             <h2 id={titleId} className="font-display text-[12.5px] font-bold uppercase leading-[1.15] tracking-[-0.05em] [text-wrap:nowrap]">{p.title}</h2>
-            <p className="shrink-0 font-display text-[12.5px] font-bold leading-[1.15] tracking-[-0.045em] tabular-nums text-muted-soft">{p.priceRub === null ? "" : formatRub(p.priceRub)}</p>
+            <p className="shrink-0 font-display text-[12.5px] font-bold leading-[1.15] tracking-[-0.045em] tabular-nums text-muted-soft">{price.rub === null ? "" : priceLabel(price)}</p>
           </div>
           <p className="mt-[5px] text-[11.5px] leading-[1.2] text-muted-soft">
             {worn && <span className="sr-only">{t("catalog.card.worn")}. </span>}
-            {p.priceRub === null ? `${t("catalog.card.pricePending")} · ` : ""}{p.short}
+            {price.rub === null ? `${priceLabel(price)} · ` : ""}{p.short}
           </p>
         </div>
       </div>

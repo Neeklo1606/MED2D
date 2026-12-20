@@ -1,9 +1,9 @@
-import { existsSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import manifest from "../../public/looks/manifest.json";
-import { accLayers, itemAt, ACC, canTryOn, frameKey, lookTarget, normalizeForPhotos, pickFrame, spinOf, spinTint, TINT, type LookFrame } from "./looks";
+import { accLayers, itemAt, ACC, canTryOn, frameKey, lookTarget, normalizeForPhotos, pickFrame, spinItemAt, spinOf, spinTint, TINT, type LookFrame } from "./looks";
 import { bySlug } from "@/catalog/data";
-import type { Look } from "./look";
+import { fromQuery, toQuery, wear, type Look } from "./look";
 
 const F = (gender: "f" | "m", view: "front" | "back", suitColor: LookFrame["suitColor"], coat: boolean): LookFrame => {
   const key = frameKey({ gender, view, suitColor, coat });
@@ -64,8 +64,8 @@ describe("looks", () => {
   });
 
   it("ссылка: вещи без фото убираются, цвета верха и брюк сохраняются", () => {
-    const l = normalizeForPhotos({ gender: "f", slots: { top: { slug: "anorak", color: "blue", size: "M" }, bottom: { slug: "joggers", color: "pink", size: null }, feet: { slug: "sabo", color: "white", size: null }, hand: { slug: "mug", color: "silver", size: null } } });
-    expect(Object.keys(l.slots).sort()).toEqual(["bottom", "feet", "hand", "top"]);
+    const l = normalizeForPhotos({ gender: "f", slots: { top: { slug: "anorak", color: "blue", size: "M" }, bottom: { slug: "joggers", color: "pink", size: null }, feet: { slug: "sabo", color: "white", size: null }, cup: { slug: "mug", color: "silver", size: null } } });
+    expect(Object.keys(l.slots).sort()).toEqual(["bottom", "cup", "feet", "top"]);
     expect(l.slots.bottom?.color).toBe("pink");
   });
 
@@ -79,7 +79,7 @@ describe("looks", () => {
   it("слои аксессуаров есть для всех 8 баз и всех цветов каталога", () => {
     for (const slug of ["cap", "dokerka", "lanyard", "shopper", "sabo"]) expect(ACC.colors[slug]).toEqual([...bySlug.get(slug)!.colors].sort());
     for (const g of ["f", "m"]) for (const v of ["front", "back"]) for (const c of ["coat", "nocoat"]) {
-      expect(Object.keys(ACC.frames[`${g}_${v}_${c}`]).sort()).toEqual(["barefoot", "cap", "dokerka", "lanyard", ...(v === "front" ? ["mug"] : []), "sabo", "shopper"]);
+      expect(Object.keys(ACC.frames[`${g}_${v}_${c}`]).sort()).toEqual(["barefoot", "cap", "dokerka", "lanyard", "mug", "sabo", "shopper"]);
     }
   });
 
@@ -88,9 +88,9 @@ describe("looks", () => {
     const a = accLayers(l, { gender: "f", view: "back", coat: true });
     expect(a.map((x) => x.slug)).toEqual(["sabo", "shopper", "lanyard", "cap"]);
     expect(a[3].src).toBe("/looks/acc/f_back_coat_cap_pink.webp");
-    expect(accLayers(suit("navy", { hand: { slug: "mug", color: "silver", size: null } }), { gender: "m", view: "front", coat: false }).map((x) => x.slug)).toEqual(["barefoot", "mug"]);
-    // сзади кружку закрывает рука: отдельного слоя нет
-    expect(accLayers(suit("navy", { hand: { slug: "mug", color: "silver", size: null } }), { gender: "m", view: "back", coat: false }).map((x) => x.slug)).toEqual(["barefoot"]);
+    expect(accLayers(suit("navy", { cup: { slug: "mug", color: "silver", size: null } }), { gender: "m", view: "front", coat: false }).map((x) => x.slug)).toEqual(["barefoot", "mug"]);
+    // и сзади кружка видна у той же руки
+    expect(accLayers(suit("navy", { cup: { slug: "mug", color: "silver", size: null } }), { gender: "m", view: "back", coat: false }).map((x) => x.slug)).toEqual(["barefoot", "mug"]);
   });
 
   it("нажатие на модель находит вещь; ступни ведут к сабо и без обуви", () => {
@@ -172,9 +172,35 @@ describe("looks", () => {
         // убор либо есть на обзоре, либо обзор честно без него
         expect(s.key.includes(head ?? "нет"), id).toBe(s.covers.includes(head ?? "нет"));
       }
-    // модель снята в белых сабо: белые видны, цветные нет
+    // белые сабо уже на кадрах, цветные красятся слоем
     expect(spinOf(suit("navy", { feet: w("sabo", "white") })).covers).toEqual(["sabo"]);
-    expect(spinOf(suit("navy", { feet: w("sabo", "black") })).covers).toEqual([]);
+    expect(spinOf(suit("navy", { feet: w("sabo", "black") })).covers).toEqual(["sabo"]);
+  });
+
+  it("любой аксессуар виден на обзоре 360: слой есть для каждого набора и цвета", () => {
+    const w = (slug: string, color: string) => ({ slug, color, size: null });
+    const items = [["hand", "shopper", "silver"], ["hand", "mug", "silver"], ...["black", "blue", "grey"].map((c) => ["neck", "lanyard", c]), ...["white", "black", "grey", "navy", "pink"].map((c) => ["feet", "sabo", c])];
+    for (const [slot, slug, color] of items) for (const head of [null, "cap", "dokerka"]) for (const gender of ["f", "m"] as const) for (const coat of [false, true]) for (const top of ["anorak", "tshirt"]) {
+      const s = spinOf({ gender, slots: { top: w(top, "blue"), bottom: w("joggers", "navy"), ...(coat ? { coat: w("halat", "white") } : {}), ...(head ? { head: w(head, "navy") } : {}), [slot]: w(slug, color) } });
+      expect(s.covers.sort(), s.key).toEqual([slug, ...(head ? [head] : [])].sort());
+      if (slug === "sabo" && color === "white") continue; // белые сабо сняты на модели
+      const [a] = spinTint(s.tint!, s.acc).acc;
+      expect(existsSync(`public${a.src}`), a.src).toBe(true);
+      const map = JSON.parse(readFileSync(`public${a.map}`, "utf8")) as (number[] | 0)[];
+      expect(map.length).toBe(72);
+      // спереди и сзади вещь видна (шнурок сзади — на шее)
+      expect([map[0], map[36]].every((c) => c && c[2] > 8 && c[3] > 8), a.map).toBe(true);
+    }
+  });
+
+  it("нажатие на 360: вещь под пальцем, обувь, убор и одежда на любом ракурсе", () => {
+    const l = suit("navy", { head: { slug: "cap", color: "navy", size: null }, coat: { slug: "halat", color: "white", size: null } });
+    expect(spinItemAt(l, "shopper", 0.3, 0.6, 0.7)).toBe("shopper");
+    expect(spinItemAt(l, null, 0.3, 0.5, 0.95)).toBe("sabo");
+    expect(spinItemAt(l, null, 0.5, 0.5, 0.1)).toBe("cap");
+    expect(spinItemAt(l, null, 0, 0.5, 0.35)).toBe("anorak");
+    expect(spinItemAt(l, null, 0.5, 0.5, 0.35)).toBe("halat");
+    expect(spinItemAt(l, null, 0.5, 0.5, 0.75)).toBe("joggers");
   });
 
   it("наборы для окраски полные: 72 кадра слоёв и 72 подложки", () => {
@@ -231,5 +257,14 @@ describe("looks", () => {
     // для каждого цвета брюк и футболки есть кадр спереди у Ж
     for (const c of ["white", "grey", "blue"]) for (const p of ["navy", "blue", "emerald", "white", "lightblue", "pink"])
       expect(m.some((f) => f.key === `f_front_${p}_nocoat_tee-${c}`), `${c}/${p}`).toBe(true);
+  });
+
+  it("кружка и шопер в разных руках: надеваются вместе, старая ссылка с кружкой в hand работает", () => {
+    let l = suit("navy");
+    for (const slug of ["shopper", "mug"]) l = wear(l, { slug, color: "silver", size: null });
+    for (const view of ["front", "back"] as const) expect(accLayers(l, { gender: "f", view, coat: false }).map((x) => x.slug)).toEqual(["barefoot", "shopper", "mug"]);
+    expect(spinOf(l).acc.map((a) => a.slug)).toEqual(["shopper", "mug"]);
+    expect(fromQuery(toQuery(l)).slots).toMatchObject({ hand: { slug: "shopper" }, cup: { slug: "mug" } });
+    expect(fromQuery("hand=mug.silver").slots.cup?.slug).toBe("mug");
   });
 });

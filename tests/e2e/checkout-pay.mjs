@@ -54,7 +54,10 @@ for (const vp of VPS) {
     check(vp.label, "без размера: подсказка «Выберите размер», корзина пуста", (await page.locator("#size-group [role=alert]").innerText()).includes("Выберите размер") && (await cartItems()).length === 0);
     await nav(`${base}/product/mug`);
     check(vp.label, "термокружка: цена «уточняется»", (await page.locator("[data-price]").first().innerText()).includes("уточняется"));
-    await page.getByRole("button", { name: "В корзину" }).first().click();
+    check(vp.label, "товар без цены: кнопки «В корзину» нет", (await page.getByRole("button", { name: "В корзину" }).count()) === 0);
+    await page.locator("[data-buy]").first().click();
+    check(vp.label, "товар без цены: открывается вопрос о цене", await page.locator("[data-ask][open], dialog[open]").first().isVisible());
+    await page.keyboard.press("Escape");
     await page.waitForTimeout(300);
     check(vp.label, "товар без цены не попадает в корзину", (await cartItems()).length === 0);
     // старая корзина с вещью без цены: в корзине ошибка, оформление не отправляет

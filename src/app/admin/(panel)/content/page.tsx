@@ -22,6 +22,9 @@ const PAGES: Record<string, { label: string; url: string | null }> = {
   about: { label: "О бренде", url: "/about" },
   buyers: { label: "Покупателям", url: "/buyers" },
   contacts: { label: "Контакты", url: "/contacts" },
+  team: { label: "Заказ на отделение", url: "/team-order" },
+  faq: { label: "Вопросы и ответы", url: "/faq" },
+  account: { label: "Личный кабинет", url: "/account" },
   legal: { label: "Документы", url: "/legal/offer" },
 };
 
@@ -32,6 +35,8 @@ const SECTIONS: Record<string, string> = {
   empty: "Пусто", line: "Строка", info: "Характеристики", buy: "Покупка", gallery: "Галерея", crumbs: "Хлебные крошки", dialog: "Окно",
   faq: "Вопросы", delivery: "Доставка", payment: "Оплата", returns: "Возврат", values: "Ценности", production: "Производство",
   features: "Преимущества", preview: "Примерочная на главной", products: "Товары", about: "О бренде", buyers: "Покупателям", cta: "Призыв",
+  ask: "Окно «Узнать цену»", story: "Первый экран", palette: "Палитра", login: "Вход", orders: "Заказы", profile: "Профиль", addresses: "Адреса",
+  team: "Заказ на отделение", pay: "Оплата заказа", paid: "Заказ оплачен",
   next: "Что дальше", pending: "Заглушка",
 };
 

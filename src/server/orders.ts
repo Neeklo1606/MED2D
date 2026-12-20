@@ -1,6 +1,7 @@
 import "server-only";
-import { randomBytes } from "node:crypto";
-import { and, eq, inArray } from "drizzle-orm";
+import { createHash, randomBytes } from "node:crypto";
+import { eq, inArray } from "drizzle-orm";
+import { sortSizes } from "@/catalog/variants";
 import type { CartLine, CheckoutInput } from "@/lib/checkout";
 import { checkoutSchema, DELIVERY_LABELS, fieldErrors } from "@/lib/checkout";
 import { isTbd, LEGAL_VERSION, MANUAL_DELIVERY_DEFAULTS, type ManualDeliverySettings } from "@/content/seller";
@@ -36,14 +37,17 @@ export async function quoteLines(lines: CartLine[]): Promise<QuotedLine[]> {
     .from(schema.variant)
     .innerJoin(schema.product, eq(schema.product.id, schema.variant.productId))
     .innerJoin(schema.color, eq(schema.color.slug, schema.variant.colorSlug))
-    .where(and(inArray(schema.product.slug, slugs), eq(schema.product.published, true)));
+    .where(inArray(schema.product.slug, slugs));
   return lines.map((l) => {
     const forProduct = rows.filter((r) => r.p.slug === l.slug);
-    const sizes = [...new Set(forProduct.filter((r) => r.v.colorSlug === l.color).map((r) => r.v.size).filter(Boolean))];
+    const inColor = forProduct.filter((r) => r.v.colorSlug === l.color);
+    // размеры, на которые можно поменять в корзине: только те, что есть в этом цвете
+    const sizes = sortSizes([...new Set(inColor.filter((r) => r.v.available && (!r.v.trackStock || r.v.stock > 0)).map((r) => r.v.size).filter(Boolean))]);
+    const sized = inColor.some((r) => r.v.size);
     const hit = forProduct.find((r) => r.v.colorSlug === l.color && r.v.size === (l.size ?? ""));
-    const base = { ...l, sizes, trackStock: hit?.v.trackStock ?? false, weightG: hit?.v.weightG ?? DEFAULT_WEIGHT_G, title: forProduct[0]?.p.title ?? l.slug, colorName: hit?.c.name ?? l.color, hex: hit?.c.hex ?? "#ccc" };
-    if (!forProduct.length) return { ...base, priceKop: null, variantId: null, error: "Товар больше не продаётся" };
-    if (!hit) return { ...base, priceKop: null, variantId: null, error: sizes.length && !l.size ? "Выберите размер" : "Нет такого варианта" };
+    const base = { ...l, sizes, trackStock: hit?.v.trackStock ?? false, weightG: hit?.v.weightG ?? DEFAULT_WEIGHT_G, title: forProduct[0]?.p.title ?? "Товар", colorName: (hit ?? inColor[0])?.c.name ?? l.color, hex: (hit ?? inColor[0])?.c.hex ?? "#ccc" };
+    if (!forProduct.length || !forProduct[0].p.published) return { ...base, priceKop: null, variantId: null, error: "Товар больше не продаётся" };
+    if (!hit) return { ...base, priceKop: null, variantId: null, error: sized && !l.size ? "Выберите размер" : !inColor.length ? "Этого цвета больше нет, выберите другой" : sized ? `Размера ${l.size} в этом цвете нет` : "Нет такого варианта" };
     if (!hit.v.available || (hit.v.trackStock && hit.v.stock <= 0)) return { ...base, priceKop: null, variantId: hit.v.id, error: "Нет в наличии" };
     if (hit.v.priceKop === null || hit.p.pricePending) return { ...base, priceKop: null, variantId: hit.v.id, error: "Цена уточняется" };
     if (hit.v.trackStock && hit.v.stock < l.qty) return { ...base, priceKop: hit.v.priceKop, variantId: hit.v.id, error: `В наличии ${hit.v.stock} шт.` };
@@ -77,6 +81,9 @@ export async function manualDeliverySettings(): Promise<ManualDeliverySettings> 
   };
 }
 
+/** Токен заявки из случайного номера попытки: одинаковая попытка даёт одинаковый токен (order.token уникален). */
+export const orderToken = (requestId: string) => createHash("sha256").update(`medform-order:${requestId}`).digest("base64url");
+
 export type CreateResult =
   | { ok: true; number: string; token: string; redirectUrl: string }
   | { ok: false; status: 422; errors: Record<string, string> };
@@ -87,6 +94,15 @@ export async function createOrder(raw: unknown): Promise<CreateResult> {
   const input = parsed.data;
   // honeypot: поле видят только боты; ответ без подробностей
   if (input.website) return { ok: false, status: 422, errors: { form: "Не удалось отправить заявку. Позвоните нам или напишите на почту." } };
+
+  // повтор того же запроса (обрыв связи, двойное нажатие): отдаём уже созданную заявку, вторую не заводим
+  const token = input.requestId ? orderToken(input.requestId) : randomBytes(24).toString("base64url");
+  const repeat = async (): Promise<CreateResult | null> => {
+    const o = input.requestId ? await getOrderByToken(token) : null;
+    return o ? { ok: true, number: o.number, token, redirectUrl: `/order/${token}` } : null;
+  };
+  const already = await repeat();
+  if (already) return already;
 
   const { lines, itemsTotalKop, delivery } = await quoteCart(input.items, input.city);
   const bad = lines.find((l) => l.error);
@@ -110,7 +126,6 @@ export async function createOrder(raw: unknown): Promise<CreateResult> {
 
   const offerVersion = await getSetting("offer.version", LEGAL_VERSION);
   const sendContacts = await getSetting("telegram.sendContacts", false);
-  const token = randomBytes(24).toString("base64url");
   const now = new Date();
   const deliveryKop = method.priceKop;
   const totalKop = itemsTotalKop + (deliveryKop ?? 0);
@@ -141,11 +156,17 @@ export async function createOrder(raw: unknown): Promise<CreateResult> {
     }, tx);
     return { id: o.id, number };
   }).catch(async (e) => {
-    if (!(e instanceof OutOfStockError)) throw e;
+    if (!(e instanceof OutOfStockError)) {
+      // два одинаковых запроса одновременно: второй упёрся в уникальный token
+      const twin = await repeat();
+      if (twin) return { twin };
+      throw e;
+    }
     const [v] = await db.select({ stock: schema.variant.stock }).from(schema.variant).where(eq(schema.variant.id, e.variantId));
     const line = lines.find((l) => l.variantId === e.variantId);
     return { error: `${line?.title ?? "Товар"}: ${v && v.stock > 0 ? `в наличии ${v.stock} шт.` : "нет в наличии"}` };
   });
+  if ("twin" in created && created.twin) return created.twin;
   if ("error" in created) return { ok: false, status: 422, errors: { items: created.error } };
 
   if (!payMethod) return { ok: true, number: created.number, token, redirectUrl: `/order/${token}` };

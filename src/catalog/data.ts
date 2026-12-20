@@ -4,6 +4,8 @@
  * Временный каталог до этапа БД (шаг 3). Цены из макета, остальное price_pending.
  * Источник состава и цветов: docs/tz.md. HEX цветов приблизительные (docs/design-tokens.md).
  */
+import type { VariantInfo } from "./variants";
+
 export type Slot = "top" | "bottom" | "coat" | "head" | "feet" | "accessory";
 export type Gender = "f" | "m";
 
@@ -40,6 +42,12 @@ export interface Product {
   photos?: { url: string; alt: string; color: string | null }[];
   /** Обзор 360, загруженный в админке: цвет -> кадры по кругу (важнее готовых наборов из public/products). */
   spin?: Record<string, string[]>;
+  /** Варианты из БД: цена и наличие по цвету и размеру. Нет в статическом каталоге: там продаётся всё. */
+  variants?: VariantInfo[];
+  /** Все варианты закончились: товар виден, но купить нельзя. */
+  soldOut?: boolean;
+  /** Характеристики, заданные в админке (важнее набора из src/catalog/details.ts). */
+  specs?: [string, string][];
 }
 
 // цвета из таблицы заказчика; порядок как в макете «Конфигуратор итог», белый вместо снятого тёмно-зелёного

@@ -114,7 +114,7 @@ export function normalizeForPhotos(look: Look): Look {
 export const BAREFOOT = "barefoot";
 
 /** Порядок слоёв аксессуаров поверх кадра: сабо, шопер, шнурок, головной убор сверху. */
-const ACC_SLOTS: LookSlot[] = ["feet", "hand", "neck", "head"];
+const ACC_SLOTS: LookSlot[] = ["feet", "hand", "cup", "neck", "head"];
 
 /** Слои аксессуаров для кадра: файл и рамка. Вещи без слоя (или в цвете без слоя) пропускаются. */
 export function accLayers(look: Look, frame: Pick<LookFrame, "gender" | "view" | "coat">): (AccRect & { src: string; slug: string })[] {
@@ -137,10 +137,26 @@ export function accLayers(look: Look, frame: Pick<LookFrame, "gender" | "view" |
 export function itemAt(look: Look, frame: Pick<LookFrame, "gender" | "view" | "coat">, x: number, y: number): string | null {
   const hit = accLayers(look, frame).reverse().find((r) => x >= r.x && x <= r.x + r.w && y >= r.y && y <= r.y + r.h);
   if (hit) return hit.slug === BAREFOOT ? "sabo" : hit.slug;
+  return garmentAt(look, frame.view, x, y);
+}
+
+/** То же на обзоре 360: hit — вещь под пальцем на текущем кадре (SpinPlayer.hit), turn — поворот модели, 0..1. */
+export function spinItemAt(look: Look, hit: string | null, turn: number, x: number, y: number): string | null {
+  if (hit) return hit;
+  if (x > 0.27 && x < 0.73) {
+    if (y > 0.9) return "sabo";
+    if (y < 0.165 && look.slots.head) return look.slots.head.slug;
+  }
+  // верх под халатом виден, только пока модель стоит почти лицом
+  return garmentAt(look, turn < 0.12 || turn > 0.88 ? "front" : "back", x, y);
+}
+
+/** Часть костюма под точкой кадра. */
+function garmentAt(look: Look, view: View, x: number, y: number): string | null {
   if (x < 0.27 || x > 0.73 || y < 0.12 || y > 0.94) return null;
   const { coat, top, bottom } = look.slots;
   // халат закрывает бока до середины бедра, по центру виден верх
-  if (coat && y < 0.66 && (frame.view === "back" || Math.abs(x - 0.5) > 0.05)) return coat.slug;
+  if (coat && y < 0.66 && (view === "back" || Math.abs(x - 0.5) > 0.05)) return coat.slug;
   return (y < 0.48 ? top?.slug : bottom?.slug) ?? null;
 }
 
@@ -149,18 +165,34 @@ const SPIN_HEAD = new Set(["cap", "dokerka"]);
 
 /** Наборы для обзора, который красится на лету (tools/looks/spin-tint.mjs): части ткани и их место в файле слоёв. */
 type TintPart = "pants" | "top" | "head";
-interface TintSheet { w: number; h: number; parts: Partial<Record<TintPart, number[]>> }
+/** rev: ролик снят с поворотом в другую сторону, кадры читаются с конца. */
+interface TintSheet { w: number; h: number; rev?: boolean; parts: Partial<Record<TintPart, number[]>> }
 export const TINT = tintManifest as Record<string, TintSheet>;
 const TINT_FRAMES = 72;
 /** Цвета ткани как на фото образов (tools/looks/recolor.mjs, tee.mjs): не из каталога, чтобы 360 совпадал с фото. */
 const FABRIC: Record<string, string> = { navy: "#1F2B5F", blue: "#2738A2", emerald: "#244F56", white: "#F4F4F2", lightblue: "#81A1D2", pink: "#E5B2BB", grey: "#9A9DA3" };
 
+export interface SpinAcc { slug: string; file: string; hex?: string }
+/** Цвета сабо на обзоре, как на фото образов (tools/looks/acc-extract.mjs). Белые сабо уже на кадрах. */
+const SABO: Record<string, string> = { grey: "#9A9DA3", black: "#2A2A2D", navy: "#1F2B5F", pink: "#E5B2BB" };
+
+/** Аксессуары образа, которые ложатся слоями на кадры обзора: обувь, вещь в руке, шнурок. */
+function spinAcc(look: Look): SpinAcc[] {
+  const { feet, hand, cup, neck } = look.slots, out: SpinAcc[] = [];
+  if (feet?.slug === "sabo" && SABO[feet.color]) out.push({ slug: "sabo", file: "feet", hex: SABO[feet.color] });
+  for (const held of [hand, cup]) if (held?.slug === "shopper" || held?.slug === "mug") out.push({ slug: held.slug, file: held.slug });
+  if (neck?.slug === "lanyard") out.push({ slug: "lanyard", file: `lanyard-${neck.color}` });
+  return out;
+}
+
 export interface SpinView {
   key: string;
   /** Число кадров (0, если обзора для этого сочетания нет). */
   frames: number;
-  /** Вещи-аксессуары, которые видны на самом обзоре (остальные слои на 360 не накладываются). */
+  /** Вещи-аксессуары, которые видны на обзоре. */
   covers: string[];
+  /** Вещи слоями поверх набора кадров (tools/looks/spin-acc.mjs); hex: слой красится в этот цвет. */
+  acc: SpinAcc[];
   /** Обзор собирается из набора кадров и цветов ткани; нет: отдельный ролик с ключом key. */
   tint?: { sheet: string; colors: Partial<Record<TintPart, string>> };
 }
@@ -175,8 +207,10 @@ export function spinOf(look: Look): SpinView {
   const topColor = t.tee ?? t.suitColor ?? FALLBACK_SUIT;
   const pants = t.tee ? (t.suitColor ?? FALLBACK_SUIT) : (t.pants ?? topColor);
   const head = look.slots.head && SPIN_HEAD.has(look.slots.head.slug) ? look.slots.head : null;
-  // на всех обзорах модель в белых сабо
-  const covers = [...(head ? [head.slug] : []), ...(look.slots.feet?.slug === "sabo" && look.slots.feet.color === "white" ? ["sabo"] : [])];
+  // слои вещей подогнаны к наборам для окраски: с аксессуаром обзор всегда собирается из набора, а не из ролика
+  const acc = spinAcc(look);
+  // на всех кадрах модель в белых сабо
+  const covers = [...(head ? [head.slug] : []), ...(look.slots.feet?.slug === "sabo" && look.slots.feet.color === "white" ? ["sabo"] : []), ...acc.map((a) => a.slug)];
 
   let key = "";
   if (t.tee) key = !t.coat && !head ? `${g}_tee-${t.tee}_${pants}` : "";
@@ -184,23 +218,25 @@ export function spinOf(look: Look): SpinView {
     const base = `${g}_${t.coat ? "coat" : "nocoat"}_${topColor}`;
     key = !head ? base : t.coat ? "" : `${base}_${head.slug}${head.color === topColor ? "" : `-${head.color}`}`;
   }
-  if (key && SPIN[key]) return { key, frames: SPIN[key], covers };
+  if (key && SPIN[key] && !acc.length) return { key, frames: SPIN[key], covers, acc };
 
   const sheet = `${g}_${t.tee ? (t.coat ? "teecoat" : "tee") : t.coat ? "coat" : "nocoat"}${head ? `_${head.slug}` : ""}`;
   // этот убор с этим силуэтом ещё не снят: обзор без убора и честная плашка
   if (head && !TINT[sheet]) return spinOf({ ...look, slots: { ...look.slots, head: undefined } });
   const name = `${sheet}.${t.tee ? "tee-" : ""}${topColor}.${pants}${head ? `.${head.color}` : ""}`;
   return {
-    key: name, frames: TINT[sheet] ? TINT_FRAMES : 0, covers,
+    key: [name, ...acc.map((a) => (a.slug === "sabo" ? `sabo-${look.slots.feet!.color}` : a.file))].join("+"), frames: TINT[sheet] ? TINT_FRAMES : 0, covers, acc,
     tint: { sheet, colors: { pants: FABRIC[pants], top: FABRIC[topColor], ...(head ? { head: FABRIC[head.color] } : {}) } },
   };
 }
 
 /** Описание набора для SpinPlayer. */
-export function spinTint(tint: NonNullable<SpinView["tint"]>) {
-  const file = (p: string) => (i: number) => `/looks/spin-tint/${tint.sheet}/${p}${String(i).padStart(2, "0")}.webp`;
+export function spinTint(tint: NonNullable<SpinView["tint"]>, acc: SpinAcc[] = []) {
+  const at = (i: number) => (TINT[tint.sheet].rev ? (TINT_FRAMES - i) % TINT_FRAMES : i);
+  const file = (p: string) => (i: number) => `/looks/spin-tint/${tint.sheet}/${p}${String(at(i)).padStart(2, "0")}.webp`;
   return {
     sheet: tint.sheet, base: file("b"), layers: file(""),
     parts: (Object.entries(TINT[tint.sheet].parts) as [TintPart, number[]][]).map(([part, r]) => ({ rect: r as unknown as readonly [number, number, number, number, number], hex: tint.colors[part] ?? "#F4F4F2" })),
+    acc: acc.map((a) => ({ slug: a.slug, src: `/looks/spin-acc/${tint.sheet}/${a.file}.webp`, map: `/looks/spin-acc/${tint.sheet}/${a.file}.json`, hex: a.hex })),
   };
 }

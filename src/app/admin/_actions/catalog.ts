@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 import { audit } from "@/server/admin/audit";
 import { requireAdmin } from "@/server/admin/auth";
+import { parseSpecs, slugify } from "@/catalog/variants";
 import { parseCsv, planCatalogImport } from "@/server/admin/csv";
 import { parseRub } from "@/server/admin/labels";
 import { db, schema } from "@/server/db";
@@ -27,6 +28,7 @@ const productInput = z.object({
   country: text(80),
   manufacturerName: text(200),
   model: text(60),
+  specs: text(4000),
   sort: z.coerce.number().int().min(0).max(9999).default(0),
   published: z.boolean(),
 });
@@ -42,6 +44,13 @@ async function slugTaken(slug: string, exceptId?: number) {
   return rows.length > 0;
 }
 
+type Tx = Parameters<Parameters<typeof db.transaction>[0]>[0];
+/** Товар продаётся, если цена есть хотя бы у одного варианта; иначе на сайте «цена уточняется». */
+const syncPricePending = (tx: Tx | typeof db, id: number) =>
+  tx.update(schema.product)
+    .set({ pricePending: sql`not exists (select 1 from variant where product_id = ${id} and price_kop is not null)` })
+    .where(eq(schema.product.id, id));
+
 async function after(productId?: number) {
   await publishLive();
   revalidatePath("/admin/catalog");
@@ -50,7 +59,7 @@ async function after(productId?: number) {
 
 export async function createProduct(_prev: ActionState, fd: FormData): Promise<ActionState> {
   const admin = await requireAdmin("catalog");
-  const parsed = productInput.pick({ title: true, slug: true, category: true }).safeParse(formObj(fd));
+  const parsed = productInput.pick({ title: true, slug: true, category: true }).safeParse({ ...formObj(fd), slug: String(fd.get("slug") ?? "").trim() || slugify(String(fd.get("title") ?? "")) });
   if (!parsed.success) return { error: parsed.error.issues[0].message };
   const { title, slug, category } = parsed.data;
   if (await slugTaken(slug)) return { error: "Такой адрес уже есть" };
@@ -77,12 +86,12 @@ export async function saveProduct(id: number, _prev: ActionState, fd: FormData):
     await tx.update(schema.product).set({
       title: v.title, slug: v.slug, type: v.category, slot: v.category, short: v.short, description: v.description,
       composition: v.composition, care: v.care, country: v.country || null, manufacturerName: v.manufacturerName || null,
-      model: v.model || null, sort: v.sort, published: v.published, pricePending: keepPrices ? before.pricePending : price === null,
+      model: v.model || null, specs: parseSpecs(v.specs), sort: v.sort, published: v.published, pricePending: keepPrices ? before.pricePending : price === null,
     }).where(eq(schema.product.id, id));
     // цена товара = цена всех его вариантов (отдельную цену варианта можно поправить ниже)
     if (!keepPrices) await tx.update(schema.variant).set({ priceKop: price }).where(eq(schema.variant.productId, id));
   });
-  const changed = Object.fromEntries(Object.entries(v).filter(([k, val]) => (before as Record<string, unknown>)[k === "category" ? "type" : k] !== val));
+  const changed = Object.fromEntries(Object.entries(v).filter(([k, val]) => k !== "specs" && (before as Record<string, unknown>)[k === "category" ? "type" : k] !== val));
   await audit(admin.email, "product.update", v.slug, { ...changed, priceKop: price });
   await after(id);
   return { ok: "Сохранено" };
@@ -134,6 +143,7 @@ export async function saveVariant(id: number, _prev: ActionState, fd: FormData):
     sku, priceKop: price, stock, available: fd.get("available") === "on", trackStock: fd.get("trackStock") === "on",
   }).where(eq(schema.variant.id, id)).returning();
   if (!v) return { error: "Вариант не найден" };
+  await syncPricePending(db, v.productId);
   await audit(admin.email, "variant.update", sku, { priceKop: price, stock, available: v.available, trackStock: v.trackStock });
   await after(v.productId);
   return { ok: "Сохранено" };
@@ -144,6 +154,7 @@ export async function deleteVariant(id: number, _prev: ActionState): Promise<Act
   const admin = await requireAdmin("catalog");
   const [v] = await db.delete(schema.variant).where(eq(schema.variant.id, id)).returning();
   if (!v) return { error: "Вариант не найден" };
+  await syncPricePending(db, v.productId);
   await audit(admin.email, "variant.delete", v.sku);
   await after(v.productId);
   return { ok: "Удалено" };
@@ -194,8 +205,11 @@ export async function uploadSpin(productId: number, _prev: ActionState, fd: Form
     for (const r of rows) await removeUpload(r.url);
     return { error: e instanceof Error ? e.message : "Не удалось обработать файл" };
   }
-  const old = await db.delete(schema.media).where(and(eq(schema.media.productId, productId), eq(schema.media.kind, "spin"), eq(schema.media.colorSlug, color))).returning();
-  await db.insert(schema.media).values(rows);
+  const old = await db.transaction(async (tx) => {
+    const prev = await tx.delete(schema.media).where(and(eq(schema.media.productId, productId), eq(schema.media.kind, "spin"), eq(schema.media.colorSlug, color))).returning();
+    await tx.insert(schema.media).values(rows);
+    return prev;
+  });
   for (const m of old) await removeUpload(m.url);
   await audit(admin.email, "media.spin", `product:${productId}`, { color, frames: rows.length });
   await after(productId);
@@ -221,7 +235,7 @@ export async function savePhoto(id: number, _prev: ActionState, fd: FormData): P
   if (!m || !m.productId) return { error: "Фото не найдено" };
   await db.update(schema.media).set({ alt, colorSlug: color }).where(eq(schema.media.id, id));
   if (move === "up" || move === "down") {
-    const list = await db.select().from(schema.media).where(eq(schema.media.productId, m.productId)).orderBy(asc(schema.media.sort), asc(schema.media.id));
+    const list = await db.select().from(schema.media).where(and(eq(schema.media.productId, m.productId), eq(schema.media.kind, "photo"))).orderBy(asc(schema.media.sort), asc(schema.media.id));
     const i = list.findIndex((x) => x.id === id);
     const j = move === "up" ? i - 1 : i + 1;
     if (j >= 0 && j < list.length) {
@@ -293,11 +307,7 @@ export async function importCatalogCsv(_prev: ActionState, fd: FormData): Promis
       if (v) touched.add(v.productId); else missing.push(sku);
     }
     // товар продаётся, если у какого-то варианта есть цена; иначе «цена уточняется»
-    for (const id of touched) {
-      await tx.update(schema.product)
-        .set({ pricePending: sql`not exists (select 1 from variant where product_id = ${id} and price_kop is not null)` })
-        .where(eq(schema.product.id, id));
-    }
+    for (const id of touched) await syncPricePending(tx, id);
   });
   await audit(admin.email, "catalog.import", file.name.slice(0, 120), { rows: updates.length, missing: missing.slice(0, 20) });
   await after();

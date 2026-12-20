@@ -73,14 +73,14 @@ export default async function SettingsPage() {
           <ActionForm action={saveSettings.bind(null, "requisites")}>
             <div className="grid gap-3 md:grid-cols-3">
               <Field label="Наименование (ООО или ИП)" className="md:col-span-2"><input name="name" defaultValue={r.name} className={input} /></Field>
-              <Field label="ИНН"><input name="inn" defaultValue={r.inn} inputMode="numeric" maxLength={12} className={input} /></Field>
-              <Field label="ОГРН / ОГРНИП"><input name="ogrn" defaultValue={r.ogrn} inputMode="numeric" maxLength={15} className={input} /></Field>
-              <Field label="КПП"><input name="kpp" defaultValue={r.kpp} inputMode="numeric" maxLength={9} className={input} /></Field>
+              <Field label="ИНН"><input name="inn" defaultValue={r.inn} inputMode="numeric" maxLength={30} className={input} /></Field>
+              <Field label="ОГРН / ОГРНИП"><input name="ogrn" defaultValue={r.ogrn} inputMode="numeric" maxLength={30} className={input} /></Field>
+              <Field label="КПП"><input name="kpp" defaultValue={r.kpp} inputMode="numeric" maxLength={30} className={input} /></Field>
               <Field label="Банк"><input name="bank" defaultValue={r.bank} className={input} /></Field>
               <Field label="Юридический адрес" className="md:col-span-3"><input name="legalAddress" defaultValue={r.legalAddress} className={input} /></Field>
-              <Field label="БИК"><input name="bik" defaultValue={r.bik} inputMode="numeric" maxLength={9} className={input} /></Field>
-              <Field label="Расчётный счёт"><input name="account" defaultValue={r.account} inputMode="numeric" maxLength={20} className={input} /></Field>
-              <Field label="Корр. счёт"><input name="corrAccount" defaultValue={r.corrAccount} inputMode="numeric" maxLength={20} className={input} /></Field>
+              <Field label="БИК"><input name="bik" defaultValue={r.bik} inputMode="numeric" maxLength={30} className={input} /></Field>
+              <Field label="Расчётный счёт"><input name="account" defaultValue={r.account} inputMode="numeric" maxLength={30} className={input} /></Field>
+              <Field label="Корр. счёт"><input name="corrAccount" defaultValue={r.corrAccount} inputMode="numeric" maxLength={30} className={input} /></Field>
               <label className="flex min-h-11 items-center gap-2 text-sm md:col-span-3"><input type="checkbox" name="pending" defaultChecked={r.pending} className="size-5 accent-[var(--color-accent)]" /> Реквизиты ещё не подтверждены (на сайте пишем «будут добавлены»)</label>
             </div>
           </ActionForm>
