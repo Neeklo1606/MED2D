@@ -73,8 +73,6 @@ interface Layer { url: string; accs: Acc[]; sig: string; id: number; on: boolean
 const spinUrl = (key: string, i: number, v: number) => `/looks/spin/${key}/${String(i).padStart(2, "0")}.webp?v=${v}`;
 /** Размер кадров 360 (см. tools/looks/build-extra.mjs). */
 const SPIN_W = 900, SPIN_H = 1200;
-/** Подложка под моделью: сплошная по центру кадра (где модель), к краям кадра растворяется. */
-const BACKDROP_MASK = "linear-gradient(to right, transparent 0%, #000 22%, #000 78%, transparent 100%)";
 /** Один автоповорот за визит: показать, что модель вращается. */
 let spunOnce = false;
 
@@ -288,20 +286,12 @@ const LookPhoto = forwardRef<LookRendererHandle, LookPhotoProps>(function LookPh
       data-acc={wornAccs.map((a) => a.slug).join(" ")} data-spin={spinMode ? `${spin.key}:${spinIdx}` : undefined}
       className={`relative h-full w-full touch-none select-none overflow-hidden ${zoom > 1 ? (dragging ? "cursor-grabbing" : "cursor-grab") : spinOn ? "cursor-ew-resize" : ""}`}
       onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp}>
-      {/* однотонная подложка под моделью: фирменный знак фона не просвечивает сквозь белую одежду (multiply);
-          края мягкие, знак виден по сторонам; масштаб и сдвиг как у фото */}
-      <div aria-hidden data-look-backdrop
-        className={`pointer-events-none absolute inset-0 ${dragging ? "" : "transition-transform duration-200 ease-out motion-reduce:transition-none"}`}
-        style={{ transform: `scale(${zoom}) translate(${pan.x}px, ${pan.y}px)` }}>
-        <div className="absolute left-1/2 top-0 h-full -translate-x-1/2 bg-bg"
-          style={{ aspectRatio: "3 / 4", maskImage: BACKDROP_MASK, WebkitMaskImage: BACKDROP_MASK }} />
-      </div>
       <div
         role="img"
         tabIndex={spinOn ? 0 : undefined}
         onKeyDown={spinOn ? (e) => { if (e.key === "ArrowLeft") { e.preventDefault(); turn(-1); } else if (e.key === "ArrowRight") { e.preventDefault(); turn(1); } } : undefined}
         aria-label={`${label}. ${spinOn ? t("catalog.looks.spin") : still === "front" ? t("catalog.looks.front") : t("catalog.looks.back")}`}
-        // фото на белом: multiply убирает белый фон, за моделью виден фон страницы и фирменный знак
+        // фото на белом: multiply убирает белый фон, за моделью виден фон страницы
         className={`absolute inset-0 mix-blend-multiply outline-none ${dragging ? "" : "transition-transform duration-200 ease-out motion-reduce:transition-none"}`}
         style={{ transform: `scale(${zoom}) translate(${pan.x}px, ${pan.y}px)` }}
       >
