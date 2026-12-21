@@ -154,24 +154,6 @@ function IconCart({ className = "size-[18px]" }: { className?: string }) {
     </svg>
   );
 }
-/**
- * Фирменный знак за моделью (из макета): две сцепленные дуги «n» и «u», вторая = первая, повёрнутая на 180°.
- * Пропорции 690 × 395, мягкий серый градиент.
- */
-function BrandMark() {
-  const piece = "M0,395V190A190,190 0 0 1 190,0H495V190H195V100H190A85,85 0 0 0 105,185V395Z";
-  return (
-    <svg viewBox="0 0 690 395" aria-hidden className="pointer-events-none absolute left-1/2 top-1/2 w-[71%] -translate-x-1/2 -translate-y-1/2 lg:w-[111%]">
-      <defs>
-        <linearGradient id="bm-a" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stopColor="#000" stopOpacity="0.075" /><stop offset="1" stopColor="#000" stopOpacity="0.035" /></linearGradient>
-        <linearGradient id="bm-b" x1="1" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#000" stopOpacity="0.02" /><stop offset="1" stopColor="#000" stopOpacity="0.065" /></linearGradient>
-      </defs>
-      <path d={piece} fill="url(#bm-a)" />
-      <path d={piece} fill="url(#bm-b)" transform="rotate(180 345 197.5)" />
-    </svg>
-  );
-}
-
 /* ---------- управление моделью ---------- */
 
 /** Квадратная кнопка модели и приближения: 34 px на телефоне, 38 px на десктопе; зона нажатия шире видимой. */
@@ -253,7 +235,6 @@ function Stage({ kind, setKind, webgl, stage, desktop }: { kind: RendererKind; s
     <div className="relative h-full">
       {/* телефон: модель над строкой кнопок «Снять всё» и «Спереди / Сзади / 360°», чтобы кнопки не закрывали обувь */}
       <div className={desktop ? "absolute inset-0" : "absolute inset-x-0 top-0 bottom-[44px]"}>
-        <BrandMark />
         <div className="absolute inset-0">
           {!CONFIGURATOR_3D
             ? <LookPhoto ref={stage} look={look} label={label} view={view} onFlip={() => setView((v) => (v === "front" ? "back" : v === "back" ? "front" : v))} onPick={pickOnModel} />
