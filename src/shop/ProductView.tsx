@@ -7,7 +7,6 @@ import { emptyLook, toQuery, wear } from "@/configurator/look";
 import { useCart, useToast } from "@/configurator/store";
 import { mergeCart } from "@/account/cart-merge";
 import { priceFor, sizesFor } from "@/catalog/variants";
-import { productSpecs } from "@/catalog/details";
 import { useCartHydrated } from "./hooks";
 import { Stepper } from "./Stepper";
 import AskDialog from "./AskDialog";
@@ -25,7 +24,6 @@ export default function ProductView({ p }: { p: Product }) {
   const hasSizes = sizes.length > 0;
   const price = priceFor(p, color, size);
   const buyable = price.state === "ok";
-  const specs = productSpecs(p);
   // в другом цвете выбранного размера может не быть: не оставляем невозможное сочетание
   const setColor = (c: string) => {
     setColorState(c);
@@ -126,16 +124,6 @@ export default function ProductView({ p }: { p: Product }) {
           )}
         </div>
 
-        {specs.length > 0 && (
-          <dl className="mt-3 divide-y divide-line rounded-[var(--radius-lg)] bg-surface px-4 text-sm" data-specs>
-            {specs.map(([k, v]) => (
-              <div key={k} className="flex justify-between gap-4 py-3">
-                <dt className="text-muted">{k}</dt>
-                <dd className="text-right">{v}</dd>
-              </div>
-            ))}
-          </dl>
-        )}
       </div>
       {buyHidden && (
         <div className="fade-up fixed inset-x-3 z-40 mx-auto flex max-w-[560px] items-center gap-3 rounded-full bg-surface py-1.5 pl-5 pr-1.5 shadow-[0_8px_24px_rgb(0_0_0/0.14)] ring-1 ring-line lg:hidden" style={{ bottom: "max(12px, env(safe-area-inset-bottom, 0px))" }}>

@@ -32,6 +32,23 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
   const priceText = p.priceRub === null ? "" : `${varied ? "от " : ""}${formatRub(p.priceRub)}`;
   const colors = p.colors.map((c) => COLORS[c]?.name ?? c);
   const sizes = info.sizes;
+  // одна таблица на карточку: характеристики товара + общие факты, без повторов (материал = состав, размер = размерный ряд)
+  const specs = productSpecs(p);
+  // у безразмерных вещей строка «Размер» из характеристик подробнее («универсальный, регулируется завязкой»)
+  const sizeSpec = specs.find(([k]) => k === "Размер")?.[1];
+  const sizeRow = !p.sizes.length && sizeSpec ? sizeSpec : sizes;
+  const specRows = specs.filter(([k]) => !(k === "Размеры" || k === "Размер" || (k === "Материал" && info.composition)));
+  const factRows: [string, string][] = [
+    ...specRows,
+    ["Состав", info.composition ?? "уточняется"],
+    ["Уход", info.care ?? "уточняется"],
+    ["Размеры", sizeRow],
+    ["Цвета", colors.join(", ")],
+    ["Цена", p.soldOut ? "нет в наличии" : p.priceRub === null ? "уточняется" : priceText],
+    ["Производитель", p.manufacturer || "уточняется"],
+    ["Страна", p.country || "уточняется"],
+    ["Бренд", "MEDFORM"],
+  ];
   const faq = productFaq({ title: p.title, category: p.category, priceRub: p.priceRub, priceText, soldOut: p.soldOut, sizes, composition: info.composition, care: info.care });
   const crumbs = [{ name: getField("product.crumbs.home"), path: "/" }, { name: getField("product.crumbs.catalog"), path: "/catalog" }, { name: p.title, path: `/product/${p.slug}` }];
   return (
@@ -51,20 +68,11 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
         <div className="rounded-[var(--radius-lg)] bg-surface p-5 md:p-6">
           <h2 id="facts-title" className="font-display text-lg font-black uppercase">О товаре</h2>
           <p className="mt-3 whitespace-pre-line text-sm leading-relaxed md:text-base" data-description>{info.description}</p>
-          {/* те же пункты уже стоят таблицей характеристик под кнопкой «В корзину»: список только если таблицы нет */}
-          {info.features.length > 0 && !productSpecs(p).length && <ul className="mt-3 list-disc space-y-1 pl-5 text-sm md:text-base">{info.features.map((f) => <li key={f}>{f}</li>)}</ul>}
+          {/* те же пункты стоят в таблице характеристик рядом: список только если характеристик нет */}
+          {info.features.length > 0 && !specs.length && <ul className="mt-3 list-disc space-y-1 pl-5 text-sm md:text-base">{info.features.map((f) => <li key={f}>{f}</li>)}</ul>}
         </div>
         <dl className="divide-y divide-line rounded-[var(--radius-lg)] bg-surface px-5 text-sm md:px-6 md:text-base">
-          {[
-            ["Состав", info.composition ?? "уточняется"],
-            ["Уход", info.care ?? "уточняется"],
-            ["Размеры", sizes],
-            ["Цвета", colors.join(", ")],
-            ["Цена", p.soldOut ? "нет в наличии" : p.priceRub === null ? "уточняется" : priceText],
-            ["Производитель", p.manufacturer || "уточняется"],
-            ["Страна", p.country || "уточняется"],
-            ["Бренд", "MEDFORM"],
-          ].map(([k, v]) => (
+          {factRows.map(([k, v]) => (
             <div key={k} className="grid grid-cols-[110px_minmax(0,1fr)] md:grid-cols-[140px_minmax(0,1fr)] gap-3 py-3"><dt className="text-muted">{k}</dt><dd>{v}</dd></div>
           ))}
         </dl>
