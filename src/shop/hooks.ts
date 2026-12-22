@@ -43,7 +43,7 @@ export function usePickupPoints(city: string, enabled: boolean) {
   }, [city, enabled]);
   return state;
 }
-export interface Quote { lines: QuoteLine[]; itemsTotalKop: number; delivery: DeliveryOption[] }
+export interface Quote { lines: QuoteLine[]; itemsTotalKop: number; delivery: DeliveryOption[]; online?: boolean }
 
 /** Пересчёт корзины на сервере (debounce 250 мс). */
 export function useQuote(items: CartLine[], enabled: boolean, city = "") {

@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Заказ с тестовой оплатой и ручной доставкой на 375 и 1440, юр. страницы, SEO и GEO.
-//   node tests/e2e/checkout-pay.mjs [baseUrl] [--out=artifacts/checkout]
+//   node tests/e2e/checkout-pay.mjs [baseUrl] [--out=artifacts/checkout] [--browser=chromium|webkit]
 // Сервер должен работать с PAYMENTS_PROVIDER=test и DELIVERY_PROVIDER=none (ключей СДЭК нет):
 //   PAYMENTS_PROVIDER=test DELIVERY_PROVIDER=none INDEXING_ENABLED=true pnpm start -p 3460
 // Шаги: карточка (микроразметка Product/BreadcrumbList/FAQPage, блок фактов) -> в корзину -> оформление
@@ -11,7 +11,7 @@ import path from "node:path";
 import { createRequire } from "node:module";
 
 const require = createRequire(import.meta.url);
-const { chromium } = require("playwright");
+const pw = require("playwright");
 const args = process.argv.slice(2);
 const base = (args.find((a) => !a.startsWith("--")) ?? "http://localhost:3460").replace(/\/$/, "");
 const out = path.resolve(args.find((a) => a.startsWith("--out="))?.slice(6) ?? "artifacts/checkout");
@@ -28,14 +28,16 @@ const check = (vp, name, ok, info = "") => { results.push({ vp, name, ok: !!ok, 
 const ldTypes = (page) => page.$$eval('script[type="application/ld+json"]', (els) => els.flatMap((e) => { const j = JSON.parse(e.textContent); return (Array.isArray(j) ? j : [j]).flatMap((x) => [x["@type"]].flat()); }));
 const noHScroll = (page) => page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1);
 
-const browser = await chromium.launch();
+const browser = await pw[args.find((a) => a.startsWith("--browser="))?.slice(10) ?? "chromium"].launch();
 for (const vp of VPS) {
   const ctx = await browser.newContext({ ...vp.opts, locale: "ru-RU", serviceWorkers: "block" });
   await ctx.addInitScript(() => { try { localStorage.setItem("medform-consent", JSON.stringify({ analytics: false, at: "2026-12-10T00:00:00Z" })); } catch {} });
   const page = await ctx.newPage();
   const errors = [];
-  page.on("console", (m) => { if (m.type() === "error" && !/mc\.yandex/.test(m.text())) errors.push(m.text()); });
-  page.on("pageerror", (e) => errors.push(String(e)));
+  // WebKit пишет оборванную при переходе предзагрузку страниц Next (?_rsc=) как «access control checks»: это не ошибка сайта
+  const noise = /_rsc=[\s\S]*access control checks/;
+  page.on("console", (m) => { if (m.type() === "error" && !/mc\.yandex/.test(m.text()) && !noise.test(m.text())) errors.push(m.text()); });
+  page.on("pageerror", (e) => { if (!noise.test(String(e))) errors.push(String(e)); });
   const shot = (name, full = false) => page.screenshot({ path: path.join(out, `${vp.label}-${name}.png`), fullPage: full });
 
   // load + тишина в сети не дольше 5 с: предзагрузка ссылок может идти долго

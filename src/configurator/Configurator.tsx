@@ -84,7 +84,8 @@ function addAll() {
   if (miss.length) return flag(miss);
   const list = wornList(look);
   if (!list.length) return toast(t("catalog.total.empty"));
-  const priced = list.filter((x) => x.product.priceRub !== null);
+  // в корзину идёт только то, что можно купить в выбранном цвете и размере
+  const priced = list.filter((x) => priceFor(x.product, x.worn.color, x.worn.size).state === "ok");
   if (priced.length) addToCart(priced.map((x) => ({ slug: x.worn.slug, color: x.worn.color, size: x.worn.size })));
   toast(priced.length === list.length ? t("catalog.toast.addedLook") : priced.length ? t("catalog.toast.partial") : t("catalog.toast.pending"));
 }
@@ -92,7 +93,8 @@ function addOne(slot: LookSlot) {
   const x = wornList(useLook.getState().look).find((w) => w.slot === slot);
   if (!x) return;
   if (x.product.sizes.length && !x.worn.size) return flag([slot]);
-  if (x.product.priceRub === null) return toast(t("catalog.toast.pending"));
+  const state = priceFor(x.product, x.worn.color, x.worn.size).state;
+  if (state !== "ok") return toast(t(state === "soldout" ? "product.buy.soldOut" : "catalog.toast.pending"));
   addToCart([{ slug: x.worn.slug, color: x.worn.color, size: x.worn.size }]);
   toast(t("catalog.toast.added"));
 }
@@ -102,7 +104,8 @@ function addItem(slug: string) {
   const pick = useLook.getState().picks[slug];
   if (!p || !pick) return true;
   if (p.sizes.length && !pick.size) { toast(t("catalog.card.sizeMissing")); return false; }
-  if (p.priceRub === null) { toast(t("catalog.toast.pending")); return true; }
+  const { state } = priceFor(p, pick.color, pick.size);
+  if (state !== "ok") { toast(t(state === "soldout" ? "product.buy.soldOut" : "catalog.toast.pending")); return true; }
   addToCart([{ slug, color: pick.color, size: pick.size }]);
   toast(t("catalog.toast.added"));
   return true;
@@ -436,12 +439,13 @@ function TotalRow({ slot, onAdd }: { slot: LookSlot; onAdd: (s: LookSlot) => voi
   const remove = useLook((s) => s.remove);
   const product = worn ? bySlug.get(worn.slug) : undefined;
   if (!worn || !product) return null;
+  const price = priceFor(product, worn.color, worn.size);
   return (
     <li className="flex h-[40px] items-center gap-[14px] border-b border-white/25 lg:h-[30px] lg:gap-[9px]">
       <span className="min-w-0 flex-1 truncate text-[13px] text-white/75 max-lg:text-[13.5px]">
         {product.title}<span className="sr-only">, {COLORS[worn.color]?.name}{worn.size ? `, ${worn.size}` : ""}</span>
       </span>
-      <span className="shrink-0 font-display text-[12px] font-bold tracking-[-0.02em] tabular-nums text-white/75">{product.priceRub === null ? "—" : formatRub(product.priceRub)}</span>
+      <span className="shrink-0 font-display text-[12px] font-bold tracking-[-0.02em] tabular-nums text-white/75">{price.rub === null ? "—" : priceLabel(price)}</span>
       <button type="button" aria-label={`${t("catalog.total.remove")}: ${product.title}`} onClick={() => remove(slot)} className="relative grid shrink-0 place-items-center text-white/85 after:absolute after:-inset-[9px] lg:after:-inset-[6px]"><IconCircleX /></button>
       <button type="button" aria-label={`${t("catalog.total.addOne")}: ${product.title}`} onClick={() => onAdd(slot)} className="relative grid size-[26px] shrink-0 place-items-center rounded-full bg-white text-ink after:absolute after:-inset-[9px] lg:size-[22px] lg:after:-inset-[6px]"><IconCart className="size-[15px] lg:size-[13px]" /></button>
     </li>
@@ -451,13 +455,14 @@ function TotalRow({ slot, onAdd }: { slot: LookSlot; onAdd: (s: LookSlot) => voi
 /** ИТОГО: на десктопе чёрный блок, на телефоне синий (как в макете); верхний правый угол скруглён сильнее. */
 function TotalBlock({ onAdd, onAddAll }: { onAdd: (s: LookSlot) => void; onAddAll: () => void }) {
   const look = useLook((s) => s.look);
+  const sum = total(look);
   // порядок строк как в каталоге (в макете: футболка, верх, брюки, сабо)
   const list = wornList(look).sort((a, b) => PRODUCTS.indexOf(a.product) - PRODUCTS.indexOf(b.product));
   return (
     <div className="on-accent rounded-[14px] rounded-tr-[32px] bg-accent px-4 pb-4 pt-[22px] text-white lg:rounded-[12px] lg:rounded-tr-[30px] lg:bg-[#0b0b0b] lg:pt-5">
       <div className="flex items-baseline justify-between gap-3">
         <h2 className="font-display text-[18.5px] font-bold uppercase leading-none tracking-[-0.03em]">{t("catalog.total.label")}</h2>
-        <span className="font-display text-[18.5px] font-bold leading-none tracking-[-0.03em] tabular-nums" aria-live="polite">{formatRub(total(look))}</span>
+        <span className="font-display text-[18.5px] font-bold leading-none tracking-[-0.03em] tabular-nums" aria-live="polite">{sum.from ? `${t("product.buy.from")} ` : ""}{formatRub(sum.rub)}</span>
       </div>
       {list.length ? (
         <ul className="mt-[11px]">{list.map(({ slot }) => <TotalRow key={slot} slot={slot} onAdd={onAdd} />)}</ul>
@@ -492,7 +497,7 @@ export default function Configurator() {
       {/* телефон и планшет: мобильный макет */}
       <div className="pb-8 lg:hidden">
         <section className="px-5 pt-[30px] md:px-10">
-          <h1 className="font-display text-[33px] font-bold uppercase leading-[35px] tracking-[-0.06em] [text-wrap:initial] md:text-5xl">
+          <h1 className="font-display text-[33px] font-bold uppercase leading-[35px] tracking-[-0.06em] [text-wrap:initial] md:text-5xl md:leading-[54px]">
             {title}<span className="text-accent">{t("catalog.hero.titleAccent")}</span>
           </h1>
           <p className="mt-[19px] max-w-[300px] text-[13.65px] leading-[17px] text-muted-soft md:max-w-xl md:text-[16px] md:leading-snug">{t("catalog.hero.subtitle")}</p>

@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { bySlug } from "@/catalog/data";
 import { clearLook, emptyLook, fromQuery, missingSizes, toQuery, total, wear } from "./look";
 
 describe("look", () => {
@@ -20,8 +21,22 @@ describe("look", () => {
     let l = wear(emptyLook(), { slug: "anorak", color: "pink", size: "M" });
     l = wear(l, { slug: "joggers", color: "pink", size: null });
     l = wear(l, { slug: "cap", color: "pink", size: null });
-    expect(total(l)).toBe(6200);
+    expect(total(l)).toEqual({ rub: 6200, from: false });
     expect(missingSizes(l)).toEqual(["bottom"]);
+  });
+  it("totals the chosen variant, not the cheapest one", () => {
+    const p = bySlug.get("anorak")!;
+    const before = p.variants;
+    p.variants = [
+      { color: "pink", size: "S-M", priceRub: 3200, available: true },
+      { color: "pink", size: "L-XL", priceRub: 3600, available: true },
+    ];
+    try {
+      expect(total(wear(emptyLook(), { slug: "anorak", color: "pink", size: "L-XL" }))).toEqual({ rub: 3600, from: false });
+      expect(total(wear(emptyLook(), { slug: "anorak", color: "pink", size: null }))).toEqual({ rub: 3200, from: true });
+    } finally {
+      p.variants = before;
+    }
   });
   it("round-trips through the URL and drops invalid parts", () => {
     let l = wear(emptyLook("m"), { slug: "anorak", color: "navy", size: "L-XL" });

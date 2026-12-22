@@ -1,4 +1,5 @@
 import { bySlug, type Gender, type Product, type Slot } from "@/catalog/data";
+import { priceFor } from "@/catalog/variants";
 
 /**
  * Слоты образа. У аксессуаров каталога свои места на модели: шнурок на шее, шопер в одной руке,
@@ -37,8 +38,12 @@ export function wornList(look: Look): { slot: LookSlot; worn: Worn; product: Pro
   });
 }
 
-export function total(look: Look): number {
-  return wornList(look).reduce((s, x) => s + (x.product.priceRub ?? 0), 0);
+/** Сумма образа по ценам выбранных вариантов (цвет и размер), как в корзине. from: где-то цена «от …». */
+export function total(look: Look): { rub: number; from: boolean } {
+  return wornList(look).reduce<{ rub: number; from: boolean }>((s, x) => {
+    const p = priceFor(x.product, x.worn.color, x.worn.size);
+    return { rub: s.rub + (p.rub ?? 0), from: s.from || p.from };
+  }, { rub: 0, from: false });
 }
 
 /** Вещи, которым нужен размер, но он не выбран. */

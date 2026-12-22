@@ -60,7 +60,8 @@ export async function quoteCart(lines: CartLine[], city = "") {
   const itemsTotalKop = quoted.reduce((s, l) => s + (l.error ? 0 : (l.priceKop ?? 0) * l.qty), 0);
   const weightG = quoted.reduce((s, l) => s + l.weightG * l.qty, 0);
   const delivery = await deliveryOptions({ city, itemsTotalKop, weightG }, await manualDeliverySettings());
-  return { lines: quoted, itemsTotalKop, delivery };
+  // корзине нужно знать, есть ли онлайн-оплата: от этого зависит пояснение под итогом
+  return { lines: quoted, itemsTotalKop, delivery, online: paymentProvider().methods.length > 0 };
 }
 
 async function getSetting<T>(key: string, fallback: T): Promise<T> {

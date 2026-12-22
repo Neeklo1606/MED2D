@@ -115,7 +115,8 @@ export default function CartView() {
             <span className="font-display text-sm font-bold uppercase">{t("cart.summary.total")}<span className="block font-sans text-xs font-normal normal-case text-muted">{t("cart.summary.totalNoDelivery")}</span></span>
             <span className="font-display text-2xl font-black tabular-nums">{rub(itemsKop)}</span>
           </div>
-          <p className="mt-2 text-xs text-muted">{t("cart.summary.payNote")}</p>
+          {/* пока сервер не ответил, место под две строки пустое: текст не меняется на глазах */}
+          <p className="mt-2 min-h-8 text-xs text-muted" data-pay-note>{quote && (quote.online ? t("checkout.payment.onlineNote") : t("cart.summary.payNote"))}</p>
           {error && <p role="alert" className="mt-3 text-sm text-red-700">{error}</p>}
           {hasErrors && <p className="mt-3 text-sm font-semibold text-red-700">{t("cart.summary.fix")}</p>}
           <div className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-surface px-4 pt-3 lg:static lg:mt-4 lg:bg-transparent lg:border-0 lg:p-0" style={{ paddingBottom: "max(12px, env(safe-area-inset-bottom, 0px))" }}>
