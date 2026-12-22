@@ -1,2897 +1,2113 @@
 [
  {
   "browser": "webkit",
-  "vp": 390,
-  "area": "примерочная 360",
-  "name": "f без халата костюм navy",
-  "ok": true,
-  "info": ""
- },
- {
-  "browser": "webkit",
-  "vp": 390,
-  "area": "примерочная 360",
-  "name": "f без халата костюм blue",
-  "ok": true,
-  "info": ""
- },
- {
-  "browser": "webkit",
-  "vp": 390,
-  "area": "примерочная 360",
-  "name": "f без халата костюм emerald",
-  "ok": true,
-  "info": ""
- },
- {
-  "browser": "webkit",
-  "vp": 390,
-  "area": "примерочная 360",
-  "name": "f без халата костюм white",
-  "ok": true,
-  "info": ""
- },
- {
-  "browser": "webkit",
-  "vp": 390,
-  "area": "примерочная 360",
-  "name": "f без халата костюм lightblue",
-  "ok": true,
-  "info": ""
- },
- {
-  "browser": "webkit",
-  "vp": 390,
-  "area": "примерочная 360",
-  "name": "f без халата костюм pink",
-  "ok": true,
-  "info": ""
- },
- {
-  "browser": "webkit",
-  "vp": 390,
-  "area": "примерочная 360",
-  "name": "f с халатом костюм navy",
-  "ok": true,
-  "info": ""
- },
- {
-  "browser": "webkit",
-  "vp": 390,
-  "area": "примерочная 360",
-  "name": "f с халатом костюм blue",
-  "ok": true,
-  "info": ""
- },
- {
-  "browser": "webkit",
-  "vp": 390,
-  "area": "примерочная 360",
-  "name": "f с халатом костюм emerald",
-  "ok": true,
-  "info": ""
- },
- {
-  "browser": "webkit",
-  "vp": 390,
-  "area": "примерочная 360",
-  "name": "f с халатом костюм white",
-  "ok": true,
-  "info": ""
- },
- {
-  "browser": "webkit",
-  "vp": 390,
-  "area": "примерочная 360",
-  "name": "f с халатом костюм lightblue",
-  "ok": true,
-  "info": ""
- },
- {
-  "browser": "webkit",
-  "vp": 390,
-  "area": "примерочная 360",
-  "name": "f с халатом костюм pink",
-  "ok": true,
-  "info": ""
- },
- {
-  "browser": "webkit",
-  "vp": 390,
-  "area": "примерочная 360",
-  "name": "f cap navy",
-  "ok": true,
-  "info": ""
- },
- {
-  "browser": "webkit",
-  "vp": 390,
-  "area": "примерочная 360",
-  "name": "f cap blue",
-  "ok": true,
-  "info": ""
- },
- {
-  "browser": "webkit",
-  "vp": 390,
-  "area": "примерочная 360",
-  "name": "f cap emerald",
-  "ok": true,
-  "info": ""
- },
- {
-  "browser": "webkit",
-  "vp": 390,
-  "area": "примерочная 360",
-  "name": "f cap white",
-  "ok": true,
-  "info": ""
- },
- {
-  "browser": "webkit",
-  "vp": 390,
-  "area": "примерочная 360",
-  "name": "f cap lightblue",
-  "ok": true,
-  "info": ""
- },
- {
-  "browser": "webkit",
-  "vp": 390,
-  "area": "примерочная 360",
-  "name": "f cap pink",
-  "ok": true,
-  "info": ""
- },
- {
-  "browser": "webkit",
-  "vp": 390,
-  "area": "примерочная 360",
-  "name": "f cap белый + костюм navy",
-  "ok": true,
-  "info": ""
- },
- {
-  "browser": "webkit",
-  "vp": 390,
-  "area": "примерочная 360",
-  "name": "f cap белый + костюм blue",
-  "ok": true,
-  "info": ""
- },
- {
-  "browser": "webkit",
-  "vp": 390,
-  "area": "примерочная 360",
-  "name": "f cap белый + костюм emerald",
-  "ok": true,
-  "info": ""
- },
- {
-  "browser": "webkit",
-  "vp": 390,
+  "vp": 1440,
   "area": "примерочная 360",
-  "name": "f cap не в цвет костюма",
+  "name": "f без халата верх navy + брюки navy",
   "ok": true,
   "info": ""
  },
  {
   "browser": "webkit",
-  "vp": 390,
+  "vp": 1440,
   "area": "примерочная 360",
-  "name": "f dokerka navy",
+  "name": "f без халата верх navy + брюки blue",
   "ok": true,
   "info": ""
  },
  {
   "browser": "webkit",
-  "vp": 390,
+  "vp": 1440,
   "area": "примерочная 360",
-  "name": "f dokerka blue",
+  "name": "f без халата верх navy + брюки emerald",
   "ok": true,
   "info": ""
  },
  {
   "browser": "webkit",
-  "vp": 390,
+  "vp": 1440,
   "area": "примерочная 360",
-  "name": "f dokerka emerald",
+  "name": "f без халата верх navy + брюки white",
   "ok": true,
   "info": ""
  },
  {
   "browser": "webkit",
-  "vp": 390,
+  "vp": 1440,
   "area": "примерочная 360",
-  "name": "f dokerka white",
+  "name": "f без халата верх navy + брюки lightblue",
   "ok": true,
   "info": ""
  },
  {
   "browser": "webkit",
-  "vp": 390,
+  "vp": 1440,
   "area": "примерочная 360",
-  "name": "f dokerka lightblue",
+  "name": "f без халата верх navy + брюки pink",
   "ok": true,
   "info": ""
  },
  {
   "browser": "webkit",
-  "vp": 390,
+  "vp": 1440,
   "area": "примерочная 360",
-  "name": "f dokerka pink",
+  "name": "f без халата верх blue + брюки navy",
   "ok": true,
   "info": ""
  },
  {
   "browser": "webkit",
-  "vp": 390,
+  "vp": 1440,
   "area": "примерочная 360",
-  "name": "f dokerka белый + костюм navy",
+  "name": "f без халата верх blue + брюки blue",
   "ok": true,
   "info": ""
  },
  {
   "browser": "webkit",
-  "vp": 390,
+  "vp": 1440,
   "area": "примерочная 360",
-  "name": "f dokerka белый + костюм blue",
+  "name": "f без халата верх blue + брюки emerald",
   "ok": true,
   "info": ""
  },
  {
   "browser": "webkit",
-  "vp": 390,
+  "vp": 1440,
   "area": "примерочная 360",
-  "name": "f dokerka не в цвет костюма",
+  "name": "f без халата верх blue + брюки white",
   "ok": true,
   "info": ""
  },
  {
   "browser": "webkit",
-  "vp": 390,
+  "vp": 1440,
   "area": "примерочная 360",
-  "name": "f sabo: обзор + плашка",
+  "name": "f без халата верх blue + брюки lightblue",
   "ok": true,
   "info": ""
  },
  {
   "browser": "webkit",
-  "vp": 390,
+  "vp": 1440,
   "area": "примерочная 360",
-  "name": "f lanyard: обзор + плашка",
+  "name": "f без халата верх blue + брюки pink",
   "ok": true,
   "info": ""
  },
  {
   "browser": "webkit",
-  "vp": 390,
+  "vp": 1440,
   "area": "примерочная 360",
-  "name": "f shopper: обзор + плашка",
+  "name": "f без халата верх emerald + брюки navy",
   "ok": true,
   "info": ""
  },
  {
   "browser": "webkit",
-  "vp": 390,
+  "vp": 1440,
   "area": "примерочная 360",
-  "name": "f футболка white + брюки navy",
+  "name": "f без халата верх emerald + брюки blue",
   "ok": true,
   "info": ""
  },
  {
   "browser": "webkit",
-  "vp": 390,
+  "vp": 1440,
   "area": "примерочная 360",
-  "name": "f футболка white + брюки blue",
+  "name": "f без халата верх emerald + брюки emerald",
   "ok": true,
   "info": ""
  },
  {
   "browser": "webkit",
-  "vp": 390,
+  "vp": 1440,
   "area": "примерочная 360",
-  "name": "f футболка white + брюки emerald",
+  "name": "f без халата верх emerald + брюки white",
   "ok": true,
   "info": ""
  },
  {
   "browser": "webkit",
-  "vp": 390,
+  "vp": 1440,
   "area": "примерочная 360",
-  "name": "f футболка white + брюки white",
+  "name": "f без халата верх emerald + брюки lightblue",
   "ok": true,
   "info": ""
  },
  {
   "browser": "webkit",
-  "vp": 390,
+  "vp": 1440,
   "area": "примерочная 360",
-  "name": "f футболка white + брюки lightblue",
+  "name": "f без халата верх emerald + брюки pink",
   "ok": true,
   "info": ""
  },
  {
   "browser": "webkit",
-  "vp": 390,
+  "vp": 1440,
   "area": "примерочная 360",
-  "name": "f футболка white + брюки pink",
+  "name": "f без халата верх white + брюки navy",
   "ok": true,
   "info": ""
  },
  {
   "browser": "webkit",
-  "vp": 390,
+  "vp": 1440,
   "area": "примерочная 360",
-  "name": "f футболка grey + брюки navy",
+  "name": "f без халата верх white + брюки blue",
   "ok": true,
   "info": ""
  },
  {
   "browser": "webkit",
-  "vp": 390,
+  "vp": 1440,
   "area": "примерочная 360",
-  "name": "f футболка grey + брюки blue",
+  "name": "f без халата верх white + брюки emerald",
   "ok": true,
   "info": ""
  },
  {
   "browser": "webkit",
-  "vp": 390,
+  "vp": 1440,
   "area": "примерочная 360",
-  "name": "f футболка grey + брюки emerald",
+  "name": "f без халата верх white + брюки white",
   "ok": true,
   "info": ""
  },
  {
   "browser": "webkit",
-  "vp": 390,
+  "vp": 1440,
   "area": "примерочная 360",
-  "name": "f футболка grey + брюки white",
+  "name": "f без халата верх white + брюки lightblue",
   "ok": true,
   "info": ""
  },
  {
   "browser": "webkit",
-  "vp": 390,
+  "vp": 1440,
   "area": "примерочная 360",
-  "name": "f футболка grey + брюки lightblue",
+  "name": "f без халата верх white + брюки pink",
   "ok": true,
   "info": ""
  },
  {
   "browser": "webkit",
-  "vp": 390,
+  "vp": 1440,
   "area": "примерочная 360",
-  "name": "f футболка grey + брюки pink",
+  "name": "f без халата верх lightblue + брюки navy",
   "ok": true,
   "info": ""
  },
  {
   "browser": "webkit",
-  "vp": 390,
+  "vp": 1440,
   "area": "примерочная 360",
-  "name": "f футболка blue + брюки navy",
+  "name": "f без халата верх lightblue + брюки blue",
   "ok": true,
   "info": ""
  },
  {
   "browser": "webkit",
-  "vp": 390,
+  "vp": 1440,
   "area": "примерочная 360",
-  "name": "f футболка blue + брюки blue",
+  "name": "f без халата верх lightblue + брюки emerald",
   "ok": true,
   "info": ""
  },
  {
   "browser": "webkit",
-  "vp": 390,
+  "vp": 1440,
   "area": "примерочная 360",
-  "name": "f футболка blue + брюки emerald",
+  "name": "f без халата верх lightblue + брюки white",
   "ok": true,
   "info": ""
  },
  {
   "browser": "webkit",
-  "vp": 390,
+  "vp": 1440,
   "area": "примерочная 360",
-  "name": "f футболка blue + брюки white",
+  "name": "f без халата верх lightblue + брюки lightblue",
   "ok": true,
   "info": ""
  },
  {
   "browser": "webkit",
-  "vp": 390,
+  "vp": 1440,
   "area": "примерочная 360",
-  "name": "f футболка blue + брюки lightblue",
+  "name": "f без халата верх lightblue + брюки pink",
   "ok": true,
   "info": ""
  },
  {
   "browser": "webkit",
-  "vp": 390,
+  "vp": 1440,
   "area": "примерочная 360",
-  "name": "f футболка blue + брюки pink",
+  "name": "f без халата верх pink + брюки navy",
   "ok": true,
   "info": ""
  },
  {
   "browser": "webkit",
-  "vp": 390,
+  "vp": 1440,
   "area": "примерочная 360",
-  "name": "m без халата костюм navy",
+  "name": "f без халата верх pink + брюки blue",
   "ok": true,
   "info": ""
  },
  {
   "browser": "webkit",
-  "vp": 390,
+  "vp": 1440,
   "area": "примерочная 360",
-  "name": "m без халата костюм blue",
+  "name": "f без халата верх pink + брюки emerald",
   "ok": true,
   "info": ""
  },
  {
   "browser": "webkit",
-  "vp": 390,
+  "vp": 1440,
   "area": "примерочная 360",
-  "name": "m без халата костюм emerald",
+  "name": "f без халата верх pink + брюки white",
   "ok": true,
   "info": ""
  },
  {
   "browser": "webkit",
-  "vp": 390,
+  "vp": 1440,
   "area": "примерочная 360",
-  "name": "m без халата костюм white",
+  "name": "f без халата верх pink + брюки lightblue",
   "ok": true,
   "info": ""
  },
  {
   "browser": "webkit",
-  "vp": 390,
+  "vp": 1440,
   "area": "примерочная 360",
-  "name": "m без халата костюм lightblue",
+  "name": "f без халата верх pink + брюки pink",
   "ok": true,
   "info": ""
  },
  {
   "browser": "webkit",
-  "vp": 390,
+  "vp": 1440,
   "area": "примерочная 360",
-  "name": "m без халата костюм pink",
+  "name": "f без халата cap navy, верх navy, брюки navy",
   "ok": true,
   "info": ""
  },
  {
   "browser": "webkit",
-  "vp": 390,
+  "vp": 1440,
   "area": "примерочная 360",
-  "name": "m с халатом костюм navy",
+  "name": "f без халата cap blue, верх blue, брюки blue",
   "ok": true,
   "info": ""
  },
  {
   "browser": "webkit",
-  "vp": 390,
+  "vp": 1440,
   "area": "примерочная 360",
-  "name": "m с халатом костюм blue",
+  "name": "f без халата cap emerald, верх emerald, брюки emerald",
   "ok": true,
   "info": ""
  },
  {
   "browser": "webkit",
-  "vp": 390,
+  "vp": 1440,
   "area": "примерочная 360",
-  "name": "m с халатом костюм emerald",
+  "name": "f без халата cap white, верх white, брюки white",
   "ok": true,
   "info": ""
  },
  {
   "browser": "webkit",
-  "vp": 390,
+  "vp": 1440,
   "area": "примерочная 360",
-  "name": "m с халатом костюм white",
+  "name": "f без халата cap lightblue, верх lightblue, брюки lightblue",
   "ok": true,
   "info": ""
  },
  {
   "browser": "webkit",
-  "vp": 390,
+  "vp": 1440,
   "area": "примерочная 360",
-  "name": "m с халатом костюм lightblue",
+  "name": "f без халата cap pink, верх pink, брюки pink",
   "ok": true,
   "info": ""
  },
  {
   "browser": "webkit",
-  "vp": 390,
+  "vp": 1440,
   "area": "примерочная 360",
-  "name": "m с халатом костюм pink",
+  "name": "f без халата cap white, верх navy, брюки navy",
   "ok": true,
   "info": ""
  },
  {
   "browser": "webkit",
-  "vp": 390,
+  "vp": 1440,
   "area": "примерочная 360",
-  "name": "m cap navy",
+  "name": "f без халата cap white, верх blue, брюки blue",
   "ok": true,
   "info": ""
  },
  {
   "browser": "webkit",
-  "vp": 390,
+  "vp": 1440,
   "area": "примерочная 360",
-  "name": "m cap blue",
+  "name": "f без халата cap white, верх emerald, брюки emerald",
   "ok": true,
   "info": ""
  },
  {
   "browser": "webkit",
-  "vp": 390,
+  "vp": 1440,
   "area": "примерочная 360",
-  "name": "m cap emerald",
+  "name": "f без халата cap white, верх lightblue, брюки lightblue",
   "ok": true,
   "info": ""
  },
  {
   "browser": "webkit",
-  "vp": 390,
+  "vp": 1440,
   "area": "примерочная 360",
-  "name": "m cap white",
+  "name": "f без халата cap white, верх pink, брюки pink",
   "ok": true,
   "info": ""
  },
  {
   "browser": "webkit",
-  "vp": 390,
+  "vp": 1440,
   "area": "примерочная 360",
-  "name": "m cap lightblue",
+  "name": "f без халата cap pink, верх navy, брюки navy",
   "ok": true,
   "info": ""
  },
  {
   "browser": "webkit",
-  "vp": 390,
+  "vp": 1440,
   "area": "примерочная 360",
-  "name": "m cap pink",
+  "name": "f без халата cap emerald, верх white, брюки navy",
   "ok": true,
   "info": ""
  },
  {
   "browser": "webkit",
-  "vp": 390,
+  "vp": 1440,
   "area": "примерочная 360",
-  "name": "m cap белый + костюм navy",
+  "name": "f без халата cap lightblue, верх pink, брюки white",
   "ok": true,
   "info": ""
  },
  {
   "browser": "webkit",
-  "vp": 390,
+  "vp": 1440,
   "area": "примерочная 360",
-  "name": "m cap белый + костюм blue",
+  "name": "f без халата dokerka navy, верх navy, брюки navy",
   "ok": true,
   "info": ""
  },
  {
   "browser": "webkit",
-  "vp": 390,
+  "vp": 1440,
   "area": "примерочная 360",
-  "name": "m cap белый + костюм emerald",
+  "name": "f без халата dokerka blue, верх blue, брюки blue",
   "ok": true,
   "info": ""
  },
  {
   "browser": "webkit",
-  "vp": 390,
+  "vp": 1440,
   "area": "примерочная 360",
-  "name": "m cap не в цвет костюма",
+  "name": "f без халата dokerka emerald, верх emerald, брюки emerald",
   "ok": true,
   "info": ""
  },
  {
   "browser": "webkit",
-  "vp": 390,
+  "vp": 1440,
   "area": "примерочная 360",
-  "name": "m dokerka navy",
+  "name": "f без халата dokerka white, верх white, брюки white",
   "ok": true,
   "info": ""
  },
  {
   "browser": "webkit",
-  "vp": 390,
+  "vp": 1440,
   "area": "примерочная 360",
-  "name": "m dokerka blue",
+  "name": "f без халата dokerka lightblue, верх lightblue, брюки lightblue",
   "ok": true,
   "info": ""
  },
  {
   "browser": "webkit",
-  "vp": 390,
+  "vp": 1440,
   "area": "примерочная 360",
-  "name": "m dokerka emerald",
+  "name": "f без халата dokerka pink, верх pink, брюки pink",
   "ok": true,
   "info": ""
  },
  {
   "browser": "webkit",
-  "vp": 390,
+  "vp": 1440,
   "area": "примерочная 360",
-  "name": "m dokerka white",
+  "name": "f без халата dokerka white, верх navy, брюки navy",
   "ok": true,
   "info": ""
  },
  {
   "browser": "webkit",
-  "vp": 390,
+  "vp": 1440,
   "area": "примерочная 360",
-  "name": "m dokerka lightblue",
+  "name": "f без халата dokerka white, верх blue, брюки blue",
   "ok": true,
   "info": ""
  },
  {
   "browser": "webkit",
-  "vp": 390,
+  "vp": 1440,
   "area": "примерочная 360",
-  "name": "m dokerka pink",
+  "name": "f без халата dokerka white, верх emerald, брюки emerald",
   "ok": true,
   "info": ""
  },
  {
   "browser": "webkit",
-  "vp": 390,
+  "vp": 1440,
   "area": "примерочная 360",
-  "name": "m dokerka белый + костюм navy",
+  "name": "f без халата dokerka white, верх lightblue, брюки lightblue",
   "ok": true,
   "info": ""
  },
  {
   "browser": "webkit",
-  "vp": 390,
+  "vp": 1440,
   "area": "примерочная 360",
-  "name": "m dokerka белый + костюм blue",
+  "name": "f без халата dokerka white, верх pink, брюки pink",
   "ok": true,
   "info": ""
  },
  {
   "browser": "webkit",
-  "vp": 390,
+  "vp": 1440,
   "area": "примерочная 360",
-  "name": "m dokerka не в цвет костюма",
+  "name": "f без халата dokerka pink, верх navy, брюки navy",
   "ok": true,
   "info": ""
  },
  {
   "browser": "webkit",
-  "vp": 390,
+  "vp": 1440,
   "area": "примерочная 360",
-  "name": "m sabo: обзор + плашка",
+  "name": "f без халата dokerka emerald, верх white, брюки navy",
   "ok": true,
   "info": ""
  },
  {
   "browser": "webkit",
-  "vp": 390,
+  "vp": 1440,
   "area": "примерочная 360",
-  "name": "m lanyard: обзор + плашка",
+  "name": "f без халата dokerka lightblue, верх pink, брюки white",
   "ok": true,
   "info": ""
  },
  {
   "browser": "webkit",
-  "vp": 390,
+  "vp": 1440,
   "area": "примерочная 360",
-  "name": "m shopper: обзор + плашка",
+  "name": "f без халата футболка white + брюки navy",
   "ok": true,
   "info": ""
  },
  {
   "browser": "webkit",
-  "vp": 390,
+  "vp": 1440,
   "area": "примерочная 360",
-  "name": "m футболка white + брюки navy",
+  "name": "f без халата футболка white + брюки blue",
   "ok": true,
   "info": ""
  },
  {
   "browser": "webkit",
-  "vp": 390,
+  "vp": 1440,
   "area": "примерочная 360",
-  "name": "m футболка white + брюки blue",
+  "name": "f без халата футболка white + брюки emerald",
   "ok": true,
   "info": ""
  },
  {
   "browser": "webkit",
-  "vp": 390,
+  "vp": 1440,
   "area": "примерочная 360",
-  "name": "m футболка white + брюки emerald",
+  "name": "f без халата футболка white + брюки white",
   "ok": true,
   "info": ""
  },
  {
   "browser": "webkit",
-  "vp": 390,
+  "vp": 1440,
   "area": "примерочная 360",
-  "name": "m футболка white + брюки white",
+  "name": "f без халата футболка white + брюки lightblue",
   "ok": true,
   "info": ""
  },
  {
   "browser": "webkit",
-  "vp": 390,
+  "vp": 1440,
   "area": "примерочная 360",
-  "name": "m футболка white + брюки lightblue",
+  "name": "f без халата футболка white + брюки pink",
   "ok": true,
   "info": ""
  },
  {
   "browser": "webkit",
-  "vp": 390,
+  "vp": 1440,
   "area": "примерочная 360",
-  "name": "m футболка white + брюки pink",
+  "name": "f без халата футболка grey + брюки navy",
   "ok": true,
   "info": ""
  },
  {
   "browser": "webkit",
-  "vp": 390,
+  "vp": 1440,
   "area": "примерочная 360",
-  "name": "m футболка grey + брюки navy",
+  "name": "f без халата футболка grey + брюки blue",
   "ok": true,
   "info": ""
  },
  {
   "browser": "webkit",
-  "vp": 390,
+  "vp": 1440,
   "area": "примерочная 360",
-  "name": "m футболка grey + брюки blue",
+  "name": "f без халата футболка grey + брюки emerald",
   "ok": true,
   "info": ""
  },
  {
   "browser": "webkit",
-  "vp": 390,
+  "vp": 1440,
   "area": "примерочная 360",
-  "name": "m футболка grey + брюки emerald",
+  "name": "f без халата футболка grey + брюки white",
   "ok": true,
   "info": ""
  },
  {
   "browser": "webkit",
-  "vp": 390,
+  "vp": 1440,
   "area": "примерочная 360",
-  "name": "m футболка grey + брюки white",
+  "name": "f без халата футболка grey + брюки lightblue",
   "ok": true,
   "info": ""
  },
  {
   "browser": "webkit",
-  "vp": 390,
+  "vp": 1440,
   "area": "примерочная 360",
-  "name": "m футболка grey + брюки lightblue",
+  "name": "f без халата футболка grey + брюки pink",
   "ok": true,
   "info": ""
  },
  {
   "browser": "webkit",
-  "vp": 390,
+  "vp": 1440,
   "area": "примерочная 360",
-  "name": "m футболка grey + брюки pink",
+  "name": "f без халата футболка blue + брюки navy",
   "ok": true,
   "info": ""
  },
  {
   "browser": "webkit",
-  "vp": 390,
+  "vp": 1440,
   "area": "примерочная 360",
-  "name": "m футболка blue + брюки navy",
+  "name": "f без халата футболка blue + брюки blue",
   "ok": true,
   "info": ""
  },
  {
   "browser": "webkit",
-  "vp": 390,
+  "vp": 1440,
   "area": "примерочная 360",
-  "name": "m футболка blue + брюки blue",
+  "name": "f без халата футболка blue + брюки emerald",
   "ok": true,
   "info": ""
  },
  {
   "browser": "webkit",
-  "vp": 390,
+  "vp": 1440,
   "area": "примерочная 360",
-  "name": "m футболка blue + брюки emerald",
+  "name": "f без халата футболка blue + брюки white",
   "ok": true,
   "info": ""
  },
  {
   "browser": "webkit",
-  "vp": 390,
+  "vp": 1440,
   "area": "примерочная 360",
-  "name": "m футболка blue + брюки white",
+  "name": "f без халата футболка blue + брюки lightblue",
   "ok": true,
   "info": ""
  },
  {
   "browser": "webkit",
-  "vp": 390,
+  "vp": 1440,
   "area": "примерочная 360",
-  "name": "m футболка blue + брюки lightblue",
+  "name": "f без халата футболка blue + брюки pink",
   "ok": true,
   "info": ""
  },
  {
   "browser": "webkit",
-  "vp": 390,
+  "vp": 1440,
   "area": "примерочная 360",
-  "name": "m футболка blue + брюки pink",
-  "ok": true,
-  "info": ""
- },
- {
-  "browser": "webkit",
-  "vp": 390,
-  "area": "карточка",
-  "name": "tshirt white: фото цвета",
-  "ok": true,
-  "info": ""
- },
- {
-  "browser": "webkit",
-  "vp": 390,
-  "area": "карточка",
-  "name": "tshirt white: обзор 360 (f_tee-white_blue)",
-  "ok": true,
-  "info": ""
- },
- {
-  "browser": "webkit",
-  "vp": 390,
-  "area": "карточка",
-  "name": "tshirt grey: фото цвета",
+  "name": "f с халатом верх navy + брюки navy",
   "ok": true,
   "info": ""
  },
  {
   "browser": "webkit",
-  "vp": 390,
-  "area": "карточка",
-  "name": "tshirt grey: обзор 360 (f_tee-grey_blue)",
-  "ok": true,
-  "info": ""
- },
- {
-  "browser": "webkit",
-  "vp": 390,
-  "area": "карточка",
-  "name": "tshirt blue: фото цвета",
-  "ok": true,
-  "info": ""
- },
- {
-  "browser": "webkit",
-  "vp": 390,
-  "area": "карточка",
-  "name": "tshirt blue: обзор 360 (f_tee-blue_blue)",
-  "ok": true,
-  "info": ""
- },
- {
-  "browser": "webkit",
-  "vp": 390,
-  "area": "карточка",
-  "name": "anorak navy: фото цвета",
-  "ok": true,
-  "info": ""
- },
- {
-  "browser": "webkit",
-  "vp": 390,
-  "area": "карточка",
-  "name": "anorak navy: обзор 360 (f_nocoat_navy)",
-  "ok": true,
-  "info": ""
- },
- {
-  "browser": "webkit",
-  "vp": 390,
-  "area": "карточка",
-  "name": "anorak blue: фото цвета",
-  "ok": true,
-  "info": ""
- },
- {
-  "browser": "webkit",
-  "vp": 390,
-  "area": "карточка",
-  "name": "anorak blue: обзор 360 (f_nocoat_blue)",
-  "ok": true,
-  "info": ""
- },
- {
-  "browser": "webkit",
-  "vp": 390,
-  "area": "карточка",
-  "name": "anorak emerald: фото цвета",
-  "ok": true,
-  "info": ""
- },
- {
-  "browser": "webkit",
-  "vp": 390,
-  "area": "карточка",
-  "name": "anorak emerald: обзор 360 (f_nocoat_emerald)",
-  "ok": true,
-  "info": ""
- },
- {
-  "browser": "webkit",
-  "vp": 390,
-  "area": "карточка",
-  "name": "anorak white: фото цвета",
-  "ok": true,
-  "info": ""
- },
- {
-  "browser": "webkit",
-  "vp": 390,
-  "area": "карточка",
-  "name": "anorak white: обзор 360 (f_nocoat_white)",
-  "ok": true,
-  "info": ""
- },
- {
-  "browser": "webkit",
-  "vp": 390,
-  "area": "карточка",
-  "name": "anorak lightblue: фото цвета",
-  "ok": true,
-  "info": ""
- },
- {
-  "browser": "webkit",
-  "vp": 390,
-  "area": "карточка",
-  "name": "anorak lightblue: обзор 360 (f_nocoat_lightblue)",
-  "ok": true,
-  "info": ""
- },
- {
-  "browser": "webkit",
-  "vp": 390,
-  "area": "карточка",
-  "name": "anorak pink: фото цвета",
-  "ok": true,
-  "info": ""
- },
- {
-  "browser": "webkit",
-  "vp": 390,
-  "area": "карточка",
-  "name": "anorak pink: обзор 360 (f_nocoat_pink)",
-  "ok": true,
-  "info": ""
- },
- {
-  "browser": "webkit",
-  "vp": 390,
-  "area": "карточка",
-  "name": "joggers navy: фото цвета",
-  "ok": true,
-  "info": ""
- },
- {
-  "browser": "webkit",
-  "vp": 390,
-  "area": "карточка",
-  "name": "joggers navy: обзор 360 (f_nocoat_navy)",
-  "ok": true,
-  "info": ""
- },
- {
-  "browser": "webkit",
-  "vp": 390,
-  "area": "карточка",
-  "name": "joggers blue: фото цвета",
-  "ok": true,
-  "info": ""
- },
- {
-  "browser": "webkit",
-  "vp": 390,
-  "area": "карточка",
-  "name": "joggers blue: обзор 360 (f_nocoat_blue)",
-  "ok": true,
-  "info": ""
- },
- {
-  "browser": "webkit",
-  "vp": 390,
-  "area": "карточка",
-  "name": "joggers emerald: фото цвета",
-  "ok": true,
-  "info": ""
- },
- {
-  "browser": "webkit",
-  "vp": 390,
-  "area": "карточка",
-  "name": "joggers emerald: обзор 360 (f_nocoat_emerald)",
-  "ok": true,
-  "info": ""
- },
- {
-  "browser": "webkit",
-  "vp": 390,
-  "area": "карточка",
-  "name": "joggers white: фото цвета",
-  "ok": true,
-  "info": ""
- },
- {
-  "browser": "webkit",
-  "vp": 390,
-  "area": "карточка",
-  "name": "joggers white: обзор 360 (f_nocoat_white)",
-  "ok": true,
-  "info": ""
- },
- {
-  "browser": "webkit",
-  "vp": 390,
-  "area": "карточка",
-  "name": "joggers lightblue: фото цвета",
-  "ok": true,
-  "info": ""
- },
- {
-  "browser": "webkit",
-  "vp": 390,
-  "area": "карточка",
-  "name": "joggers lightblue: обзор 360 (f_nocoat_lightblue)",
-  "ok": true,
-  "info": ""
- },
- {
-  "browser": "webkit",
-  "vp": 390,
-  "area": "карточка",
-  "name": "joggers pink: фото цвета",
-  "ok": true,
-  "info": ""
- },
- {
-  "browser": "webkit",
-  "vp": 390,
-  "area": "карточка",
-  "name": "joggers pink: обзор 360 (f_nocoat_pink)",
-  "ok": true,
-  "info": ""
- },
- {
-  "browser": "webkit",
-  "vp": 390,
-  "area": "карточка",
-  "name": "sabo white: фото цвета",
-  "ok": true,
-  "info": ""
- },
- {
-  "browser": "webkit",
-  "vp": 390,
-  "area": "карточка",
-  "name": "sabo white: обзор 360 (sabo/white)",
-  "ok": true,
-  "info": ""
- },
- {
-  "browser": "webkit",
-  "vp": 390,
-  "area": "карточка",
-  "name": "sabo grey: фото цвета",
-  "ok": true,
-  "info": ""
- },
- {
-  "browser": "webkit",
-  "vp": 390,
-  "area": "карточка",
-  "name": "sabo grey: обзор 360 (sabo/grey)",
-  "ok": true,
-  "info": ""
- },
- {
-  "browser": "webkit",
-  "vp": 390,
-  "area": "карточка",
-  "name": "sabo black: фото цвета",
-  "ok": true,
-  "info": ""
- },
- {
-  "browser": "webkit",
-  "vp": 390,
-  "area": "карточка",
-  "name": "sabo black: обзор 360 (sabo/black)",
-  "ok": true,
-  "info": ""
- },
- {
-  "browser": "webkit",
-  "vp": 390,
-  "area": "карточка",
-  "name": "sabo navy: фото цвета",
-  "ok": true,
-  "info": ""
- },
- {
-  "browser": "webkit",
-  "vp": 390,
-  "area": "карточка",
-  "name": "sabo navy: обзор 360 (sabo/navy)",
-  "ok": true,
-  "info": ""
- },
- {
-  "browser": "webkit",
-  "vp": 390,
-  "area": "карточка",
-  "name": "sabo pink: фото цвета",
-  "ok": true,
-  "info": ""
- },
- {
-  "browser": "webkit",
-  "vp": 390,
-  "area": "карточка",
-  "name": "sabo pink: обзор 360 (sabo/pink)",
-  "ok": true,
-  "info": ""
- },
- {
-  "browser": "webkit",
-  "vp": 390,
-  "area": "карточка",
-  "name": "halat white: фото цвета",
-  "ok": true,
-  "info": ""
- },
- {
-  "browser": "webkit",
-  "vp": 390,
-  "area": "карточка",
-  "name": "halat white: обзор 360 (f_coat_navy)",
-  "ok": true,
-  "info": ""
- },
- {
-  "browser": "webkit",
-  "vp": 390,
-  "area": "карточка",
-  "name": "cap navy: фото цвета",
-  "ok": true,
-  "info": ""
- },
- {
-  "browser": "webkit",
-  "vp": 390,
-  "area": "карточка",
-  "name": "cap navy: обзор 360 (cap/navy)",
-  "ok": true,
-  "info": ""
- },
- {
-  "browser": "webkit",
-  "vp": 390,
-  "area": "карточка",
-  "name": "cap blue: фото цвета",
-  "ok": true,
-  "info": ""
- },
- {
-  "browser": "webkit",
-  "vp": 390,
-  "area": "карточка",
-  "name": "cap blue: обзор 360 (cap/blue)",
-  "ok": true,
-  "info": ""
- },
- {
-  "browser": "webkit",
-  "vp": 390,
-  "area": "карточка",
-  "name": "cap emerald: фото цвета",
-  "ok": true,
-  "info": ""
- },
- {
-  "browser": "webkit",
-  "vp": 390,
-  "area": "карточка",
-  "name": "cap emerald: обзор 360 (cap/emerald)",
-  "ok": true,
-  "info": ""
- },
- {
-  "browser": "webkit",
-  "vp": 390,
-  "area": "карточка",
-  "name": "cap white: фото цвета",
-  "ok": true,
-  "info": ""
- },
- {
-  "browser": "webkit",
-  "vp": 390,
-  "area": "карточка",
-  "name": "cap white: обзор 360 (cap/white)",
-  "ok": true,
-  "info": ""
- },
- {
-  "browser": "webkit",
-  "vp": 390,
-  "area": "карточка",
-  "name": "cap lightblue: фото цвета",
-  "ok": true,
-  "info": ""
- },
- {
-  "browser": "webkit",
-  "vp": 390,
-  "area": "карточка",
-  "name": "cap lightblue: обзор 360 (cap/lightblue)",
-  "ok": true,
-  "info": ""
- },
- {
-  "browser": "webkit",
-  "vp": 390,
-  "area": "карточка",
-  "name": "cap pink: фото цвета",
-  "ok": true,
-  "info": ""
- },
- {
-  "browser": "webkit",
-  "vp": 390,
-  "area": "карточка",
-  "name": "cap pink: обзор 360 (cap/pink)",
-  "ok": true,
-  "info": ""
- },
- {
-  "browser": "webkit",
-  "vp": 390,
-  "area": "карточка",
-  "name": "dokerka navy: фото цвета",
-  "ok": true,
-  "info": ""
- },
- {
-  "browser": "webkit",
-  "vp": 390,
-  "area": "карточка",
-  "name": "dokerka navy: обзор 360 (dokerka/navy)",
-  "ok": true,
-  "info": ""
- },
- {
-  "browser": "webkit",
-  "vp": 390,
-  "area": "карточка",
-  "name": "dokerka blue: фото цвета",
-  "ok": true,
-  "info": ""
- },
- {
-  "browser": "webkit",
-  "vp": 390,
-  "area": "карточка",
-  "name": "dokerka blue: обзор 360 (dokerka/blue)",
-  "ok": true,
-  "info": ""
- },
- {
-  "browser": "webkit",
-  "vp": 390,
-  "area": "карточка",
-  "name": "dokerka emerald: фото цвета",
-  "ok": true,
-  "info": ""
- },
- {
-  "browser": "webkit",
-  "vp": 390,
-  "area": "карточка",
-  "name": "dokerka emerald: обзор 360 (dokerka/emerald)",
-  "ok": true,
-  "info": ""
- },
- {
-  "browser": "webkit",
-  "vp": 390,
-  "area": "карточка",
-  "name": "dokerka white: фото цвета",
-  "ok": true,
-  "info": ""
- },
- {
-  "browser": "webkit",
-  "vp": 390,
-  "area": "карточка",
-  "name": "dokerka white: обзор 360 (dokerka/white)",
-  "ok": true,
-  "info": ""
- },
- {
-  "browser": "webkit",
-  "vp": 390,
-  "area": "карточка",
-  "name": "dokerka lightblue: фото цвета",
-  "ok": true,
-  "info": ""
- },
- {
-  "browser": "webkit",
-  "vp": 390,
-  "area": "карточка",
-  "name": "dokerka lightblue: обзор 360 (dokerka/lightblue)",
-  "ok": true,
-  "info": ""
- },
- {
-  "browser": "webkit",
-  "vp": 390,
-  "area": "карточка",
-  "name": "dokerka pink: фото цвета",
-  "ok": true,
-  "info": ""
- },
- {
-  "browser": "webkit",
-  "vp": 390,
-  "area": "карточка",
-  "name": "dokerka pink: обзор 360 (dokerka/pink)",
-  "ok": true,
-  "info": ""
- },
- {
-  "browser": "webkit",
-  "vp": 390,
-  "area": "карточка",
-  "name": "lanyard black: фото цвета",
-  "ok": true,
-  "info": ""
- },
- {
-  "browser": "webkit",
-  "vp": 390,
-  "area": "карточка",
-  "name": "lanyard black: обзор 360 (lanyard/black)",
-  "ok": true,
-  "info": ""
- },
- {
-  "browser": "webkit",
-  "vp": 390,
-  "area": "карточка",
-  "name": "lanyard grey: фото цвета",
-  "ok": true,
-  "info": ""
- },
- {
-  "browser": "webkit",
-  "vp": 390,
-  "area": "карточка",
-  "name": "lanyard grey: обзор 360 (lanyard/grey)",
-  "ok": true,
-  "info": ""
- },
- {
-  "browser": "webkit",
-  "vp": 390,
-  "area": "карточка",
-  "name": "lanyard blue: фото цвета",
-  "ok": true,
-  "info": ""
- },
- {
-  "browser": "webkit",
-  "vp": 390,
-  "area": "карточка",
-  "name": "lanyard blue: обзор 360 (lanyard/blue)",
-  "ok": true,
-  "info": ""
- },
- {
-  "browser": "webkit",
-  "vp": 390,
-  "area": "карточка",
-  "name": "shopper silver: фото цвета",
-  "ok": true,
-  "info": ""
- },
- {
-  "browser": "webkit",
-  "vp": 390,
-  "area": "карточка",
-  "name": "shopper silver: обзор 360 (shopper/silver)",
-  "ok": true,
-  "info": ""
- },
- {
-  "browser": "webkit",
-  "vp": 390,
-  "area": "карточка",
-  "name": "mug silver: фото цвета",
-  "ok": true,
-  "info": ""
- },
- {
-  "browser": "webkit",
-  "vp": 390,
-  "area": "карточка",
-  "name": "mug silver: обзор 360 (mug/silver)",
-  "ok": true,
-  "info": ""
- },
- {
-  "browser": "webkit",
-  "vp": 390,
-  "area": "общее",
-  "name": "нет ошибок в консоли и 4xx по ассетам (390)",
-  "ok": true,
-  "info": ""
- },
- {
-  "browser": "webkit",
-  "vp": 768,
+  "vp": 1440,
   "area": "примерочная 360",
-  "name": "f без халата костюм navy",
+  "name": "f с халатом верх navy + брюки blue",
   "ok": true,
   "info": ""
  },
  {
   "browser": "webkit",
-  "vp": 768,
+  "vp": 1440,
   "area": "примерочная 360",
-  "name": "f без халата костюм blue",
+  "name": "f с халатом верх navy + брюки emerald",
   "ok": true,
   "info": ""
  },
  {
   "browser": "webkit",
-  "vp": 768,
+  "vp": 1440,
   "area": "примерочная 360",
-  "name": "f без халата костюм emerald",
+  "name": "f с халатом верх navy + брюки white",
   "ok": true,
   "info": ""
  },
  {
   "browser": "webkit",
-  "vp": 768,
+  "vp": 1440,
   "area": "примерочная 360",
-  "name": "f без халата костюм white",
+  "name": "f с халатом верх navy + брюки lightblue",
   "ok": true,
   "info": ""
  },
  {
   "browser": "webkit",
-  "vp": 768,
+  "vp": 1440,
   "area": "примерочная 360",
-  "name": "f без халата костюм lightblue",
+  "name": "f с халатом верх navy + брюки pink",
   "ok": true,
   "info": ""
  },
  {
   "browser": "webkit",
-  "vp": 768,
+  "vp": 1440,
   "area": "примерочная 360",
-  "name": "f без халата костюм pink",
+  "name": "f с халатом верх blue + брюки navy",
   "ok": true,
   "info": ""
  },
  {
   "browser": "webkit",
-  "vp": 768,
+  "vp": 1440,
   "area": "примерочная 360",
-  "name": "f с халатом костюм navy",
+  "name": "f с халатом верх blue + брюки blue",
   "ok": true,
   "info": ""
  },
  {
   "browser": "webkit",
-  "vp": 768,
+  "vp": 1440,
   "area": "примерочная 360",
-  "name": "f с халатом костюм blue",
+  "name": "f с халатом верх blue + брюки emerald",
   "ok": true,
   "info": ""
  },
  {
   "browser": "webkit",
-  "vp": 768,
+  "vp": 1440,
   "area": "примерочная 360",
-  "name": "f с халатом костюм emerald",
+  "name": "f с халатом верх blue + брюки white",
   "ok": true,
   "info": ""
  },
  {
   "browser": "webkit",
-  "vp": 768,
+  "vp": 1440,
   "area": "примерочная 360",
-  "name": "f с халатом костюм white",
+  "name": "f с халатом верх blue + брюки lightblue",
   "ok": true,
   "info": ""
  },
  {
   "browser": "webkit",
-  "vp": 768,
+  "vp": 1440,
   "area": "примерочная 360",
-  "name": "f с халатом костюм lightblue",
+  "name": "f с халатом верх blue + брюки pink",
   "ok": true,
   "info": ""
  },
  {
   "browser": "webkit",
-  "vp": 768,
+  "vp": 1440,
   "area": "примерочная 360",
-  "name": "f с халатом костюм pink",
+  "name": "f с халатом верх emerald + брюки navy",
   "ok": true,
   "info": ""
  },
  {
   "browser": "webkit",
-  "vp": 768,
+  "vp": 1440,
   "area": "примерочная 360",
-  "name": "f cap navy",
+  "name": "f с халатом верх emerald + брюки blue",
   "ok": true,
   "info": ""
  },
  {
   "browser": "webkit",
-  "vp": 768,
+  "vp": 1440,
   "area": "примерочная 360",
-  "name": "f cap blue",
+  "name": "f с халатом верх emerald + брюки emerald",
   "ok": true,
   "info": ""
  },
  {
   "browser": "webkit",
-  "vp": 768,
+  "vp": 1440,
   "area": "примерочная 360",
-  "name": "f cap emerald",
+  "name": "f с халатом верх emerald + брюки white",
   "ok": true,
   "info": ""
  },
  {
   "browser": "webkit",
-  "vp": 768,
+  "vp": 1440,
   "area": "примерочная 360",
-  "name": "f cap white",
+  "name": "f с халатом верх emerald + брюки lightblue",
   "ok": true,
   "info": ""
  },
  {
   "browser": "webkit",
-  "vp": 768,
+  "vp": 1440,
   "area": "примерочная 360",
-  "name": "f cap lightblue",
+  "name": "f с халатом верх emerald + брюки pink",
   "ok": true,
   "info": ""
  },
  {
   "browser": "webkit",
-  "vp": 768,
+  "vp": 1440,
   "area": "примерочная 360",
-  "name": "f cap pink",
+  "name": "f с халатом верх white + брюки navy",
   "ok": true,
   "info": ""
  },
  {
   "browser": "webkit",
-  "vp": 768,
+  "vp": 1440,
   "area": "примерочная 360",
-  "name": "f cap белый + костюм navy",
+  "name": "f с халатом верх white + брюки blue",
   "ok": true,
   "info": ""
  },
  {
   "browser": "webkit",
-  "vp": 768,
+  "vp": 1440,
   "area": "примерочная 360",
-  "name": "f cap белый + костюм blue",
+  "name": "f с халатом верх white + брюки emerald",
   "ok": true,
   "info": ""
  },
  {
   "browser": "webkit",
-  "vp": 768,
+  "vp": 1440,
   "area": "примерочная 360",
-  "name": "f cap белый + костюм emerald",
+  "name": "f с халатом верх white + брюки white",
   "ok": true,
   "info": ""
  },
  {
   "browser": "webkit",
-  "vp": 768,
+  "vp": 1440,
   "area": "примерочная 360",
-  "name": "f cap не в цвет костюма",
+  "name": "f с халатом верх white + брюки lightblue",
   "ok": true,
   "info": ""
  },
  {
   "browser": "webkit",
-  "vp": 768,
+  "vp": 1440,
   "area": "примерочная 360",
-  "name": "f dokerka navy",
+  "name": "f с халатом верх white + брюки pink",
   "ok": true,
   "info": ""
  },
  {
   "browser": "webkit",
-  "vp": 768,
+  "vp": 1440,
   "area": "примерочная 360",
-  "name": "f dokerka blue",
+  "name": "f с халатом верх lightblue + брюки navy",
   "ok": true,
   "info": ""
  },
  {
   "browser": "webkit",
-  "vp": 768,
+  "vp": 1440,
   "area": "примерочная 360",
-  "name": "f dokerka emerald",
+  "name": "f с халатом верх lightblue + брюки blue",
   "ok": true,
   "info": ""
  },
  {
   "browser": "webkit",
-  "vp": 768,
+  "vp": 1440,
   "area": "примерочная 360",
-  "name": "f dokerka white",
+  "name": "f с халатом верх lightblue + брюки emerald",
   "ok": true,
   "info": ""
  },
  {
   "browser": "webkit",
-  "vp": 768,
+  "vp": 1440,
   "area": "примерочная 360",
-  "name": "f dokerka lightblue",
+  "name": "f с халатом верх lightblue + брюки white",
   "ok": true,
   "info": ""
  },
  {
   "browser": "webkit",
-  "vp": 768,
+  "vp": 1440,
   "area": "примерочная 360",
-  "name": "f dokerka pink",
+  "name": "f с халатом верх lightblue + брюки lightblue",
   "ok": true,
   "info": ""
  },
  {
   "browser": "webkit",
-  "vp": 768,
+  "vp": 1440,
   "area": "примерочная 360",
-  "name": "f dokerka белый + костюм navy",
+  "name": "f с халатом верх lightblue + брюки pink",
   "ok": true,
   "info": ""
  },
  {
   "browser": "webkit",
-  "vp": 768,
+  "vp": 1440,
   "area": "примерочная 360",
-  "name": "f dokerka белый + костюм blue",
+  "name": "f с халатом верх pink + брюки navy",
   "ok": true,
   "info": ""
  },
  {
   "browser": "webkit",
-  "vp": 768,
+  "vp": 1440,
   "area": "примерочная 360",
-  "name": "f dokerka не в цвет костюма",
+  "name": "f с халатом верх pink + брюки blue",
   "ok": true,
   "info": ""
  },
  {
   "browser": "webkit",
-  "vp": 768,
+  "vp": 1440,
   "area": "примерочная 360",
-  "name": "f sabo: обзор + плашка",
+  "name": "f с халатом верх pink + брюки emerald",
   "ok": true,
   "info": ""
  },
  {
   "browser": "webkit",
-  "vp": 768,
+  "vp": 1440,
   "area": "примерочная 360",
-  "name": "f lanyard: обзор + плашка",
+  "name": "f с халатом верх pink + брюки white",
   "ok": true,
   "info": ""
  },
  {
   "browser": "webkit",
-  "vp": 768,
+  "vp": 1440,
   "area": "примерочная 360",
-  "name": "f shopper: обзор + плашка",
+  "name": "f с халатом верх pink + брюки lightblue",
   "ok": true,
   "info": ""
  },
  {
   "browser": "webkit",
-  "vp": 768,
+  "vp": 1440,
   "area": "примерочная 360",
-  "name": "f футболка white + брюки navy",
+  "name": "f с халатом верх pink + брюки pink",
   "ok": true,
   "info": ""
  },
  {
   "browser": "webkit",
-  "vp": 768,
+  "vp": 1440,
   "area": "примерочная 360",
-  "name": "f футболка white + брюки blue",
+  "name": "f с халатом cap navy, верх navy, брюки navy",
   "ok": true,
   "info": ""
  },
  {
   "browser": "webkit",
-  "vp": 768,
+  "vp": 1440,
   "area": "примерочная 360",
-  "name": "f футболка white + брюки emerald",
+  "name": "f с халатом cap blue, верх blue, брюки blue",
   "ok": true,
   "info": ""
  },
  {
   "browser": "webkit",
-  "vp": 768,
+  "vp": 1440,
   "area": "примерочная 360",
-  "name": "f футболка white + брюки white",
+  "name": "f с халатом cap emerald, верх emerald, брюки emerald",
   "ok": true,
   "info": ""
  },
  {
   "browser": "webkit",
-  "vp": 768,
+  "vp": 1440,
   "area": "примерочная 360",
-  "name": "f футболка white + брюки lightblue",
+  "name": "f с халатом cap white, верх white, брюки white",
   "ok": true,
   "info": ""
  },
  {
   "browser": "webkit",
-  "vp": 768,
+  "vp": 1440,
   "area": "примерочная 360",
-  "name": "f футболка white + брюки pink",
+  "name": "f с халатом cap lightblue, верх lightblue, брюки lightblue",
   "ok": true,
   "info": ""
  },
  {
   "browser": "webkit",
-  "vp": 768,
+  "vp": 1440,
   "area": "примерочная 360",
-  "name": "f футболка grey + брюки navy",
+  "name": "f с халатом cap pink, верх pink, брюки pink",
   "ok": true,
   "info": ""
  },
  {
   "browser": "webkit",
-  "vp": 768,
+  "vp": 1440,
   "area": "примерочная 360",
-  "name": "f футболка grey + брюки blue",
+  "name": "f с халатом cap white, верх navy, брюки navy",
   "ok": true,
   "info": ""
  },
  {
   "browser": "webkit",
-  "vp": 768,
+  "vp": 1440,
   "area": "примерочная 360",
-  "name": "f футболка grey + брюки emerald",
+  "name": "f с халатом cap white, верх blue, брюки blue",
   "ok": true,
   "info": ""
  },
  {
   "browser": "webkit",
-  "vp": 768,
+  "vp": 1440,
   "area": "примерочная 360",
-  "name": "f футболка grey + брюки white",
+  "name": "f с халатом cap white, верх emerald, брюки emerald",
   "ok": true,
   "info": ""
  },
  {
   "browser": "webkit",
-  "vp": 768,
+  "vp": 1440,
   "area": "примерочная 360",
-  "name": "f футболка grey + брюки lightblue",
+  "name": "f с халатом cap white, верх lightblue, брюки lightblue",
   "ok": true,
   "info": ""
  },
  {
   "browser": "webkit",
-  "vp": 768,
+  "vp": 1440,
   "area": "примерочная 360",
-  "name": "f футболка grey + брюки pink",
+  "name": "f с халатом cap white, верх pink, брюки pink",
   "ok": true,
   "info": ""
  },
  {
   "browser": "webkit",
-  "vp": 768,
+  "vp": 1440,
   "area": "примерочная 360",
-  "name": "f футболка blue + брюки navy",
+  "name": "f с халатом cap pink, верх navy, брюки navy",
   "ok": true,
   "info": ""
  },
  {
   "browser": "webkit",
-  "vp": 768,
+  "vp": 1440,
   "area": "примерочная 360",
-  "name": "f футболка blue + брюки blue",
+  "name": "f с халатом cap emerald, верх white, брюки navy",
   "ok": true,
   "info": ""
  },
  {
   "browser": "webkit",
-  "vp": 768,
+  "vp": 1440,
   "area": "примерочная 360",
-  "name": "f футболка blue + брюки emerald",
+  "name": "f с халатом cap lightblue, верх pink, брюки white",
   "ok": true,
   "info": ""
  },
  {
   "browser": "webkit",
-  "vp": 768,
+  "vp": 1440,
   "area": "примерочная 360",
-  "name": "f футболка blue + брюки white",
+  "name": "f с халатом dokerka navy, верх navy, брюки navy",
   "ok": true,
   "info": ""
  },
  {
   "browser": "webkit",
-  "vp": 768,
+  "vp": 1440,
   "area": "примерочная 360",
-  "name": "f футболка blue + брюки lightblue",
+  "name": "f с халатом dokerka blue, верх blue, брюки blue",
   "ok": true,
   "info": ""
  },
  {
   "browser": "webkit",
-  "vp": 768,
+  "vp": 1440,
   "area": "примерочная 360",
-  "name": "f футболка blue + брюки pink",
+  "name": "f с халатом dokerka emerald, верх emerald, брюки emerald",
   "ok": true,
   "info": ""
  },
  {
   "browser": "webkit",
-  "vp": 768,
+  "vp": 1440,
   "area": "примерочная 360",
-  "name": "m без халата костюм navy",
+  "name": "f с халатом dokerka white, верх white, брюки white",
   "ok": true,
   "info": ""
  },
  {
   "browser": "webkit",
-  "vp": 768,
+  "vp": 1440,
   "area": "примерочная 360",
-  "name": "m без халата костюм blue",
+  "name": "f с халатом dokerka lightblue, верх lightblue, брюки lightblue",
   "ok": true,
   "info": ""
  },
  {
   "browser": "webkit",
-  "vp": 768,
+  "vp": 1440,
   "area": "примерочная 360",
-  "name": "m без халата костюм emerald",
+  "name": "f с халатом dokerka pink, верх pink, брюки pink",
   "ok": true,
   "info": ""
  },
  {
   "browser": "webkit",
-  "vp": 768,
+  "vp": 1440,
   "area": "примерочная 360",
-  "name": "m без халата костюм white",
+  "name": "f с халатом dokerka white, верх navy, брюки navy",
   "ok": true,
   "info": ""
  },
  {
   "browser": "webkit",
-  "vp": 768,
+  "vp": 1440,
   "area": "примерочная 360",
-  "name": "m без халата костюм lightblue",
+  "name": "f с халатом dokerka white, верх blue, брюки blue",
   "ok": true,
   "info": ""
  },
  {
   "browser": "webkit",
-  "vp": 768,
+  "vp": 1440,
   "area": "примерочная 360",
-  "name": "m без халата костюм pink",
+  "name": "f с халатом dokerka white, верх emerald, брюки emerald",
   "ok": true,
   "info": ""
  },
  {
   "browser": "webkit",
-  "vp": 768,
+  "vp": 1440,
   "area": "примерочная 360",
-  "name": "m с халатом костюм navy",
+  "name": "f с халатом dokerka white, верх lightblue, брюки lightblue",
   "ok": true,
   "info": ""
  },
  {
   "browser": "webkit",
-  "vp": 768,
+  "vp": 1440,
   "area": "примерочная 360",
-  "name": "m с халатом костюм blue",
+  "name": "f с халатом dokerka white, верх pink, брюки pink",
   "ok": true,
   "info": ""
  },
  {
   "browser": "webkit",
-  "vp": 768,
+  "vp": 1440,
   "area": "примерочная 360",
-  "name": "m с халатом костюм emerald",
+  "name": "f с халатом dokerka pink, верх navy, брюки navy",
   "ok": true,
   "info": ""
  },
  {
   "browser": "webkit",
-  "vp": 768,
+  "vp": 1440,
   "area": "примерочная 360",
-  "name": "m с халатом костюм white",
+  "name": "f с халатом dokerka emerald, верх white, брюки navy",
   "ok": true,
   "info": ""
  },
  {
   "browser": "webkit",
-  "vp": 768,
+  "vp": 1440,
   "area": "примерочная 360",
-  "name": "m с халатом костюм lightblue",
+  "name": "f с халатом dokerka lightblue, верх pink, брюки white",
   "ok": true,
   "info": ""
  },
  {
   "browser": "webkit",
-  "vp": 768,
+  "vp": 1440,
   "area": "примерочная 360",
-  "name": "m с халатом костюм pink",
+  "name": "f с халатом футболка white + брюки navy",
   "ok": true,
   "info": ""
  },
  {
   "browser": "webkit",
-  "vp": 768,
+  "vp": 1440,
   "area": "примерочная 360",
-  "name": "m cap navy",
+  "name": "f с халатом футболка white + брюки blue",
   "ok": true,
   "info": ""
  },
  {
   "browser": "webkit",
-  "vp": 768,
+  "vp": 1440,
   "area": "примерочная 360",
-  "name": "m cap blue",
+  "name": "f с халатом футболка white + брюки emerald",
   "ok": true,
   "info": ""
  },
  {
   "browser": "webkit",
-  "vp": 768,
+  "vp": 1440,
   "area": "примерочная 360",
-  "name": "m cap emerald",
+  "name": "f с халатом футболка white + брюки white",
   "ok": true,
   "info": ""
  },
  {
   "browser": "webkit",
-  "vp": 768,
+  "vp": 1440,
   "area": "примерочная 360",
-  "name": "m cap white",
+  "name": "f с халатом футболка white + брюки lightblue",
   "ok": true,
   "info": ""
  },
  {
   "browser": "webkit",
-  "vp": 768,
+  "vp": 1440,
   "area": "примерочная 360",
-  "name": "m cap lightblue",
+  "name": "f с халатом футболка white + брюки pink",
   "ok": true,
   "info": ""
  },
  {
   "browser": "webkit",
-  "vp": 768,
+  "vp": 1440,
   "area": "примерочная 360",
-  "name": "m cap pink",
+  "name": "f с халатом футболка grey + брюки navy",
   "ok": true,
   "info": ""
  },
  {
   "browser": "webkit",
-  "vp": 768,
+  "vp": 1440,
   "area": "примерочная 360",
-  "name": "m cap белый + костюм navy",
+  "name": "f с халатом футболка grey + брюки blue",
   "ok": true,
   "info": ""
  },
  {
   "browser": "webkit",
-  "vp": 768,
+  "vp": 1440,
   "area": "примерочная 360",
-  "name": "m cap белый + костюм blue",
+  "name": "f с халатом футболка grey + брюки emerald",
   "ok": true,
   "info": ""
  },
  {
   "browser": "webkit",
-  "vp": 768,
+  "vp": 1440,
   "area": "примерочная 360",
-  "name": "m cap белый + костюм emerald",
+  "name": "f с халатом футболка grey + брюки white",
   "ok": true,
   "info": ""
  },
  {
   "browser": "webkit",
-  "vp": 768,
+  "vp": 1440,
   "area": "примерочная 360",
-  "name": "m cap не в цвет костюма",
+  "name": "f с халатом футболка grey + брюки lightblue",
   "ok": true,
   "info": ""
  },
  {
   "browser": "webkit",
-  "vp": 768,
+  "vp": 1440,
   "area": "примерочная 360",
-  "name": "m dokerka navy",
+  "name": "f с халатом футболка grey + брюки pink",
   "ok": true,
   "info": ""
  },
  {
   "browser": "webkit",
-  "vp": 768,
+  "vp": 1440,
   "area": "примерочная 360",
-  "name": "m dokerka blue",
+  "name": "f с халатом футболка blue + брюки navy",
   "ok": true,
   "info": ""
  },
  {
   "browser": "webkit",
-  "vp": 768,
+  "vp": 1440,
   "area": "примерочная 360",
-  "name": "m dokerka emerald",
+  "name": "f с халатом футболка blue + брюки blue",
   "ok": true,
   "info": ""
  },
  {
   "browser": "webkit",
-  "vp": 768,
+  "vp": 1440,
   "area": "примерочная 360",
-  "name": "m dokerka white",
+  "name": "f с халатом футболка blue + брюки emerald",
   "ok": true,
   "info": ""
  },
  {
   "browser": "webkit",
-  "vp": 768,
+  "vp": 1440,
   "area": "примерочная 360",
-  "name": "m dokerka lightblue",
+  "name": "f с халатом футболка blue + брюки white",
   "ok": true,
   "info": ""
  },
  {
   "browser": "webkit",
-  "vp": 768,
+  "vp": 1440,
   "area": "примерочная 360",
-  "name": "m dokerka pink",
+  "name": "f с халатом футболка blue + брюки lightblue",
   "ok": true,
   "info": ""
  },
  {
   "browser": "webkit",
-  "vp": 768,
+  "vp": 1440,
   "area": "примерочная 360",
-  "name": "m dokerka белый + костюм navy",
+  "name": "f с халатом футболка blue + брюки pink",
   "ok": true,
   "info": ""
  },
  {
   "browser": "webkit",
-  "vp": 768,
+  "vp": 1440,
   "area": "примерочная 360",
-  "name": "m dokerka белый + костюм blue",
+  "name": "f сабо grey",
   "ok": true,
   "info": ""
  },
  {
   "browser": "webkit",
-  "vp": 768,
+  "vp": 1440,
   "area": "примерочная 360",
-  "name": "m dokerka не в цвет костюма",
+  "name": "f сабо grey: слой загружен",
   "ok": true,
   "info": ""
  },
  {
   "browser": "webkit",
-  "vp": 768,
+  "vp": 1440,
   "area": "примерочная 360",
-  "name": "m sabo: обзор + плашка",
+  "name": "f сабо black",
   "ok": true,
   "info": ""
  },
  {
   "browser": "webkit",
-  "vp": 768,
+  "vp": 1440,
   "area": "примерочная 360",
-  "name": "m lanyard: обзор + плашка",
+  "name": "f сабо black: слой загружен",
   "ok": true,
   "info": ""
  },
  {
   "browser": "webkit",
-  "vp": 768,
+  "vp": 1440,
   "area": "примерочная 360",
-  "name": "m shopper: обзор + плашка",
+  "name": "f сабо navy",
   "ok": true,
   "info": ""
  },
  {
   "browser": "webkit",
-  "vp": 768,
+  "vp": 1440,
   "area": "примерочная 360",
-  "name": "m футболка white + брюки navy",
+  "name": "f сабо navy: слой загружен",
   "ok": true,
   "info": ""
  },
  {
   "browser": "webkit",
-  "vp": 768,
+  "vp": 1440,
   "area": "примерочная 360",
-  "name": "m футболка white + брюки blue",
+  "name": "f сабо pink",
   "ok": true,
   "info": ""
  },
  {
   "browser": "webkit",
-  "vp": 768,
+  "vp": 1440,
   "area": "примерочная 360",
-  "name": "m футболка white + брюки emerald",
+  "name": "f сабо pink: слой загружен",
   "ok": true,
   "info": ""
  },
  {
   "browser": "webkit",
-  "vp": 768,
+  "vp": 1440,
   "area": "примерочная 360",
-  "name": "m футболка white + брюки white",
+  "name": "f шнурок black",
   "ok": true,
   "info": ""
  },
  {
   "browser": "webkit",
-  "vp": 768,
+  "vp": 1440,
   "area": "примерочная 360",
-  "name": "m футболка white + брюки lightblue",
+  "name": "f шнурок black: слой загружен",
   "ok": true,
   "info": ""
  },
  {
   "browser": "webkit",
-  "vp": 768,
+  "vp": 1440,
   "area": "примерочная 360",
-  "name": "m футболка white + брюки pink",
+  "name": "f шнурок grey",
   "ok": true,
   "info": ""
  },
  {
   "browser": "webkit",
-  "vp": 768,
+  "vp": 1440,
   "area": "примерочная 360",
-  "name": "m футболка grey + брюки navy",
+  "name": "f шнурок grey: слой загружен",
   "ok": true,
   "info": ""
  },
  {
   "browser": "webkit",
-  "vp": 768,
+  "vp": 1440,
   "area": "примерочная 360",
-  "name": "m футболка grey + брюки blue",
+  "name": "f шнурок blue",
   "ok": true,
   "info": ""
  },
  {
   "browser": "webkit",
-  "vp": 768,
+  "vp": 1440,
   "area": "примерочная 360",
-  "name": "m футболка grey + брюки emerald",
+  "name": "f шнурок blue: слой загружен",
   "ok": true,
   "info": ""
  },
  {
   "browser": "webkit",
-  "vp": 768,
+  "vp": 1440,
   "area": "примерочная 360",
-  "name": "m футболка grey + брюки white",
+  "name": "f shopper",
   "ok": true,
   "info": ""
  },
  {
   "browser": "webkit",
-  "vp": 768,
+  "vp": 1440,
   "area": "примерочная 360",
-  "name": "m футболка grey + брюки lightblue",
+  "name": "f shopper: слой загружен",
   "ok": true,
   "info": ""
  },
  {
   "browser": "webkit",
-  "vp": 768,
+  "vp": 1440,
   "area": "примерочная 360",
-  "name": "m футболка grey + брюки pink",
+  "name": "f mug",
   "ok": true,
   "info": ""
  },
  {
   "browser": "webkit",
-  "vp": 768,
+  "vp": 1440,
   "area": "примерочная 360",
-  "name": "m футболка blue + брюки navy",
+  "name": "f mug: слой загружен",
   "ok": true,
   "info": ""
  },
  {
   "browser": "webkit",
-  "vp": 768,
+  "vp": 1440,
   "area": "примерочная 360",
-  "name": "m футболка blue + брюки blue",
+  "name": "f все вещи сразу",
   "ok": true,
   "info": ""
  },
  {
   "browser": "webkit",
-  "vp": 768,
+  "vp": 1440,
   "area": "примерочная 360",
-  "name": "m футболка blue + брюки emerald",
+  "name": "f обувь не выбрана: обзор, после поворота без плашки",
   "ok": true,
   "info": ""
  },
  {
   "browser": "webkit",
-  "vp": 768,
+  "vp": 1440,
   "area": "примерочная 360",
-  "name": "m футболка blue + брюки white",
+  "name": "m без халата верх navy + брюки navy",
   "ok": true,
   "info": ""
  },
  {
   "browser": "webkit",
-  "vp": 768,
+  "vp": 1440,
   "area": "примерочная 360",
-  "name": "m футболка blue + брюки lightblue",
+  "name": "m без халата верх navy + брюки blue",
   "ok": true,
   "info": ""
  },
  {
   "browser": "webkit",
-  "vp": 768,
+  "vp": 1440,
   "area": "примерочная 360",
-  "name": "m футболка blue + брюки pink",
+  "name": "m без халата верх navy + брюки emerald",
   "ok": true,
   "info": ""
  },
  {
   "browser": "webkit",
-  "vp": 768,
-  "area": "карточка",
-  "name": "tshirt white: фото цвета",
+  "vp": 1440,
+  "area": "примерочная 360",
+  "name": "m без халата верх navy + брюки white",
   "ok": true,
   "info": ""
  },
  {
   "browser": "webkit",
-  "vp": 768,
-  "area": "карточка",
-  "name": "tshirt white: обзор 360 (f_tee-white_blue)",
+  "vp": 1440,
+  "area": "примерочная 360",
+  "name": "m без халата верх navy + брюки lightblue",
   "ok": true,
   "info": ""
  },
  {
   "browser": "webkit",
-  "vp": 768,
-  "area": "карточка",
-  "name": "tshirt grey: фото цвета",
+  "vp": 1440,
+  "area": "примерочная 360",
+  "name": "m без халата верх navy + брюки pink",
   "ok": true,
   "info": ""
  },
  {
   "browser": "webkit",
-  "vp": 768,
-  "area": "карточка",
-  "name": "tshirt grey: обзор 360 (f_tee-grey_blue)",
+  "vp": 1440,
+  "area": "примерочная 360",
+  "name": "m без халата верх blue + брюки navy",
   "ok": true,
   "info": ""
  },
  {
   "browser": "webkit",
-  "vp": 768,
-  "area": "карточка",
-  "name": "tshirt blue: фото цвета",
+  "vp": 1440,
+  "area": "примерочная 360",
+  "name": "m без халата верх blue + брюки blue",
   "ok": true,
   "info": ""
  },
  {
   "browser": "webkit",
-  "vp": 768,
-  "area": "карточка",
-  "name": "tshirt blue: обзор 360 (f_tee-blue_blue)",
+  "vp": 1440,
+  "area": "примерочная 360",
+  "name": "m без халата верх blue + брюки emerald",
   "ok": true,
   "info": ""
  },
  {
   "browser": "webkit",
-  "vp": 768,
-  "area": "карточка",
-  "name": "anorak navy: фото цвета",
+  "vp": 1440,
+  "area": "примерочная 360",
+  "name": "m без халата верх blue + брюки white",
   "ok": true,
   "info": ""
  },
  {
   "browser": "webkit",
-  "vp": 768,
-  "area": "карточка",
-  "name": "anorak navy: обзор 360 (f_nocoat_navy)",
+  "vp": 1440,
+  "area": "примерочная 360",
+  "name": "m без халата верх blue + брюки lightblue",
   "ok": true,
   "info": ""
  },
  {
   "browser": "webkit",
-  "vp": 768,
-  "area": "карточка",
-  "name": "anorak blue: фото цвета",
+  "vp": 1440,
+  "area": "примерочная 360",
+  "name": "m без халата верх blue + брюки pink",
   "ok": true,
   "info": ""
  },
  {
   "browser": "webkit",
-  "vp": 768,
-  "area": "карточка",
-  "name": "anorak blue: обзор 360 (f_nocoat_blue)",
+  "vp": 1440,
+  "area": "примерочная 360",
+  "name": "m без халата верх emerald + брюки navy",
   "ok": true,
   "info": ""
  },
  {
   "browser": "webkit",
-  "vp": 768,
-  "area": "карточка",
-  "name": "anorak emerald: фото цвета",
+  "vp": 1440,
+  "area": "примерочная 360",
+  "name": "m без халата верх emerald + брюки blue",
   "ok": true,
   "info": ""
  },
  {
   "browser": "webkit",
-  "vp": 768,
-  "area": "карточка",
-  "name": "anorak emerald: обзор 360 (f_nocoat_emerald)",
+  "vp": 1440,
+  "area": "примерочная 360",
+  "name": "m без халата верх emerald + брюки emerald",
   "ok": true,
   "info": ""
  },
  {
   "browser": "webkit",
-  "vp": 768,
-  "area": "карточка",
-  "name": "anorak white: фото цвета",
+  "vp": 1440,
+  "area": "примерочная 360",
+  "name": "m без халата верх emerald + брюки white",
   "ok": true,
   "info": ""
  },
  {
   "browser": "webkit",
-  "vp": 768,
-  "area": "карточка",
-  "name": "anorak white: обзор 360 (f_nocoat_white)",
+  "vp": 1440,
+  "area": "примерочная 360",
+  "name": "m без халата верх emerald + брюки lightblue",
   "ok": true,
   "info": ""
  },
  {
   "browser": "webkit",
-  "vp": 768,
-  "area": "карточка",
-  "name": "anorak lightblue: фото цвета",
+  "vp": 1440,
+  "area": "примерочная 360",
+  "name": "m без халата верх emerald + брюки pink",
   "ok": true,
   "info": ""
  },
  {
   "browser": "webkit",
-  "vp": 768,
-  "area": "карточка",
-  "name": "anorak lightblue: обзор 360 (f_nocoat_lightblue)",
+  "vp": 1440,
+  "area": "примерочная 360",
+  "name": "m без халата верх white + брюки navy",
   "ok": true,
   "info": ""
  },
  {
   "browser": "webkit",
-  "vp": 768,
-  "area": "карточка",
-  "name": "anorak pink: фото цвета",
+  "vp": 1440,
+  "area": "примерочная 360",
+  "name": "m без халата верх white + брюки blue",
   "ok": true,
   "info": ""
  },
  {
   "browser": "webkit",
-  "vp": 768,
-  "area": "карточка",
-  "name": "anorak pink: обзор 360 (f_nocoat_pink)",
+  "vp": 1440,
+  "area": "примерочная 360",
+  "name": "m без халата верх white + брюки emerald",
   "ok": true,
   "info": ""
  },
  {
   "browser": "webkit",
-  "vp": 768,
-  "area": "карточка",
-  "name": "joggers navy: фото цвета",
+  "vp": 1440,
+  "area": "примерочная 360",
+  "name": "m без халата верх white + брюки white",
   "ok": true,
   "info": ""
  },
  {
   "browser": "webkit",
-  "vp": 768,
-  "area": "карточка",
-  "name": "joggers navy: обзор 360 (f_nocoat_navy)",
+  "vp": 1440,
+  "area": "примерочная 360",
+  "name": "m без халата верх white + брюки lightblue",
   "ok": true,
   "info": ""
  },
  {
   "browser": "webkit",
-  "vp": 768,
-  "area": "карточка",
-  "name": "joggers blue: фото цвета",
+  "vp": 1440,
+  "area": "примерочная 360",
+  "name": "m без халата верх white + брюки pink",
   "ok": true,
   "info": ""
  },
  {
   "browser": "webkit",
-  "vp": 768,
-  "area": "карточка",
-  "name": "joggers blue: обзор 360 (f_nocoat_blue)",
+  "vp": 1440,
+  "area": "примерочная 360",
+  "name": "m без халата верх lightblue + брюки navy",
   "ok": true,
   "info": ""
  },
  {
   "browser": "webkit",
-  "vp": 768,
-  "area": "карточка",
-  "name": "joggers emerald: фото цвета",
+  "vp": 1440,
+  "area": "примерочная 360",
+  "name": "m без халата верх lightblue + брюки blue",
   "ok": true,
   "info": ""
  },
  {
   "browser": "webkit",
-  "vp": 768,
-  "area": "карточка",
-  "name": "joggers emerald: обзор 360 (f_nocoat_emerald)",
+  "vp": 1440,
+  "area": "примерочная 360",
+  "name": "m без халата верх lightblue + брюки emerald",
   "ok": true,
   "info": ""
  },
  {
   "browser": "webkit",
-  "vp": 768,
-  "area": "карточка",
-  "name": "joggers white: фото цвета",
+  "vp": 1440,
+  "area": "примерочная 360",
+  "name": "m без халата верх lightblue + брюки white",
   "ok": true,
   "info": ""
  },
  {
   "browser": "webkit",
-  "vp": 768,
-  "area": "карточка",
-  "name": "joggers white: обзор 360 (f_nocoat_white)",
+  "vp": 1440,
+  "area": "примерочная 360",
+  "name": "m без халата верх lightblue + брюки lightblue",
   "ok": true,
   "info": ""
  },
  {
   "browser": "webkit",
-  "vp": 768,
-  "area": "карточка",
-  "name": "joggers lightblue: фото цвета",
+  "vp": 1440,
+  "area": "примерочная 360",
+  "name": "m без халата верх lightblue + брюки pink",
   "ok": true,
   "info": ""
  },
  {
   "browser": "webkit",
-  "vp": 768,
-  "area": "карточка",
-  "name": "joggers lightblue: обзор 360 (f_nocoat_lightblue)",
+  "vp": 1440,
+  "area": "примерочная 360",
+  "name": "m без халата верх pink + брюки navy",
   "ok": true,
   "info": ""
  },
  {
   "browser": "webkit",
-  "vp": 768,
-  "area": "карточка",
-  "name": "joggers pink: фото цвета",
+  "vp": 1440,
+  "area": "примерочная 360",
+  "name": "m без халата верх pink + брюки blue",
   "ok": true,
   "info": ""
  },
  {
   "browser": "webkit",
-  "vp": 768,
-  "area": "карточка",
-  "name": "joggers pink: обзор 360 (f_nocoat_pink)",
+  "vp": 1440,
+  "area": "примерочная 360",
+  "name": "m без халата верх pink + брюки emerald",
   "ok": true,
   "info": ""
  },
  {
   "browser": "webkit",
-  "vp": 768,
-  "area": "карточка",
-  "name": "sabo white: фото цвета",
+  "vp": 1440,
+  "area": "примерочная 360",
+  "name": "m без халата верх pink + брюки white",
   "ok": true,
   "info": ""
  },
  {
   "browser": "webkit",
-  "vp": 768,
-  "area": "карточка",
-  "name": "sabo white: обзор 360 (sabo/white)",
+  "vp": 1440,
+  "area": "примерочная 360",
+  "name": "m без халата верх pink + брюки lightblue",
   "ok": true,
   "info": ""
  },
  {
   "browser": "webkit",
-  "vp": 768,
-  "area": "карточка",
-  "name": "sabo grey: фото цвета",
+  "vp": 1440,
+  "area": "примерочная 360",
+  "name": "m без халата верх pink + брюки pink",
   "ok": true,
   "info": ""
  },
  {
   "browser": "webkit",
-  "vp": 768,
-  "area": "карточка",
-  "name": "sabo grey: обзор 360 (sabo/grey)",
+  "vp": 1440,
+  "area": "примерочная 360",
+  "name": "m без халата cap navy, верх navy, брюки navy",
   "ok": true,
   "info": ""
  },
  {
   "browser": "webkit",
-  "vp": 768,
-  "area": "карточка",
-  "name": "sabo black: фото цвета",
+  "vp": 1440,
+  "area": "примерочная 360",
+  "name": "m без халата cap blue, верх blue, брюки blue",
   "ok": true,
   "info": ""
  },
  {
   "browser": "webkit",
-  "vp": 768,
-  "area": "карточка",
-  "name": "sabo black: обзор 360 (sabo/black)",
+  "vp": 1440,
+  "area": "примерочная 360",
+  "name": "m без халата cap emerald, верх emerald, брюки emerald",
   "ok": true,
   "info": ""
  },
  {
   "browser": "webkit",
-  "vp": 768,
-  "area": "карточка",
-  "name": "sabo navy: фото цвета",
+  "vp": 1440,
+  "area": "примерочная 360",
+  "name": "m без халата cap white, верх white, брюки white",
   "ok": true,
   "info": ""
  },
  {
   "browser": "webkit",
-  "vp": 768,
-  "area": "карточка",
-  "name": "sabo navy: обзор 360 (sabo/navy)",
+  "vp": 1440,
+  "area": "примерочная 360",
+  "name": "m без халата cap lightblue, верх lightblue, брюки lightblue",
   "ok": true,
   "info": ""
  },
  {
   "browser": "webkit",
-  "vp": 768,
-  "area": "карточка",
-  "name": "sabo pink: фото цвета",
+  "vp": 1440,
+  "area": "примерочная 360",
+  "name": "m без халата cap pink, верх pink, брюки pink",
   "ok": true,
   "info": ""
  },
  {
   "browser": "webkit",
-  "vp": 768,
-  "area": "карточка",
-  "name": "sabo pink: обзор 360 (sabo/pink)",
+  "vp": 1440,
+  "area": "примерочная 360",
+  "name": "m без халата cap white, верх navy, брюки navy",
   "ok": true,
   "info": ""
  },
  {
   "browser": "webkit",
-  "vp": 768,
-  "area": "карточка",
-  "name": "halat white: фото цвета",
+  "vp": 1440,
+  "area": "примерочная 360",
+  "name": "m без халата cap white, верх blue, брюки blue",
   "ok": true,
   "info": ""
  },
  {
   "browser": "webkit",
-  "vp": 768,
-  "area": "карточка",
-  "name": "halat white: обзор 360 (f_coat_navy)",
+  "vp": 1440,
+  "area": "примерочная 360",
+  "name": "m без халата cap white, верх emerald, брюки emerald",
   "ok": true,
   "info": ""
  },
  {
   "browser": "webkit",
-  "vp": 768,
-  "area": "карточка",
-  "name": "cap navy: фото цвета",
+  "vp": 1440,
+  "area": "примерочная 360",
+  "name": "m без халата cap white, верх lightblue, брюки lightblue",
   "ok": true,
   "info": ""
  },
  {
   "browser": "webkit",
-  "vp": 768,
-  "area": "карточка",
-  "name": "cap navy: обзор 360 (cap/navy)",
+  "vp": 1440,
+  "area": "примерочная 360",
+  "name": "m без халата cap white, верх pink, брюки pink",
   "ok": true,
   "info": ""
  },
  {
   "browser": "webkit",
-  "vp": 768,
-  "area": "карточка",
-  "name": "cap blue: фото цвета",
+  "vp": 1440,
+  "area": "примерочная 360",
+  "name": "m без халата cap pink, верх navy, брюки navy",
   "ok": true,
   "info": ""
  },
  {
   "browser": "webkit",
-  "vp": 768,
-  "area": "карточка",
-  "name": "cap blue: обзор 360 (cap/blue)",
+  "vp": 1440,
+  "area": "примерочная 360",
+  "name": "m без халата cap emerald, верх white, брюки navy",
   "ok": true,
   "info": ""
  },
  {
   "browser": "webkit",
-  "vp": 768,
-  "area": "карточка",
-  "name": "cap emerald: фото цвета",
+  "vp": 1440,
+  "area": "примерочная 360",
+  "name": "m без халата cap lightblue, верх pink, брюки white",
   "ok": true,
   "info": ""
  },
  {
   "browser": "webkit",
-  "vp": 768,
-  "area": "карточка",
-  "name": "cap emerald: обзор 360 (cap/emerald)",
+  "vp": 1440,
+  "area": "примерочная 360",
+  "name": "m без халата dokerka navy, верх navy, брюки navy",
   "ok": true,
   "info": ""
  },
  {
   "browser": "webkit",
-  "vp": 768,
-  "area": "карточка",
-  "name": "cap white: фото цвета",
+  "vp": 1440,
+  "area": "примерочная 360",
+  "name": "m без халата dokerka blue, верх blue, брюки blue",
   "ok": true,
   "info": ""
  },
  {
   "browser": "webkit",
-  "vp": 768,
-  "area": "карточка",
-  "name": "cap white: обзор 360 (cap/white)",
+  "vp": 1440,
+  "area": "примерочная 360",
+  "name": "m без халата dokerka emerald, верх emerald, брюки emerald",
   "ok": true,
   "info": ""
  },
  {
   "browser": "webkit",
-  "vp": 768,
-  "area": "карточка",
-  "name": "cap lightblue: фото цвета",
+  "vp": 1440,
+  "area": "примерочная 360",
+  "name": "m без халата dokerka white, верх white, брюки white",
   "ok": true,
   "info": ""
  },
  {
   "browser": "webkit",
-  "vp": 768,
-  "area": "карточка",
-  "name": "cap lightblue: обзор 360 (cap/lightblue)",
+  "vp": 1440,
+  "area": "примерочная 360",
+  "name": "m без халата dokerka lightblue, верх lightblue, брюки lightblue",
   "ok": true,
   "info": ""
  },
  {
   "browser": "webkit",
-  "vp": 768,
-  "area": "карточка",
-  "name": "cap pink: фото цвета",
+  "vp": 1440,
+  "area": "примерочная 360",
+  "name": "m без халата dokerka pink, верх pink, брюки pink",
   "ok": true,
   "info": ""
  },
  {
   "browser": "webkit",
-  "vp": 768,
-  "area": "карточка",
-  "name": "cap pink: обзор 360 (cap/pink)",
+  "vp": 1440,
+  "area": "примерочная 360",
+  "name": "m без халата dokerka white, верх navy, брюки navy",
   "ok": true,
   "info": ""
  },
  {
   "browser": "webkit",
-  "vp": 768,
-  "area": "карточка",
-  "name": "dokerka navy: фото цвета",
+  "vp": 1440,
+  "area": "примерочная 360",
+  "name": "m без халата dokerka white, верх blue, брюки blue",
   "ok": true,
   "info": ""
  },
  {
   "browser": "webkit",
-  "vp": 768,
-  "area": "карточка",
-  "name": "dokerka navy: обзор 360 (dokerka/navy)",
+  "vp": 1440,
+  "area": "примерочная 360",
+  "name": "m без халата dokerka white, верх emerald, брюки emerald",
   "ok": true,
   "info": ""
  },
  {
   "browser": "webkit",
-  "vp": 768,
-  "area": "карточка",
-  "name": "dokerka blue: фото цвета",
+  "vp": 1440,
+  "area": "примерочная 360",
+  "name": "m без халата dokerka white, верх lightblue, брюки lightblue",
   "ok": true,
   "info": ""
  },
  {
   "browser": "webkit",
-  "vp": 768,
-  "area": "карточка",
-  "name": "dokerka blue: обзор 360 (dokerka/blue)",
+  "vp": 1440,
+  "area": "примерочная 360",
+  "name": "m без халата dokerka white, верх pink, брюки pink",
   "ok": true,
   "info": ""
  },
  {
   "browser": "webkit",
-  "vp": 768,
-  "area": "карточка",
-  "name": "dokerka emerald: фото цвета",
+  "vp": 1440,
+  "area": "примерочная 360",
+  "name": "m без халата dokerka pink, верх navy, брюки navy",
   "ok": true,
   "info": ""
  },
  {
   "browser": "webkit",
-  "vp": 768,
-  "area": "карточка",
-  "name": "dokerka emerald: обзор 360 (dokerka/emerald)",
+  "vp": 1440,
+  "area": "примерочная 360",
+  "name": "m без халата dokerka emerald, верх white, брюки navy",
   "ok": true,
   "info": ""
  },
  {
   "browser": "webkit",
-  "vp": 768,
-  "area": "карточка",
-  "name": "dokerka white: фото цвета",
+  "vp": 1440,
+  "area": "примерочная 360",
+  "name": "m без халата dokerka lightblue, верх pink, брюки white",
   "ok": true,
   "info": ""
  },
  {
   "browser": "webkit",
-  "vp": 768,
-  "area": "карточка",
-  "name": "dokerka white: обзор 360 (dokerka/white)",
+  "vp": 1440,
+  "area": "примерочная 360",
+  "name": "m без халата футболка white + брюки navy",
   "ok": true,
   "info": ""
  },
  {
   "browser": "webkit",
-  "vp": 768,
-  "area": "карточка",
-  "name": "dokerka lightblue: фото цвета",
+  "vp": 1440,
+  "area": "примерочная 360",
+  "name": "m без халата футболка white + брюки blue",
   "ok": true,
   "info": ""
  },
  {
   "browser": "webkit",
-  "vp": 768,
-  "area": "карточка",
-  "name": "dokerka lightblue: обзор 360 (dokerka/lightblue)",
+  "vp": 1440,
+  "area": "примерочная 360",
+  "name": "m без халата футболка white + брюки emerald",
   "ok": true,
   "info": ""
  },
  {
   "browser": "webkit",
-  "vp": 768,
-  "area": "карточка",
-  "name": "dokerka pink: фото цвета",
+  "vp": 1440,
+  "area": "примерочная 360",
+  "name": "m без халата футболка white + брюки white",
   "ok": true,
   "info": ""
  },
  {
   "browser": "webkit",
-  "vp": 768,
-  "area": "карточка",
-  "name": "dokerka pink: обзор 360 (dokerka/pink)",
+  "vp": 1440,
+  "area": "примерочная 360",
+  "name": "m без халата футболка white + брюки lightblue",
   "ok": true,
   "info": ""
  },
  {
   "browser": "webkit",
-  "vp": 768,
-  "area": "карточка",
-  "name": "lanyard black: фото цвета",
+  "vp": 1440,
+  "area": "примерочная 360",
+  "name": "m без халата футболка white + брюки pink",
   "ok": true,
   "info": ""
  },
  {
   "browser": "webkit",
-  "vp": 768,
-  "area": "карточка",
-  "name": "lanyard black: обзор 360 (lanyard/black)",
+  "vp": 1440,
+  "area": "примерочная 360",
+  "name": "m без халата футболка grey + брюки navy",
   "ok": true,
   "info": ""
  },
  {
   "browser": "webkit",
-  "vp": 768,
-  "area": "карточка",
-  "name": "lanyard grey: фото цвета",
+  "vp": 1440,
+  "area": "примерочная 360",
+  "name": "m без халата футболка grey + брюки blue",
   "ok": true,
   "info": ""
  },
  {
   "browser": "webkit",
-  "vp": 768,
-  "area": "карточка",
-  "name": "lanyard grey: обзор 360 (lanyard/grey)",
+  "vp": 1440,
+  "area": "примерочная 360",
+  "name": "m без халата футболка grey + брюки emerald",
   "ok": true,
   "info": ""
  },
  {
   "browser": "webkit",
-  "vp": 768,
-  "area": "карточка",
-  "name": "lanyard blue: фото цвета",
+  "vp": 1440,
+  "area": "примерочная 360",
+  "name": "m без халата футболка grey + брюки white",
   "ok": true,
   "info": ""
  },
  {
   "browser": "webkit",
-  "vp": 768,
-  "area": "карточка",
-  "name": "lanyard blue: обзор 360 (lanyard/blue)",
+  "vp": 1440,
+  "area": "примерочная 360",
+  "name": "m без халата футболка grey + брюки lightblue",
   "ok": true,
   "info": ""
  },
  {
   "browser": "webkit",
-  "vp": 768,
-  "area": "карточка",
-  "name": "shopper silver: фото цвета",
+  "vp": 1440,
+  "area": "примерочная 360",
+  "name": "m без халата футболка grey + брюки pink",
   "ok": true,
   "info": ""
  },
  {
   "browser": "webkit",
-  "vp": 768,
-  "area": "карточка",
-  "name": "shopper silver: обзор 360 (shopper/silver)",
+  "vp": 1440,
+  "area": "примерочная 360",
+  "name": "m без халата футболка blue + брюки navy",
   "ok": true,
   "info": ""
  },
  {
   "browser": "webkit",
-  "vp": 768,
-  "area": "карточка",
-  "name": "mug silver: фото цвета",
+  "vp": 1440,
+  "area": "примерочная 360",
+  "name": "m без халата футболка blue + брюки blue",
   "ok": true,
   "info": ""
  },
  {
   "browser": "webkit",
-  "vp": 768,
-  "area": "карточка",
-  "name": "mug silver: обзор 360 (mug/silver)",
+  "vp": 1440,
+  "area": "примерочная 360",
+  "name": "m без халата футболка blue + брюки emerald",
   "ok": true,
   "info": ""
  },
  {
   "browser": "webkit",
-  "vp": 768,
-  "area": "общее",
-  "name": "нет ошибок в консоли и 4xx по ассетам (768)",
+  "vp": 1440,
+  "area": "примерочная 360",
+  "name": "m без халата футболка blue + брюки white",
   "ok": true,
   "info": ""
  },
@@ -2899,7 +2115,7 @@
   "browser": "webkit",
   "vp": 1440,
   "area": "примерочная 360",
-  "name": "f без халата костюм navy",
+  "name": "m без халата футболка blue + брюки lightblue",
   "ok": true,
   "info": ""
  },
@@ -2907,7 +2123,7 @@
   "browser": "webkit",
   "vp": 1440,
   "area": "примерочная 360",
-  "name": "f без халата костюм blue",
+  "name": "m без халата футболка blue + брюки pink",
   "ok": true,
   "info": ""
  },
@@ -2915,7 +2131,7 @@
   "browser": "webkit",
   "vp": 1440,
   "area": "примерочная 360",
-  "name": "f без халата костюм emerald",
+  "name": "m с халатом верх navy + брюки navy",
   "ok": true,
   "info": ""
  },
@@ -2923,7 +2139,7 @@
   "browser": "webkit",
   "vp": 1440,
   "area": "примерочная 360",
-  "name": "f без халата костюм white",
+  "name": "m с халатом верх navy + брюки blue",
   "ok": true,
   "info": ""
  },
@@ -2931,7 +2147,7 @@
   "browser": "webkit",
   "vp": 1440,
   "area": "примерочная 360",
-  "name": "f без халата костюм lightblue",
+  "name": "m с халатом верх navy + брюки emerald",
   "ok": true,
   "info": ""
  },
@@ -2939,7 +2155,7 @@
   "browser": "webkit",
   "vp": 1440,
   "area": "примерочная 360",
-  "name": "f без халата костюм pink",
+  "name": "m с халатом верх navy + брюки white",
   "ok": true,
   "info": ""
  },
@@ -2947,7 +2163,7 @@
   "browser": "webkit",
   "vp": 1440,
   "area": "примерочная 360",
-  "name": "f с халатом костюм navy",
+  "name": "m с халатом верх navy + брюки lightblue",
   "ok": true,
   "info": ""
  },
@@ -2955,7 +2171,7 @@
   "browser": "webkit",
   "vp": 1440,
   "area": "примерочная 360",
-  "name": "f с халатом костюм blue",
+  "name": "m с халатом верх navy + брюки pink",
   "ok": true,
   "info": ""
  },
@@ -2963,7 +2179,7 @@
   "browser": "webkit",
   "vp": 1440,
   "area": "примерочная 360",
-  "name": "f с халатом костюм emerald",
+  "name": "m с халатом верх blue + брюки navy",
   "ok": true,
   "info": ""
  },
@@ -2971,7 +2187,7 @@
   "browser": "webkit",
   "vp": 1440,
   "area": "примерочная 360",
-  "name": "f с халатом костюм white",
+  "name": "m с халатом верх blue + брюки blue",
   "ok": true,
   "info": ""
  },
@@ -2979,7 +2195,7 @@
   "browser": "webkit",
   "vp": 1440,
   "area": "примерочная 360",
-  "name": "f с халатом костюм lightblue",
+  "name": "m с халатом верх blue + брюки emerald",
   "ok": true,
   "info": ""
  },
@@ -2987,7 +2203,7 @@
   "browser": "webkit",
   "vp": 1440,
   "area": "примерочная 360",
-  "name": "f с халатом костюм pink",
+  "name": "m с халатом верх blue + брюки white",
   "ok": true,
   "info": ""
  },
@@ -2995,7 +2211,7 @@
   "browser": "webkit",
   "vp": 1440,
   "area": "примерочная 360",
-  "name": "f cap navy",
+  "name": "m с халатом верх blue + брюки lightblue",
   "ok": true,
   "info": ""
  },
@@ -3003,7 +2219,7 @@
   "browser": "webkit",
   "vp": 1440,
   "area": "примерочная 360",
-  "name": "f cap blue",
+  "name": "m с халатом верх blue + брюки pink",
   "ok": true,
   "info": ""
  },
@@ -3011,7 +2227,7 @@
   "browser": "webkit",
   "vp": 1440,
   "area": "примерочная 360",
-  "name": "f cap emerald",
+  "name": "m с халатом верх emerald + брюки navy",
   "ok": true,
   "info": ""
  },
@@ -3019,7 +2235,7 @@
   "browser": "webkit",
   "vp": 1440,
   "area": "примерочная 360",
-  "name": "f cap white",
+  "name": "m с халатом верх emerald + брюки blue",
   "ok": true,
   "info": ""
  },
@@ -3027,7 +2243,7 @@
   "browser": "webkit",
   "vp": 1440,
   "area": "примерочная 360",
-  "name": "f cap lightblue",
+  "name": "m с халатом верх emerald + брюки emerald",
   "ok": true,
   "info": ""
  },
@@ -3035,7 +2251,7 @@
   "browser": "webkit",
   "vp": 1440,
   "area": "примерочная 360",
-  "name": "f cap pink",
+  "name": "m с халатом верх emerald + брюки white",
   "ok": true,
   "info": ""
  },
@@ -3043,7 +2259,7 @@
   "browser": "webkit",
   "vp": 1440,
   "area": "примерочная 360",
-  "name": "f cap белый + костюм navy",
+  "name": "m с халатом верх emerald + брюки lightblue",
   "ok": true,
   "info": ""
  },
@@ -3051,7 +2267,7 @@
   "browser": "webkit",
   "vp": 1440,
   "area": "примерочная 360",
-  "name": "f cap белый + костюм blue",
+  "name": "m с халатом верх emerald + брюки pink",
   "ok": true,
   "info": ""
  },
@@ -3059,7 +2275,7 @@
   "browser": "webkit",
   "vp": 1440,
   "area": "примерочная 360",
-  "name": "f cap белый + костюм emerald",
+  "name": "m с халатом верх white + брюки navy",
   "ok": true,
   "info": ""
  },
@@ -3067,7 +2283,7 @@
   "browser": "webkit",
   "vp": 1440,
   "area": "примерочная 360",
-  "name": "f cap не в цвет костюма",
+  "name": "m с халатом верх white + брюки blue",
   "ok": true,
   "info": ""
  },
@@ -3075,7 +2291,7 @@
   "browser": "webkit",
   "vp": 1440,
   "area": "примерочная 360",
-  "name": "f dokerka navy",
+  "name": "m с халатом верх white + брюки emerald",
   "ok": true,
   "info": ""
  },
@@ -3083,7 +2299,7 @@
   "browser": "webkit",
   "vp": 1440,
   "area": "примерочная 360",
-  "name": "f dokerka blue",
+  "name": "m с халатом верх white + брюки white",
   "ok": true,
   "info": ""
  },
@@ -3091,7 +2307,7 @@
   "browser": "webkit",
   "vp": 1440,
   "area": "примерочная 360",
-  "name": "f dokerka emerald",
+  "name": "m с халатом верх white + брюки lightblue",
   "ok": true,
   "info": ""
  },
@@ -3099,7 +2315,7 @@
   "browser": "webkit",
   "vp": 1440,
   "area": "примерочная 360",
-  "name": "f dokerka white",
+  "name": "m с халатом верх white + брюки pink",
   "ok": true,
   "info": ""
  },
@@ -3107,7 +2323,7 @@
   "browser": "webkit",
   "vp": 1440,
   "area": "примерочная 360",
-  "name": "f dokerka lightblue",
+  "name": "m с халатом верх lightblue + брюки navy",
   "ok": true,
   "info": ""
  },
@@ -3115,7 +2331,7 @@
   "browser": "webkit",
   "vp": 1440,
   "area": "примерочная 360",
-  "name": "f dokerka pink",
+  "name": "m с халатом верх lightblue + брюки blue",
   "ok": true,
   "info": ""
  },
@@ -3123,7 +2339,7 @@
   "browser": "webkit",
   "vp": 1440,
   "area": "примерочная 360",
-  "name": "f dokerka белый + костюм navy",
+  "name": "m с халатом верх lightblue + брюки emerald",
   "ok": true,
   "info": ""
  },
@@ -3131,7 +2347,7 @@
   "browser": "webkit",
   "vp": 1440,
   "area": "примерочная 360",
-  "name": "f dokerka белый + костюм blue",
+  "name": "m с халатом верх lightblue + брюки white",
   "ok": true,
   "info": ""
  },
@@ -3139,7 +2355,7 @@
   "browser": "webkit",
   "vp": 1440,
   "area": "примерочная 360",
-  "name": "f dokerka не в цвет костюма",
+  "name": "m с халатом верх lightblue + брюки lightblue",
   "ok": true,
   "info": ""
  },
@@ -3147,7 +2363,7 @@
   "browser": "webkit",
   "vp": 1440,
   "area": "примерочная 360",
-  "name": "f sabo: обзор + плашка",
+  "name": "m с халатом верх lightblue + брюки pink",
   "ok": true,
   "info": ""
  },
@@ -3155,7 +2371,7 @@
   "browser": "webkit",
   "vp": 1440,
   "area": "примерочная 360",
-  "name": "f lanyard: обзор + плашка",
+  "name": "m с халатом верх pink + брюки navy",
   "ok": true,
   "info": ""
  },
@@ -3163,7 +2379,7 @@
   "browser": "webkit",
   "vp": 1440,
   "area": "примерочная 360",
-  "name": "f shopper: обзор + плашка",
+  "name": "m с халатом верх pink + брюки blue",
   "ok": true,
   "info": ""
  },
@@ -3171,7 +2387,7 @@
   "browser": "webkit",
   "vp": 1440,
   "area": "примерочная 360",
-  "name": "f футболка white + брюки navy",
+  "name": "m с халатом верх pink + брюки emerald",
   "ok": true,
   "info": ""
  },
@@ -3179,7 +2395,7 @@
   "browser": "webkit",
   "vp": 1440,
   "area": "примерочная 360",
-  "name": "f футболка white + брюки blue",
+  "name": "m с халатом верх pink + брюки white",
   "ok": true,
   "info": ""
  },
@@ -3187,7 +2403,7 @@
   "browser": "webkit",
   "vp": 1440,
   "area": "примерочная 360",
-  "name": "f футболка white + брюки emerald",
+  "name": "m с халатом верх pink + брюки lightblue",
   "ok": true,
   "info": ""
  },
@@ -3195,7 +2411,7 @@
   "browser": "webkit",
   "vp": 1440,
   "area": "примерочная 360",
-  "name": "f футболка white + брюки white",
+  "name": "m с халатом верх pink + брюки pink",
   "ok": true,
   "info": ""
  },
@@ -3203,7 +2419,7 @@
   "browser": "webkit",
   "vp": 1440,
   "area": "примерочная 360",
-  "name": "f футболка white + брюки lightblue",
+  "name": "m с халатом cap navy, верх navy, брюки navy",
   "ok": true,
   "info": ""
  },
@@ -3211,7 +2427,7 @@
   "browser": "webkit",
   "vp": 1440,
   "area": "примерочная 360",
-  "name": "f футболка white + брюки pink",
+  "name": "m с халатом cap blue, верх blue, брюки blue",
   "ok": true,
   "info": ""
  },
@@ -3219,7 +2435,7 @@
   "browser": "webkit",
   "vp": 1440,
   "area": "примерочная 360",
-  "name": "f футболка grey + брюки navy",
+  "name": "m с халатом cap emerald, верх emerald, брюки emerald",
   "ok": true,
   "info": ""
  },
@@ -3227,7 +2443,7 @@
   "browser": "webkit",
   "vp": 1440,
   "area": "примерочная 360",
-  "name": "f футболка grey + брюки blue",
+  "name": "m с халатом cap white, верх white, брюки white",
   "ok": true,
   "info": ""
  },
@@ -3235,7 +2451,7 @@
   "browser": "webkit",
   "vp": 1440,
   "area": "примерочная 360",
-  "name": "f футболка grey + брюки emerald",
+  "name": "m с халатом cap lightblue, верх lightblue, брюки lightblue",
   "ok": true,
   "info": ""
  },
@@ -3243,7 +2459,7 @@
   "browser": "webkit",
   "vp": 1440,
   "area": "примерочная 360",
-  "name": "f футболка grey + брюки white",
+  "name": "m с халатом cap pink, верх pink, брюки pink",
   "ok": true,
   "info": ""
  },
@@ -3251,7 +2467,7 @@
   "browser": "webkit",
   "vp": 1440,
   "area": "примерочная 360",
-  "name": "f футболка grey + брюки lightblue",
+  "name": "m с халатом cap white, верх navy, брюки navy",
   "ok": true,
   "info": ""
  },
@@ -3259,7 +2475,7 @@
   "browser": "webkit",
   "vp": 1440,
   "area": "примерочная 360",
-  "name": "f футболка grey + брюки pink",
+  "name": "m с халатом cap white, верх blue, брюки blue",
   "ok": true,
   "info": ""
  },
@@ -3267,7 +2483,7 @@
   "browser": "webkit",
   "vp": 1440,
   "area": "примерочная 360",
-  "name": "f футболка blue + брюки navy",
+  "name": "m с халатом cap white, верх emerald, брюки emerald",
   "ok": true,
   "info": ""
  },
@@ -3275,7 +2491,7 @@
   "browser": "webkit",
   "vp": 1440,
   "area": "примерочная 360",
-  "name": "f футболка blue + брюки blue",
+  "name": "m с халатом cap white, верх lightblue, брюки lightblue",
   "ok": true,
   "info": ""
  },
@@ -3283,7 +2499,7 @@
   "browser": "webkit",
   "vp": 1440,
   "area": "примерочная 360",
-  "name": "f футболка blue + брюки emerald",
+  "name": "m с халатом cap white, верх pink, брюки pink",
   "ok": true,
   "info": ""
  },
@@ -3291,7 +2507,7 @@
   "browser": "webkit",
   "vp": 1440,
   "area": "примерочная 360",
-  "name": "f футболка blue + брюки white",
+  "name": "m с халатом cap pink, верх navy, брюки navy",
   "ok": true,
   "info": ""
  },
@@ -3299,7 +2515,7 @@
   "browser": "webkit",
   "vp": 1440,
   "area": "примерочная 360",
-  "name": "f футболка blue + брюки lightblue",
+  "name": "m с халатом cap emerald, верх white, брюки navy",
   "ok": true,
   "info": ""
  },
@@ -3307,7 +2523,7 @@
   "browser": "webkit",
   "vp": 1440,
   "area": "примерочная 360",
-  "name": "f футболка blue + брюки pink",
+  "name": "m с халатом cap lightblue, верх pink, брюки white",
   "ok": true,
   "info": ""
  },
@@ -3315,7 +2531,7 @@
   "browser": "webkit",
   "vp": 1440,
   "area": "примерочная 360",
-  "name": "m без халата костюм navy",
+  "name": "m с халатом dokerka navy, верх navy, брюки navy",
   "ok": true,
   "info": ""
  },
@@ -3323,7 +2539,7 @@
   "browser": "webkit",
   "vp": 1440,
   "area": "примерочная 360",
-  "name": "m без халата костюм blue",
+  "name": "m с халатом dokerka blue, верх blue, брюки blue",
   "ok": true,
   "info": ""
  },
@@ -3331,7 +2547,7 @@
   "browser": "webkit",
   "vp": 1440,
   "area": "примерочная 360",
-  "name": "m без халата костюм emerald",
+  "name": "m с халатом dokerka emerald, верх emerald, брюки emerald",
   "ok": true,
   "info": ""
  },
@@ -3339,7 +2555,7 @@
   "browser": "webkit",
   "vp": 1440,
   "area": "примерочная 360",
-  "name": "m без халата костюм white",
+  "name": "m с халатом dokerka white, верх white, брюки white",
   "ok": true,
   "info": ""
  },
@@ -3347,7 +2563,7 @@
   "browser": "webkit",
   "vp": 1440,
   "area": "примерочная 360",
-  "name": "m без халата костюм lightblue",
+  "name": "m с халатом dokerka lightblue, верх lightblue, брюки lightblue",
   "ok": true,
   "info": ""
  },
@@ -3355,7 +2571,7 @@
   "browser": "webkit",
   "vp": 1440,
   "area": "примерочная 360",
-  "name": "m без халата костюм pink",
+  "name": "m с халатом dokerka pink, верх pink, брюки pink",
   "ok": true,
   "info": ""
  },
@@ -3363,7 +2579,7 @@
   "browser": "webkit",
   "vp": 1440,
   "area": "примерочная 360",
-  "name": "m с халатом костюм navy",
+  "name": "m с халатом dokerka white, верх navy, брюки navy",
   "ok": true,
   "info": ""
  },
@@ -3371,7 +2587,7 @@
   "browser": "webkit",
   "vp": 1440,
   "area": "примерочная 360",
-  "name": "m с халатом костюм blue",
+  "name": "m с халатом dokerka white, верх blue, брюки blue",
   "ok": true,
   "info": ""
  },
@@ -3379,7 +2595,7 @@
   "browser": "webkit",
   "vp": 1440,
   "area": "примерочная 360",
-  "name": "m с халатом костюм emerald",
+  "name": "m с халатом dokerka white, верх emerald, брюки emerald",
   "ok": true,
   "info": ""
  },
@@ -3387,7 +2603,7 @@
   "browser": "webkit",
   "vp": 1440,
   "area": "примерочная 360",
-  "name": "m с халатом костюм white",
+  "name": "m с халатом dokerka white, верх lightblue, брюки lightblue",
   "ok": true,
   "info": ""
  },
@@ -3395,7 +2611,7 @@
   "browser": "webkit",
   "vp": 1440,
   "area": "примерочная 360",
-  "name": "m с халатом костюм lightblue",
+  "name": "m с халатом dokerka white, верх pink, брюки pink",
   "ok": true,
   "info": ""
  },
@@ -3403,7 +2619,7 @@
   "browser": "webkit",
   "vp": 1440,
   "area": "примерочная 360",
-  "name": "m с халатом костюм pink",
+  "name": "m с халатом dokerka pink, верх navy, брюки navy",
   "ok": true,
   "info": ""
  },
@@ -3411,7 +2627,7 @@
   "browser": "webkit",
   "vp": 1440,
   "area": "примерочная 360",
-  "name": "m cap navy",
+  "name": "m с халатом dokerka emerald, верх white, брюки navy",
   "ok": true,
   "info": ""
  },
@@ -3419,7 +2635,7 @@
   "browser": "webkit",
   "vp": 1440,
   "area": "примерочная 360",
-  "name": "m cap blue",
+  "name": "m с халатом dokerka lightblue, верх pink, брюки white",
   "ok": true,
   "info": ""
  },
@@ -3427,7 +2643,7 @@
   "browser": "webkit",
   "vp": 1440,
   "area": "примерочная 360",
-  "name": "m cap emerald",
+  "name": "m с халатом футболка white + брюки navy",
   "ok": true,
   "info": ""
  },
@@ -3435,7 +2651,7 @@
   "browser": "webkit",
   "vp": 1440,
   "area": "примерочная 360",
-  "name": "m cap white",
+  "name": "m с халатом футболка white + брюки blue",
   "ok": true,
   "info": ""
  },
@@ -3443,7 +2659,7 @@
   "browser": "webkit",
   "vp": 1440,
   "area": "примерочная 360",
-  "name": "m cap lightblue",
+  "name": "m с халатом футболка white + брюки emerald",
   "ok": true,
   "info": ""
  },
@@ -3451,7 +2667,7 @@
   "browser": "webkit",
   "vp": 1440,
   "area": "примерочная 360",
-  "name": "m cap pink",
+  "name": "m с халатом футболка white + брюки white",
   "ok": true,
   "info": ""
  },
@@ -3459,7 +2675,7 @@
   "browser": "webkit",
   "vp": 1440,
   "area": "примерочная 360",
-  "name": "m cap белый + костюм navy",
+  "name": "m с халатом футболка white + брюки lightblue",
   "ok": true,
   "info": ""
  },
@@ -3467,7 +2683,7 @@
   "browser": "webkit",
   "vp": 1440,
   "area": "примерочная 360",
-  "name": "m cap белый + костюм blue",
+  "name": "m с халатом футболка white + брюки pink",
   "ok": true,
   "info": ""
  },
@@ -3475,7 +2691,7 @@
   "browser": "webkit",
   "vp": 1440,
   "area": "примерочная 360",
-  "name": "m cap белый + костюм emerald",
+  "name": "m с халатом футболка grey + брюки navy",
   "ok": true,
   "info": ""
  },
@@ -3483,7 +2699,7 @@
   "browser": "webkit",
   "vp": 1440,
   "area": "примерочная 360",
-  "name": "m cap не в цвет костюма",
+  "name": "m с халатом футболка grey + брюки blue",
   "ok": true,
   "info": ""
  },
@@ -3491,7 +2707,7 @@
   "browser": "webkit",
   "vp": 1440,
   "area": "примерочная 360",
-  "name": "m dokerka navy",
+  "name": "m с халатом футболка grey + брюки emerald",
   "ok": true,
   "info": ""
  },
@@ -3499,7 +2715,7 @@
   "browser": "webkit",
   "vp": 1440,
   "area": "примерочная 360",
-  "name": "m dokerka blue",
+  "name": "m с халатом футболка grey + брюки white",
   "ok": true,
   "info": ""
  },
@@ -3507,7 +2723,7 @@
   "browser": "webkit",
   "vp": 1440,
   "area": "примерочная 360",
-  "name": "m dokerka emerald",
+  "name": "m с халатом футболка grey + брюки lightblue",
   "ok": true,
   "info": ""
  },
@@ -3515,7 +2731,7 @@
   "browser": "webkit",
   "vp": 1440,
   "area": "примерочная 360",
-  "name": "m dokerka white",
+  "name": "m с халатом футболка grey + брюки pink",
   "ok": true,
   "info": ""
  },
@@ -3523,7 +2739,7 @@
   "browser": "webkit",
   "vp": 1440,
   "area": "примерочная 360",
-  "name": "m dokerka lightblue",
+  "name": "m с халатом футболка blue + брюки navy",
   "ok": true,
   "info": ""
  },
@@ -3531,7 +2747,7 @@
   "browser": "webkit",
   "vp": 1440,
   "area": "примерочная 360",
-  "name": "m dokerka pink",
+  "name": "m с халатом футболка blue + брюки blue",
   "ok": true,
   "info": ""
  },
@@ -3539,7 +2755,7 @@
   "browser": "webkit",
   "vp": 1440,
   "area": "примерочная 360",
-  "name": "m dokerka белый + костюм navy",
+  "name": "m с халатом футболка blue + брюки emerald",
   "ok": true,
   "info": ""
  },
@@ -3547,7 +2763,7 @@
   "browser": "webkit",
   "vp": 1440,
   "area": "примерочная 360",
-  "name": "m dokerka белый + костюм blue",
+  "name": "m с халатом футболка blue + брюки white",
   "ok": true,
   "info": ""
  },
@@ -3555,7 +2771,7 @@
   "browser": "webkit",
   "vp": 1440,
   "area": "примерочная 360",
-  "name": "m dokerka не в цвет костюма",
+  "name": "m с халатом футболка blue + брюки lightblue",
   "ok": true,
   "info": ""
  },
@@ -3563,7 +2779,7 @@
   "browser": "webkit",
   "vp": 1440,
   "area": "примерочная 360",
-  "name": "m sabo: обзор + плашка",
+  "name": "m с халатом футболка blue + брюки pink",
   "ok": true,
   "info": ""
  },
@@ -3571,7 +2787,7 @@
   "browser": "webkit",
   "vp": 1440,
   "area": "примерочная 360",
-  "name": "m lanyard: обзор + плашка",
+  "name": "m сабо grey",
   "ok": true,
   "info": ""
  },
@@ -3579,7 +2795,7 @@
   "browser": "webkit",
   "vp": 1440,
   "area": "примерочная 360",
-  "name": "m shopper: обзор + плашка",
+  "name": "m сабо grey: слой загружен",
   "ok": true,
   "info": ""
  },
@@ -3587,7 +2803,7 @@
   "browser": "webkit",
   "vp": 1440,
   "area": "примерочная 360",
-  "name": "m футболка white + брюки navy",
+  "name": "m сабо black",
   "ok": true,
   "info": ""
  },
@@ -3595,7 +2811,7 @@
   "browser": "webkit",
   "vp": 1440,
   "area": "примерочная 360",
-  "name": "m футболка white + брюки blue",
+  "name": "m сабо black: слой загружен",
   "ok": true,
   "info": ""
  },
@@ -3603,7 +2819,7 @@
   "browser": "webkit",
   "vp": 1440,
   "area": "примерочная 360",
-  "name": "m футболка white + брюки emerald",
+  "name": "m сабо navy",
   "ok": true,
   "info": ""
  },
@@ -3611,7 +2827,7 @@
   "browser": "webkit",
   "vp": 1440,
   "area": "примерочная 360",
-  "name": "m футболка white + брюки white",
+  "name": "m сабо navy: слой загружен",
   "ok": true,
   "info": ""
  },
@@ -3619,7 +2835,7 @@
   "browser": "webkit",
   "vp": 1440,
   "area": "примерочная 360",
-  "name": "m футболка white + брюки lightblue",
+  "name": "m сабо pink",
   "ok": true,
   "info": ""
  },
@@ -3627,7 +2843,7 @@
   "browser": "webkit",
   "vp": 1440,
   "area": "примерочная 360",
-  "name": "m футболка white + брюки pink",
+  "name": "m сабо pink: слой загружен",
   "ok": true,
   "info": ""
  },
@@ -3635,7 +2851,7 @@
   "browser": "webkit",
   "vp": 1440,
   "area": "примерочная 360",
-  "name": "m футболка grey + брюки navy",
+  "name": "m шнурок black",
   "ok": true,
   "info": ""
  },
@@ -3643,7 +2859,7 @@
   "browser": "webkit",
   "vp": 1440,
   "area": "примерочная 360",
-  "name": "m футболка grey + брюки blue",
+  "name": "m шнурок black: слой загружен",
   "ok": true,
   "info": ""
  },
@@ -3651,7 +2867,7 @@
   "browser": "webkit",
   "vp": 1440,
   "area": "примерочная 360",
-  "name": "m футболка grey + брюки emerald",
+  "name": "m шнурок grey",
   "ok": true,
   "info": ""
  },
@@ -3659,7 +2875,7 @@
   "browser": "webkit",
   "vp": 1440,
   "area": "примерочная 360",
-  "name": "m футболка grey + брюки white",
+  "name": "m шнурок grey: слой загружен",
   "ok": true,
   "info": ""
  },
@@ -3667,7 +2883,7 @@
   "browser": "webkit",
   "vp": 1440,
   "area": "примерочная 360",
-  "name": "m футболка grey + брюки lightblue",
+  "name": "m шнурок blue",
   "ok": true,
   "info": ""
  },
@@ -3675,7 +2891,7 @@
   "browser": "webkit",
   "vp": 1440,
   "area": "примерочная 360",
-  "name": "m футболка grey + брюки pink",
+  "name": "m шнурок blue: слой загружен",
   "ok": true,
   "info": ""
  },
@@ -3683,7 +2899,7 @@
   "browser": "webkit",
   "vp": 1440,
   "area": "примерочная 360",
-  "name": "m футболка blue + брюки navy",
+  "name": "m shopper",
   "ok": true,
   "info": ""
  },
@@ -3691,7 +2907,7 @@
   "browser": "webkit",
   "vp": 1440,
   "area": "примерочная 360",
-  "name": "m футболка blue + брюки blue",
+  "name": "m shopper: слой загружен",
   "ok": true,
   "info": ""
  },
@@ -3699,7 +2915,7 @@
   "browser": "webkit",
   "vp": 1440,
   "area": "примерочная 360",
-  "name": "m футболка blue + брюки emerald",
+  "name": "m mug",
   "ok": true,
   "info": ""
  },
@@ -3707,7 +2923,7 @@
   "browser": "webkit",
   "vp": 1440,
   "area": "примерочная 360",
-  "name": "m футболка blue + брюки white",
+  "name": "m mug: слой загружен",
   "ok": true,
   "info": ""
  },
@@ -3715,7 +2931,7 @@
   "browser": "webkit",
   "vp": 1440,
   "area": "примерочная 360",
-  "name": "m футболка blue + брюки lightblue",
+  "name": "m все вещи сразу",
   "ok": true,
   "info": ""
  },
@@ -3723,7 +2939,7 @@
   "browser": "webkit",
   "vp": 1440,
   "area": "примерочная 360",
-  "name": "m футболка blue + брюки pink",
+  "name": "m обувь не выбрана: обзор, после поворота без плашки",
   "ok": true,
   "info": ""
  },
