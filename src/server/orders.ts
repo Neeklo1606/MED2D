@@ -1,6 +1,7 @@
 import "server-only";
 import { createHash, randomBytes } from "node:crypto";
 import { eq, inArray } from "drizzle-orm";
+import { itemTitle } from "@/catalog/naming";
 import { sortSizes } from "@/catalog/variants";
 import type { CartLine, CheckoutInput } from "@/lib/checkout";
 import { checkoutSchema, DELIVERY_LABELS, fieldErrors } from "@/lib/checkout";
@@ -45,7 +46,7 @@ export async function quoteLines(lines: CartLine[]): Promise<QuotedLine[]> {
     const sizes = sortSizes([...new Set(inColor.filter((r) => r.v.available && (!r.v.trackStock || r.v.stock > 0)).map((r) => r.v.size).filter(Boolean))]);
     const sized = inColor.some((r) => r.v.size);
     const hit = forProduct.find((r) => r.v.colorSlug === l.color && r.v.size === (l.size ?? ""));
-    const base = { ...l, sizes, trackStock: hit?.v.trackStock ?? false, weightG: hit?.v.weightG ?? DEFAULT_WEIGHT_G, title: forProduct[0]?.p.title ?? "Товар", colorName: (hit ?? inColor[0])?.c.name ?? l.color, hex: (hit ?? inColor[0])?.c.hex ?? "#ccc" };
+    const base = { ...l, sizes, trackStock: hit?.v.trackStock ?? false, weightG: hit?.v.weightG ?? DEFAULT_WEIGHT_G, title: forProduct[0] ? itemTitle(forProduct[0].p, l.color) : "Товар", colorName: (hit ?? inColor[0])?.c.name ?? l.color, hex: (hit ?? inColor[0])?.c.hex ?? "#ccc" };
     if (!forProduct.length || !forProduct[0].p.published) return { ...base, priceKop: null, variantId: null, error: "Товар больше не продаётся" };
     if (!hit) return { ...base, priceKop: null, variantId: null, error: sized && !l.size ? "Выберите размер" : !inColor.length ? "Этого цвета больше нет, выберите другой" : sized ? `Размера ${l.size} в этом цвете нет` : "Нет такого варианта" };
     if (!hit.v.available || (hit.v.trackStock && hit.v.stock <= 0)) return { ...base, priceKop: null, variantId: hit.v.id, error: "Нет в наличии" };

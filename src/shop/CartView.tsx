@@ -1,6 +1,7 @@
 "use client";
 import Link from "next/link";
 import { COLORS, bySlug } from "@/catalog/data";
+import { itemTitle } from "@/catalog/naming";
 import { getField as t } from "@/content/registry";
 import { rub } from "@/lib/money";
 import { useCart } from "@/configurator/store";
@@ -59,7 +60,7 @@ export default function CartView() {
                   <ProductImage slug={it.slug} color={it.color} className="h-full w-full" />
                 </Link>
                 <div className="min-w-0 flex-1">
-                  <h3 className="break-words font-display text-[11px] font-bold uppercase leading-snug min-[360px]:text-[12px] md:text-[13px]">{q?.title ?? p?.title}</h3>
+                  <h3 className="break-words font-display text-[11px] font-bold uppercase leading-snug min-[360px]:text-[12px] md:text-[13px]">{q?.title ?? (p && itemTitle(p, it.color))}</h3>
                   <p className="mt-0.5 text-xs text-muted">{COLORS[it.color]?.name}</p>
                   <p className="mt-1 text-sm font-semibold tabular-nums">
                     {(() => { const k = q ? q.priceKop : localKop(it); return k === null ? <span className="font-normal text-muted">{q?.error && q.error !== "Цена уточняется" ? t("product.buy.soldOut") : t("catalog.card.pricePending")}</span> : rub(k * it.qty); })()}
@@ -93,7 +94,7 @@ export default function CartView() {
                     </div>
                   </div>
                 ) : <span />}
-                <Stepper value={it.qty} onChange={(v) => setQty(i, v)} label={`Количество: ${q?.title ?? p?.title}`} />
+                <Stepper value={it.qty} onChange={(v) => setQty(i, v)} label={`Количество: ${q?.title ?? (p && itemTitle(p, it.color))}`} />
               </div>
               {q?.error && <p role="alert" className="mt-2 text-sm font-semibold text-red-700">{q.error}</p>}
             </li>

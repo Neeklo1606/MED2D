@@ -296,7 +296,7 @@ export async function runConfigurator({ browser, base, vpKey, vpDef, results, db
     const c = card(page, "sabo");
     await c.scrollIntoViewIfNeeded();
     await c.getByRole("button", { name: "Подробное описание и фото" }).click();
-    const dlg = page.getByRole("dialog", { name: "Сабо" });
+    const dlg = page.getByRole("dialog", { name: "Сабо MEDFORM" });
     await dlg.waitFor({ timeout: 5000 });
     const sizes = await dlg.getByRole("radiogroup", { name: /^Размер/ }).getByRole("radio").allInnerTexts();
     assert(sizes.join(",") === "36,37,38,39,40,41,42,43,44,45", `sabo sizes ${sizes}`);
@@ -335,26 +335,26 @@ export async function runConfigurator({ browser, base, vpKey, vpDef, results, db
   }, { shot: true });
 
   await step("cart: change colour", async () => {
-    await radio(line("Медицинский верх"), "розовый").click();
+    await radio(line("Анорак SCAPULA"), "розовый").click();
     await page.waitForTimeout(200);
     const it = (await cartItems(page)).find((i) => i.slug === "anorak");
     assert(it?.color === "pink", `anorak colour ${it?.color}`);
-    await waitAttr(radio(line("Медицинский верх"), "розовый"), "aria-checked", "true");
+    await waitAttr(radio(line("Анорак SCAPULA"), "розовый"), "aria-checked", "true");
   });
 
   await step("cart: change size", async () => {
-    await radio(line("Медицинский верх"), "L-XL").click();
+    await radio(line("Анорак SCAPULA"), "L-XL").click();
     await page.waitForTimeout(200);
     const it = (await cartItems(page)).find((i) => i.slug === "anorak");
     assert(it?.size === "L-XL", `anorak size ${it?.size}`);
   });
 
   await step("cart: change quantity", async () => {
-    await line("Медицинский верх").getByRole("button", { name: "Больше" }).click();
+    await line("Анорак SCAPULA").getByRole("button", { name: "Больше" }).click();
     await page.waitForTimeout(200);
     const it = (await cartItems(page)).find((i) => i.slug === "anorak");
     assert(it?.qty === 2, `anorak qty ${it?.qty}`);
-    assert(norm(await line("Медицинский верх").getByRole("group").innerText()).includes("2"), "stepper does not show 2");
+    assert(norm(await line("Анорак SCAPULA").getByRole("group").innerText()).includes("2"), "stepper does not show 2");
   });
 
   await step(db === "ok" ? "cart: server prices and checkout enabled" : "cart: no DB -> graceful price error", async () => {

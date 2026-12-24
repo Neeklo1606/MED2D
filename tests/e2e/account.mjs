@@ -98,7 +98,7 @@ for (const vp of VPS) {
     await page.waitForURL(new RegExp(`/account/orders/${number}`));
     await page.locator("[data-timeline]").waitFor();
     check(vp.label, "карточка заказа: история статусов", (await page.locator("[data-timeline] li").count()) >= 1);
-    check(vp.label, "карточка заказа: товары", (await page.getByText("Медицинские брюки").count()) >= 1);
+    check(vp.label, "карточка заказа: товары", (await page.getByText("Джоггеры FEMUR").count()) >= 1);
     const deliv = await page.locator("[data-delivery]").first().innerText().catch(() => "");
     check(vp.label, "карточка заказа: способ получения подписан верно", /^(Доставка по России|Доставка курьером по городу|Самовывоз)/.test(deliv), deliv.slice(0, 60));
     await shot("04-order-detail");
@@ -111,7 +111,7 @@ for (const vp of VPS) {
     const items = await page.evaluate(() => JSON.parse(localStorage.getItem("medform-cart") ?? "{}")?.state?.items ?? []);
     const same = CART.every((c) => items.some((i) => i.slug === c.slug && i.color === c.color && i.size === c.size && i.qty === c.qty));
     check(vp.label, "повтор заказа: товары в корзине", same && items.length === CART.length, JSON.stringify(items));
-    await page.getByText("Медицинские брюки").first().waitFor({ timeout: 10000 });
+    await page.getByText("Джоггеры FEMUR").first().waitFor({ timeout: 10000 });
     await shot("05-repeat-cart", false);
 
     // 6. профиль и адреса

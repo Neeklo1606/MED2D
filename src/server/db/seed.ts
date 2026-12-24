@@ -21,8 +21,11 @@ export async function seed() {
  *  3 (11.12.2026): цвета костюма по таблице (белый вместо тёмно-зелёного), новая термокружка.
  *  4 (11.12.2026): устаревшие варианты (старые размеры и цвета) удаляются, а не только скрываются,
  *     чтобы в админке остались только актуальные. В заказах позиции остаются (variant_id -> null).
+ *  5 (25.12.2026): названия коллекции OSSA и «Сабо MEDFORM»; версия документов для новых заказов.
  */
-export const CATALOG_REV = 4;
+export const CATALOG_REV = 5;
+/** Названия до ревизии 5: переименовываются только они, свои правки из админки не трогаем. */
+const OLD_TITLES: Record<string, string> = { anorak: "Медицинский верх", joggers: "Медицинские брюки", halat: "Халат медицинский", dokerka: "Докерка", sabo: "Сабо" };
 const REV_PRODUCTS: Record<number, string[] | "all"> = {
   2: "all",
   3: ["anorak", "joggers", "cap", "dokerka", "mug"],
@@ -36,6 +39,14 @@ async function syncCatalogRevision() {
   const from = Number(rev?.value ?? 1);
   if (from >= CATALOG_REV) return;
   const revs = Object.keys(REV_PRODUCTS).map(Number).filter((r) => r > from && r <= CATALOG_REV);
+  if (from < 5) {
+    for (const [slug, old] of Object.entries(OLD_TITLES)) {
+      const title = PRODUCTS.find((p) => p.slug === slug)!.title;
+      await db.update(schema.product).set({ title }).where(sql`${schema.product.slug} = ${slug} and ${schema.product.title} = ${old}`);
+    }
+    await db.update(schema.setting).set({ value: LEGAL_VERSION })
+      .where(sql`${schema.setting.key} = 'offer.version' and ${schema.setting.value} = '"2026-12-15"'::jsonb`);
+  }
   const touched = revs.some((r) => REV_PRODUCTS[r] === "all") ? null : new Set(revs.flatMap((r) => REV_PRODUCTS[r] as string[]));
   const added = new Set(revs.flatMap((r) => REV_NEW[r] ?? []));
   await db.insert(schema.color).values(Object.entries(COLORS).map(([slug, c]) => ({ slug, name: c.name, hex: c.hex })))

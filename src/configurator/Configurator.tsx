@@ -3,6 +3,7 @@ import dynamic from "next/dynamic";
 import Link from "next/link";
 import { memo, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { bySlug, COLORS, formatRub, PRODUCTS, type Product, type Slot } from "@/catalog/data";
+import { COLLECTION, inCollection, itemMotto, itemTitle } from "@/catalog/naming";
 import { getField as t } from "@/content/registry";
 import { fromQuery, lookSlot, missingSizes, toQuery, total, wornList, type LookSlot } from "./look";
 import { DEFAULT_LOOK, useCart, useLook, useToast } from "./store";
@@ -228,7 +229,7 @@ function Stage({ kind, setKind, webgl, stage, desktop }: { kind: RendererKind; s
   const [view, setView] = useState<View | "360">("front");
   const look = useLook((s) => s.look);
   const clear = useLook((s) => s.clear);
-  const label = wornList(look).map((x) => `${x.product.title}, ${COLORS[x.worn.color]?.name}`).join("; ") || t("catalog.total.empty");
+  const label = wornList(look).map((x) => `${itemTitle(x.product, x.worn.color)}, ${COLORS[x.worn.color]?.name}`).join("; ") || t("catalog.total.empty");
   const empty = !Object.keys(look.slots).length;
   const toggle = CONFIGURATOR_3D ? <ViewToggle kind={kind} setKind={setKind} webgl={webgl} /> : <ViewFlip view={view} setView={setView} />;
   const removeAll = (
@@ -285,12 +286,14 @@ function ProductDialog({ p, onClose, onAddItem }: { p: Product; onClose: () => v
         <ProductGallery p={p} color={pick.color} className="h-[46svh] max-h-[420px] rounded-none md:h-full md:max-h-none md:min-h-[520px]" />
         <div className="p-5 md:p-7">
           <div className="flex items-start justify-between gap-3">
-            <h2 id={titleId} className="font-display text-[18px] font-bold uppercase leading-[1.15] tracking-[-0.03em] md:text-[22px]">{p.title}</h2>
+            <h2 id={titleId} className="font-display text-[18px] font-bold uppercase leading-[1.15] tracking-[-0.03em] md:text-[22px]">{itemTitle(p, pick.color)}</h2>
             <button type="button" onClick={() => ref.current?.close()} aria-label={t("product.dialog.close")} className="relative -mr-1 -mt-1 grid size-9 shrink-0 place-items-center rounded-full bg-bg after:absolute after:-inset-1">
               <svg viewBox="0 0 24 24" className="size-4" fill="none" stroke="currentColor" strokeWidth="2.2" aria-hidden><path d="M6 6l12 12M18 6L6 18" /></svg>
             </button>
           </div>
           <p className="mt-2 font-display text-[18px] font-bold tracking-[-0.03em] tabular-nums">{price.rub === null ? <span className="text-[14px] font-normal text-muted">{priceLabel(price)}</span> : priceLabel(price)}</p>
+          {itemMotto(p.slug, pick.color) && <p className="mt-2 min-h-[2lh] text-[14px] leading-snug" data-motto>{itemMotto(p.slug, pick.color)}</p>}
+          {inCollection(p.slug) && <p className="mt-2 text-[14px] font-light text-muted">{COLLECTION.line}</p>}
           <p className="mt-2 text-[14px] leading-snug text-muted">{p.short}</p>
 
           <p className="mt-5 text-[13px] text-muted">{t("catalog.card.color")}: <span className="text-ink">{COLORS[pick.color]?.name}</span></p>
@@ -328,7 +331,7 @@ function ProductDialog({ p, onClose, onAddItem }: { p: Product; onClose: () => v
       </div>
     </dialog>
     {ask && <AskDialog title={t(soldout ? "product.ask.titleStock" : "product.ask.title")} onClose={() => setAsk(false)}
-      message={`${soldout ? "Когда появится" : "Сколько стоит"}: ${[p.title, COLORS[pick.color]?.name, pick.size].filter(Boolean).join(", ")}?`} />}
+      message={`${soldout ? "Когда появится" : "Сколько стоит"}: ${[itemTitle(p, pick.color), COLORS[pick.color]?.name, pick.size].filter(Boolean).join(", ")}?`} />}
     </>
   );
 }
@@ -354,9 +357,10 @@ const ProductCard = memo(function ProductCard({ p, onAddItem, mobile }: { p: Pro
         </button>
         <div className="min-w-0 flex-1 pt-[2px]">
           <div className="flex items-start justify-between gap-2">
-            <h2 id={titleId} className="font-display text-[12.5px] font-bold uppercase leading-[1.15] tracking-[-0.05em] [text-wrap:nowrap]">{p.title}</h2>
+            <h2 id={titleId} className="font-display text-[12.5px] font-bold uppercase leading-[1.15] tracking-[-0.05em]">{itemTitle(p, pick.color)}</h2>
             <p className="shrink-0 font-display text-[12.5px] font-bold leading-[1.15] tracking-[-0.045em] tabular-nums text-muted-soft">{price.rub === null ? "" : priceLabel(price)}</p>
           </div>
+          {itemMotto(p.slug, pick.color) && <p className="mt-[5px] truncate text-[11.5px] leading-[1.2]" data-motto>{itemMotto(p.slug, pick.color)}</p>}
           <p className="mt-[5px] text-[11.5px] leading-[1.2] text-muted-soft">
             {worn && <span className="sr-only">{t("catalog.card.worn")}. </span>}
             {price.rub === null ? `${priceLabel(price)} · ` : ""}{p.short}
@@ -443,11 +447,11 @@ function TotalRow({ slot, onAdd }: { slot: LookSlot; onAdd: (s: LookSlot) => voi
   return (
     <li className="flex h-[40px] items-center gap-[14px] border-b border-white/25 lg:h-[30px] lg:gap-[9px]">
       <span className="min-w-0 flex-1 truncate text-[13px] text-white/75 max-lg:text-[13.5px]">
-        {product.title}<span className="sr-only">, {COLORS[worn.color]?.name}{worn.size ? `, ${worn.size}` : ""}</span>
+        {itemTitle(product, worn.color)}<span className="sr-only">, {COLORS[worn.color]?.name}{worn.size ? `, ${worn.size}` : ""}</span>
       </span>
       <span className="shrink-0 font-display text-[12px] font-bold tracking-[-0.02em] tabular-nums text-white/75">{price.rub === null ? "—" : priceLabel(price)}</span>
-      <button type="button" aria-label={`${t("catalog.total.remove")}: ${product.title}`} onClick={() => remove(slot)} className="relative grid shrink-0 place-items-center text-white/85 after:absolute after:-inset-[9px] lg:after:-inset-[6px]"><IconCircleX /></button>
-      <button type="button" aria-label={`${t("catalog.total.addOne")}: ${product.title}`} onClick={() => onAdd(slot)} className="relative grid size-[26px] shrink-0 place-items-center rounded-full bg-white text-ink after:absolute after:-inset-[9px] lg:size-[22px] lg:after:-inset-[6px]"><IconCart className="size-[15px] lg:size-[13px]" /></button>
+      <button type="button" aria-label={`${t("catalog.total.remove")}: ${itemTitle(product, worn.color)}`} onClick={() => remove(slot)} className="relative grid shrink-0 place-items-center text-white/85 after:absolute after:-inset-[9px] lg:after:-inset-[6px]"><IconCircleX /></button>
+      <button type="button" aria-label={`${t("catalog.total.addOne")}: ${itemTitle(product, worn.color)}`} onClick={() => onAdd(slot)} className="relative grid size-[26px] shrink-0 place-items-center rounded-full bg-white text-ink after:absolute after:-inset-[9px] lg:size-[22px] lg:after:-inset-[6px]"><IconCart className="size-[15px] lg:size-[13px]" /></button>
     </li>
   );
 }

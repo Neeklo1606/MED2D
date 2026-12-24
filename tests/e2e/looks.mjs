@@ -94,7 +94,7 @@ for (const vp of VPS) {
   await waitFor(async () => (await frame()) === "f_front_emerald_nocoat");
   check(vp.label, "изумрудный верх и брюки: кадр костюма", (await frame()) === "f_front_emerald_nocoat");
   const totalText = await page.locator("div.bg-accent:visible").first().innerText();
-  check(vp.label, "в ИТОГО верх и брюки", /Медицинский верх/.test(totalText) && /Медицинские брюки/.test(totalText));
+  check(vp.label, "в ИТОГО верх и брюки", /Анорак SCAPULA/.test(totalText) && /Джоггеры FEMUR/.test(totalText));
 
   // 2. вид сзади
   await page.getByRole("button", { name: "Вид сзади" }).locator("visible=true").click();

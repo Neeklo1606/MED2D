@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { COLORS, formatRub, type Product } from "@/catalog/data";
+import { COLLECTION, inCollection, itemMotto, itemTitle } from "@/catalog/naming";
 import { getField as t } from "@/content/registry";
 import { emptyLook, toQuery, wear } from "@/configurator/look";
 import { useCart, useToast } from "@/configurator/store";
@@ -71,7 +72,7 @@ export default function ProductView({ p }: { p: Product }) {
 
   const priceText = price.state === "soldout" ? t("product.buy.soldOut") : price.rub === null ? t("catalog.card.pricePending") : `${price.from ? `${t("product.buy.from")} ` : ""}${formatRub(price.rub)}`;
   const buyLabel = buyable ? t("product.buy.add") : price.state === "soldout" ? t("product.buy.askStock") : t("product.buy.askPrice");
-  const question = `${price.state === "soldout" ? "Когда появится" : "Сколько стоит"}: ${[p.title, COLORS[color]?.name, size].filter(Boolean).join(", ")}${qty > 1 ? `, ${qty} шт.` : ""}?`;
+  const question = `${price.state === "soldout" ? "Когда появится" : "Сколько стоит"}: ${[itemTitle(p, color), COLORS[color]?.name, size].filter(Boolean).join(", ")}${qty > 1 ? `, ${qty} шт.` : ""}?`;
 
   return (
     <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_420px] lg:gap-8">
@@ -79,7 +80,9 @@ export default function ProductView({ p }: { p: Product }) {
       <ProductGallery p={p} color={color} className="h-[52svh] max-h-[560px] min-h-[340px] md:h-[560px] lg:sticky lg:top-4 lg:h-[min(680px,calc(100svh-32px))] lg:max-h-none lg:self-start" />
 
       <div className="mt-5 lg:mt-0">
-        <h1 className="font-display text-[22px] font-black uppercase leading-[1.1] md:text-3xl">{p.title}</h1>
+        <h1 className={`font-display text-[22px] font-black uppercase leading-[1.1] md:text-3xl ${p.slug === "tshirt" ? "min-h-[2lh]" : ""}`}>{itemTitle(p, color)}</h1>
+        {itemMotto(p.slug, color) && <p className="mt-1 min-h-[2lh] text-[15px] leading-snug" data-motto>{itemMotto(p.slug, color)}</p>}
+        {inCollection(p.slug) && <p className="mt-1 text-[15px] font-light text-muted" data-collection>{COLLECTION.line}</p>}
         <p className="mt-2 font-display text-2xl font-black tabular-nums" data-price data-state={price.state}>{price.rub === null ? <span className="text-base text-muted">{priceText}</span> : priceText}</p>
         <p className="mt-3 text-[15px] leading-snug text-muted">{p.short}</p>
 

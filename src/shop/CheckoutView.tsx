@@ -3,6 +3,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { bySlug, COLORS } from "@/catalog/data";
+import { itemTitle } from "@/catalog/naming";
 import { priceFor } from "@/catalog/variants";
 import { getField as t } from "@/content/registry";
 import { checkoutSchema, fieldErrors, PAYMENT_LABELS, rub, type DeliveryMethod, type PaymentMethod } from "@/lib/checkout";
@@ -348,7 +349,7 @@ export default function CheckoutView({ paymentMethods = [], prefill = null }: { 
             {items.map((it, i) => (
               <li key={i} className="flex gap-2">
                 <span className="mt-1 size-3 shrink-0 rounded-full border border-line" style={{ background: COLORS[it.color]?.hex }} />
-                <span className="min-w-0 flex-1">{lines?.[i]?.title ?? bySlug.get(it.slug)?.title ?? it.slug}<span className="block text-xs text-muted">{COLORS[it.color]?.name}{it.size ? `, ${it.size}` : ""} · {it.qty} шт.</span></span>
+                <span className="min-w-0 flex-1">{lines?.[i]?.title ?? (bySlug.has(it.slug) ? itemTitle(bySlug.get(it.slug)!, it.color) : it.slug)}<span className="block text-xs text-muted">{COLORS[it.color]?.name}{it.size ? `, ${it.size}` : ""} · {it.qty} шт.</span></span>
                 <span className="shrink-0 tabular-nums">{(() => { const k = lines?.[i] ? lines[i].priceKop : localKop(it); return k === null ? <span className="text-muted">{t("checkout.summary.pricePending")}</span> : rub(k * it.qty); })()}</span>
               </li>
             ))}

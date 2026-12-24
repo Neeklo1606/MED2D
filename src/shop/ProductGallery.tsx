@@ -1,6 +1,7 @@
 "use client";
 import { useRef, useState } from "react";
 import { COLORS, type Product } from "@/catalog/data";
+import { itemTitle } from "@/catalog/naming";
 import { getField as t } from "@/content/registry";
 import { ACC, SPIN, TEE_COLORS, suitColorOf } from "@/configurator/looks";
 import productSpin from "../../public/products/spin.json";
@@ -67,7 +68,7 @@ const FRAME_LABEL: Record<string, string> = { f_front_nocoat: "Ж", m_front_noco
 
 /** Галерея карточки товара: студийные фото в выбранном цвете (все ракурсы), затем на моделях Ж и М. */
 export default function ProductGallery({ p, color, className = "" }: { p: Product; color: string; className?: string }) {
-  const name = `${p.title}, ${COLORS[color]?.name}`;
+  const name = `${itemTitle(p, color)}, ${COLORS[color]?.name}`;
   const label = (v: string) => (VIEW_LABEL.includes(v) ? t(`product.gallery.${v}`) : t("product.gallery.item"));
   const views = productViews(p.slug);
   const hasUploaded = (p.photos ?? []).some((ph) => !ph.color || ph.color === color);

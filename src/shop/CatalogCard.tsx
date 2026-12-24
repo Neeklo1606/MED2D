@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { COLORS, formatRub, type Product } from "@/catalog/data";
+import { COLLECTION, inCollection, itemMotto, itemTitle } from "@/catalog/naming";
 import { priceFor } from "@/catalog/variants";
 import { getField as t } from "@/content/registry";
 import { SPIN, canTryOn } from "@/configurator/looks";
@@ -91,8 +92,11 @@ export default function CatalogCard({ p, tryOn = "link", priority = false, color
         )}
       </div>
       <h3 className="mt-3 break-words text-[13px] font-semibold leading-[1.25] md:text-[15px]">
-        <Link href={href} className="after:absolute after:inset-0 after:rounded-[var(--radius-card)] after:content-['']">{p.title}</Link>
+        <Link href={href} className="after:absolute after:inset-0 after:rounded-[var(--radius-card)] after:content-['']">{itemTitle(p, color)}</Link>
       </h3>
+      {/* подпись-перевод: место под две строки, чтобы смена цвета не двигала кнопки */}
+      {itemMotto(p.slug, color) && <p className="mt-0.5 min-h-[2lh] text-[11px] leading-[1.3] text-muted md:text-xs" data-motto>{itemMotto(p.slug, color)}</p>}
+      {inCollection(p.slug) && <p className="mt-0.5 text-xs font-light text-muted" data-collection>{COLLECTION.line}</p>}
       <p className="mt-1 text-sm font-semibold tabular-nums">{price.rub === null ? <span className="font-normal text-muted">{price.state === "soldout" ? t("product.buy.soldOut") : t("catalog.card.pricePending")}</span> : `${price.from ? `${t("product.buy.from")} ` : ""}${formatRub(price.rub)}`}</p>
       <div className="mt-auto flex items-center gap-1 pt-2">
         <div role="radiogroup" aria-label={`${t("catalog.grid.colorOf")}: ${p.title}`} className="relative z-10 -ml-1 flex flex-wrap min-[400px]:-ml-1.5">
