@@ -52,6 +52,8 @@ export default function CartView() {
         {items.map((it, i) => {
           const p = bySlug.get(it.slug);
           const q = lines?.[i];
+          // название по выбранному цвету сразу, не дожидаясь ответа сервера (у футболок оно меняется с цветом)
+          const title = p ? itemTitle(p, it.color) : q?.title;
           const sizes = q ? q.sizes : p ? sizesFor(p, it.color).filter((s) => s.ok).map((s) => s.size) : [];
           return (
             <li key={`${it.slug}-${it.color}-${it.size}`} className="rounded-[var(--radius-lg)] bg-surface p-4">
@@ -60,13 +62,13 @@ export default function CartView() {
                   <ProductImage slug={it.slug} color={it.color} className="h-full w-full" />
                 </Link>
                 <div className="min-w-0 flex-1">
-                  <h3 className="break-words font-display text-[11px] font-bold uppercase leading-snug min-[360px]:text-[12px] md:text-[13px]">{q?.title ?? (p && itemTitle(p, it.color))}</h3>
+                  <h3 className="break-words font-display text-[11px] font-bold uppercase leading-snug min-[360px]:text-[12px] md:text-[13px]">{title}</h3>
                   <p className="mt-0.5 text-xs text-muted">{COLORS[it.color]?.name}</p>
                   <p className="mt-1 text-sm font-semibold tabular-nums">
                     {(() => { const k = q ? q.priceKop : localKop(it); return k === null ? <span className="font-normal text-muted">{q?.error && q.error !== "Цена уточняется" ? t("product.buy.soldOut") : t("catalog.card.pricePending")}</span> : rub(k * it.qty); })()}
                   </p>
                 </div>
-                <button type="button" onClick={() => removeAt(i)} className="press -mr-2 -mt-2 grid size-11 shrink-0 place-items-center rounded-full text-muted" aria-label={`${t("cart.line.remove")}: ${q?.title ?? p?.title}`}>
+                <button type="button" onClick={() => removeAt(i)} className="press -mr-2 -mt-2 grid size-11 shrink-0 place-items-center rounded-full text-muted" aria-label={`${t("cart.line.remove")}: ${title}`}>
                   <svg viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3" /></svg>
                 </button>
               </div>
@@ -86,7 +88,7 @@ export default function CartView() {
                 {sizes.length > 0 ? (
                   <div>
                     <p className="text-xs text-muted">{t("cart.line.size")}{!it.size && <span className="font-semibold text-red-700"> · {t("catalog.card.sizeMissing")}</span>}</p>
-                    <div role="radiogroup" aria-label={`${t("cart.line.size")}: ${q?.title ?? p?.title}`} className="mt-1 flex flex-wrap gap-1.5">
+                    <div role="radiogroup" aria-label={`${t("cart.line.size")}: ${title}`} className="mt-1 flex flex-wrap gap-1.5">
                       {sizes.map((s) => (
                         <button key={s} type="button" role="radio" aria-checked={it.size === s} onClick={() => setSize(i, s)}
                           className={`press grid min-h-11 min-w-11 place-items-center rounded-full px-2.5 text-[13px] font-semibold tabular-nums ${it.size === s ? "bg-ink text-white" : !it.size ? "border border-red-600/60" : "border border-line"}`}>{s}</button>
@@ -94,7 +96,7 @@ export default function CartView() {
                     </div>
                   </div>
                 ) : <span />}
-                <Stepper value={it.qty} onChange={(v) => setQty(i, v)} label={`Количество: ${q?.title ?? (p && itemTitle(p, it.color))}`} />
+                <Stepper value={it.qty} onChange={(v) => setQty(i, v)} label={`Количество: ${title}`} />
               </div>
               {q?.error && <p role="alert" className="mt-2 text-sm font-semibold text-red-700">{q.error}</p>}
             </li>

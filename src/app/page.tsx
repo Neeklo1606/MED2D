@@ -32,7 +32,7 @@ export default function Home() {
             <p className="mt-3 max-w-lg text-white/80">{t("home.about.text")}</p>
             <div className="mt-6"><ButtonLink href="/about" variant="light">{t("home.about.link")}</ButtonLink></div>
           </div>
-          <div className="rounded-[var(--radius-lg)] bg-bg p-6 md:p-8">
+          <div className="rounded-[var(--radius-lg)] bg-surface p-6 md:p-8">
             <h2 className="font-display text-2xl font-black uppercase md:text-3xl">{t("home.buyers.title")}</h2>
             <ol className="mt-4 space-y-3">
               {[1, 2, 3].map((n) => (

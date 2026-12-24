@@ -200,6 +200,8 @@ for (const w of vps) {
         const next = gal.getByRole("button", { name: /Следующ|Дальше|›/ });
         for (let k = 0; k < 20 && (await next.isEnabled().catch(() => false)); k++) { await next.click({ timeout: 1500 }).catch(() => {}); await sleep(450); }
         if (!id) { rec("карточка", `${slug} ${c}: обзор 360`, false, "нет слайда 360"); continue; }
+        // кадры грузятся, когда слайд виден больше чем наполовину, а выбор цвета мог прокрутить страницу ниже галереи
+        await gal.evaluate((el) => el.scrollIntoView({ block: "center", behavior: "instant" }));
         const expectId = ["anorak", "joggers", "halat", "tshirt"].includes(slug) ? null : `${slug}/${c}`;
         const loaded = await waitFor(async () => Number(await sp.getAttribute("data-spin-loaded")) >= 9, 15000);
         const i0 = Number(await sp.getAttribute("data-spin-frame-idx", { timeout: 5000 }).catch(() => -1));
