@@ -1,0 +1,6 @@
+Bounded (public/fonts/bounded-*.woff2)
+Designer: Vlad Churkin. Version 1.0.
+Licensed under the SIL Open Font License, Version 1.1: https://scripts.sil.org/OFL
+The files are a Cyrillic / Latin subset of the variable font, converted to WOFF2.
+
+Inter (public/fonts/inter-*.woff2): SIL Open Font License, Version 1.1.

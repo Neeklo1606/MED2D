@@ -41,7 +41,7 @@ export const viewport: Viewport = { width: "device-width", initialScale: 1, view
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const seller = await getSeller();
   // шрифты нужны на каждой странице (латиница: пробелы, цифры, знаки): грузим параллельно с CSS, а не после него
-  for (const f of ["unbounded-cyrillic", "inter-cyrillic"]) preload(`/fonts/${f}.woff2`, { as: "font", type: "font/woff2", crossOrigin: "anonymous" });
+  for (const f of ["bounded-cyrillic", "inter-cyrillic"]) preload(`/fonts/${f}.woff2`, { as: "font", type: "font/woff2", crossOrigin: "anonymous" });
   return (
     <html lang="ru" suppressHydrationWarning>
       <head>
