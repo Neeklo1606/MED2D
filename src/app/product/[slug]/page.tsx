@@ -20,7 +20,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const p = bySlug.get((await params).slug);
   if (!p) return {};
   const price = p.priceRub === null ? "" : `, ${formatRub(p.priceRub)}`;
-  const desc = `${productInfo(p).description.replace(/\s+/g, " ")} Цвета: ${p.colors.map((c) => COLORS[c]?.name).join(", ")}${price}. Доставка СДЭК по России.`;
+  const desc = `${productInfo(p).description.replace(/\s+/g, " ")} Цвета: ${p.colors.map((c) => COLORS[c]?.name).join(", ")}${price}. Доставка СДЭКом по России и СНГ.`;
   return pageMeta({ title: `${p.title}: купить в MEDFORM${price}`, description: clip(desc, 200), path: `/product/${p.slug}`, image: { ...productImages(p)[0], alt: p.title } });
 }
 

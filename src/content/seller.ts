@@ -121,8 +121,8 @@ export function mergeSeller(base: Seller, settings: SellerSettingsInput | null |
 export const ogrnLabel = (s: Pick<Seller, "ogrnip">) => (s.ogrnip.replace(/\D/g, "").length === 13 ? "ОГРН" : "ОГРНИП");
 
 /** Редакция документов: меняется вместе с текстами, сохраняется в заказе (order.offer_version). */
-export const LEGAL_VERSION = "2026-12-15";
-export const LEGAL_DATE = "15 декабря 2026 г.";
+export const LEGAL_VERSION = "2026-12-25";
+export const LEGAL_DATE = "25 декабря 2026 г.";
 
 /** Сроки по возвратам (закон «О защите прав потребителей», дистанционная торговля). */
 export const RETURN_DAYS = 7;

@@ -47,7 +47,7 @@ export function organizationLd(seller: Seller = SELLER) {
     url: abs("/"),
     logo: abs("/icons/icon-512.png"),
     image: abs(OG_IMAGE.url),
-    description: "Интернет-магазин медицинской одежды унисекс: хирургические рубашки анорак, брюки джоггеры, халаты, шапочки, сабо. Доставка СДЭК по России.",
+    description: "Интернет-магазин медицинской одежды унисекс: хирургические рубашки анорак, брюки джоггеры, халаты, шапочки, сабо. Доставка СДЭКом по России и странам СНГ.",
     legalName: known(S.shortName),
     taxID: known(S.inn),
     email: known(S.email),
