@@ -1,6 +1,7 @@
 "use client";
 import { useState } from "react";
 import { COLORS, PRODUCTS, type Product } from "@/catalog/data";
+import { PRINTS } from "@/catalog/naming";
 import { getField as t } from "@/content/registry";
 import CatalogCard from "./CatalogCard";
 
@@ -11,6 +12,21 @@ const FILTERS: { id: string; label: string; match: (p: Product) => boolean }[] =
   { id: "feet", label: "Обувь", match: (p) => p.category === "feet" },
   { id: "accessory", label: "Аксессуары", match: (p) => p.category === "accessory" },
 ];
+
+/**
+ * Карточки сетки. Футболка показана тремя карточками по изречениям (прототип заказчика): первая на своём месте,
+ * остальные в конце. Товар один: в корзину идёт «футболка» выбранного цвета.
+ */
+function cards(list: Product[], col: string | null) {
+  const first: { p: Product; color?: string; key: string }[] = [];
+  const rest: typeof first = [];
+  for (const p of list) {
+    const prints = p.slug === "tshirt" ? p.colors.filter((c) => PRINTS[c] && (!col || c === col)) : [];
+    if (!prints.length) { first.push({ p, color: col ?? undefined, key: p.slug }); continue; }
+    prints.forEach((c, i) => (i ? rest : first).push({ p, color: c, key: `${p.slug}-${c}` }));
+  }
+  return [...first, ...rest];
+}
 
 export default function CatalogGrid() {
   const [f, setF] = useState("all");
@@ -25,8 +41,8 @@ export default function CatalogGrid() {
   // цвета для фильтра: те, что есть хотя бы у двух вещей (костюмные и уборы), в порядке палитры
   const colors = Object.keys(COLORS).filter((c) => PRODUCTS.filter((p) => p.colors.includes(c)).length >= 2);
   return (
-    <section aria-labelledby="all-products" className="mx-auto max-w-[1440px] scroll-mt-4 px-5 pb-12 pt-8 md:px-10 lg:pb-16">
-      <h2 id="all-products" className="font-display text-[22px] font-black uppercase md:text-3xl">{t("catalog.grid.title")}</h2>
+    <section aria-labelledby="all-products" className="mx-auto max-w-[1240px] scroll-mt-4 px-5 pb-12 pt-8 md:px-10 lg:pb-16">
+      <h2 id="all-products" className="text-[28px] font-medium leading-tight tracking-[-0.02em] md:text-[36px]">{t("catalog.grid.title")}</h2>
       <div role="group" aria-label={t("catalog.grid.filters")} className="no-scrollbar -mx-5 mt-3 flex gap-2 overflow-x-auto px-5 pb-1 md:mx-0 md:px-0">
         {FILTERS.map((x) => (
           <button key={x.id} type="button" aria-pressed={f === x.id} onClick={(e) => pick(x.id, e.currentTarget)}
@@ -44,7 +60,7 @@ export default function CatalogGrid() {
         {col && <button type="button" onClick={(e) => pick(col, e.currentTarget, true)} className="ml-1 min-h-11 shrink-0 px-2 text-sm underline underline-offset-2">{t("catalog.grid.colorReset")}</button>}
       </div>
       <ul className="mt-4 grid grid-cols-2 gap-2.5 sm:gap-3 md:grid-cols-3 lg:grid-cols-4">
-        {list.map((p) => <li key={`${p.slug}:${col ?? ""}`}><CatalogCard p={p} tryOn="store" color={col && p.colors.includes(col) ? col : undefined} /></li>)}
+        {cards(list, col).map(({ p, color, key }) => <li key={`${key}:${col ?? ""}`}><CatalogCard p={p} tryOn="store" color={color} /></li>)}
         {!list.length && <li className="col-span-full rounded-[var(--radius-lg)] bg-surface p-6 text-center text-muted">{t("catalog.grid.empty")}</li>}
       </ul>
     </section>

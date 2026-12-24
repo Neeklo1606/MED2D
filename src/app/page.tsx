@@ -1,37 +1,28 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { PRODUCTS } from "@/catalog/data";
 import { getField as t } from "@/content/registry";
 import Configurator from "@/configurator/Configurator";
 import ModelPreload from "@/configurator/ModelPreload";
 import { ButtonLink, Section } from "@/site/ui";
-import CatalogCard from "@/shop/CatalogCard";
+import CatalogGrid from "@/shop/CatalogGrid";
 import { pageMeta } from "@/lib/seo";
 
 export const generateMetadata = (): Metadata => pageMeta({ title: t("home.seo.title"), description: t("home.seo.description"), path: "/" });
 
-const FEATURED = ["anorak", "joggers", "tshirt", "sabo"];
-
 /**
- * Главная по согласованному макету «Конфигуратор итог»: первый экран — «Соберите свою капсулу»
- * (модель по центру, карточки вещей справа, ИТОГО слева; на телефоне — заголовок, модель, лента карточек, ИТОГО).
- * Остальные страницы ведёт дизайнер.
+ * Главная по прототипу заказчика №2 (docs/client/prototype-2-2026-12-24): примерочная «Соберите свою капсулу»
+ * (модель по центру, карточки вещей справа, ИТОГО слева; на телефоне — заголовок, модель, лента карточек, ИТОГО)
+ * и каталог под ней. Остальные блоки прототипа ждут дизайна.
  */
 export default function Home() {
-  const featured = FEATURED.map((s) => PRODUCTS.find((p) => p.slug === s)!).filter(Boolean);
   return (
     <main data-page="home">
       <ModelPreload />
       {/* первый экран по макету: примерочная */}
       <Configurator />
 
-      {/* товары */}
-      <Section id="featured" title={t("home.products.title")} action={<Link href="/catalog#all-products" className="hidden min-h-10 items-center text-sm underline underline-offset-2 sm:inline-flex">{t("home.products.all")}</Link>}>
-        <ul className="grid grid-cols-2 gap-2.5 sm:gap-3 lg:grid-cols-4">
-          {featured.map((p) => <li key={p.slug}><CatalogCard p={p} /></li>)}
-        </ul>
-        <Link href="/catalog#all-products" className="mt-2 inline-flex min-h-11 items-center text-sm underline underline-offset-2 sm:hidden">{t("home.products.all")}</Link>
-      </Section>
+      {/* каталог под примерочной (прототип заказчика №2) */}
+      <CatalogGrid />
 
       {/* о бренде + как заказать */}
       <Section>
