@@ -28,6 +28,19 @@ input, textarea, select { font-size: 16px; }
 /* на синем фоне (ИТОГО, плашки) кольцо белое */
 .on-accent :focus-visible { outline-color: #fff; }
 html { scroll-padding-top: 16px; }
+/* Примерочная и шапка главной по макету «Конфигуратор итог» (узел 42:2): цвета и шрифт макета,
+   остальной сайт остаётся на своих токенах */
+.maket {
+  --color-accent: #0447b0;
+  --color-text: #333333;
+  --color-muted-soft: #969696;
+  --color-line: #dcdcdc;
+  font-family: "Golos", var(--font-body);
+  color: var(--color-text);
+}
+.maket p { text-wrap: wrap; } /* переносы как в макете */
+/* окна (карточка товара, вопрос) остаются в общем оформлении сайта */
+.maket dialog { --color-text: #0b0b0b; --color-muted-soft: #707070; --color-line: #e4e4e4; --color-accent: #0646b0; color: var(--color-text); font-family: var(--font-body); }
 @layer base { h1, h2, h3 { text-wrap: balance; } }
 p { text-wrap: pretty; }
 .no-scrollbar { scrollbar-width: none; }

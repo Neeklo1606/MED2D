@@ -12,7 +12,7 @@ function CartIcon({ className = "size-6" }: { className?: string }) {
   );
 }
 
-export default function CartButton({ label, round }: { label: string; round?: boolean }) {
+export default function CartButton({ label, round, maket }: { label: string; round?: boolean; maket?: boolean }) {
   const count = useCart((s) => s.items.reduce((n, i) => n + i.qty, 0));
   useEffect(() => { useCart.persist.rehydrate(); }, []);
   if (round) {
@@ -24,7 +24,7 @@ export default function CartButton({ label, round }: { label: string; round?: bo
     );
   }
   return (
-    <Link href="/cart" data-cart-button aria-label={`${label}: ${count}`} className="press relative inline-flex h-[29px] items-center rounded-full border-[1.5px] border-accent px-[14px] text-[12.5px] leading-none text-accent">
+    <Link href="/cart" data-cart-button aria-label={`${label}: ${count}`} className={`press relative inline-flex items-center justify-center border-accent leading-none text-accent ${maket ? "h-[32px] w-[78px] rounded-[13px] border text-[12px] font-medium tracking-[-0.06em]" : "h-[29px] rounded-full border-[1.5px] px-[14px] text-[12.5px]"}`}>
       {label}
       <span className={`absolute -right-1.5 -top-1.5 grid min-w-[18px] place-items-center rounded-full bg-accent px-1 text-[10.5px] font-semibold leading-[18px] text-white ${count ? "" : "hidden"}`} aria-hidden>{count}</span>
     </Link>

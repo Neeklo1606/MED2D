@@ -7,6 +7,7 @@ import type { Look } from "../look";
 import { ACC, accLayers, BAREFOOT, itemAt, lookTarget, pickFrame, spinItemAt, spinOf, spinTint, type AccRect, type LookFrame, type View } from "../looks";
 import { SpinPlayer } from "./spinPlayer";
 import type { LookRendererHandle } from "./types";
+import { SILHOUETTE } from "./silhouette";
 
 /**
  * Примерочная на готовых фото образов. Кадр = пол + вид + цвет костюма + халат (см. looks.ts).
@@ -73,8 +74,17 @@ interface Layer { url: string; accs: Acc[]; sig: string; id: number; on: boolean
 const spinUrl = (key: string, i: number, v: number) => `/looks/spin/${key}/${String(i).padStart(2, "0")}.webp?v=${v}`;
 /** Размер кадров 360 (см. tools/looks/build-extra.mjs). */
 const SPIN_W = 900, SPIN_H = 1200;
-/** Подложка под моделью: сплошная по центру кадра (где модель), к краям кадра растворяется. */
-const BACKDROP_MASK = "linear-gradient(to right, transparent 0%, #000 22%, #000 78%, transparent 100%)";
+/**
+ * Подложка под моделью цвета фона: фирменный знак не просвечивает сквозь белую одежду (фото кладётся multiply).
+ * Идёт по контуру модели, чтобы знак подходил к ней вплотную, как в макете.
+ */
+const backdropClip = (key: string) => {
+  const [left, right] = SILHOUETTE[key] ?? SILHOUETTE.f_front;
+  const side = (rows: number[], dir: 1 | -1) => rows.map((w, i) => `${50 + dir * Math.max(0, w - 0.5)}% ${i * 2 + 1}%`);
+  return `polygon(${[...side(left, -1), ...side(right, 1).reverse()].join(",")})`;
+};
+/** В 360 модель поворачивается боком, силуэт спереди не подходит: мягкая полоса по центру кадра. */
+const SPIN_MASK = "linear-gradient(to right, transparent 0%, #000 22%, #000 78%, transparent 100%)";
 /** Один автоповорот за визит: показать, что модель вращается. */
 let spunOnce = false;
 
@@ -294,7 +304,7 @@ const LookPhoto = forwardRef<LookRendererHandle, LookPhotoProps>(function LookPh
         className={`pointer-events-none absolute inset-0 ${dragging ? "" : "transition-transform duration-200 ease-out motion-reduce:transition-none"}`}
         style={{ transform: `scale(${zoom}) translate(${pan.x}px, ${pan.y}px)` }}>
         <div className="absolute left-1/2 top-0 h-full -translate-x-1/2 bg-bg"
-          style={{ aspectRatio: "3 / 4", maskImage: BACKDROP_MASK, WebkitMaskImage: BACKDROP_MASK }} />
+          style={{ aspectRatio: "3 / 4", ...(spinMode ? { maskImage: SPIN_MASK, WebkitMaskImage: SPIN_MASK } : { clipPath: backdropClip(frame ? `${frame.gender}_${frame.view}${frame.coat ? "_coat" : ""}${frame.tee ? "_tee" : ""}` : "f_front") }) }} />
       </div>
       <div
         role="img"
