@@ -358,13 +358,13 @@ const LookPhoto = forwardRef<LookRendererHandle, LookPhotoProps>(function LookPh
         </div>
       )}
       {spinMode && spinOn && spinLoaded < spin.frames && (
-        <div aria-hidden className="pointer-events-none absolute inset-x-[25%] bottom-3 h-[3px] overflow-hidden rounded-full bg-ink/10 lg:bottom-6">
+        <div aria-hidden className="pointer-events-none absolute inset-x-[25%] bottom-3 max-md:inset-x-[32%] h-[3px] overflow-hidden rounded-full bg-ink/10 lg:bottom-6">
           <div className="h-full w-full origin-left bg-ink/45 transition-transform duration-150" style={{ transform: `scaleX(${spinLoaded / spin.frames})` }} />
         </div>
       )}
       {spinMode && spinOn && (spinNote ? (
         <p role="status" data-spin-note
-          className="pointer-events-none absolute inset-x-0 bottom-2 mx-auto w-fit max-w-[calc(100%-24px)] rounded-full bg-surface/92 px-3 py-1.5 text-center text-[11.5px] leading-tight text-muted shadow-[0_1px_3px_rgb(0_0_0/0.08)] lg:bottom-auto lg:top-[66px]">
+          className="pointer-events-none absolute inset-x-0 bottom-2 mx-auto w-fit max-md:bottom-[108px] max-w-[calc(100%-24px)] rounded-full bg-surface/92 px-3 py-1.5 text-center text-[11.5px] leading-tight text-muted shadow-[0_1px_3px_rgb(0_0_0/0.08)] lg:bottom-auto lg:top-[66px]">
           {spinNote}
         </p>
       ) : spinLoaded === spin.frames && !spinTouched && (
@@ -375,13 +375,13 @@ const LookPhoto = forwardRef<LookRendererHandle, LookPhotoProps>(function LookPh
       ))}
       {spinMode && !spinOn && (
         <p role="status" data-spin-soon
-          className="pointer-events-none absolute inset-x-0 bottom-2 mx-auto w-fit max-w-[calc(100%-24px)] rounded-full bg-surface/92 px-3 py-1.5 text-center text-[11.5px] leading-tight text-muted shadow-[0_1px_3px_rgb(0_0_0/0.08)] lg:bottom-auto lg:top-[66px]">
+          className="pointer-events-none absolute inset-x-0 bottom-2 mx-auto w-fit max-md:bottom-[108px] max-w-[calc(100%-24px)] rounded-full bg-surface/92 px-3 py-1.5 text-center text-[11.5px] leading-tight text-muted shadow-[0_1px_3px_rgb(0_0_0/0.08)] lg:bottom-auto lg:top-[66px]">
           {t("catalog.looks.spinSoon")}
         </p>
       )}
       {!spinMode && !exact && frame && (target.suitColor !== null || target.tee !== null) && (
         <p role="status" data-look-soon
-          className="pointer-events-none absolute inset-x-0 bottom-2 mx-auto w-fit max-w-[calc(100%-24px)] rounded-full bg-surface/92 px-3 py-1.5 text-center text-[11.5px] leading-tight text-muted shadow-[0_1px_3px_rgb(0_0_0/0.08)] lg:bottom-auto lg:top-[66px]">
+          className="pointer-events-none absolute inset-x-0 bottom-2 mx-auto w-fit max-md:bottom-[108px] max-w-[calc(100%-24px)] rounded-full bg-surface/92 px-3 py-1.5 text-center text-[11.5px] leading-tight text-muted shadow-[0_1px_3px_rgb(0_0_0/0.08)] lg:bottom-auto lg:top-[66px]">
           {t("catalog.looks.soon")}
         </p>
       )}

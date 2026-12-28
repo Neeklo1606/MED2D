@@ -20,7 +20,7 @@ export default function Header() {
     <>
       <header className="flex items-center gap-[10px] px-5 pt-[10px] md:px-10 lg:hidden">
         <Link href="/" aria-label={getField("global.header.home")} className="flex h-11 flex-1 items-center rounded-full bg-surface pl-[17px]">
-          <Logo className="h-[9.5px] w-auto" />
+          <Logo className="h-[9.5px] w-auto max-[374px]:h-[8px]" />
         </Link>
         <MobileMenu items={[...NAV(), { href: "/team-order", label: getField("team.page.navLabel") }]} label={getField("global.nav.menu")} close={getField("global.nav.close")} />
         <Link href="/account" aria-label={getField("global.header.account")} data-account-link className="press grid size-11 shrink-0 place-items-center rounded-full bg-surface text-accent">
