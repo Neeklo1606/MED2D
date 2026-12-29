@@ -545,7 +545,8 @@ export default function Configurator() {
       {/* десктоп: фрейм 1440 × 720 из макета (68 px шапка + эта секция). Колонки прижаты к краям окна (24 px),
           без ограничения ширины; модель и знак по центру */}
       <div className="maket relative hidden h-[calc(100svh-68px)] max-h-[900px] min-h-[652px] overflow-x-clip lg:block">
-        <BrandMark className="top-[calc(50%-34px)] w-[min(496px,42vw)]" />
+        {/* знак растёт вместе с моделью: в макете 285,2 px при высоте секции 652 px; 42vw — чтобы не заходил на колонки */}
+        <BrandMark className="top-[44.8%] h-[43.74%] w-auto max-w-[42vw]" />
         <section className="pointer-events-none absolute bottom-[25px] left-[24px] top-0 flex w-[330px] flex-col justify-between">
           <div className="pt-[54px]">
             <h1 className="relative z-10 -ml-[7px] w-max font-display text-[length:min(44px,3vw)] xl:text-[length:min(44px,3.44vw)] font-semibold uppercase leading-[1.0791] tracking-[-0.0414em] text-black [text-wrap:initial] [font-variation-settings:'wght'_566]">
