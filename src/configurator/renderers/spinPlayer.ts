@@ -8,7 +8,9 @@
  * - Кадры грузятся от грубого к точному: сначала каждый 8-й, потом 4-й, 2-й, все. Пока точных нет,
  *   смешиваются ближайшие загруженные: крутить можно сразу.
  */
-export interface SpinSource { key: string; frames: number; v: number; w: number; h: number; rest?: number; tint?: SpinTint }
+export interface SpinSource { key: string; frames: number; v: number; w: number; h: number; rest?: number; tint?: SpinTint;
+  /** Контуры модели по кадрам (tools/looks/spin-mask.mjs): ими рисуется подложка под моделью. */
+  mask?: string }
 
 /**
  * Обзор, собранный на лету: подложка (модель без цвета ткани) + слои ткани, покрашенные в цвета каталога.
@@ -31,6 +33,8 @@ type Frame = HTMLImageElement | HTMLCanvasElement;
 const MAX_SHADE = 1.08;
 /** Белая ткань: тени светлее и чуть теплее, как на фото образов (tools/looks/recolor.mjs). */
 const WHITE = "#F4F4F2", WHITE_LIFT = 0.12, WARM = [1, 0.997, 0.99];
+/** Лист контуров: ячейка w × h, cols в ряд; ячейка — столбцы left..left+w кадра, уменьшенного до frameW × h. */
+const MASK = { w: 145, h: 300, cols: 9, left: 40, frameW: 225 };
 /** Сколько собранных кадров держать: два соседних для смешивания и запас на ход назад. */
 const COMPOSED = 6;
 
@@ -95,6 +99,9 @@ export class SpinPlayer {
   private loading = false;
   private canvas: HTMLCanvasElement | null = null;
   private ctx: CanvasRenderingContext2D | null = null;
+  /** Холст подложки: силуэт модели цветом фона страницы (цвет берётся из CSS color холста). */
+  private under: HTMLCanvasElement | null = null;
+  private mask: HTMLImageElement | null = null;
   /** Текущее и целевое положение в кадрах (без деления по модулю: так нет рывка через 0). */
   private cur = 0;
   private target = 0;
@@ -143,8 +150,9 @@ export class SpinPlayer {
       return;
     }
     // кадры прошлого образа отпускаем: 72 раскодированных кадра — около 170 МБ памяти
-    if (this.spin) { const old = this.spin; for (let i = 0; i < old.frames; i++) for (const u of this.urls(old, i)) cache.delete(u); }
+    if (this.spin) this.forget(this.spin);
     this.spin = spin;
+    this.loadMask();
     this.loadAcc();
     this.imgs = spin ? new Array(spin.frames).fill(null) : [];
     this.layers = [];
@@ -161,6 +169,22 @@ export class SpinPlayer {
   }
 
   private urls(spin: SpinSource, i: number) { return spin.tint ? [spin.tint.base(i), spin.tint.layers(i)] : [this.url(spin.key, i, spin.v)]; }
+
+  private forget(spin: SpinSource) {
+    for (let i = 0; i < spin.frames; i++) for (const u of this.urls(spin, i)) cache.delete(u);
+    if (spin.mask) cache.delete(spin.mask);
+  }
+
+  private loadMask() {
+    this.mask = null;
+    const src = this.spin?.mask;
+    if (src) void loadImage(src).then((img) => {
+      if (this.spin?.mask !== src) return;
+      this.mask = img;
+      this.drawnKey = "";
+      this.render();
+    });
+  }
 
   /** Листы вещей нового образа; снятые вещи отпускаются. Вещь появляется на модели, как только пришёл её лист. */
   private loadAcc() {
@@ -190,8 +214,9 @@ export class SpinPlayer {
     return null;
   }
 
-  attach(canvas: HTMLCanvasElement | null) {
+  attach(canvas: HTMLCanvasElement | null, under: HTMLCanvasElement | null = null) {
     this.canvas = canvas;
+    this.under = under;
     this.ctx = canvas?.getContext("2d") ?? null;
     this.drawnKey = "";
     this.draw();
@@ -306,7 +331,11 @@ export class SpinPlayer {
     this.composed.clear();
     this.acc.clear();
     this.scratch = null;
+    this.mask = null;
+    const old = this.spin;
     this.spin = null;
+    // раскодированные кадры живут в общем кеше модуля: без этого они остаются в памяти после ухода со страницы
+    if (old) this.forget(old);
   }
 
   /* ---------- цикл ---------- */
@@ -425,6 +454,7 @@ export class SpinPlayer {
     if (key === this.drawnKey) return true;
     this.drawnKey = key;
     const A = f === 1 ? null : this.frameAt(ia), B = f === 0 && A ? null : this.frameAt(ib);
+    this.drawUnder(ia, ib, f);
     if (canvas.width !== spin.w) canvas.width = spin.w;
     if (canvas.height !== spin.h) canvas.height = spin.h;
     ctx.globalCompositeOperation = "source-over";
@@ -441,6 +471,33 @@ export class SpinPlayer {
     ctx.globalCompositeOperation = "source-over";
     ctx.globalAlpha = 1;
     return true;
+  }
+
+  /** Подложка к текущему положению: контуры тех же двух кадров и вещей на модели, смешанные в той же доле. */
+  private drawUnder(ia: number, ib: number, f: number) {
+    const { under, mask, spin } = this, c = under?.getContext("2d");
+    if (!under || !c || !spin) return;
+    // вдвое меньше кадра: контур мягкий, лишние пиксели не видны
+    const w = spin.w / 2, h = spin.h / 2;
+    if (under.width !== w || under.height !== h) { under.width = w; under.height = h; }
+    c.globalCompositeOperation = "source-over";
+    c.clearRect(0, 0, w, h);
+    if (!mask) return;
+    const k = w / MASK.frameW;
+    for (const [i, alpha] of [[ia, 1 - f], [ib, f]]) {
+      if (!alpha) continue;
+      c.globalAlpha = alpha;
+      c.drawImage(mask, (i % MASK.cols) * MASK.w, Math.floor(i / MASK.cols) * MASK.h, MASK.w, MASK.h, MASK.left * k, 0, MASK.w * k, h);
+      for (const { img, map } of this.acc.values()) {
+        const cell = map[i];
+        if (cell) { const [sx, sy, cw, ch, x, y] = cell; c.drawImage(img, sx, sy, cw, ch, x / 2, y / 2, cw / 2, ch / 2); }
+      }
+      c.globalCompositeOperation = "lighter"; // доли двух кадров складываются, как и у самих кадров
+    }
+    c.globalAlpha = 1;
+    c.globalCompositeOperation = "source-in";
+    c.fillStyle = getComputedStyle(under).color;
+    c.fillRect(0, 0, w, h);
   }
 
   private setActive(a: boolean) {

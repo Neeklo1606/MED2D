@@ -63,7 +63,7 @@ describe("поля админки", () => {
 });
 
 describe("вопросы в карточке", () => {
-  const base = { title: "Халат", category: "coat", sizes: "XS", composition: null, care: null };
+  const base = { title: "Халат", category: "coat", sizes: "XS", hasSizes: true, composition: null, care: null };
   const a = (x: Partial<Parameters<typeof productFaq>[0]>) => productFaq({ ...base, priceRub: null, ...x }).find((f) => f.q === "Сколько стоит?")!.a;
   it("нет цены и нет в наличии: разный ответ, оба ведут к кнопке", () => {
     expect(a({})).toContain("Узнать цену");

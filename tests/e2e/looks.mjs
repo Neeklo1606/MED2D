@@ -256,6 +256,13 @@ for (const vp of VPS) {
   const loaded = await waitFor(() => stage.evaluate((el) => { const c = el.querySelector("canvas[data-spin-frame]"); if (!c || !c.width) return false; const d = c.getContext("2d").getImageData(c.width / 2, c.height / 2, 1, 1).data; return d[3] > 0; }), 8000);
   check(vp.label, "360: кадр загружен", !!loaded);
   await sleep(3200); // автоповорот
+  // подложка под моделью повторяет её контур: в центре закрывает знак, по бокам кадра прозрачна
+  const under = await stage.locator("canvas[data-spin-under]").evaluate((c) => {
+    const x = c.getContext("2d"), at = (px, py) => x.getImageData(Math.round(c.width * px), Math.round(c.height * py), 1, 1).data;
+    const body = at(0.5, 0.35);
+    return { body: body[3], color: `rgb(${body[0]}, ${body[1]}, ${body[2]})`, css: getComputedStyle(c).color, left: at(0.15, 0.35)[3], right: at(0.85, 0.35)[3] };
+  });
+  check(vp.label, "360: знак виден вплотную к модели", under.body === 255 && under.color === under.css && under.left === 0 && under.right === 0, JSON.stringify(under));
   const box360 = await stage.boundingBox();
   const spinBefore = (await spinAttr()).split(":")[1];
   await page.mouse.move(box360.x + box360.width / 2, box360.y + box360.height / 2);

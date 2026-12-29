@@ -6,6 +6,7 @@ import { getField as t } from "@/content/registry";
 import { rub } from "@/lib/money";
 import { useCart } from "@/configurator/store";
 import { priceFor, sizesFor } from "@/catalog/variants";
+import { radioKeys, radioTab } from "@/lib/radio";
 import { emptyLook, toQuery, wear } from "@/configurator/look";
 import { useCartHydrated, useQuote } from "./hooks";
 import ProductImage from "./ProductImage";
@@ -75,9 +76,9 @@ export default function CartView() {
               {p && !p.soldOut && p.colors.length > 1 && (
                 <div className="mt-3 border-t border-line pt-3">
                   <p className="text-xs text-muted">{t("catalog.card.color")}: <span className="text-ink">{COLORS[it.color]?.name}</span></p>
-                  <div role="radiogroup" aria-label={`${t("catalog.card.color")}: ${p.title}`} className="-mx-1.5 mt-1 flex flex-wrap">
+                  <div role="radiogroup" aria-label={`${t("catalog.card.color")}: ${title}`} onKeyDown={radioKeys} className="-mx-1.5 mt-1 flex flex-wrap">
                     {p.colors.map((c) => (
-                      <button key={c} type="button" role="radio" aria-checked={it.color === c} aria-label={COLORS[c].name} onClick={() => setColor(i, c)} className="grid size-10 place-items-center rounded-full">
+                      <button key={c} type="button" role="radio" tabIndex={radioTab(c, it.color, p.colors)} aria-checked={it.color === c} aria-label={COLORS[c].name} onClick={() => setColor(i, c)} className="grid size-10 place-items-center rounded-full">
                         <span className={`size-7 rounded-full ${c === "white" || c === "silver" ? "border border-ink/20" : ""} ${it.color === c ? "ring-2 ring-ink ring-offset-2" : ""}`} style={{ background: COLORS[c].hex }} />
                       </button>
                     ))}
@@ -88,9 +89,9 @@ export default function CartView() {
                 {sizes.length > 0 ? (
                   <div>
                     <p className="text-xs text-muted">{t("cart.line.size")}{!it.size && <span className="font-semibold text-red-700"> · {t("catalog.card.sizeMissing")}</span>}</p>
-                    <div role="radiogroup" aria-label={`${t("cart.line.size")}: ${title}`} className="mt-1 flex flex-wrap gap-1.5">
+                    <div role="radiogroup" aria-label={`${t("cart.line.size")}: ${title}`} onKeyDown={radioKeys} className="mt-1 flex flex-wrap gap-1.5">
                       {sizes.map((s) => (
-                        <button key={s} type="button" role="radio" aria-checked={it.size === s} onClick={() => setSize(i, s)}
+                        <button key={s} type="button" role="radio" tabIndex={radioTab(s, it.size, sizes)} aria-checked={it.size === s} onClick={() => setSize(i, s)}
                           className={`press grid min-h-11 min-w-11 place-items-center rounded-full px-2.5 text-[13px] font-semibold tabular-nums ${it.size === s ? "bg-ink text-white" : !it.size ? "border border-red-600/60" : "border border-line"}`}>{s}</button>
                       ))}
                     </div>

@@ -1,7 +1,7 @@
 /**
  * Тексты уведомлений: сообщение в Telegram и письма. Чистые функции без сети и БД.
  */
-import { CUSTOMER_NOTIFY_STATUSES, statusLabel, TELEGRAM_STATUS_BUTTONS } from "@/lib/order-status";
+import { CUSTOMER_NOTIFY_STATUSES, orderState, statusLabel, TELEGRAM_STATUS_BUTTONS } from "@/lib/order-status";
 
 export interface OrderLine { title: string; color: string; size?: string | null; qty: number; priceKop: number | null }
 
@@ -77,7 +77,7 @@ export function statusNote(status: string, who: string, at = new Date()) {
 /** Короткое сообщение менеджерам о статусе, который поставила платёжная система (оплачен, возврат). */
 export function telegramManagerStatusText(o: { orderId?: number; number: string; status: string; totalKop?: number }, appUrl: string) {
   return [
-    `<b>Заказ ${esc(o.number)}: ${esc(statusLabel(o.status).toLowerCase())}</b>`,
+    `<b>Заказ ${esc(o.number)}: ${esc(orderState(o.status))}</b>`,
     o.totalKop != null ? `Сумма: <b>${rub(o.totalKop)}</b>` : null,
     o.orderId ? `<a href="${esc(appUrl)}/admin/orders/${o.orderId}">Открыть в админке</a>` : null,
   ].filter(Boolean).join("\n");
@@ -148,20 +148,20 @@ ${button(link, "Посмотреть заявку")}
 
 export function emailOrderStatus(o: { number: string; token?: string; name?: string; status: string; tracking?: string | null }, appUrl: string): Email | null {
   if (!CUSTOMER_NOTIFY_STATUSES.has(o.status)) return null;
-  const label = statusLabel(o.status);
+  const label = orderState(o.status);
   const note: Record<string, string> = {
     confirmed: "Менеджер подтвердил заказ. Скоро передадим его в доставку.",
     shipped: "Заказ передан в службу доставки.",
     completed: "Заказ выполнен. Спасибо, что выбрали MEDFORM.",
-    cancelled: "Заказ отменён. Если это ошибка, ответьте менеджеру или оформите заявку заново.",
+    cancelled: "Заказ отменён. Если это ошибка, напишите нам через форму на сайте или оформите заявку заново.",
     paid: "Оплата получена.",
     refunded: "Деньги возвращены.",
   };
   const link = o.token ? `${appUrl}/order/${o.token}` : `${appUrl}/account`;
   const track = o.status === "shipped" ? o.tracking : null;
-  const title = `Заказ ${o.number}: ${label.toLowerCase()}`;
+  const title = `Заказ ${o.number}: ${label}`;
   const body = `<p style="margin:0">${o.name ? `${esc(o.name)}, с` : "С"}татус заказа ${esc(o.number)} изменился: <b>${esc(label)}</b>.</p><p>${esc(note[o.status] ?? "")}</p>${track ? `<p>Трек-номер: <b>${esc(track)}</b></p>` : ""}${button(link, "Посмотреть заказ")}`;
-  return { subject: `MEDFORM: заказ ${o.number}, ${label.toLowerCase()}`, html: layout(title, body, appUrl), text: `${title}\n\n${note[o.status] ?? ""}${track ? `\nТрек-номер: ${track}` : ""}\n\n${link}` };
+  return { subject: `MEDFORM: заказ ${o.number}, ${label}`, html: layout(title, body, appUrl), text: `${title}\n\n${note[o.status] ?? ""}${track ? `\nТрек-номер: ${track}` : ""}\n\n${link}` };
 }
 
 export function emailOrderManager(o: OrderSummary, appUrl: string): Email {
@@ -177,9 +177,9 @@ ${o.orderId ? button(`${appUrl}/admin/orders/${o.orderId}`, "Открыть в �
 }
 
 export function emailManagerStatus(o: { orderId?: number; number: string; status: string; totalKop?: number }, appUrl: string): Email {
-  const label = statusLabel(o.status).toLowerCase();
+  const label = orderState(o.status);
   const title = `Заказ ${o.number}: ${label}`;
-  const body = `<p style="margin:0">Статус заказа ${esc(o.number)} изменила платёжная система: <b>${esc(label)}</b>.${o.totalKop != null ? ` Сумма ${rub(o.totalKop)}.` : ""}</p>${o.orderId ? button(`${appUrl}/admin/orders/${o.orderId}`, "Открыть в админке") : ""}`;
+  const body = `<p style="margin:0">Заказ ${esc(o.number)}, сообщение платёжной системы: <b>${esc(label)}</b>.${o.status === "payment_problem" ? " Деньги пришли, но заказ отменён или уже оплачен другим платежом. Проверьте платёж в кабинете ЮKassa." : ""}${o.totalKop != null ? ` Сумма ${rub(o.totalKop)}.` : ""}</p>${o.orderId ? button(`${appUrl}/admin/orders/${o.orderId}`, "Открыть в админке") : ""}`;
   return { subject: `MEDFORM: заказ ${o.number}, ${label}`, html: layout(title, body, appUrl), text: `${title}${o.totalKop != null ? `\nСумма: ${rub(o.totalKop)}` : ""}` };
 }
 

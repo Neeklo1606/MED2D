@@ -32,7 +32,7 @@ describe("факты о товарах для FAQ и llms.txt", () => {
   it("у каждого товара есть вопросы о составе, цене, уходе, доставке, оплате и возврате", () => {
     for (const p of PRODUCTS) {
       const info = productInfo(p);
-      const faq = productFaq({ title: p.title, category: p.category, priceRub: p.priceRub, sizes: info.sizes, composition: info.composition, care: info.care });
+      const faq = productFaq({ title: p.title, category: p.category, priceRub: p.priceRub, sizes: info.sizes, hasSizes: p.sizes.length > 0, composition: info.composition, care: info.care });
       const qs = faq.map((f) => f.q).join(" | ");
       for (const re of [/Из чего/, /Сколько стоит/, /ухаживать/, /доставляется/, /оплатить/, /вернуть/]) expect(qs, `${p.slug}: ${re}`).toMatch(re);
       for (const f of faq) expect(f.a, `${p.slug}: ${f.q}`).not.toMatch(/\[уточняется\]|undefined|null|—/);

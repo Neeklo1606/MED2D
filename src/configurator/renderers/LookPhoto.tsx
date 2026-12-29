@@ -83,8 +83,6 @@ const backdropClip = (key: string) => {
   const side = (rows: number[], dir: 1 | -1) => rows.map((w, i) => `${50 + dir * Math.max(0, w - 0.5)}% ${i * 2 + 1}%`);
   return `polygon(${[...side(left, -1), ...side(right, 1).reverse()].join(",")})`;
 };
-/** В 360 модель поворачивается боком, силуэт спереди не подходит: мягкая полоса по центру кадра. */
-const SPIN_MASK = "linear-gradient(to right, transparent 0%, #000 22%, #000 78%, transparent 100%)";
 /** Один автоповорот за визит: показать, что модель вращается. */
 let spunOnce = false;
 
@@ -154,6 +152,7 @@ const LookPhoto = forwardRef<LookRendererHandle, LookPhotoProps>(function LookPh
   const spinRef = useRef({ n: 0 });
   spinRef.current = { n: spinOn ? spin.frames : 0 };
   const canvas = useRef<HTMLCanvasElement>(null);
+  const under = useRef<HTMLCanvasElement>(null);
   const player = useRef<SpinPlayer | null>(null);
   if (!player.current && typeof window !== "undefined") {
     player.current = new SpinPlayer(spinUrl, {
@@ -174,8 +173,8 @@ const LookPhoto = forwardRef<LookRendererHandle, LookPhotoProps>(function LookPh
     const p = player.current;
     if (!p) return;
     if (!spinOn) { p.setSpin(null); return; }
-    p.setSpin({ key: spin.key, frames: spin.frames, v: spin.frames, w: SPIN_W, h: SPIN_H, tint: spin.tint && spinTint(spin.tint, spin.acc) });
-    p.attach(canvas.current);
+    p.setSpin({ key: spin.key, frames: spin.frames, v: spin.frames, w: SPIN_W, h: SPIN_H, mask: `/looks/spin-mask/${spin.tint?.sheet ?? spin.key}.webp`, tint: spin.tint && spinTint(spin.tint, spin.acc) });
+    p.attach(canvas.current, under.current);
     p.load();
     // ключ обзора однозначно задаёт набор и цвета
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -256,7 +255,7 @@ const LookPhoto = forwardRef<LookRendererHandle, LookPhotoProps>(function LookPh
     if (s && p && pointers.current.size === 0) {
       const dx = p.x - s.start.x, dy = p.y - s.start.y;
       // свайп вбок без приближения: вид спереди / сзади
-      if (!spinMode && zoomRef.current === 1 && Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5) onFlip?.();
+      if (e.type === "pointerup" && !spinMode && zoomRef.current === 1 && Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5) onFlip?.();
       // двойной тап (и двойной клик): сброс приближения
       if (!s.moved && e.type === "pointerup") {
         const now = performance.now(), lt = lastTap.current;
@@ -296,21 +295,23 @@ const LookPhoto = forwardRef<LookRendererHandle, LookPhotoProps>(function LookPh
   return (
     <div ref={box} data-look-photo data-frame={frame?.key ?? ""} data-exact={exact ? "1" : "0"} data-zoom={zoom.toFixed(2)}
       data-acc={wornAccs.map((a) => a.slug).join(" ")} data-spin={spinMode ? `${spin.key}:${spinIdx}` : undefined}
-      className={`relative h-full w-full touch-none select-none overflow-hidden ${zoom > 1 ? (dragging ? "cursor-grabbing" : "cursor-grab") : spinOn ? "cursor-ew-resize" : ""}`}
+      className={`relative h-full w-full select-none overflow-hidden ${zoom > 1 ? "touch-none" : "touch-pan-y"} ${zoom > 1 ? (dragging ? "cursor-grabbing" : "cursor-grab") : spinOn ? "cursor-ew-resize" : ""}`}
       onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp}>
-      {/* однотонная подложка под моделью: фирменный знак фона не просвечивает сквозь белую одежду (multiply);
-          края мягкие, знак виден по сторонам; масштаб и сдвиг как у фото */}
+      {/* подложка цвета фона по контуру модели: фирменный знак не просвечивает сквозь белую одежду (multiply),
+          но подходит к модели вплотную; в 360 контур свой у каждого кадра; масштаб и сдвиг как у фото */}
       <div aria-hidden data-look-backdrop
         className={`pointer-events-none absolute inset-0 ${dragging ? "" : "transition-transform duration-200 ease-out motion-reduce:transition-none"}`}
         style={{ transform: `scale(${zoom}) translate(${pan.x}px, ${pan.y}px)` }}>
-        <div className="absolute left-1/2 top-0 h-full -translate-x-1/2 bg-bg"
-          style={{ aspectRatio: "3 / 4", ...(spinMode ? { maskImage: SPIN_MASK, WebkitMaskImage: SPIN_MASK } : { clipPath: backdropClip(frame ? `${frame.gender}_${frame.view}${frame.coat ? "_coat" : ""}${frame.tee ? "_tee" : ""}` : "f_front") }) }} />
+        {spinOn
+          ? <canvas ref={under} data-spin-under className="absolute left-1/2 top-0 h-full w-auto max-w-none -translate-x-1/2 text-bg" style={{ aspectRatio: "3 / 4" }} />
+          : <div className="absolute left-1/2 top-0 h-full -translate-x-1/2 bg-bg"
+              style={{ aspectRatio: "3 / 4", clipPath: backdropClip(frame ? `${frame.gender}_${frame.view}${frame.coat ? "_coat" : ""}${frame.tee ? "_tee" : ""}` : "f_front") }} />}
       </div>
       <div
         role="img"
         tabIndex={spinOn ? 0 : undefined}
         onKeyDown={spinOn ? (e) => { if (e.key === "ArrowLeft") { e.preventDefault(); turn(-1); } else if (e.key === "ArrowRight") { e.preventDefault(); turn(1); } } : undefined}
-        aria-label={`${label}. ${spinOn ? t("catalog.looks.spin") : still === "front" ? t("catalog.looks.front") : t("catalog.looks.back")}`}
+        aria-label={`${label.replace(/\.$/, "")}. ${spinOn ? t("catalog.looks.spin") : still === "front" ? t("catalog.looks.front") : t("catalog.looks.back")}`}
         // фото на белом: multiply убирает белый фон, за моделью виден фон страницы и фирменный знак
         className={`absolute inset-0 mix-blend-multiply outline-none ${dragging ? "" : "transition-transform duration-200 ease-out motion-reduce:transition-none"}`}
         style={{ transform: `scale(${zoom}) translate(${pan.x}px, ${pan.y}px)` }}
@@ -364,7 +365,7 @@ const LookPhoto = forwardRef<LookRendererHandle, LookPhotoProps>(function LookPh
       )}
       {spinMode && spinOn && (spinNote ? (
         <p role="status" data-spin-note
-          className="pointer-events-none absolute inset-x-0 bottom-2 mx-auto w-fit max-md:bottom-[108px] max-w-[calc(100%-24px)] rounded-full bg-surface/92 px-3 py-1.5 text-center text-[11.5px] leading-tight text-muted shadow-[0_1px_3px_rgb(0_0_0/0.08)] lg:bottom-auto lg:top-[66px]">
+          className="pointer-events-none absolute inset-x-0 bottom-2 mx-auto w-fit max-md:bottom-[108px] max-w-[calc(100%-24px)] rounded-full bg-surface/92 px-3 py-1.5 text-center text-[11.5px] leading-tight text-muted shadow-[0_1px_3px_rgb(0_0_0/0.08)] lg:bottom-[104px]">
           {spinNote}
         </p>
       ) : spinLoaded === spin.frames && !spinTouched && (
@@ -375,7 +376,7 @@ const LookPhoto = forwardRef<LookRendererHandle, LookPhotoProps>(function LookPh
       ))}
       {spinMode && !spinOn && (
         <p role="status" data-spin-soon
-          className="pointer-events-none absolute inset-x-0 bottom-2 mx-auto w-fit max-md:bottom-[108px] max-w-[calc(100%-24px)] rounded-full bg-surface/92 px-3 py-1.5 text-center text-[11.5px] leading-tight text-muted shadow-[0_1px_3px_rgb(0_0_0/0.08)] lg:bottom-auto lg:top-[66px]">
+          className="pointer-events-none absolute inset-x-0 bottom-2 mx-auto w-fit max-md:bottom-[108px] max-w-[calc(100%-24px)] rounded-full bg-surface/92 px-3 py-1.5 text-center text-[11.5px] leading-tight text-muted shadow-[0_1px_3px_rgb(0_0_0/0.08)] lg:bottom-[104px]">
           {t("catalog.looks.spinSoon")}
         </p>
       )}

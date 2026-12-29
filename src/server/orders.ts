@@ -8,6 +8,7 @@ import { checkoutSchema, DELIVERY_LABELS, fieldErrors } from "@/lib/checkout";
 import { isTbd, LEGAL_VERSION, MANUAL_DELIVERY_DEFAULTS, type ManualDeliverySettings } from "@/content/seller";
 import { db, schema } from "./db";
 import { notify } from "./notify";
+import { syncPayment } from "./payments/store";
 import { deliveryOptions, deliveryProvider } from "./providers/delivery";
 import { paymentProvider } from "./providers/payment";
 import { getSeller } from "./seller";
@@ -95,7 +96,7 @@ export async function createOrder(raw: unknown): Promise<CreateResult> {
   if (!parsed.success) return { ok: false, status: 422, errors: fieldErrors(parsed.error) };
   const input = parsed.data;
   // honeypot: поле видят только боты; ответ без подробностей
-  if (input.website) return { ok: false, status: 422, errors: { form: "Не удалось отправить заявку. Позвоните нам или напишите на почту." } };
+  if (input.website) return { ok: false, status: 422, errors: { form: "Не удалось отправить заявку. Попробуйте позже." } };
 
   // повтор того же запроса (обрыв связи, двойное нажатие): отдаём уже созданную заявку, вторую не заводим
   const token = input.requestId ? orderToken(input.requestId) : randomBytes(24).toString("base64url");
@@ -208,6 +209,10 @@ async function startPayment(o: StartInput): Promise<string | null> {
 export async function retryPayment(token: string): Promise<string | null> {
   const o = await getOrderByToken(token);
   if (!o || !["new", "awaiting_payment"].includes(o.status) || o.channel !== "paid") return null;
+  // прошлый платёж ещё жив: ведём на ту же страницу, а не заводим второй (иначе можно оплатить дважды)
+  const last = o.paymentId ? await paymentProvider().getPayment?.(o.paymentId).catch(() => null) : null;
+  if (last?.status === "succeeded") { await syncPayment(o); return `/order/${token}`; }
+  if (last?.status === "pending" && last.confirmationUrl) return last.confirmationUrl;
   return startPayment({
     id: o.id, number: o.number, token: o.token, totalKop: o.totalKop, deliveryKop: o.deliveryKop,
     deliveryLabel: DELIVERY_LABELS[o.deliveryMethod as keyof typeof DELIVERY_LABELS] ?? o.deliveryMethod,

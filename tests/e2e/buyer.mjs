@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Путь покупателя целиком, Chromium и WebKit, 390/768/1440:
-// главная -> каталог -> примерочная (верх и брюки разных цветов, 360) -> карточка -> корзина -> оформление -> тестовая
+// главная с примерочной (верх и брюки разных цветов, 360) -> карточка -> корзина -> оформление -> тестовая
 // оплата -> «Заказ оплачен». На каждом экране: нет ошибок в консоли, нет горизонтальной прокрутки, снимок экрана.
 // Заказы оформляются, поэтому только локальный адрес (PAYMENTS_PROVIDER=test DELIVERY_PROVIDER=none).
 //   node tests/e2e/buyer.mjs [baseUrl] [--browser=chromium|webkit] [--vp=390,768,1440] [--out=artifacts/buyer]
@@ -45,10 +45,8 @@ for (const w of vps) {
   try {
     await page.goto(base, { waitUntil: "load" });
     await screen("1 главная");
-    await page.locator('main a[href^="/catalog"]:visible').first().click();
-    await page.waitForURL(/\/catalog/);
     await stage.waitFor();
-    check("каталог: образ по умолчанию на модели", await attr("data-frame", "f_front_pink_nocoat"));
+    check("главная: образ по умолчанию на модели", await attr("data-frame", "f_front_pink_nocoat"));
     check("обувь не выбрана: на модели нет сабо с фото", await stage.locator('img[data-acc-layer="barefoot"]').first().waitFor().then(() => true, () => false));
     await radio("anorak", "тёмно-синий"); await radio("joggers", "белый");
     await radio("anorak", "S-M"); await radio("joggers", "L-XL");

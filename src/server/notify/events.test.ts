@@ -29,7 +29,7 @@ describe("outbox rows", () => {
 describe("manager status templates", () => {
   it("telegram text with sum and admin link, html-escaped", () => {
     const text = telegramManagerStatusText({ orderId: 5, number: "MF-<5>", status: "paid", totalKop: 640_000 }, "https://med.neeklo.ru");
-    expect(text).toContain("<b>Заказ MF-&lt;5&gt;: оплачена</b>");
+    expect(text).toContain("<b>Заказ MF-&lt;5&gt;: оплачен</b>");
     expect(text).toMatch(/6\s400 ₽/u);
     expect(text).toContain("https://med.neeklo.ru/admin/orders/5");
     expect(telegramTestText("a<b")).toContain("a&lt;b");

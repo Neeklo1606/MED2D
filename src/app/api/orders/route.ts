@@ -8,7 +8,7 @@ export async function POST(req: Request) {
   const ip = clientIp(await headers());
   // 5 созданных заявок за 10 минут; попытки с ошибками в полях считаем отдельно, чтобы не запереть живого покупателя
   if (!rateLimit(`order-try:${ip}`, 40, 10 * 60_000) || !underLimit(`order:${ip}`, 5, 10 * 60_000)) {
-    return Response.json({ errors: { form: "Слишком много заявок подряд. Попробуйте через 10 минут или позвоните нам." } }, { status: 429 });
+    return Response.json({ errors: { form: "Слишком много заявок подряд. Попробуйте через 10 минут." } }, { status: 429 });
   }
   let body: unknown;
   try { body = await req.json(); } catch { return Response.json({ errors: { form: "Неверный запрос" } }, { status: 400 }); }

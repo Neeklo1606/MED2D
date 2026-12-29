@@ -287,7 +287,7 @@ export async function runConfigurator({ browser, base, vpKey, vpDef, results, db
     assert(!(await card(page, "joggers").getByRole("alert").count()), "error stays after choosing size");
     await totalBlock(page).getByRole("button", { name: "Добавить весь образ в корзину" }).click();
     // halat price is «уточняется»: priced items go to the cart, the toast explains the rest
-    await waitToast(page, /Образ добавлен в корзину|уточняется/);
+    await waitToast(page, /Цену остальных узнайте/);
     const keys = (await cartItems(page)).map((i) => `${i.slug}.${i.color}.${i.size}`).sort();
     assert(JSON.stringify(keys) === JSON.stringify(["anorak.navy.S-M", "joggers.navy.L-XL"]), `cart: ${keys.join(", ")}`);
   });

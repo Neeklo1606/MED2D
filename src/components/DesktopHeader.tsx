@@ -16,11 +16,11 @@ export default function DesktopHeader({ nav, home, account, cart, tagline }: Pro
   if (isHome) {
     return (
       <header data-header="maket" className="maket relative hidden h-[68px] lg:block">
-        <Link href="/catalog" className="absolute left-[24px] top-[17px] py-[12px] font-display text-[13px] font-medium lowercase leading-[15px] tracking-[-0.011em] text-accent opacity-80">{tagline}</Link>
+        <Link href="/catalog" className="absolute left-[24px] top-[15px] py-[12px] font-display text-[14px] font-medium lowercase leading-[15px] tracking-[-0.93px] text-accent opacity-80">{tagline}</Link>
         <Link href="/" aria-label={home} className="absolute left-1/2 top-[13px] -translate-x-1/2 py-3.5">
           <Logo className="h-[15.4px] w-auto" />
         </Link>
-        <div className="absolute right-[22px] top-[18px]"><CartButton label={cart} maket /></div>
+        <div className="absolute right-[23px] top-[19px]"><CartButton label={cart} maket /></div>
       </header>
     );
   }

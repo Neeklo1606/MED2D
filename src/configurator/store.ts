@@ -2,11 +2,15 @@
 import { create } from "zustand";
 import { persist, createJSONStorage } from "zustand/middleware";
 import { bySlug, PRODUCTS, type Gender, type Slot } from "@/catalog/data";
+import { sizesFor } from "@/catalog/variants";
 import { clearLook, emptyLook, lookSlot, takeOff, wear, type Look, type LookSlot } from "./look";
 import { CONFIGURATOR_3D } from "./flags";
 import { canTryOn, normalizeForPhotos } from "./looks";
 
 interface Pick { color: string; size: string | null }
+
+/** Выбранный размер, если он есть в этом цвете: иначе выбор сбрасывается, а не превращается в «Нет в наличии». */
+export const keepSize = (p: Parameters<typeof sizesFor>[0], color: string, size: string | null) => (size && sizesFor(p, color).some((s) => s.size === size && s.ok) ? size : null);
 
 interface LookState {
   look: Look;
@@ -63,7 +67,7 @@ export const useLook = create<LookState>()((set, get) => ({
     const p = bySlug.get(slug);
     if (!p) return;
     const { look, picks } = get();
-    const next = { ...picks[slug], color };
+    const next = { color, size: keepSize(p, color, picks[slug].size) };
     const worn = look.slots[lookSlot(p)]?.slug === slug;
     // Выбор цвета у вещи, которую можно примерить, сразу надевает её: изменение видно на модели.
     const show = worn || canTryOn(p);

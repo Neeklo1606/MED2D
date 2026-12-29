@@ -14,7 +14,7 @@ export default function TeamOrderPage() {
   return (
     <main className="mx-auto max-w-[1100px] px-5 pb-16 pt-5 md:px-10 md:pt-8">
       <h1 className="font-display text-[26px] font-black uppercase leading-[1.05] min-[390px]:text-[28px] md:text-5xl">{t("team.page.title")}</h1>
-      <p className="mt-3 max-w-2xl text-[15px] leading-snug text-muted md:text-lg">{t("team.page.lead")}</p>
+      <p className="mt-3 max-w-2xl text-base leading-snug text-muted md:text-lg">{t("team.page.lead")}</p>
       <div className="mt-6 lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)] lg:items-start lg:gap-6">
         <ol className="grid gap-3 sm:grid-cols-3 lg:grid-cols-1">
           {benefits.map(([title, text], i) => (

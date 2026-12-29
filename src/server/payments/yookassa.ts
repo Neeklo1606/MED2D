@@ -23,10 +23,12 @@ export interface RemotePayment {
   amountKop: number;
   refundedKop: number;
   metadata: Record<string, string>;
+  /** Страница оплаты, пока платёж не завершён. */
+  confirmationUrl?: string;
 }
 
 export function toRemotePayment(p: unknown): RemotePayment {
-  const o = p as { id?: unknown; status?: unknown; paid?: unknown; amount?: { value?: unknown }; refunded_amount?: { value?: unknown }; metadata?: unknown };
+  const o = p as { id?: unknown; status?: unknown; paid?: unknown; amount?: { value?: unknown }; refunded_amount?: { value?: unknown }; metadata?: unknown; confirmation?: { confirmation_url?: unknown } };
   if (typeof o?.id !== "string" || typeof o.status !== "string") throw new Error("yookassa: bad payment object");
   return {
     id: o.id,
@@ -35,6 +37,7 @@ export function toRemotePayment(p: unknown): RemotePayment {
     amountKop: Math.round(Number(o.amount?.value ?? 0) * 100),
     refundedKop: Math.round(Number(o.refunded_amount?.value ?? 0) * 100),
     metadata: (o.metadata && typeof o.metadata === "object" ? o.metadata : {}) as Record<string, string>,
+    ...(typeof o.confirmation?.confirmation_url === "string" ? { confirmationUrl: o.confirmation.confirmation_url } : {}),
   };
 }
 
@@ -70,9 +73,9 @@ export function createYookassa(cfg: YookassaConfig) {
   return {
     /** idempotenceKey: один ключ = один платёж (повтор запроса не создаёт второй). */
     async createPayment(o: PaymentOrder, idempotenceKey: string) {
-      const j = (await call("/payments", { method: "POST", body: JSON.stringify(paymentBody(o, cfg)), idempotenceKey })) as { confirmation?: { confirmation_url?: string } };
+      const j = await call("/payments", { method: "POST", body: JSON.stringify(paymentBody(o, cfg)), idempotenceKey });
       const p = toRemotePayment(j);
-      const url = j.confirmation?.confirmation_url;
+      const url = p.confirmationUrl;
       if (!url) throw new Error("yookassa: no confirmation_url");
       return { paymentId: p.id, redirectUrl: url };
     },

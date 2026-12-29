@@ -21,17 +21,20 @@ export async function setOrderStatus(orderId: number, _prev: ActionState, fd: Fo
   const parsed = statusInput.safeParse({ status: fd.get("status"), comment: fd.get("comment") ?? "" });
   if (!parsed.success) return { error: parsed.error.issues[0].message };
   const { status, comment } = parsed.data;
-  const [o] = await db.select({ id: schema.order.id, status: schema.order.status, number: schema.order.number, token: schema.order.token, tracking: schema.order.trackingNumber, customer: schema.order.customer }).from(schema.order).where(eq(schema.order.id, orderId));
-  if (!o) return { error: "Заказ не найден" };
-  if (o.status === status && !comment) return { error: "Статус не изменился" };
-  await db.transaction(async (tx) => {
+  const r = await db.transaction(async (tx) => {
+    // строка заблокирована: одновременная отмена из Telegram не вернёт остаток второй раз
+    const [o] = await tx.select().from(schema.order).where(eq(schema.order.id, orderId)).for("update");
+    if (!o) return { error: "Заказ не найден" };
+    if (o.status === status && !comment) return { error: "Статус не изменился" };
     await tx.update(schema.order).set({ status, updatedAt: new Date() }).where(eq(schema.order.id, orderId));
     await tx.insert(schema.orderEvent).values({ orderId, status, actor: admin.email, comment: comment || null });
     await restockOnStatusChange(tx, orderId, o.status, status);
     // письмо покупателю и копия в Telegram через общую очередь
-    if (o.status !== status) await notify("order.status", { orderId, number: o.number, token: o.token, status, name: o.customer.name, email: o.customer.email, tracking: o.tracking }, tx);
+    if (o.status !== status) await notify("order.status", { orderId, number: o.number, token: o.token, status, name: o.customer.name, email: o.customer.email, tracking: o.trackingNumber }, tx);
+    return { number: o.number, from: o.status };
   });
-  await audit(admin.email, "order.status", o.number, { from: o.status, to: status, comment: comment || undefined });
+  if ("error" in r) return { error: r.error };
+  await audit(admin.email, "order.status", r.number, { from: r.from, to: status, comment: comment || undefined });
   revalidatePath(`/admin/orders/${orderId}`);
   revalidatePath("/admin/orders");
   return { ok: `Статус: ${STATUS_LABELS[status]}` };

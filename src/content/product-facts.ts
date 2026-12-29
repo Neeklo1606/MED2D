@@ -18,7 +18,7 @@ export interface ProductFacts {
   sizes: string;
 }
 
-const CARE = "Машинная стирка до 40 °C, лёгкая глажка.";
+const CARE = "Машинная стирка до 40 °C, лёгкая глажка.";
 
 export const PRODUCT_FACTS: Record<string, ProductFacts> = {
   anorak: {

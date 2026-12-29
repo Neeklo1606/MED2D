@@ -8,7 +8,8 @@ import { getField as t } from "@/content/registry";
 import { fromQuery, lookSlot, missingSizes, toQuery, total, wornList, type LookSlot } from "./look";
 import { DEFAULT_LOOK, useCart, useLook, useToast } from "./store";
 import AskDialog from "@/shop/AskDialog";
-import { priceFor, type PriceState } from "@/catalog/variants";
+import { priceFor, sizesFor, type PriceState } from "@/catalog/variants";
+import { radioKeys, radioTab } from "@/lib/radio";
 import ProductGallery from "@/shop/ProductGallery";
 import ProductImage from "@/shop/ProductImage";
 import PhotoRenderer from "./renderers/PhotoRenderer";
@@ -34,6 +35,9 @@ const ThreeRenderer = dynamic(() => import("./renderers/ThreeRenderer"), { ssr: 
 
 /* ---------- состояние страницы ---------- */
 
+/** Образ уже открывали в этой вкладке: при возврате на главную он не сбрасывается. */
+let opened = false;
+
 /** Синхронизация образа с URL. Отдельный компонент: подписка на образ не перерисовывает всю страницу. */
 function UrlSync() {
   const setLook = useLook((s) => s.setLook);
@@ -41,9 +45,12 @@ function UrlSync() {
   const ready = useRef(false);
   useEffect(() => {
     const parsed = fromQuery(window.location.search);
-    // ссылка с ?g= — это сохранённый образ (в том числе пустой после «Снять всё»); без неё показываем образ по умолчанию
+    // ссылка с ?g= — это сохранённый образ (в том числе пустой после «Снять всё»); без неё при первом заходе
+    // показываем образ по умолчанию, а при возврате на главную (логотип, меню) — тот, что уже собрали
     const saved = new URLSearchParams(window.location.search).has("g");
-    setLook(saved || Object.keys(parsed.slots).length ? parsed : { ...DEFAULT_LOOK, gender: parsed.gender });
+    if (saved || Object.keys(parsed.slots).length) setLook(parsed);
+    else if (!opened) setLook({ ...DEFAULT_LOOK, gender: parsed.gender });
+    opened = true;
     ready.current = true;
   }, [setLook]);
   useEffect(() => {
@@ -58,7 +65,7 @@ function focusCard(slug: string) {
   const el = [...document.querySelectorAll<HTMLElement>(`[data-card="${slug}"]`)].find((e) => e.offsetParent !== null);
   el?.scrollIntoView({ behavior: "smooth", block: "center", inline: "center" });
   // фокус на группу размеров, чтобы выбрать размер с клавиатуры (spec 2.5)
-  const size = el?.querySelector<HTMLElement>('[role="radiogroup"][aria-label^="Размер"] [role="radio"]');
+  const size = el?.querySelector<HTMLElement>('[role="radiogroup"][aria-label^="Размер"] [role="radio"]:not(:disabled)');
   size?.focus({ preventScroll: true });
 }
 
@@ -180,11 +187,11 @@ function BrandMark({ className }: { className: string }) {
 
 /* ---------- управление моделью ---------- */
 
-/** Квадратная кнопка модели и приближения: 34 px на телефоне, на десктопе 40 px с рамкой (активная — 38 px заливки, как в макете). */
+/** Квадратная кнопка модели и приближения: 34 px на телефоне, на десктопе 38 px вместе с рамкой. */
 function SquareBtn({ on, className = "", ...rest }: React.ButtonHTMLAttributes<HTMLButtonElement> & { on?: boolean }) {
   return (
     <button type="button" {...rest}
-      className={`relative grid size-[34px] place-items-center rounded-[9px] border text-[16px] font-medium leading-none transition-colors after:absolute after:-inset-[5px] lg:size-[40px] lg:rounded-[11px] lg:text-[17px] ${on ? "border-transparent bg-accent bg-clip-padding text-white" : "border-line bg-surface text-ink hover:border-ink/25"} ${className}`} />
+      className={`relative grid size-[34px] place-items-center rounded-[9px] border text-[14px] font-medium md:text-[16px] leading-none transition-colors after:absolute after:-inset-[5px] lg:size-[38px] lg:rounded-[10px] lg:text-[18px] ${on ? "border-accent bg-accent text-white" : "border-line bg-surface text-ink hover:border-ink/25"} ${className}`} />
   );
 }
 
@@ -194,18 +201,18 @@ function Controls({ stage }: { stage: React.RefObject<LookRendererHandle | null>
   return (
     <div className="pointer-events-none flex items-end justify-between gap-4 [&_button]:pointer-events-auto">
       <div role="group" aria-labelledby="stage-gender">
-        <p id="stage-gender" className="mb-[9px] text-[12px] font-medium leading-none tracking-[-0.04em] text-muted-soft lg:mb-[10px]">{t("catalog.stage.gender")}</p>
-        <div className="flex gap-[5px] lg:gap-[2px]">
+        <p id="stage-gender" className="mb-[11.5px] text-[12px] font-medium leading-none tracking-[-0.015em] text-muted-soft lg:mb-[10px] lg:tracking-[-0.04em]">{t("catalog.stage.gender")}</p>
+        <div className="flex gap-[4px]">
           {(["f", "m"] as const).map((g) => (
-            <SquareBtn key={g} on={gender === g} aria-pressed={gender === g} aria-label={g === "f" ? t("catalog.stage.genderF") : t("catalog.stage.genderM")} onClick={() => setGender(g)}>{g === "f" ? "Ж" : "М"}</SquareBtn>
+            <SquareBtn key={g} on={gender === g} aria-pressed={gender === g} aria-label={g === "f" ? t("catalog.stage.genderF") : t("catalog.stage.genderM")} onClick={() => setGender(g)} className="lg:pb-[3px]">{g === "f" ? "Ж" : "М"}</SquareBtn>
           ))}
         </div>
       </div>
       <div role="group" aria-labelledby="stage-zoom" className="text-right lg:max-xl:text-right xl:text-left">
-        <p id="stage-zoom" className="mb-[9px] text-[12px] font-medium leading-none tracking-[-0.04em] text-muted-soft lg:mb-[10px]">{t("catalog.stage.zoom")}</p>
-        <div className="flex justify-end gap-[5px] lg:gap-[2px] lg:max-xl:flex-col lg:max-xl:items-end xl:justify-start">
-          <SquareBtn aria-label={t("catalog.stage.zoomIn")} onClick={() => stage.current?.zoomIn()} className="!text-accent"><svg viewBox="0 0 18 18" className="size-[18px]" stroke="currentColor" strokeWidth="2.4" aria-hidden><path d="M9 .7v16.6M.7 9h16.6" /></svg></SquareBtn>
-          <SquareBtn aria-label={t("catalog.stage.zoomOut")} onClick={() => stage.current?.zoomOut()} className="!text-[#dcdcdc]"><svg viewBox="0 0 18 18" className="size-[18px]" stroke="currentColor" strokeWidth="2.4" aria-hidden><path d="M.3 9h17.4" /></svg></SquareBtn>
+        <p id="stage-zoom" className="mb-[11.5px] text-[12px] font-medium leading-none tracking-[-0.015em] text-muted-soft lg:mb-[10px] lg:tracking-[-0.04em]">{t("catalog.stage.zoom")}</p>
+        <div className="flex justify-end gap-[4px] lg:max-xl:flex-col lg:max-xl:items-end xl:justify-start">
+          <SquareBtn aria-label={t("catalog.stage.zoomIn")} onClick={() => stage.current?.zoomIn()} className="!text-accent"><svg viewBox="0 0 18 18" className="size-[12.5px] lg:size-[18px]" stroke="currentColor" strokeWidth="2.4" aria-hidden><path d="M9 .7v16.6M.7 9h16.6" /></svg></SquareBtn>
+          <SquareBtn aria-label={t("catalog.stage.zoomOut")} onClick={() => stage.current?.zoomOut()} className="!text-[#dcdcdc]"><svg viewBox="0 0 18 18" className="size-[12.5px] lg:size-[18px]" stroke="currentColor" strokeWidth="2.4" aria-hidden><path d="M.3 9h17.4" /></svg></SquareBtn>
         </div>
       </div>
     </div>
@@ -253,7 +260,7 @@ function Stage({ kind, setKind, webgl, stage, desktop }: { kind: RendererKind; s
   const empty = !Object.keys(look.slots).length;
   const toggle = CONFIGURATOR_3D ? <ViewToggle kind={kind} setKind={setKind} webgl={webgl} /> : <ViewFlip view={view} setView={setView} />;
   const removeAll = (
-    <button type="button" onClick={clear} disabled={empty} className={`${pill} relative w-[98px] justify-center after:absolute after:-inset-y-[5px] after:inset-x-0 enabled:hover:border-ink/25 disabled:text-[#c9c9c9]`}>{t("catalog.stage.removeAll")}</button>
+    <button type="button" onClick={clear} disabled={empty} className={`${pill} relative w-[98px] justify-center max-md:h-[32px] lg:h-[32px] lg:w-[96px] lg:rounded-[12px] lg:text-[13px] lg:tracking-[-1px] after:absolute after:-inset-y-[5px] after:inset-x-0 enabled:hover:border-ink/25 disabled:text-[#c9c9c9]`}>{t("catalog.stage.removeAll")}</button>
   );
   return (
     <div className="relative h-full">
@@ -261,7 +268,7 @@ function Stage({ kind, setKind, webgl, stage, desktop }: { kind: RendererKind; s
           Планшет: кнопки строкой под моделью.
           Десктоп (макет 1440 × 720): модель от 85 до 695 px страницы, кадр занимает это место с полями 4% и 2% */}
       <div className={desktop ? "absolute inset-x-0 -top-[9px] bottom-[12px]" : "absolute inset-x-0 -top-[9px] -bottom-[7px] md:top-0 md:bottom-[44px]"}>
-        {!desktop && <BrandMark className="top-[43%] w-[79%] md:top-1/2 md:w-[71%]" />}
+        {!desktop && <BrandMark className="top-[44.5%] w-[79%] md:top-1/2 md:w-[71%]" />}
         <div className="absolute inset-0">
           {!CONFIGURATOR_3D
             ? <LookPhoto ref={stage} look={look} label={label} view={view} onFlip={() => setView((v) => (v === "front" ? "back" : v === "back" ? "front" : v))} onPick={pickOnModel} />
@@ -271,13 +278,13 @@ function Stage({ kind, setKind, webgl, stage, desktop }: { kind: RendererKind; s
       {CONFIGURATOR_3D && kind === "three" && <GestureHint />}
       {desktop ? (
         <>
-          <div className="absolute right-0 top-[25px]">{removeAll}</div>
+          <div className="absolute right-0 top-[26px]">{removeAll}</div>
           <div className="absolute left-0 top-[25px] max-xl:left-[16px] max-xl:[&>[role=group]]:h-auto max-xl:[&>[role=group]]:flex-col max-xl:[&>[role=group]]:py-[3px] max-xl:[&_button]:after:-inset-y-px">{toggle}</div>
         </>
       ) : (
         <>
-          <div className="absolute bottom-0 left-0 md:bottom-[2px]">{removeAll}</div>
-          <div className="absolute bottom-0 right-0 max-md:[&>[role=group]]:h-auto max-md:[&>[role=group]]:flex-col max-md:[&>[role=group]]:py-[3px] max-md:[&_button]:after:-inset-y-px md:bottom-[2px]">{toggle}</div>
+          <div className="absolute -bottom-[5px] left-0 md:bottom-[2px]">{removeAll}</div>
+          <div className="absolute -bottom-[5px] right-0 max-md:[&>[role=group]]:h-auto max-md:[&>[role=group]]:flex-col max-md:[&>[role=group]]:py-[3px] max-md:[&_button]:after:-inset-y-px md:bottom-[2px]">{toggle}</div>
         </>
       )}
     </div>
@@ -300,6 +307,7 @@ function ProductDialog({ p, onClose, onAddItem }: { p: Product; onClose: () => v
   const [ask, setAsk] = useState(false);
   const titleId = `dlg-${p.slug}`;
   const price = priceFor(p, pick.color, pick.size);
+  const sizes = sizesFor(p, pick.color), okSizes = sizes.filter((x) => x.ok).map((x) => x.size);
   const buyable = price.state === "ok", soldout = price.state === "soldout";
   return (
     <>
@@ -320,9 +328,9 @@ function ProductDialog({ p, onClose, onAddItem }: { p: Product; onClose: () => v
           <p className="mt-2 text-[14px] leading-snug text-muted">{p.short}</p>
 
           <p className="mt-5 text-[13px] text-muted">{t("catalog.card.color")}: <span className="text-ink">{COLORS[pick.color]?.name}</span></p>
-          <div role="radiogroup" aria-label={`${t("catalog.card.color")}: ${p.title}`} className="mt-2 flex flex-wrap gap-2.5">
+          <div role="radiogroup" aria-label={`${t("catalog.card.color")}: ${itemTitle(p, pick.color)}`} onKeyDown={radioKeys} className="mt-2 flex flex-wrap gap-2.5">
             {p.colors.map((c) => (
-              <button key={c} type="button" role="radio" aria-checked={pick.color === c} aria-label={COLORS[c].name} onClick={() => setColor(p.slug, c)}
+              <button key={c} type="button" role="radio" tabIndex={radioTab(c, pick.color, p.colors)} aria-checked={pick.color === c} aria-label={COLORS[c].name} onClick={() => setColor(p.slug, c)}
                 className={`relative size-8 rounded-full after:absolute after:-inset-1.5 ${pick.color === c ? "ring-2 ring-ink ring-offset-2" : ""}`}>
                 <span className={`block size-full rounded-full ${c === "white" || c === "silver" ? "border border-[#e2e2e2]" : ""}`} style={{ background: COLORS[c].hex }} />
               </button>
@@ -331,10 +339,10 @@ function ProductDialog({ p, onClose, onAddItem }: { p: Product; onClose: () => v
           {p.sizes.length > 0 && (
             <>
               <p className="mt-4 text-[13px] text-muted">{t("catalog.card.size")}{pick.size ? <>: <span className="text-ink">{pick.size}</span></> : ""}</p>
-              <div role="radiogroup" aria-label={`${t("catalog.card.size")}: ${p.title}`} className="mt-2 flex flex-wrap gap-2">
-                {p.sizes.map((z) => (
-                  <button key={z} type="button" role="radio" aria-checked={pick.size === z} onClick={() => { setSize(p.slug, z); setNeedSize(false); }}
-                    className={`grid h-11 min-w-11 place-items-center rounded-[10px] px-2 text-[14px] tabular-nums ${pick.size === z ? "bg-ink text-white" : needSize ? "border border-red-600/60" : "border border-[#e2e2e2]"}`}>{z}</button>
+              <div role="radiogroup" aria-label={`${t("catalog.card.size")}: ${itemTitle(p, pick.color)}`} onKeyDown={radioKeys} className="mt-2 flex flex-wrap gap-2">
+                {sizes.map(({ size: z, ok }) => (
+                  <button key={z} type="button" role="radio" disabled={!ok} aria-label={ok ? z : `${z}, ${t("product.buy.sizeSoldOut")}`} tabIndex={radioTab(z, pick.size, okSizes)} aria-checked={pick.size === z} onClick={() => { setSize(p.slug, z); setNeedSize(false); }}
+                    className={`grid h-11 min-w-11 place-items-center rounded-[10px] px-2 text-[14px] tabular-nums disabled:text-muted-soft disabled:line-through ${pick.size === z ? "bg-ink text-white" : needSize ? "border border-red-600/60" : "border border-[#e2e2e2]"}`}>{z}</button>
                 ))}
               </div>
               {needSize && <p role="alert" className="mt-2 text-[13px] font-semibold text-red-700">{t("catalog.card.sizeMissing")}</p>}
@@ -368,20 +376,21 @@ const ProductCard = memo(function ProductCard({ p, onAddItem, mobile }: { p: Pro
   const { toggle, setColor, setSize } = useLook.getState();
   const canWear = canTryOn(p);
   const price = priceFor(p, pick.color, pick.size);
+  const sizes = sizesFor(p, pick.color), okSizes = sizes.filter((x) => x.ok).map((x) => x.size);
   const titleId = `card-${p.slug}-${mobile ? "m" : "d"}`;
   const [details, setDetails] = useState(false);
-  const btn = "relative inline-flex shrink-0 items-center justify-center rounded-[12px] text-[12px] font-semibold leading-none tracking-[-0.03em] after:absolute after:-inset-y-[6px] after:inset-x-0";
+  const btn = "relative inline-flex shrink-0 items-center justify-center rounded-[12px] text-[12px] font-semibold leading-none tracking-[-0.03em] after:absolute after:-inset-y-[6px] after:inset-x-0 lg:pb-[2px] lg:text-[13px] lg:font-medium lg:tracking-[-1px]";
   return (
     <article data-card={p.slug} data-cat={p.category} aria-labelledby={titleId}
-      className={`relative flex min-h-[171px] shrink-0 flex-col lg:min-h-[176px] rounded-[13px] rounded-tl-[39px] border bg-card pb-[15px] pl-[16px] pr-[16px] pt-[16px] transition-[border-color] duration-200 ${mobile ? "w-[332px] max-w-[calc(100vw-40px)] snap-center" : "w-[332px]"} ${invalid ? "border-red-600" : "border-line"}`}>
+      className={`relative flex min-h-[171px] shrink-0 flex-col rounded-[13px] rounded-tl-[39px] border bg-card px-[16px] pb-[15px] pt-[16px] lg:min-h-[174px] lg:rounded-[12px] lg:rounded-tl-[38px] lg:p-[15px] transition-[border-color] duration-200 ${mobile ? "w-[calc(100vw-40px)] snap-center md:w-[332px]" : "w-[330px]"} ${invalid ? "border-red-600" : "border-line"}`}>
       <div className="flex gap-[17px]">
-        <button type="button" onClick={() => setDetails(true)} tabIndex={-1} aria-hidden className="size-[38px] shrink-0 overflow-hidden rounded-[12px] bg-[#f7f7f7]">
+        <button type="button" onClick={() => setDetails(true)} tabIndex={-1} aria-hidden className="size-[38px] shrink-0 overflow-hidden rounded-[12px] lg:size-[39px] bg-[#f7f7f7]">
           <ProductImage slug={p.slug} color={pick.color} className="h-full w-full" />
         </button>
-        <div className="min-w-0 flex-1 pt-[2.5px]">
+        <div className="min-w-0 flex-1 pt-[2.5px] lg:pt-[3.5px]">
           <div className="flex items-start justify-between gap-2">
             <h2 id={titleId} className={`font-display text-[12px] font-semibold uppercase leading-[15px] tracking-[-0.04em] text-black ${price.state !== "soldout" && price.rub === null ? "text-muted-soft" : ""}`}>{itemTitle(p, pick.color)}</h2>
-            <p className="shrink-0 font-display text-[12px] font-semibold leading-[15px] tracking-[-0.02em] tabular-nums text-[#7b7b7b]">{price.rub === null ? "" : priceLabel(price)}</p>
+            <p className="shrink-0 font-display text-[12px] font-semibold leading-[15px] tracking-[-0.02em] text-[#7b7b7b]">{price.rub === null ? "" : priceLabel(price)}</p>
           </div>
           {itemMotto(p.slug, pick.color) && <p className="mt-[4px] truncate text-[11px] font-medium leading-[14px] tracking-[-0.045em]" data-motto>{itemMotto(p.slug, pick.color)}</p>}
           <p className="mt-[4.5px] text-[11px] font-medium leading-[14px] tracking-[-0.045em] text-muted-soft">
@@ -392,40 +401,40 @@ const ProductCard = memo(function ProductCard({ p, onAddItem, mobile }: { p: Pro
       </div>
 
       <div className="mt-[10px] flex items-center">
-        <span className="w-[55px] shrink-0 text-[12px] font-medium tracking-[-0.04em] text-muted-soft">{t("catalog.card.color")}:</span>
-        <div role="radiogroup" aria-label={`${t("catalog.card.color")}: ${p.title}`} className="flex flex-wrap gap-[8px]">
+        <span className="w-[55px] shrink-0 text-[12px] font-medium tracking-[-0.04em] text-muted-soft lg:relative lg:top-px lg:font-semibold">{t("catalog.card.color")}:</span>
+        <div role="radiogroup" aria-label={`${t("catalog.card.color")}: ${itemTitle(p, pick.color)}`} onKeyDown={radioKeys} className="flex flex-wrap gap-[8px]">
           {p.colors.map((c) => (
-            <button key={c} type="button" role="radio" aria-checked={pick.color === c} aria-label={COLORS[c].name} onClick={() => setColor(p.slug, c)}
-              className={`no-press relative size-6 rounded-full after:absolute after:-inset-[8px] ${pick.color === c ? "ring-[1.5px] ring-black ring-offset-[1.5px] ring-offset-card" : "shadow-[0_0_0_1px_rgb(0_0_0/0.1)]"}`}>
-              <span className="block size-full rounded-full" style={{ background: COLORS[c].hex }} />
+            <button key={c} type="button" role="radio" tabIndex={radioTab(c, pick.color, p.colors)} aria-checked={pick.color === c} aria-label={COLORS[c].name} onClick={() => setColor(p.slug, c)}
+              className={`no-press relative size-6 rounded-full after:absolute after:-inset-[8px] ${pick.color === c ? "ring-1 ring-black ring-offset-1 ring-offset-card" : ""}`}>
+              <span className={`block size-full rounded-full ${pick.color === c ? "" : "shadow-[inset_0_0_0_1px_rgb(0_0_0/0.1)]"}`} style={{ background: COLORS[c].hex }} />
             </button>
           ))}
         </div>
       </div>
 
-      <div className="mt-[6px] flex items-start lg:mt-[9px]">
-        <span className="w-[55px] shrink-0 text-[12px] font-medium tracking-[-0.04em] leading-[26px] text-muted-soft">{t("catalog.card.size")}:</span>
+      <div className="mt-[6px] flex items-start lg:mt-[10px]">
+        <span className="w-[55px] shrink-0 text-[12px] font-medium leading-[24px] tracking-[-0.04em] text-muted-soft lg:relative lg:top-px lg:font-semibold">{t("catalog.card.size")}:</span>
         {p.sizes.length ? (
-          <div role="radiogroup" aria-label={`${t("catalog.card.size")}: ${p.title}`} className="flex min-w-0 flex-1 flex-wrap gap-[6px]">
-            {p.sizes.map((s) => (
-              <button key={s} type="button" role="radio" aria-checked={pick.size === s} onClick={() => { setSize(p.slug, s); setNeedSize(false); }}
-                className={`no-press relative grid h-[26px] min-w-[26px] shrink-0 place-items-center rounded-[9px] border px-1 text-[12px] font-medium leading-none tabular-nums after:absolute after:-inset-[8px] max-lg:after:-inset-y-[3px] ${pick.size === s ? "border-black bg-black text-white" : invalid ? "border-red-600/60 bg-surface" : "border-line bg-surface hover:border-ink/30"}`}>{s}</button>
+          <div role="radiogroup" aria-label={`${t("catalog.card.size")}: ${itemTitle(p, pick.color)}`} onKeyDown={radioKeys} className="flex min-w-0 flex-1 flex-wrap gap-[8px]">
+            {sizes.map(({ size: s, ok }) => (
+              <button key={s} type="button" role="radio" disabled={!ok} aria-label={ok ? s : `${s}, ${t("product.buy.sizeSoldOut")}`} tabIndex={radioTab(s, pick.size, okSizes)} aria-checked={pick.size === s} onClick={() => { setSize(p.slug, s); setNeedSize(false); }}
+                className={`no-press relative grid h-[24px] min-w-[24px] shrink-0 place-items-center rounded-[8px] border px-[3px] text-[12px] font-medium leading-none tabular-nums disabled:text-[#a9a9a9] disabled:line-through after:absolute after:-inset-x-[4px] after:-inset-y-[8px] max-lg:after:-inset-y-[5px] ${pick.size === s ? "border-black bg-black text-white" : invalid ? "border-red-600/60 bg-surface" : "border-line bg-surface hover:border-ink/30"}`}>{s}</button>
             ))}
           </div>
-        ) : <span className="text-[12px] font-medium leading-[26px]">{t("catalog.card.oneSize")}</span>}
+        ) : <span className="text-[12px] font-medium leading-[24px]">{t("catalog.card.oneSize")}</span>}
       </div>
       {invalid && <p role="alert" className="mt-2 text-[12px] font-semibold text-red-700">{t("catalog.card.sizeMissing")}</p>}
 
       <div className="mt-auto flex items-end justify-between gap-3 pt-[2px]">
-        <button type="button" onClick={() => setDetails(true)} aria-haspopup="dialog" className="relative mb-[4.5px] text-[11px] font-medium leading-none tracking-[-0.044em] underline underline-offset-[2px] after:absolute after:-inset-y-3 after:inset-x-0">{t("catalog.card.details")}</button>
+        <button type="button" onClick={() => setDetails(true)} aria-haspopup="dialog" className="relative mb-[4.5px] text-[11px] font-medium leading-none tracking-[-0.044em] underline underline-offset-[2px] lg:mb-[3.5px] lg:underline-offset-[1px] after:absolute after:-inset-y-3 after:inset-x-0">{t("catalog.card.details")}</button>
         {canWear ? (
           <button type="button" onClick={() => toggle(p.slug)} aria-pressed={worn} aria-describedby={titleId}
-            className={`${btn} ${worn ? "-mt-px h-[34px] w-[64px] border border-line bg-surface text-black hover:border-ink/40" : "mb-px h-[32px] w-[92px] bg-black text-white hover:bg-[#262626]"}`}>
+            className={`${btn} ${worn ? "mb-px h-[32px] w-[64px] border lg:mb-0 lg:w-[62px] border-line bg-surface text-black hover:border-ink/40" : "mb-px h-[32px] w-[92px] bg-black lg:mb-0 text-white hover:bg-[#262626]"}`}>
             {worn ? t("catalog.card.takeOff") : t("catalog.card.tryOn")}
           </button>
         ) : (
           // вещи без фото образа: примерка позже, купить можно из «Подробнее»
-          <button type="button" disabled data-soon aria-label={`${t("catalog.card.soonLabel")}: ${p.title}`} className={`${btn} mb-px h-[32px] w-[92px] cursor-default border border-line bg-surface text-[#a9a9a9]`}>{t("catalog.card.soon")}</button>
+          <button type="button" disabled data-soon aria-label={`${t("catalog.card.soonLabel")}: ${p.title}`} className={`${btn} mb-px h-[32px] w-[92px] cursor-default lg:mb-0 border border-line bg-surface text-[#a9a9a9]`}>{t("catalog.card.soon")}</button>
         )}
       </div>
       {details && <ProductDialog p={p} onClose={() => setDetails(false)} onAddItem={onAddItem} />}
@@ -458,7 +467,7 @@ function CardRail({ onAddItem }: { onAddItem: (slug: string) => boolean }) {
 /* ---------- итог ---------- */
 
 const IconCircleX = () => (
-  <svg viewBox="0 0 22 22" className="size-[22px]" fill="none" stroke="currentColor" strokeWidth="1" strokeLinecap="round" aria-hidden><circle cx="11" cy="11" r="10.5" /><path d="M6.95 6.95l8.1 8.1M15.05 6.95l-8.1 8.1" /></svg>
+  <svg viewBox="0 0 22 22" className="size-[20px] lg:size-[22px]" fill="none" stroke="currentColor" strokeWidth="1" strokeLinecap="round" aria-hidden><circle cx="11" cy="11" r="10.5" /><path d="M6.95 6.95l8.1 8.1M15.05 6.95l-8.1 8.1" /></svg>
 );
 
 function TotalRow({ slot, onAdd }: { slot: LookSlot; onAdd: (s: LookSlot) => void }) {
@@ -468,11 +477,11 @@ function TotalRow({ slot, onAdd }: { slot: LookSlot; onAdd: (s: LookSlot) => voi
   if (!worn || !product) return null;
   const price = priceFor(product, worn.color, worn.size);
   return (
-    <li className="flex h-[26px] items-center gap-[7px] border-b border-white/15 md:max-lg:h-[40px] md:max-lg:gap-[14px]">
-      <span className="min-w-0 flex-1 truncate text-[14px] font-medium tracking-[-0.055em] text-white/65">
+    <li className="flex h-[26px] items-center gap-[7px] border-b border-white/15 md:max-lg:h-[40px] lg:pb-[3px] md:max-lg:gap-[14px]">
+      <span className="min-w-0 flex-1 truncate text-[14px] font-medium tracking-[-0.055em] text-white/65 lg:relative lg:-top-px lg:tracking-[-0.8px]">
         {itemTitle(product, worn.color)}<span className="sr-only">, {COLORS[worn.color]?.name}{worn.size ? `, ${worn.size}` : ""}</span>
       </span>
-      <span className="mr-[2px] shrink-0 text-[14px] font-medium tracking-[-0.05em] tabular-nums text-white/65">{price.rub === null ? "—" : priceLabel(price)}</span>
+      <span className="mr-[2px] shrink-0 text-[14px] font-medium tracking-[-0.05em] text-white/65 lg:relative lg:-top-px lg:mr-0 lg:tracking-[-0.8px]">{price.rub === null ? "—" : priceLabel(price)}</span>
       <button type="button" aria-label={`${t("catalog.total.remove")}: ${itemTitle(product, worn.color)}`} onClick={() => remove(slot)} className="relative grid shrink-0 place-items-center text-white after:absolute after:-inset-[2px] md:max-lg:after:-inset-[11px]"><IconCircleX /></button>
       <button type="button" aria-label={`${t("catalog.total.addOne")}: ${itemTitle(product, worn.color)}`} onClick={() => onAdd(slot)} className="relative grid size-[20px] shrink-0 place-items-center rounded-full bg-white text-black after:absolute after:-inset-[3px] md:max-lg:after:-inset-[12px]"><IconCart className="size-[12px]" /></button>
     </li>
@@ -488,14 +497,14 @@ function TotalBlock({ onAdd, onAddAll }: { onAdd: (s: LookSlot) => void; onAddAl
   return (
     <div data-total className="on-accent rounded-[12px] rounded-tr-[38px] bg-accent px-4 pb-4 pt-[20px] text-white">
       <div className="flex items-baseline justify-between gap-3">
-        <h2 className="font-display text-[20px] font-semibold uppercase leading-[22px] tracking-[-0.04em]">{t("catalog.total.label")}</h2>
-        <span className="font-display text-[20px] font-semibold leading-[22px] tracking-[-0.04em] tabular-nums" aria-live="polite">{sum.from ? `${t("product.buy.from")} ` : ""}{formatRub(sum.rub)}</span>
+        <h2 className="font-display text-[20px] font-semibold uppercase leading-[22px] tracking-[-0.04em] lg:tracking-[-1px] lg:[font-variation-settings:'wght'_566]">{t("catalog.total.label")}</h2>
+        <span className="font-display text-[20px] font-semibold leading-[22px] tracking-[-0.04em] lg:tracking-[-1px] lg:[font-variation-settings:'wght'_566]" aria-live="polite">{sum.from ? `${t("product.buy.from")} ` : ""}{formatRub(sum.rub)}</span>
       </div>
       {list.length ? (
         <ul className="mt-[15px]">{list.map(({ slot }) => <TotalRow key={slot} slot={slot} onAdd={onAdd} />)}</ul>
       ) : <p className="mt-[18px] text-[14px] text-white/85">{t("catalog.total.empty")}</p>}
       <button type="button" onClick={onAddAll} disabled={!list.length}
-        className="mt-[16px] flex h-[32px] w-full items-center justify-center rounded-[12px] bg-white px-4 text-[14px] font-semibold tracking-[-0.04em] text-black enabled:hover:bg-white/90 disabled:opacity-60">{t("catalog.total.addAll")}</button>
+        className="relative mt-[14px] flex h-[32px] w-full items-center justify-center rounded-[12px] bg-white px-4 text-[14px] font-semibold tracking-[-0.04em] lg:mt-[13px] lg:pb-px lg:tracking-[-0.5px] text-black enabled:hover:bg-white/90 after:absolute after:-inset-y-1.5 after:inset-x-0 disabled:opacity-60">{t("catalog.total.addAll")}</button>
     </div>
   );
 }
@@ -523,16 +532,16 @@ export default function Configurator() {
       <UrlSync />
       {/* телефон и планшет: мобильный макет */}
       <div className="maket pb-8 lg:hidden">
-        <section className="px-5 pt-[30px] md:px-10">
-          <h1 className="font-display text-[min(33px,8.8vw)] font-semibold uppercase leading-[35.6px] tracking-[-0.0414em] text-black [text-wrap:initial] [font-variation-settings:'wght'_566] md:text-[44px] md:leading-[47.48px]">
+        <section className="px-5 pt-[29px] md:px-10 md:pt-[30px]">
+          <h1 className="font-display text-[min(32.5px,8.67vw)] font-semibold uppercase leading-[34.6px] tracking-[-0.0414em] text-black [text-wrap:initial] [font-variation-settings:'wght'_566] md:text-[44px] md:leading-[47.48px]">
             {title}<span className="text-accent">{t("catalog.hero.titleAccent")}</span>
           </h1>
-          <p className="mt-[13px] max-w-[300px] text-[14.4px] font-medium leading-[17px] tracking-[-0.04em] text-muted-soft md:mt-[19px] md:max-w-xl md:text-[16px] md:font-normal md:leading-snug md:tracking-normal">{t("catalog.hero.subtitle")}</p>
+          <p className="mt-[15px] max-w-[300px] text-[14.4px] font-medium leading-[17px] tracking-[-0.028em] text-muted-soft md:mt-[19px] md:max-w-xl md:text-[16px] md:font-normal md:leading-snug md:tracking-normal">{t("catalog.hero.subtitle")}</p>
         </section>
         <section aria-label={t("catalog.stage.gender")} onPointerDownCapture={dismissHint} onWheelCapture={dismissHint}
-          className="relative mx-5 mt-[25px] h-[328px] md:mx-10 md:h-[600px]">
+          className="relative mx-5 mt-[26px] h-[328px] md:mx-10 md:mt-[25px] md:h-[600px]">
           {!desktop && stageEl}
-          <div className="pointer-events-none absolute inset-x-0 top-0 z-10"><Controls stage={stage} /></div>
+          <div className="pointer-events-none absolute inset-x-0 top-[5px] z-10 md:top-0"><Controls stage={stage} /></div>
         </section>
         <section aria-label={t("catalog.card.list")} className="mt-[30px]">
           <CardRail onAddItem={addItem} />
@@ -545,24 +554,24 @@ export default function Configurator() {
       {/* десктоп: фрейм 1440 × 720 из макета (68 px шапка + эта секция). Колонки прижаты к краям окна (24 px),
           без ограничения ширины; модель и знак по центру */}
       <div className="maket relative hidden h-[calc(100svh-68px)] max-h-[900px] min-h-[652px] overflow-x-clip lg:block">
-        {/* знак растёт вместе с моделью: в макете 285,2 px при высоте секции 652 px; 42vw — чтобы не заходил на колонки */}
-        <BrandMark className="top-[44.8%] h-[43.74%] w-auto max-w-[42vw]" />
+        {/* знак растёт вместе с моделью: в макете 285,2 px при высоте секции 652 px; ограничение ширины — чтобы не заходил на колонки */}
+        <BrandMark className="top-[44.8%] h-[43.74%] w-auto max-w-[42vw] max-xl:max-w-[calc(100vw-720px)]" />
         <section className="pointer-events-none absolute bottom-[25px] left-[24px] top-0 flex w-[330px] flex-col justify-between">
-          <div className="pt-[54px]">
-            <h1 className="relative z-10 -ml-[7px] w-max font-display text-[length:min(44px,3vw)] xl:text-[length:min(44px,3.44vw)] font-semibold uppercase leading-[1.0791] tracking-[-0.0414em] text-black [text-wrap:initial] [font-variation-settings:'wght'_566]">
+          <div className="pt-[55px]">
+            <h1 className="relative z-10 -ml-[5px] w-max font-display text-[length:min(44px,3vw)] xl:text-[length:min(44px,3.44vw)] font-semibold uppercase leading-[1.0791] tracking-[-0.0414em] text-black [text-wrap:initial] [font-variation-settings:'wght'_566]">
               {title}<span className="text-accent">{t("catalog.hero.titleAccent")}</span>
             </h1>
-            <p className="pointer-events-auto mt-[23px] w-[min(383px,calc(50vw-240px))] text-[14px] font-medium leading-[16.8px] tracking-[-0.04em] text-muted-soft">{t("catalog.hero.subtitle")}</p>
+            <p className="pointer-events-auto mt-[22.5px] w-[min(383px,calc(50vw-240px))] text-[14px] font-medium leading-[16.8px] tracking-[-0.5px] text-muted-soft">{t("catalog.hero.subtitle")}</p>
           </div>
           <div aria-label={t("catalog.total.label")} role="region" className="pointer-events-auto w-[330px]"><TotalBlock onAdd={addOne} onAddAll={addAll} /></div>
         </section>
-        <section aria-label={t("catalog.stage.gender")} onPointerDownCapture={dismissHint} onWheelCapture={dismissHint} className="absolute inset-x-0 inset-y-0 mx-auto w-[min(450px,calc(100vw-720px))]">
+        <section aria-label={t("catalog.stage.gender")} onPointerDownCapture={dismissHint} onWheelCapture={dismissHint} className="absolute inset-x-0 inset-y-0 mx-auto w-[min(448px,calc(100vw-720px))]">
           {desktop && stageEl}
-          <div className="pointer-events-none absolute inset-x-0 bottom-[23px] z-10"><Controls stage={stage} /></div>
+          <div className="pointer-events-none absolute inset-x-0 bottom-[25px] z-10"><Controls stage={stage} /></div>
         </section>
         {/* затемнение снизу — статичный градиент поверх колонки, без blur и без анимаций */}
-        <section aria-label={t("catalog.card.list")} className="absolute bottom-[25px] right-[23px] top-0 w-[332px]">
-          <div className="no-scrollbar flex h-full flex-col gap-[4px] overflow-y-auto overscroll-contain pb-[72px] pt-[25px]">
+        <section aria-label={t("catalog.card.list")} className="absolute bottom-[25px] right-[24px] top-0 w-[330px]">
+          <div className="no-scrollbar flex h-full flex-col gap-[6px] overflow-y-auto overscroll-contain pb-[72px] pt-[26px]">
             {PRODUCTS.map((p) => <ProductCard key={p.slug} p={p} onAddItem={addItem} />)}
           </div>
           <div aria-hidden data-cards-fade className="pointer-events-none absolute inset-x-0 bottom-0 h-[72px] bg-gradient-to-t from-bg to-transparent" />

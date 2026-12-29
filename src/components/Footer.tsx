@@ -20,7 +20,7 @@ export default async function Footer() {
         <div>
           <p className="text-xs font-semibold uppercase tracking-wider text-white/50">{getField("global.footer.shop")}</p>
           <ul className="mt-3 space-y-1 text-sm">
-            {NAV().map((i) => <li key={i.href}><Link href={i.href} className="inline-flex min-h-10 items-center hover:underline">{i.label}</Link></li>)}
+            {NAV().map((i) => <li key={i.href}><Link href={i.href} className="inline-flex min-h-10 items-center py-1.5 leading-tight hover:underline">{i.label}</Link></li>)}
             <li><Link href="/cart" className="inline-flex min-h-10 items-center hover:underline">{getField("global.header.cart")}</Link></li>
             <li><Link href="/account" className="inline-flex min-h-10 items-center hover:underline">{getField("account.page.title")}</Link></li>
             <li><Link href="/team-order" className="inline-flex min-h-10 items-center hover:underline">{getField("team.page.title")}</Link></li>
@@ -30,7 +30,7 @@ export default async function Footer() {
         <div>
           <p className="text-xs font-semibold uppercase tracking-wider text-white/50">{getField("global.footer.legal")}</p>
           <ul className="mt-3 space-y-1 text-sm">
-            {LEGAL.map((i) => <li key={i.href}><Link href={i.href} className="inline-flex min-h-10 items-center hover:underline">{i.label}</Link></li>)}
+            {LEGAL.map((i) => <li key={i.href}><Link href={i.href} className="inline-flex min-h-10 items-center py-1.5 leading-tight hover:underline">{i.label}</Link></li>)}
           </ul>
         </div>
         <div>
@@ -43,7 +43,7 @@ export default async function Footer() {
           </address>
           <Link href="/legal/requisites" className="mt-1 inline-flex min-h-10 items-center text-sm underline underline-offset-2">Все реквизиты</Link>
           {s.requisitesPending && <p className="mt-1 text-xs text-white/50">{getField("global.footer.requisitesPending")}</p>}
-          <p className="mt-3 text-sm text-white/75" data-footer-hours>{s.hours !== SELLER.hours ? s.hours : getField("contacts.info.hours")}</p>
+          <p className="mt-3 text-sm text-white/75 sm:whitespace-nowrap" data-footer-hours>{s.hours !== SELLER.hours ? s.hours : getField("contacts.info.hours")}</p>
         </div>
       </div>
       <div className="border-t border-white/10">

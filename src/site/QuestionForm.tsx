@@ -47,7 +47,7 @@ export default function QuestionForm({ idPrefix = "q", message = "", submitLabel
       <div aria-hidden className="absolute -left-[9999px] h-0 w-0 overflow-hidden"><input tabIndex={-1} autoComplete="off" value={f.website} onChange={(e) => set("website", e.target.value)} /></div>
       <label className="flex cursor-pointer items-start gap-3 text-sm">
         <input id={`${idPrefix}-consentPd`} type="checkbox" checked={f.consentPd} onChange={(e) => set("consentPd", e.target.checked)} className="mt-0.5 size-5 shrink-0 accent-[var(--color-accent)]" />
-        <span>{t("checkout.consent.pdBefore")} <Link href="/legal/consent" className="underline" target="_blank">{t("checkout.consent.pdLink")}</Link> {t("checkout.consent.policyBefore")} <Link href="/legal/privacy" className="underline" target="_blank">{t("checkout.consent.policyLink")}</Link></span>
+        <span>{t("checkout.consent.pdBefore")} <Link href="/legal/consent" className="underline" target="_blank">{t("checkout.consent.pdLink")}</Link> {t("checkout.consent.policyBefore")}{"\u00a0"}<Link href="/legal/privacy" className="underline" target="_blank">{t("checkout.consent.policyLink")}</Link></span>
       </label>
       {errors.consentPd && <p className="text-sm text-red-700">{errors.consentPd}</p>}
       {errors.form && <p role="alert" className="text-sm text-red-700">{errors.form}</p>}

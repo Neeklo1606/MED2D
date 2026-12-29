@@ -7,7 +7,8 @@ import { priceFor } from "@/catalog/variants";
 import { getField as t } from "@/content/registry";
 import { SPIN, canTryOn } from "@/configurator/looks";
 import { emptyLook, toQuery, wear } from "@/configurator/look";
-import { useLook, useToast } from "@/configurator/store";
+import { keepSize, useLook, useToast } from "@/configurator/store";
+import { radioKeys, radioTab } from "@/lib/radio";
 import productSpin from "../../public/products/spin.json";
 import ProductImage from "./ProductImage";
 import { lookSpinKey } from "./ProductGallery";
@@ -73,7 +74,7 @@ export default function CatalogCard({ p, tryOn = "link", priority = false, color
   const onTry = () => {
     if (tryOn === "link") return;
     const s = useLook.getState();
-    s.setLook(wear(s.look, { slug: p.slug, color, size: null }));
+    s.setLook(wear(s.look, { slug: p.slug, color, size: keepSize(p, color, s.picks[p.slug]?.size ?? null) }));
     toast(t("catalog.grid.tryOnDone"));
     window.scrollTo({ top: 0, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
   };
@@ -94,15 +95,15 @@ export default function CatalogCard({ p, tryOn = "link", priority = false, color
       <h3 className="mt-3 break-words text-[13px] font-semibold leading-[1.25] md:text-[15px]">
         <Link href={href} className="after:absolute after:inset-0 after:rounded-[var(--radius-card)] after:content-['']">{itemTitle(p, color)}</Link>
       </h3>
-      {/* подпись-перевод: место под две строки, чтобы смена цвета не двигала кнопки */}
-      {itemMotto(p.slug, color) && <p className="mt-0.5 min-h-[2lh] text-[11px] leading-[1.3] text-muted md:text-xs" data-motto>{itemMotto(p.slug, color)}</p>}
+      {/* подпись-перевод: на телефоне место под две строки, чтобы смена цвета не двигала кнопки */}
+      {itemMotto(p.slug, color) && <p className="mt-0.5 min-h-[2lh] text-[11px] md:min-h-0 leading-[1.3] text-muted md:text-xs" data-motto>{itemMotto(p.slug, color)}</p>}
       {inCollection(p.slug) && <p className="mt-0.5 text-xs font-light text-muted" data-collection>{COLLECTION.line}</p>}
       <p className="mt-1 text-sm font-semibold tabular-nums">{price.rub === null ? <span className="font-normal text-muted">{price.state === "soldout" ? t("product.buy.soldOut") : t("catalog.card.pricePending")}</span> : `${price.from ? `${t("product.buy.from")} ` : ""}${formatRub(price.rub)}`}</p>
       <div className="mt-auto flex items-center gap-1 pt-2">
-        <div role="radiogroup" aria-label={`${t("catalog.grid.colorOf")}: ${p.title}`} className="relative z-10 -ml-1 flex flex-wrap min-[400px]:-ml-1.5">
+        <div role="radiogroup" aria-label={`${t("catalog.grid.colorOf")}: ${itemTitle(p, color)}`} onKeyDown={radioKeys} className="relative z-10 -ml-1 flex flex-wrap min-[400px]:-ml-1.5">
           {p.colors.map((c) => (
-            <button key={c} type="button" role="radio" aria-checked={color === c} aria-label={COLORS[c]?.name ?? c} onClick={() => setColor(c)}
-              className="grid size-6 place-items-center rounded-full min-[400px]:size-8 md:size-9">
+            <button key={c} type="button" role="radio" tabIndex={radioTab(c, color, p.colors)} aria-checked={color === c} aria-label={COLORS[c]?.name ?? c} onClick={() => setColor(c)}
+              className="grid size-6 place-items-center rounded-full min-[400px]:size-8 lg:size-9">
               <span className={`size-4 rounded-full transition-transform duration-150 md:size-[18px] ${c === "white" || c === "silver" ? "border border-ink/20" : ""} ${color === c ? "scale-110 ring-[1.5px] ring-ink ring-offset-2 ring-offset-card" : ""}`} style={{ background: COLORS[c]?.hex }} />
             </button>
           ))}

@@ -10,6 +10,7 @@ import { breadcrumbLd, faqLd, pageMeta, productLd } from "@/lib/seo";
 import ProductView from "@/shop/ProductView";
 import { productImages } from "@/shop/ProductImage";
 import { productSpecs } from "@/catalog/details";
+import { typo } from "@/lib/typo";
 
 export function generateStaticParams() { return PRODUCTS.map((p) => ({ slug: p.slug })); }
 
@@ -20,7 +21,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const p = bySlug.get((await params).slug);
   if (!p) return {};
   const price = p.priceRub === null ? "" : `, ${formatRub(p.priceRub)}`;
-  const desc = `${productInfo(p).description.replace(/\s+/g, " ")} Цвета: ${p.colors.map((c) => COLORS[c]?.name).join(", ")}${price}. Доставка СДЭКом по России и СНГ.`;
+  const desc = `${productInfo(p).description.replace(/\s+/g, " ")} ${p.colors.length > 1 ? "Цвета" : "Цвет"}: ${p.colors.map((c) => COLORS[c]?.name).join(", ")}${price}. Доставка СДЭКом по России и СНГ.`;
   return pageMeta({ title: `${p.title}: купить в MEDFORM${price}`, description: clip(desc, 200), path: `/product/${p.slug}`, image: { ...productImages(p)[0], alt: p.title } });
 }
 
@@ -43,13 +44,13 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
     ["Состав", info.composition ?? "уточняется"],
     ["Уход", info.care ?? "уточняется"],
     ["Размеры", sizeRow],
-    ["Цвета", colors.join(", ")],
+    [colors.length > 1 ? "Цвета" : "Цвет", colors.join(", ")],
     ["Цена", p.soldOut ? "нет в наличии" : p.priceRub === null ? "уточняется" : priceText],
     ["Производитель", p.manufacturer || "уточняется"],
     ["Страна", p.country || "уточняется"],
     ["Бренд", "MEDFORM"],
   ];
-  const faq = productFaq({ title: p.title, category: p.category, priceRub: p.priceRub, priceText, soldOut: p.soldOut, sizes, composition: info.composition, care: info.care });
+  const faq = productFaq({ title: p.title, category: p.category, priceRub: p.priceRub, priceText, soldOut: p.soldOut, sizes, hasSizes: p.sizes.length > 0, composition: info.composition, care: info.care });
   const crumbs = [{ name: getField("product.crumbs.home"), path: "/" }, { name: getField("product.crumbs.catalog"), path: "/catalog" }, { name: p.title, path: `/product/${p.slug}` }];
   return (
     <main className="mx-auto max-w-[1200px] px-5 pb-28 pt-3 md:px-10 md:pt-6 lg:pb-16">
@@ -67,7 +68,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
       <section aria-labelledby="facts-title" className="mt-8 grid gap-3 lg:grid-cols-2" data-product-facts>
         <div className="rounded-[var(--radius-lg)] bg-surface p-5 md:p-6">
           <h2 id="facts-title" className="font-display text-lg font-black uppercase">О товаре</h2>
-          <p className="mt-3 whitespace-pre-line text-sm leading-relaxed md:text-base" data-description>{info.description}</p>
+          <p className="mt-3 whitespace-pre-line text-sm leading-relaxed md:text-base" data-description>{typo(info.description)}</p>
           {/* те же пункты стоят в таблице характеристик рядом: список только если характеристик нет */}
           {info.features.length > 0 && !specs.length && <ul className="mt-3 list-disc space-y-1 pl-5 text-sm md:text-base">{info.features.map((f) => <li key={f}>{f}</li>)}</ul>}
         </div>
@@ -84,9 +85,9 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
           {faq.map((f) => (
             <details key={f.q} className="group px-5 md:px-6">
               <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 py-3 font-semibold">
-                {f.q}<span aria-hidden className="text-xl transition-transform group-open:rotate-45">+</span>
+                {typo(f.q)}<span aria-hidden className="text-xl transition-transform group-open:rotate-45">+</span>
               </summary>
-              <p className="pb-4 text-sm text-muted md:text-base">{f.a}</p>
+              <p className="pb-4 text-sm text-muted md:text-base">{typo(f.a)}</p>
             </details>
           ))}
         </div>

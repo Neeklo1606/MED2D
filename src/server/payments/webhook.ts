@@ -15,20 +15,25 @@ export interface PaymentRepo {
   /** Атомарно: status -> to, только если текущий статус в from. true = изменено (и записано событие). */
   transition(orderId: number, from: OrderStatus[], to: OrderStatus, patch: { paymentStatus: string; paymentId: string }, actor: string): Promise<boolean>;
   setPaymentStatus(orderId: number, paymentStatus: string): Promise<void>;
-  /** Уведомление менеджеру об оплате/возврате (outbox). */
-  notify(order: PayableOrder, kind: "paid" | "refunded"): Promise<void>;
+  /** Уведомление менеджеру об оплате, возврате или деньгах, которые некуда зачесть (outbox). */
+  notify(order: PayableOrder, kind: "paid" | "refunded" | "payment_problem"): Promise<void>;
 }
 
 /** Из каких статусов заказ может стать оплаченным. Отменённые и отправленные не трогаем. */
 export const PAYABLE_FROM: OrderStatus[] = ["new", "awaiting_payment", "in_progress", "contacted", "confirmed"];
 
-export type ApplyResult = "paid" | "refunded" | "already" | "pending" | "canceled" | "amount_mismatch" | "ignored";
+/** После оплаты заказ едет дальше: полный возврат возможен на любом из этих шагов. */
+export const REFUNDABLE_FROM: OrderStatus[] = ["paid", "confirmed", "shipped", "completed"];
+
+export type ApplyResult = "extra_payment" | "paid" | "refunded" | "already" | "pending" | "canceled" | "amount_mismatch" | "ignored";
 
 export async function applyPayment(order: PayableOrder, p: RemotePayment, repo: PaymentRepo, actor: string): Promise<ApplyResult> {
   if (order.paymentId && order.paymentId !== p.id && p.status !== "succeeded") return "ignored"; // старая попытка оплаты
   if (p.status === "succeeded" && p.paid) {
     if (p.refundedKop > 0 && p.refundedKop >= p.amountKop) {
-      const changed = await repo.transition(order.id, ["paid"], "refunded", { paymentStatus: "refunded", paymentId: p.id }, actor);
+      // вернули лишний платёж: сам заказ оплачен другим и остаётся в силе
+      if (order.paymentId && order.paymentId !== p.id) return "ignored";
+      const changed = await repo.transition(order.id, REFUNDABLE_FROM, "refunded", { paymentStatus: "refunded", paymentId: p.id }, actor);
       if (changed) await repo.notify(order, "refunded");
       return changed ? "refunded" : "already";
     }
@@ -37,8 +42,13 @@ export async function applyPayment(order: PayableOrder, p: RemotePayment, repo: 
       return "amount_mismatch";
     }
     const changed = await repo.transition(order.id, PAYABLE_FROM, "paid", { paymentStatus: "succeeded", paymentId: p.id }, actor);
-    if (changed) await repo.notify(order, "paid");
-    return changed ? "paid" : "already";
+    if (changed) { await repo.notify(order, "paid"); return "paid"; }
+    // деньги пришли, а зачесть их некуда: заказ отменён или уже оплачен другим платежом. Решает менеджер
+    if (order.status === "cancelled" || (order.paymentId && order.paymentId !== p.id)) {
+      await repo.notify(order, "payment_problem");
+      return "extra_payment";
+    }
+    return "already";
   }
   if (order.status === "paid" || order.status === "refunded") return "already";
   if (p.status === "canceled") { await repo.setPaymentStatus(order.id, "canceled"); return "canceled"; }

@@ -63,8 +63,9 @@ describe("yookassa webhook", () => {
     expect((await handleYookassaNotification(note("payment.canceled"), { repo: m.repo, fetchPayment: async () => remote({ status: "canceled", paid: false }) })).result).toBe("canceled");
     const c = { ...order(), status: "cancelled" as const };
     const m2 = memoryRepo([c]);
-    expect((await handleYookassaNotification(note(), { repo: m2.repo, fetchPayment: async () => remote() })).result).toBe("already");
+    expect((await handleYookassaNotification(note(), { repo: m2.repo, fetchPayment: async () => remote() })).result).toBe("extra_payment");
     expect(c.status).toBe("cancelled");
+    expect(m2.notified).toEqual(["MF-00001:payment_problem"]);
   });
 
   it("refund moves paid -> refunded once", async () => {
@@ -75,6 +76,26 @@ describe("yookassa webhook", () => {
     expect((await handleYookassaNotification(refund, deps)).result).toBe("refunded");
     expect((await handleYookassaNotification(refund, deps)).result).toBe("already");
     expect(m.events).toEqual([{ orderId: 1, status: "refunded", actor: "yookassa" }]);
+  });
+
+  it("refund after shipping is applied", async () => {
+    const o = { ...order(), status: "shipped" as const };
+    const m = memoryRepo([o]);
+    const refund = note("refund.succeeded", { id: "rf-1234567890", payment_id: PID });
+    expect((await handleYookassaNotification(refund, { repo: m.repo, fetchPayment: async () => remote({ refundedKop: 640_000 }) })).result).toBe("refunded");
+  });
+
+  it("second payment alerts the manager, its refund leaves the paid order alone", async () => {
+    const o = { ...order(), status: "paid" as const };
+    const m = memoryRepo([o]);
+    const second = "3e7f9b5c-000f-5000-9000-1b2c3d4e5f60";
+    const extra = await handleYookassaNotification(note("payment.succeeded", { id: second }), { repo: m.repo, fetchPayment: async () => remote({ id: second }) });
+    expect(extra.result).toBe("extra_payment");
+    expect(m.notified).toEqual(["MF-00001:payment_problem"]);
+    const refund = note("refund.succeeded", { id: "rf-1234567890", payment_id: second });
+    expect((await handleYookassaNotification(refund, { repo: m.repo, fetchPayment: async () => remote({ id: second, refundedKop: 640_000 }) })).result).toBe("ignored");
+    expect(o.status).toBe("paid");
+    expect(o.paymentId).toBe(PID);
   });
 
   it("bad body and unknown order", async () => {

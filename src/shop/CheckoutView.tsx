@@ -326,7 +326,7 @@ export default function CheckoutView({ paymentMethods = [], prefill = null }: { 
             <input type="checkbox" id="consentPd" checked={form.consentPd} onChange={(e) => set("consentPd", e.target.checked)} onBlur={blur("consentPd")}
               aria-invalid={!!err("consentPd") || undefined} aria-describedby={err("consentPd") ? "consentPd-error" : undefined} className="mt-0.5 size-5 shrink-0 accent-[var(--color-accent)]" />
             <span>
-              {t("checkout.consent.pdBefore")} <Link href="/legal/consent" className="underline" target="_blank">{t("checkout.consent.pdLink")}</Link> {t("checkout.consent.policyBefore")}{" "}
+              {t("checkout.consent.pdBefore")} <Link href="/legal/consent" className="underline" target="_blank">{t("checkout.consent.pdLink")}</Link> {t("checkout.consent.policyBefore")}{"\u00a0"}
               <Link href="/legal/privacy" className="underline" target="_blank">{t("checkout.consent.policyLink")}</Link> {t("checkout.consent.pdAfter")}{" "}
               <Link href="/legal/offer" className="underline" target="_blank">{t("checkout.consent.offerLink")}</Link>
             </span>

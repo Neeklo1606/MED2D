@@ -8,6 +8,7 @@ import { emptyLook, toQuery, wear } from "@/configurator/look";
 import { useCart, useToast } from "@/configurator/store";
 import { mergeCart } from "@/account/cart-merge";
 import { priceFor, sizesFor } from "@/catalog/variants";
+import { radioKeys, radioTab } from "@/lib/radio";
 import { useCartHydrated } from "./hooks";
 import { Stepper } from "./Stepper";
 import AskDialog from "./AskDialog";
@@ -81,7 +82,7 @@ export default function ProductView({ p }: { p: Product }) {
 
       <div className="mt-5 lg:mt-0">
         <h1 className={`font-display text-[22px] font-black uppercase leading-[1.1] md:text-3xl ${p.slug === "tshirt" ? "min-h-[2lh]" : ""}`}>{itemTitle(p, color)}</h1>
-        {itemMotto(p.slug, color) && <p className="mt-1 min-h-[2lh] text-[15px] leading-snug" data-motto>{itemMotto(p.slug, color)}</p>}
+        {itemMotto(p.slug, color) && <p className="mt-1 text-[15px] leading-snug" data-motto>{itemMotto(p.slug, color)}</p>}
         {inCollection(p.slug) && <p className="mt-1 text-[15px] font-light text-muted" data-collection>{COLLECTION.line}</p>}
         <p className="mt-2 font-display text-2xl font-black tabular-nums" data-price data-state={price.state}>{price.rub === null ? <span className="text-base text-muted">{priceText}</span> : priceText}</p>
         <p className="mt-3 text-[15px] leading-snug text-muted">{p.short}</p>
@@ -89,9 +90,9 @@ export default function ProductView({ p }: { p: Product }) {
         <div className="mt-5 space-y-4 rounded-[var(--radius-lg)] bg-surface p-4">
           <div>
             <p className="text-sm text-muted">{t("catalog.card.color")}: <span className="font-semibold text-ink">{COLORS[color]?.name}</span></p>
-            <div role="radiogroup" aria-label={t("catalog.card.color")} className="-mx-1.5 mt-1 flex flex-wrap">
+            <div role="radiogroup" aria-label={t("catalog.card.color")} onKeyDown={radioKeys} className="-mx-1.5 mt-1 flex flex-wrap">
               {p.colors.map((c) => (
-                <button key={c} type="button" role="radio" aria-checked={color === c} aria-label={COLORS[c].name} onClick={() => setColor(c)} className="grid size-11 place-items-center rounded-full">
+                <button key={c} type="button" role="radio" tabIndex={radioTab(c, color, p.colors)} aria-checked={color === c} aria-label={COLORS[c].name} onClick={() => setColor(c)} className="grid size-11 place-items-center rounded-full">
                   <span className={`size-8 rounded-full ${c === "white" || c === "silver" ? "border border-ink/20" : ""} ${color === c ? "ring-2 ring-ink ring-offset-2" : ""}`} style={{ background: COLORS[c].hex }} />
                 </button>
               ))}
@@ -104,9 +105,9 @@ export default function ProductView({ p }: { p: Product }) {
                   {needSize ? <span role="alert" className="font-semibold text-red-700">{t("catalog.card.sizeMissing")}</span> : <>{t("catalog.card.size")}{size ? <>: <span className="font-semibold text-ink">{size}</span></> : ""}</>}</p>
                 {sizeRows(sizes.map((s) => s.size)).length > 0 && <button type="button" onClick={() => setChart(true)} className="-my-3 flex min-h-11 items-center text-sm underline decoration-line underline-offset-[3px] hover:decoration-ink">{t("catalog.card.sizeChart")}</button>}
               </div>
-              <div role="radiogroup" aria-label={t("catalog.card.size")} className="mt-2 flex flex-wrap gap-1.5">
+              <div role="radiogroup" aria-label={t("catalog.card.size")} onKeyDown={radioKeys} className="mt-2 flex flex-wrap gap-1.5">
                 {sizes.map(({ size: s, ok }) => (
-                  <button key={s} type="button" role="radio" aria-checked={size === s} disabled={!ok} aria-label={ok ? s : `${s}, ${t("product.buy.sizeSoldOut")}`} title={ok ? undefined : t("product.buy.sizeSoldOut")} onClick={() => pickSize(s)}
+                  <button key={s} type="button" role="radio" tabIndex={radioTab(s, size, sizes.filter((x) => x.ok).map((x) => x.size))} aria-checked={size === s} disabled={!ok} aria-label={ok ? s : `${s}, ${t("product.buy.sizeSoldOut")}`} title={ok ? undefined : t("product.buy.sizeSoldOut")} onClick={() => pickSize(s)}
                     className={`grid min-h-11 min-w-11 place-items-center rounded-full px-2.5 text-sm font-semibold tabular-nums ${!ok ? "border border-dashed border-line text-muted line-through" : size === s ? "border border-ink bg-ink text-white" : needSize ? "border border-red-600/60" : "border border-line hover:border-ink/30"}`}>{s}</button>
                 ))}
               </div>
@@ -116,14 +117,14 @@ export default function ProductView({ p }: { p: Product }) {
             {buyable && <Stepper value={qty} onChange={setQty} max={price.max} label="Количество" />}
             <button type="button" onClick={addToCart} data-buy className="press flex min-h-12 flex-1 items-center justify-center rounded-full bg-accent px-3 text-base font-semibold text-white">{buyLabel}</button>
           </div>
-          {/* место под строку держим всегда: после «В корзину» карточка не растёт и кнопки не едут */}
-          {buyable && (
-            <p className="-mt-2 flex min-h-11 items-center justify-between gap-3 text-sm" aria-live="polite" data-in-cart={hydrated ? inCart : 0}>
-              {hydrated && inCart > 0 && <><span className="text-muted">{t("product.buy.inCart")}: {inCart} шт.</span><Link href="/cart" className="inline-flex min-h-11 items-center font-semibold underline underline-offset-2">{t("product.buy.toCart")}</Link></>}
-            </p>
-          )}
           {p.model && (
             <Link href={`/catalog?${toQuery(look)}`} className="press flex min-h-12 items-center justify-center rounded-full border border-ink text-sm font-semibold">{t("product.buy.tryOn")}</Link>
+          )}
+          {/* последней строкой: появляется после «В корзину», кнопки выше не едут */}
+          {buyable && (
+            <p className="-mt-2 flex min-h-11 items-center justify-between gap-3 text-sm empty:hidden" aria-live="polite" data-in-cart={hydrated ? inCart : 0}>
+              {hydrated && inCart > 0 && <><span className="text-muted">{t("product.buy.inCart")}: {inCart} шт.</span><Link href="/cart" className="inline-flex min-h-11 items-center font-semibold underline underline-offset-2">{t("product.buy.toCart")}</Link></>}
+            </p>
           )}
         </div>
 

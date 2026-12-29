@@ -55,7 +55,7 @@ describe("email templates", () => {
     }
     expect(mails[0].html).toContain(`${app}/order/${order.token}`);
     expect(mails[1].text).toContain("+79000000000");
-    expect(mails[2].subject).toContain("отправлена");
+    expect(mails[2].subject).toContain("отправлен");
     expect(mails[4].text).toContain("123456");
   });
   it("skips status emails customers do not need", () => {

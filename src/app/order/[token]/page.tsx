@@ -3,6 +3,7 @@ import Link from "next/link";
 import { getField as t } from "@/content/registry";
 import { DELIVERY_LABELS, rub } from "@/lib/checkout";
 import { statusLabel } from "@/lib/order-status";
+import PayRetry from "./PayRetry";
 import { getOrderByToken } from "@/server/orders";
 import { syncPayment } from "@/server/payments/store";
 
@@ -54,11 +55,10 @@ export default async function OrderPage({ params, searchParams }: { params: Prom
       {payment === "error" && !paid && <p role="alert" className="mt-4 rounded-[var(--radius-md)] border border-red-600 bg-red-50 p-4 text-sm text-red-800">{t("order.pay.error")}</p>}
       {paid && <p className="mt-4 rounded-[var(--radius-md)] bg-surface p-4 text-sm font-semibold">{t("order.pay.paid")}</p>}
       {awaiting && (
-        <form action="/api/payments/retry" method="post" className="mt-4 rounded-[var(--radius-lg)] bg-surface p-5">
-          <input type="hidden" name="token" value={o.token} />
+        <div className="mt-4 rounded-[var(--radius-lg)] bg-surface p-5">
           <p className="text-sm text-muted">{o.paymentStatus === "canceled" ? "Оплата не прошла или была отменена. Можно попробовать ещё раз." : "Если окно оплаты закрылось, оплатите заказ по кнопке."}</p>
-          <button type="submit" className="press mt-3 inline-flex min-h-12 items-center rounded-full bg-accent px-6 font-semibold text-white">{t("order.pay.button")} · {rub(o.totalKop)}</button>
-        </form>
+          <PayRetry token={o.token} total={rub(o.totalKop)} />
+        </div>
       )}
 
       {head.tone === "stop" && <p className="mt-4 rounded-[var(--radius-md)] bg-surface p-4 text-sm">{t("order.page.cancelledNote")}</p>}

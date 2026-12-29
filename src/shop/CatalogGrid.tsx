@@ -42,7 +42,7 @@ export default function CatalogGrid() {
   const colors = Object.keys(COLORS).filter((c) => PRODUCTS.filter((p) => p.colors.includes(c)).length >= 2);
   return (
     <section aria-labelledby="all-products" className="mx-auto max-w-[1240px] scroll-mt-4 px-5 pb-12 pt-8 md:px-10 lg:pb-16">
-      <h2 id="all-products" className="text-[28px] font-medium leading-tight tracking-[-0.02em] md:text-[36px]">{t("catalog.grid.title")}</h2>
+      <h2 id="all-products" className="text-[28px] font-normal leading-tight tracking-[-0.04em] text-[#333] md:text-[36px]">{t("catalog.grid.title")}</h2>
       <div role="group" aria-label={t("catalog.grid.filters")} className="no-scrollbar -mx-5 mt-3 flex gap-2 overflow-x-auto px-5 pb-1 md:mx-0 md:px-0">
         {FILTERS.map((x) => (
           <button key={x.id} type="button" aria-pressed={f === x.id} onClick={(e) => pick(x.id, e.currentTarget)}
